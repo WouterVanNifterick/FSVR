@@ -22,8 +22,8 @@ SELECT slug FROM packs WHERE id = ?;
 INSERT INTO packs (id, slug, uid, root, path, title, vendor, owner, status, category, image, flags, items, writable, stamp, json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: put_file
--- id, pack, path, section, format, size, hash
-INSERT INTO files (id, pack, path, section, format, size, hash) VALUES (?, ?, ?, ?, ?, ?, ?);
+-- id, pack, path, section, format, size, hash, content
+INSERT INTO files (id, pack, path, section, format, size, hash, content) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: put_item
 -- id, key, pack, file, entry, parent, head, variants, name, kind, synth, category, category_native, creators, grp,

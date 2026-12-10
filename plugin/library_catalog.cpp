@@ -73,9 +73,21 @@ std::string under(const std::string& path, const std::string& folder) {
     return rel == "." ? std::string() : rel;
 }
 
+// A file's size; an exploded patch's, the sum of its entries' (its files but the hidden ones, as it is read).
 int64_t sizeOf(const std::string& path) {
     std::error_code ec;
     const fs::path p = fs::u8path(path);
+    if (fs::is_directory(p, ec)) {
+        int64_t sum = 0;
+        for (fs::recursive_directory_iterator it(p, ec), end; !ec && it != end; it.increment(ec)) {
+            if (it->path().filename().u8string()[0] == '.') {
+                if (it->is_directory(ec)) it.disable_recursion_pending();
+                continue;
+            }
+            if (it->is_regular_file(ec)) sum += (int64_t)it->file_size(ec);
+        }
+        return ec ? -1 : sum;
+    }
     if (!fs::is_regular_file(p, ec)) return -1;
     const auto n = fs::file_size(p, ec);
     return ec ? -1 : (int64_t)n;
@@ -158,6 +170,7 @@ void addPatchFile(Pack& p, const Library::FileRead& r, const FileRow& file) {
     if (const std::string c = f.text("categoryNative"); !c.empty()) row.categoryNative = c;
     row.creators = r.file->meta.creators;
     row.tags = r.file->meta.tags;
+    row.generated = synp::generatedTags(f.meta);
     row.group = f.text("group");
     row.variant = f.text("variant");
     if (const Value* v = f.meta.get("primary")) row.primary = v->type == Value::Bool && v->b;
@@ -190,7 +203,7 @@ Pack builtinPack(const Bank& b) {
     p.title = b.name;
     p.owner = b.name.rfind("Yamaha", 0) == 0 ? "yamaha" : "third-party";
     p.flags = {"factory"};
-    addBank(p, b, {b.name, "", "syx", -1, ""}, nullptr);
+    addBank(p, b, {b.name, "", "syx", -1, "", ""}, nullptr);
     return p;
 }
 
@@ -224,7 +237,8 @@ Pack folderPack(const Library& lib, int top) {
         for (auto& f : b.files) {
             const Library::FileRead r = lib.fileRead(f.path);
             if (!r.file || !r.bank || r.bank->empty()) continue;
-            addPatchFile(p, r, {under(f.path, t.path), section, formatOf(f.path), sizeOf(f.path), ""});
+            const std::string format = formatOf(f.path);   // an exploded patch's is its folder's, synp
+            addPatchFile(p, r, {under(f.path, t.path), section, format, sizeOf(f.path), "", format == "synp" ? r.file->content : ""});
         }
     }
     return p;
@@ -242,7 +256,7 @@ Pack filePack(const Library& lib, const Bank& b) {
     p.writable = true;
     std::vector<uint8_t> bytes;
     const bool read = readFile(b.path, bytes);
-    addBank(p, b, {p.path, "", formatOf(b.path), sizeOf(b.path), ""}, read ? &bytes : nullptr);
+    addBank(p, b, {p.path, "", formatOf(b.path), sizeOf(b.path), "", ""}, read ? &bytes : nullptr);
     return p;
 }
 

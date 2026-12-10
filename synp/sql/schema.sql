@@ -1,4 +1,4 @@
--- The catalog's tables, schema 1 (spec/catalog.md). Every implementation runs this file as it is, in one go, on an
+-- The catalog's tables, schema 2 (spec/catalog.md). Every implementation runs this file as it is, in one go, on an
 -- empty database, then puts `schema` and `builder` into `meta` (catalog.sql, meta_put).
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE packs (
@@ -9,7 +9,7 @@ CREATE TABLE packs (
   writable INTEGER NOT NULL DEFAULT 0, stamp TEXT NOT NULL, json TEXT NOT NULL);
 CREATE TABLE files (
   id INTEGER PRIMARY KEY, pack INTEGER NOT NULL REFERENCES packs,
-  path TEXT NOT NULL, section TEXT NOT NULL DEFAULT '', format TEXT NOT NULL, size INTEGER, hash TEXT);
+  path TEXT NOT NULL, section TEXT NOT NULL DEFAULT '', format TEXT NOT NULL, size INTEGER, hash TEXT, content TEXT);
 CREATE TABLE items (
   id INTEGER PRIMARY KEY,
   key TEXT,

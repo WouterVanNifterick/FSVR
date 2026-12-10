@@ -9,6 +9,7 @@
 #include <fstream>
 #include <functional>
 #include <iterator>
+#include <set>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -146,11 +147,15 @@ std::string itemKey(const Item& it) {
     return it.key;
 }
 
-// A folder named <name>.synp: one patch, its entries files ("exploded"), as the FS1x editor's repository keeps
-// its packs so that a diff shows their JSON.
+// A folder named <name>.synp holding meta.json or patch.syx: one patch, its entries files ("exploded"), as the FS1x
+// editor's repository keeps its packs so that a diff shows their JSON. Without either it is a folder like any other.
 static bool explodedPatch(const fs::directory_entry& e) {
     std::error_code ec;
-    return e.is_directory(ec) && lower(e.path().extension().u8string()) == ".synp";
+    if (!e.is_directory(ec)) return false;
+    std::vector<std::string> names;
+    for (const char* name : {synp::kMeta, synp::kSysex})
+        if (fs::is_regular_file(e.path() / name, ec)) names.push_back(name);
+    return synp::isPatchFolder(e.path().filename().u8string(), names);
 }
 
 // Its files' paths, sizes and times, which change when any of them does.
@@ -166,24 +171,51 @@ static std::string folderStamp(const fs::path& d) {
     return s;
 }
 
-// An exploded patch: its files as its entries, by their paths under it, the hidden ones passed over.
-static bool readPatchFolder(const fs::path& d, PatchFile& out) {
-    std::vector<zip::Entry> entries;
+// An exploded patch's files as its entries, by their paths under it, the hidden ones passed over; false past a
+// zip's limits, so a folder past them is not read through.
+static bool folderEntries(const fs::path& d, std::vector<zip::Entry>& entries) {
     std::error_code ec;
+    size_t bytes = 0;
     for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
         if (it->path().filename().u8string()[0] == '.') {
             if (it->is_directory(ec)) it.disable_recursion_pending();
             continue;
         }
         if (!it->is_regular_file(ec)) continue;
+        if (entries.size() >= synp::kMostFiles || (bytes += (size_t)it->file_size(ec)) > synp::kMostBytes) return false;
         zip::Entry e;
         e.name = it->path().lexically_relative(d).generic_u8string();
-        if (!readFile(it->path().u8string(), e.data) || entries.size() >= synp::kMostFiles) return false;
+        if (!readFile(it->path().u8string(), e.data)) return false;
         entries.push_back(std::move(e));
     }
+    return true;
+}
+
+// A patch from the entries of an exploded patch, with their content hash.
+static bool patchOfEntries(std::vector<zip::Entry> entries, PatchFile& out) {
+    const std::string content = synp::content(entries);
     synp::Patch p;
     std::string err;
-    return synp::fromEntries(std::move(entries), p, err) && patchFileOf(std::move(p), out);
+    if (!synp::fromEntries(std::move(entries), p, err) || !patchFileOf(std::move(p), out)) return false;
+    out.content = content;
+    return true;
+}
+
+static bool readPatchFolder(const fs::path& d, PatchFile& out) {
+    std::vector<zip::Entry> entries;
+    return folderEntries(d, entries) && patchOfEntries(std::move(entries), out);
+}
+
+// Whether the patch file, or the exploded patch's folder, at path holds the patch's content already: a save of it
+// there would change nothing, so none is written.
+static bool unchanged(const std::string& path, const synp::Patch& p) {
+    std::error_code ec;
+    if (fs::is_directory(fs::u8path(path), ec)) {
+        std::vector<zip::Entry> entries;
+        return folderEntries(fs::u8path(path), entries) && synp::content(entries) == synp::contentOf(p);
+    }
+    std::vector<uint8_t> was;
+    return readFile(path, was) && synp::holds(was, p);
 }
 
 // A pack's manifest: pack.json, else a collection.json, else the proof of concept's bank.json.
@@ -463,13 +495,24 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
         }
     }
     const json::Value* title = pack.get("title");
-    // Its patches: each .synp in it, and each folder named <name>.synp, whose files are the patch's entries.
+    // Its patches: each .synp in it, and each folder named <name>.synp holding meta.json or patch.syx, whose files
+    // are the patch's entries. A .synp folder holding neither is a section like any other folder.
+    std::set<std::string> patchFolders;
+    for (auto& e : entries) {
+        const size_t slash = e.name.rfind('/');
+        if (slash == std::string::npos) continue;
+        const std::string folder = e.name.substr(0, slash), leaf = e.name.substr(slash + 1);
+        if (synp::isPatchFolder(folder, {leaf})) patchFolders.insert(folder);
+    }
     struct One { std::string name; const zip::Entry* file = nullptr; std::vector<zip::Entry> entries; };
     std::map<std::string, One> patches;   // by the patch's path in the pack
     for (auto& e : entries) {
         const std::vector<std::string> parts = split(e.name);
+        std::string prefix;
         for (size_t k = 0; k < parts.size(); ++k) {
-            if (!patchExt(lower(fs::u8path(parts[k]).extension().u8string()))) continue;
+            prefix += (k ? "/" : "") + parts[k];
+            const bool file = k + 1 == parts.size();
+            if (file ? !patchExt(lower(fs::u8path(parts[k]).extension().u8string())) : !patchFolders.count(prefix)) continue;
             std::string at, rest;
             for (size_t j = 0; j < parts.size(); ++j) (j <= k ? at : rest) += (j && j != k + 1 ? "/" : "") + parts[j];
             One& p = patches[at];
@@ -505,26 +548,25 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
         size_t end = 0;
         for (const One* p : folder.patches)
             readInto(b, end, path + "/" + p->name, stamp, [&](PatchFile& out) {
-                if (p->file) return readPatchFile(p->file->data, out);
-                synp::Patch read;
-                std::string err;
-                return synp::fromEntries(p->entries, read, err) && patchFileOf(std::move(read), out);
+                return p->file ? readPatchFile(p->file->data, out) : patchOfEntries(p->entries, out);
             });
         banks.push_back(std::move(b));
     }
 }
 
 // A patch written where it was read: a zip, or an exploded patch's folder, an entry a file, where what it no
-// longer holds goes.
+// longer holds goes. Where it holds the same content already, nothing is written.
 bool Library::writePatch(const std::string& path, const PatchFile& f, std::string& err) {
     std::error_code ec;
     const fs::path at = fs::u8path(path);
+    const synp::Patch patch = patchOf(f);
+    if (unchanged(path, patch)) return true;
     if (!fs::is_directory(at, ec)) {
-        if (writeWhole(path, writePatchFile(f))) return true;
+        if (writeWhole(path, synp::write(patch))) return true;
         err = "Cannot write " + path;
         return false;
     }
-    const std::vector<zip::Entry> entries = synp::entriesOf(patchOf(f));
+    const std::vector<zip::Entry> entries = synp::entriesOf(patch);
     for (auto& e : entries) {
         const std::string file = (at / fs::u8path(e.name)).u8string();
         std::vector<uint8_t> was;
@@ -743,8 +785,10 @@ bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
     f.meta = meta;
     f.meta.uid = read_[path].file.meta.uid;
     f.syx = read_[path].stream;
-    f.modified = today();
     giveUid(f, banks[(size_t)bank], file);
+    // An edit that changes nothing writes nothing: the file is compared with meta.json's modified left as it was.
+    if (to == path && unchanged(path, patchOf(f))) return true;
+    f.modified = today();
     read_.erase(path);
     read_.erase(to);
     if (!writePatch(to, f, err)) return false;

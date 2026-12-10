@@ -184,7 +184,7 @@ bool putPack(sqlite3* db, Builder& put, const Pack& p, int64_t place, std::strin
     for (size_t f = 0; f < p.files.size(); ++f) {
         const FileRow& file = p.files[f];
         if (!put.file.number(first + (int64_t)f).number(place).text(file.path).text(file.section).text(file.format)
-                 .numberOrNull(file.size, file.size < 0).textOrNull(file.hash).run())
+                 .numberOrNull(file.size, file.size < 0).textOrNull(file.hash).textOrNull(file.content).run())
             return failed();
     }
     for (size_t at = 0; at < p.items.size(); ++at) {
@@ -202,10 +202,11 @@ bool putPack(sqlite3* db, Builder& put, const Pack& p, int64_t place, std::strin
             .textOrNull(r.variant).number(r.primary ? 1 : 0).numberOrNull(r.program, r.program < 0).number(r.flags)
             .number(r.preview ? 1 : 0);
         if (!put.item.run()) return failed();
-        for (auto& tag : r.tags) {
-            const synp::Tag t = synp::parseTag(tag);
-            if (!put.tag.number(id).text("creator").text(t.key).text(t.value).run()) return failed();
-        }
+        for (auto source : {std::make_pair("creator", &r.tags), std::make_pair("generated", &r.generated)})
+            for (auto& tag : *source.second) {
+                const synp::Tag t = synp::parseTag(tag);
+                if (!put.tag.number(id).text(source.first).text(t.key).text(t.value).run()) return failed();
+            }
     }
     if (!put.words.number(first).number(first + kPackSpan).run()) return failed();
     return exec(db, "COMMIT", err) || failed();
@@ -246,8 +247,12 @@ const std::map<std::string, std::string>& catalogStatements() {
 
 std::string packStamp(const Pack& p) {
     std::string s = p.title + "\n";
-    for (auto& f : p.files) s += f.path + "|" + f.format + "|" + std::to_string(f.size) + "\n";
-    for (auto& r : p.items) s += r.key + "|" + r.name + "|" + r.kind + "|" + std::to_string(r.entry) + "\n";
+    for (auto& f : p.files) s += f.path + "|" + f.format + "|" + std::to_string(f.size) + "|" + f.content + "\n";
+    for (auto& r : p.items) {
+        s += r.key + "|" + r.name + "|" + r.kind + "|" + std::to_string(r.entry);
+        for (auto& g : r.generated) s += "|" + g;
+        s += "\n";
+    }
     return synp::sha256((const uint8_t*)s.data(), s.size()).substr(0, 16);
 }
 

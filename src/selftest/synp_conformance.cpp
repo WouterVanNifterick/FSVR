@@ -239,12 +239,34 @@ std::string zipCase(const Value& kase, const Value& expect) {
     return "";
 }
 
+// An exploded patch's files as its entries, by their paths under the folder; false when it is no patch's folder.
+bool folderEntries(const fs::path& dir, std::vector<zip::Entry>& out) {
+    std::vector<std::string> names;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+        if (!it->is_regular_file(ec)) continue;
+        zip::Entry e;
+        e.name = it->path().lexically_relative(dir).generic_u8string();
+        if (!readFile(it->path(), e.data)) return false;
+        names.push_back(e.name);
+        out.push_back(std::move(e));
+    }
+    return synp::isPatchFolder(dir.filename().u8string(), names);
+}
+
 std::string synpCase(const Value& kase, const Value& expect) {
-    std::vector<uint8_t> file;
-    if (!readFile(root / "conformance" / "synp" / fs::u8path(str(kase, "file")), file)) return "no file " + str(kase, "file");
     synp::Patch p;
     std::string err;
-    const bool read = synp::read(file, p, err);
+    bool read;
+    if (kase.get("folder")) {
+        std::vector<zip::Entry> entries;
+        if (!folderEntries(root / "conformance" / "synp" / fs::u8path(str(kase, "folder")), entries)) return "no patch folder " + str(kase, "folder");
+        read = synp::fromEntries(std::move(entries), p, err);
+    } else {
+        std::vector<uint8_t> file;
+        if (!readFile(root / "conformance" / "synp" / fs::u8path(str(kase, "file")), file)) return "no file " + str(kase, "file");
+        read = synp::read(file, p, err);
+    }
     if (refused(expect)) return read ? "read, where it is refused" : "";
     if (!read) return "refused: " + err;
     if (!same(p.meta, *expect.get("meta"))) return "meta read as " + text(p.meta);
@@ -259,19 +281,28 @@ std::string synpCase(const Value& kase, const Value& expect) {
         if (entries[k]->name != str(want[k], "name") || (double)entries[k]->data.size() != num(want[k], "size") ||
             sha(entries[k]->data) != str(want[k], "sha256"))
             return "entry " + std::to_string(k) + " is " + entries[k]->name;
-    Value payloads = Value::array();
-    for (auto& load : synp::payloads(p)) {
-        Value one = Value::object();
-        one.set("file", Value::string(load.file));
+    Value loads = Value::array();
+    for (auto& load : synp::loads(p)) {
+        Value one = Value::object(), files = Value::array();
+        for (auto& payload : load.files) files.items.push_back(Value::string(payload.file));
         one.set("type", Value::string(load.type));
-        if (!load.holds.empty()) one.set("holds", Value::strings(load.holds));
-        payloads.items.push_back(std::move(one));
+        one.set("files", std::move(files));
+        loads.items.push_back(std::move(one));
     }
-    if (!same(payloads, *expect.get("payloads"))) return "payloads " + text(payloads);
-    const std::vector<uint8_t> written = synp::write(p);
+    if (!same(loads, *expect.get("loads"))) return "loads " + text(loads);
+    // Stored, the bytes are the vectors' to the byte; deflated, this writer's own bytes, which must read back as the
+    // same content.
+    const std::vector<uint8_t> stored = synp::writeStored(p), deflated = synp::write(p);
     const Value& rewritten = *expect.get("rewritten");
-    if ((double)written.size() != num(rewritten, "size") || sha(written) != str(rewritten, "sha256"))
-        return "rewritten as " + std::to_string(written.size()) + " bytes, " + sha(written);
+    const Value& pinned = *rewritten.get("stored");
+    if ((double)stored.size() != num(pinned, "size") || sha(stored) != str(pinned, "sha256"))
+        return "rewritten stored as " + std::to_string(stored.size()) + " bytes, " + sha(stored);
+    const std::string content = synp::contentOf(p);
+    if (content != str(rewritten, "content")) return "content " + content;
+    std::string again;
+    if (!synp::fileContent(deflated, again) || again != content) return "written deflated, it reads back as content " + again;
+    if (deflated.size() > stored.size()) return "deflated it is " + std::to_string(deflated.size()) + " bytes, more than stored";
+    if (!synp::holds(stored, p) || !synp::holds(deflated, p)) return "a written patch does not hold its own content";
     return "";
 }
 
@@ -308,7 +339,7 @@ fsvr::CatalogPack packOf(const Value& v) {
     p.json = info ? text(*info) : "null";
     for (const Value& f : v.get("files")->items) {
         const Value* size = f.get("size");
-        p.files.push_back({str(f, "path"), "", str(f, "format"), size && size->type == Value::Number ? (int64_t)size->n : -1, str(f, "hash")});
+        p.files.push_back({str(f, "path"), "", str(f, "format"), size && size->type == Value::Number ? (int64_t)size->n : -1, str(f, "hash"), str(f, "content")});
     }
     std::vector<bool> placed(p.files.size(), false);
     for (const Value& it : v.get("items")->items) {
@@ -324,6 +355,7 @@ fsvr::CatalogPack packOf(const Value& v) {
         r.categoryNative = str(it, "categoryNative");
         r.creators = strings(it, "creators");
         r.tags = strings(it, "tags");
+        r.generated = strings(it, "generated");
         r.group = str(it, "group");
         r.variant = str(it, "variant");
         const Value* primary = it.get("primary");

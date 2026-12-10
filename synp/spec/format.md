@@ -1,4 +1,4 @@
-# synp format, revision 1
+# synp format, revision 2
 
 This document defines how synth patches, packs of patches and their metadata are stored:
 
@@ -52,13 +52,15 @@ Every item has a key. Everything a user keeps about an item (a star, a rating, t
 
 ## 3. The patch file, `.synp`
 
-A `.synp` is a zip, or a folder named `<name>.synp` that holds the same entries ("exploded").
+A `.synp` is a zip, or a folder named `<name>.synp` that holds the same entries ("exploded"). A folder whose name ends
+in `.synp` and that holds `meta.json` or `patch.syx` is a patch, never a section of a pack, on disk and
+inside a `.synpack` alike. A reader takes an exploded patch as it takes the zip.
 
 | Entry | |
 | --- | --- |
 | `meta.json` | required, except in an older file (section 3.4): what the payload cannot say (section 4) |
 | `patch.syx` | the SysEx that loads the patch on the instrument, in the order it is sent. An FS1R performance is the performance, then the voice of each part addressed to its part, then the sequence. A DX7 voice is its ACED, then its VCED |
-| `data/*.syx` | the same SysEx as separate files (`performance.syx`, `voice-1.syx` .. `voice-4.syx`, `fseq.syx`, `system.syx`, `tuning.syx`) |
+| `data/*.syx` | the same SysEx split by what each file holds (section 3.1), in place of `patch.syx` |
 | `fs1x.json` | the FS1x editor's document, for what SysEx cannot hold |
 | another payload | another plug-in's state in that plug-in's own format (`state.vstpreset`, `state.clap-preset`, `state.fxp`) |
 | `preview.ogg` | a clip of the patch played (Opus); generated |
@@ -68,26 +70,54 @@ A `.synp` is a zip, or a folder named `<name>.synp` that holds the same entries 
 
 ### 3.1 What loads
 
-`meta.payload` lists the payloads in the order a reader tries them. A reader loads the first one it can and ignores the
-rest; a writer lists the richest first.
+`meta.payload` lists the payloads; each has a `type`. The payloads of one type are one load, sent in the order listed.
+A reader takes the first type it can load, in the order the types first appear, and ignores the rest; a writer lists
+the richest first. So the FS1x editor loads `fs1x.json` where FSVR sends the SysEx of the same patch.
 
-Without `payload`, or when none of its entries is in the patch, the order is:
+A patch holds its SysEx as `patch.syx` or as `data/*.syx`, never both. A reader that finds both ignores every
+`data/*.syx`, listed or not.
 
-1. `fs1x.json`;
-2. then `patch.syx`;
-3. then each `data/*.syx` in name order.
+Without `payload`, or when none of the files it lists is in the patch, the loads are, in this order:
+
+1. type `fs1x`: `fs1x.json`;
+2. type `sysex`: `patch.syx`, or else every `data/*.syx` in name order.
+
+A writer MUST write `payload`.
+
+**Split SysEx.** A writer of a patch that holds more than one thing (a performance and the voices of its parts, a voice
+and its sequence) SHOULD write the SysEx as `data/*.syx`, one file for each thing, so that a person or a tool sees what
+the patch holds without parsing it:
+
+| File | Holds |
+| --- | --- |
+| `data/system.syx` | system settings |
+| `data/tuning.syx` | a microtuning |
+| `data/performance.syx` | the performance (a multi, a combination) |
+| `data/voice.syx` | the voice of a patch of one voice |
+| `data/voice-<n>.syx` | the voice of part `n`, from 1 |
+| `data/fseq.syx` | a formant sequence, or another sequence the synth keeps with the patch |
+
+A file holds every message of its thing, in the order they are sent: a DX7 voice its ACED, then its VCED. A thing the
+table does not name gets a file named for it. Each payload's `holds` names what its file holds. A patch of one thing MAY
+keep it as `patch.syx`.
 
 ### 3.2 How it is written
 
-- Entries are stored, not compressed. A reader MUST still read deflated entries.
-- No dates: every entry is dated 1980-01-01 00:00.
-- Entries go in name order, sorted by UTF-16 code unit, with `meta.json` among them.
-- Names are UTF-8, with the zip's UTF-8 flag (bit 11).
-- What a writer does not know is written back as it was: other entries, and the members of `meta.json` it has no name
-  for.
+- **Compressed.** Entries SHOULD be deflated (method 8). A writer stores (method 0):
+  - media (`.ogg`, `.jpg`, `.jpeg`, `.png`, `.webp`), which deflate does not make smaller;
+  - an entry whose deflated form is not smaller than it.
 
-So the same patch gives the same bytes, and a rewrite changes a file only where something changed. The exact layout of
-each record is pinned by the vectors in `conformance/zip/`.
+  A writer MAY store every entry. Stored, the same patch gives the same bytes in every implementation.
+- **No dates.** Every entry is dated 1980-01-01 00:00.
+- **Name order.** Entries go in name order, sorted by UTF-16 code unit, with `meta.json` among them.
+- **UTF-8 names.** Names are UTF-8, with the zip's UTF-8 flag (bit 11).
+- **Kept.** What a writer does not know is written back as it was: other entries, and the members of `meta.json` it has
+  no name for.
+- **Stable.** A writer MUST NOT rewrite a patch whose content (3.5) would not change. So saving twice changes nothing on
+  disk, whichever implementation saves, though two deflaters may pack the same content differently.
+
+A writer is deterministic: the same entries always give it the same bytes. The exact layout of each record is pinned by
+the vectors in `conformance/zip/`.
 
 ### 3.3 Limits
 
@@ -109,6 +139,18 @@ A reader SHOULD also take FSVR's `.fsvr` files as `.synp` version 0:
 - **Version 2:** a zip of `meta.json` and `patch.syx`, with `"fsvr": 2` in `meta.json`.
 - **Version 1:** XML, `<fsvr version="1" type="…"><name/><category/><sysex encoding="base64"/></fsvr>`.
 - **A zip with `patch.syx` and no `meta.json`:** a version 0 patch with an empty name.
+
+### 3.5 Content
+
+A patch's content is its entries' names and unpacked bytes, `meta.json` among them. Its hash is the SHA-256, in
+lower-case hex, of one line for each entry, in name order (3.2):
+
+```
+<SHA-256 of the entry's unpacked bytes, in lower-case hex> <entry name>\n
+```
+
+Two patches with the same hash hold the same, however either is packed. A writer compares hashes to tell whether a save
+changes anything (3.2); `index.json` keeps each patch's (7.4).
 
 ## 4. `meta.json`
 
@@ -149,6 +191,7 @@ All JSON in this format is read as JavaScript's `JSON.parse` reads it and writte
 | `provenance` | how it was made: `{ made, from, owner, cleared, notes }` |
 | `licence` | what a user may do with it |
 | `links` | `[{ "rel", "uid" }]`, with `rel` one of `variant-of`, `translation-of`, `remake-of`, `derived-from`; the other patch may be in this pack or another |
+| `analysis` | what a tool measured from a render of the patch: `{ "version", "renderer", "descriptors", "tags" }`. `tags` are generated tags (section 5) |
 | `knownFrom`, `facts`, `reference`, `score`, `steps`, `riffs` | sound-pack members; an implementation that does not know them keeps them as unknown members |
 
 A patch that is not primary leaves out what its group's primary says: `facts`, `knownFrom`, `image`, and `description`
@@ -167,6 +210,8 @@ A reader takes what it can and says what it could not (the vectors in `conforman
   - from a list, only its strings are kept;
   - a string where a list belongs becomes a list of one.
 - **Payloads without a file and a type** are dropped from `payload`.
+- **An `analysis` that is not an object** is dropped, with a problem. Its `tags` are the strings of its `tags` list; a
+  reader ignores anything else there.
 - **Older forms:**
   - `"fsvr": <n>` without `format` is version 0;
   - `author` and `creator` become `creators` when there is none;
@@ -198,6 +243,10 @@ A `key:value` tag maps to CLAP's `extra_info`, and to a VST3 attribute where the
 | `song`, `artist` | where the sound is known from |
 | `fit` | the analyser a fitted patch came from |
 | `engine` | for a sound one of several engines made |
+
+**Generated tags.** A tool that measures a render of a patch (how fast it starts, how bright it is) writes the tags it
+derives into `meta.analysis.tags`, apart from the creator's. They are written as the creator's are (`character:Bright`).
+A browser shows them apart from the others and lets the user hide them.
 
 **The creator's tags and the user's.**
 - **Creator's tags.** These are `meta.json`'s `tags` (and `pack.json`'s for the pack). They travel with the file, and a
@@ -284,7 +333,13 @@ map onto the shared ones:
 
 A pack may hold raw files beside `.synp` patches or instead of them: a folder of `.syx` banks is a pack of raw files.
 
-A `.synpack` is the pack folder zipped. It holds every patch as a `.synp` file, and its `index.json`.
+**`.synpack`.** A `.synpack` is the pack folder zipped, with its `index.json`.
+- **Where the pack starts.** Its `pack.json` is at the top of the zip, or in the one folder at its top.
+- **Patches exploded.** A writer puts each patch in exploded, as `<path>/<name>.synp/` and the entries under it, so the
+  pack is one zip deep and every `meta.json` is read without opening another zip. A reader MUST also take a patch kept
+  in it as a `.synp` zip.
+- **Written as a patch is.** Its entries are packed, dated and ordered as a patch's are (3.2).
+- **Limits.** At most 65,535 entries, since it is never ZIP64.
 
 ### 7.3 `items.json`
 
@@ -305,19 +360,24 @@ Generated, and shipped in a `.synpack`. It lets a host list a pack without openi
 
 ```json
 { "format": "synpack-index", "version": 1, "stamp": "…", "pack": { "…": "pack.json as read, with counts" },
-  "files": [["Brass.syx", "syx", 4104, "<sha-256>"]],
+  "files": [["Brass.syx", "syx", 4104, "<sha-256>", null]],
   "columns": ["key","file","entry","parent","section","name","kind","synth","category","categoryNative",
-              "creators","tags","group","variant","primary","program","flags","preview"],
-  "items": [["h:3f…", 0, 3, null, "", "Brass 4", "voice", "dx7", ["Brass"], null, [], ["era:1983"], null, null, 0, 3, 0, 0]] }
+              "creators","tags","group","variant","primary","program","flags","preview","generated"],
+  "items": [["h:3f…", 0, 3, null, "", "Brass 4", "voice", "dx7", ["Brass"], null, [], ["era:1983"], null, null, 0, 3, 0, 0, []]] }
 ```
 
 - **Rows.** A row carries what a list shows and filters on. It never carries facts, steps or descriptions; those are
   read from the patch when it is opened.
-- **`files`.** `[path, format, size, sha256]`. `format` is the extension in lower case.
+- **`files`.** `[path, format, size, sha256, content]`.
+  - `format` is the extension in lower case.
+  - `content` is a patch's content hash (3.5), and null for a file that is not a patch.
+  - An exploded patch is one file: its folder's path, format `synp`, its size the sum of its entries' and `sha256` null.
+  - A reader takes revision 1's four members with `content` null.
 - **Columns of a row:**
   - `file` is a file's place in `files`;
   - `entry` is the place in that file, or null for the whole file;
   - `parent` is the row of the patch an entry is part of;
+  - `generated` lists its generated tags (section 5): a `.synp`'s are its `meta.analysis.tags`;
   - `flags` holds CLAP's flags as bits (1 factory, 2 user, 4 demo);
   - `primary` and `preview` are 0 or 1.
 - **`stamp`.** A hash of what the index lists, so that a reader tells a changed pack by it alone.
@@ -343,8 +403,9 @@ the catalog, so a rebuild loses nothing, and not in the packs, so a pack update 
 | --- | --- | --- |
 | `meta.json` | `version` 1 | is read (section 4.1) |
 | `pack.json` | `schema` 2 | is read |
-| `index.json` | `version` 1 | |
+| `index.json` | `version` 1; revision 2 added `content` to `files` and the column `generated` | is read: a missing member or column is empty |
 | `library-state.json` | `version` 1 | |
 
-A reader reads a newer `meta.json`, keeps what it does not know, and says so. Changes to this document are listed in
+Revision 2 changed no version number: a reader of revision 1 already reads deflated entries, keeps members it does not
+know and takes columns by name. A reader reads a newer `meta.json`, keeps what it does not know, and says so. Changes to this document are listed in
 [CHANGELOG.md](../CHANGELOG.md).

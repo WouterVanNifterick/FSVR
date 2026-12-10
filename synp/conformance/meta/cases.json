@@ -349,6 +349,46 @@
       "expect": {
         "refused": true
       }
+    },
+    {
+      "name": "analysis-kept",
+      "input": "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"A\",\n  \"links\": [],\n  \"analysis\": {\n    \"version\": 1,\n    \"renderer\": \"fs1x 2026-12\",\n    \"descriptors\": {\n      \"attack\": 0.012,\n      \"centroid\": 2400\n    },\n    \"tags\": [\n      \"character:Bright\",\n      7\n    ]\n  },\n  \"riffs\": []\n}\n",
+      "expect": {
+        "meta": {
+          "format": "synp",
+          "version": 1,
+          "name": "A",
+          "links": [],
+          "analysis": {
+            "version": 1,
+            "renderer": "fs1x 2026-12",
+            "descriptors": {
+              "attack": 0.012,
+              "centroid": 2400
+            },
+            "tags": [
+              "character:Bright",
+              7
+            ]
+          },
+          "riffs": []
+        },
+        "problems": 0,
+        "written": "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"A\",\n  \"links\": [],\n  \"analysis\": {\n    \"version\": 1,\n    \"renderer\": \"fs1x 2026-12\",\n    \"descriptors\": {\n      \"attack\": 0.012,\n      \"centroid\": 2400\n    },\n    \"tags\": [\n      \"character:Bright\",\n      7\n    ]\n  },\n  \"riffs\": []\n}\n"
+      }
+    },
+    {
+      "name": "analysis-not-object",
+      "input": "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"A\",\n  \"analysis\": \"bright\"\n}\n",
+      "expect": {
+        "meta": {
+          "format": "synp",
+          "version": 1,
+          "name": "A"
+        },
+        "problems": 1,
+        "written": "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"A\"\n}\n"
+      }
     }
   ]
 }

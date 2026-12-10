@@ -12,7 +12,7 @@
       ],
       [
         "schema",
-        "1"
+        "2"
       ]
     ]
   },
@@ -100,7 +100,8 @@
       "section",
       "format",
       "size",
-      "hash"
+      "hash",
+      "content"
     ],
     "rows": [
       [
@@ -110,7 +111,8 @@
         "g7",
         "fs1",
         2887,
-        "aa"
+        "aa",
+        null
       ],
       [
         16777217,
@@ -119,7 +121,8 @@
         "g7",
         "fs1",
         2887,
-        "bb"
+        "bb",
+        null
       ],
       [
         16777218,
@@ -128,7 +131,8 @@
         "organ",
         "fs1",
         2887,
-        "cc"
+        "cc",
+        null
       ],
       [
         33554432,
@@ -137,6 +141,7 @@
         "Cartridges",
         "syx",
         4104,
+        null,
         null
       ],
       [
@@ -146,7 +151,8 @@
         "Leads",
         "synp",
         900,
-        "dd"
+        "dd",
+        "c0ffee01"
       ],
       [
         50331649,
@@ -155,7 +161,8 @@
         "Leads",
         "synp",
         1200,
-        "ee"
+        "ee",
+        "c0ffee02"
       ],
       [
         50331650,
@@ -164,6 +171,7 @@
         "Pads",
         "synp",
         800,
+        null,
         null
       ]
     ]
@@ -533,6 +541,18 @@
         "1991"
       ],
       [
+        50331649,
+        "generated",
+        "",
+        "noisy"
+      ],
+      [
+        50331649,
+        "generated",
+        "character",
+        "Bright"
+      ],
+      [
         50331652,
         "creator",
         "",
@@ -549,6 +569,12 @@
         "creator",
         "instrument",
         "Synth Pad|Glass"
+      ],
+      [
+        50331652,
+        "generated",
+        "character",
+        "Dark"
       ]
     ]
   },

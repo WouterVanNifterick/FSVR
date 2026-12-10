@@ -1,10 +1,11 @@
 // patchfiles/synp.h - the patch library's files: a patch as a .synp, a pack's pack.json, the user's
 // library-state.json, and the keys, tags and categories they share. Ours.
 //
-// The format is the patch library's (docs/patch_store.md), shared with the FS1x editor: what FSVR writes, the
-// editor reads, and the other way round, to the byte. A .synp is a zip of meta.json and the payload beside it,
-// patch.syx for FSVR. FSVR's .fsvr is read as its version 0: version 2 a zip of meta.json and patch.syx,
-// version 1 XML with the sysex in base64.
+// The format is the patch library's, synp's revision 2 (synp/spec/format.md, docs/patch_store.md), shared with the
+// FS1x editor: what FSVR writes, the editor reads, and the other way round. A .synp is a zip of meta.json and the
+// payloads beside it, or a folder <name>.synp holding them; its entries deflated, but for media and what deflate
+// does not shrink. FSVR's .fsvr is read as its version 0: version 2 a zip of meta.json and patch.syx, version 1
+// XML with the sysex in base64.
 #pragma once
 #include "json.h"
 #include "zip.h"
@@ -19,7 +20,8 @@ constexpr int kVersion = 1;
 constexpr const char* kMeta = "meta.json";
 constexpr const char* kSysex = "patch.syx";
 constexpr const char* kFs1x = "fs1x.json";
-constexpr size_t kMostFiles = 4096;   // a patch holds at most this many entries (and 64 MiB, which zip::read holds it to)
+constexpr size_t kMostFiles = 4096;          // a patch holds at most this many entries
+constexpr size_t kMostBytes = 64u << 20;     // and this many bytes, unpacked
 
 // meta.json's members in the order they are written; any other member follows them, as it was read.
 extern const char* const kMetaOrder[];
@@ -29,6 +31,12 @@ extern const size_t kMetaOrderSize;
 struct Payload {
     std::string file, type;
     std::vector<std::string> holds;
+};
+
+// One load: the payloads of one type, in the order they are sent.
+struct Load {
+    std::string type;
+    std::vector<Payload> files;
 };
 
 struct Patch {
@@ -50,22 +58,42 @@ bool parseMeta(const std::vector<uint8_t>& bytes, json::Value& meta, std::vector
 // meta.json as written: format and version first, the members in kMetaOrder, the others after them as they came,
 // two spaces a level and a line feed at the end. JSON.stringify's bytes, so the FS1x editor writes the same.
 std::string metaJson(const json::Value& meta);
+// The patch's generated tags: the strings of meta.analysis.tags, anything else there passed over.
+std::vector<std::string> generatedTags(const json::Value& meta);
 
 // Whether the bytes are a zip holding meta.json or patch.syx, or FSVR's version 1 XML.
 bool looksLike(const std::vector<uint8_t>& bytes);
 bool isFsvrXml(const std::vector<uint8_t>& bytes);
-// A patch from a zip's entries; meta.json may be missing where patch.syx is there (an .fsvr version 2).
+// Whether a folder named <name>.synp is a patch ("exploded") rather than a section of a pack: it holds meta.json or
+// patch.syx. names are its files' paths under it, '/' between folders.
+bool isPatchFolder(const std::string& folder, const std::vector<std::string>& names);
+// A patch from a zip's entries, or an exploded patch's files by their paths under its folder, held to the limits
+// a zip is (kMostFiles, kMostBytes); meta.json may be missing where patch.syx is there (an .fsvr version 2).
 bool fromEntries(std::vector<zip::Entry> entries, Patch& out, std::string& err);
 // A .synp or an .fsvr from its bytes. False, with err saying why, for neither.
 bool read(const std::vector<uint8_t>& bytes, Patch& out, std::string& err);
 // The entries as written: meta.json from meta, then the rest, all in name order.
 std::vector<zip::Entry> entriesOf(const Patch& p);
-// A .synp: its entries stored, in name order, dated 1980-01-01, so the same patch always gives the same bytes.
+// A .synp as a writer should write it: in name order, dated 1980-01-01, each entry deflated but media (.ogg, .jpg,
+// .jpeg, .png, .webp) and an entry deflate does not make smaller, which are stored. The same patch always gives the
+// same bytes here; another implementation's deflate may pack the same content otherwise.
 std::vector<uint8_t> write(const Patch& p);
-// The payloads in the order a reader tries them: meta.payload's that the patch has, else fs1x.json, then
-// patch.syx, then data/*.syx in name order.
-std::vector<Payload> payloads(const Patch& p);
-// Every sysex payload, in that order, as one stream: what FSVR loads. Empty when the patch holds none.
+// The same with every entry stored: the bytes every implementation gives alike.
+std::vector<uint8_t> writeStored(const Patch& p);
+// A patch's content hash: the SHA-256 of one line "<SHA-256 of the entry's bytes> <name>\n" for each entry,
+// meta.json among them, in name order. However a patch is packed, the same content gives the same hash.
+std::string content(const std::vector<zip::Entry>& entries);
+std::string contentOf(const Patch& p);   // the patch's as it would be written
+bool fileContent(const std::vector<uint8_t>& file, std::string& out);   // a zip's as it is; false for no readable zip
+// Whether the file holds the patch's content already: a writer must not write it again.
+bool holds(const std::vector<uint8_t>& file, const Patch& p);
+// The loads in the order a reader tries them: the payloads of meta.payload the patch has, by type, the types in
+// the order they first appear; without a list, or when none of it is there, fs1x.json, then patch.syx or else
+// every data/*.syx in name order. A patch holding patch.syx is read without its data/*.syx, listed or not.
+std::vector<Load> loads(const Patch& p);
+bool isSplitSysex(const std::string& name);       // data/<name>.syx: sysex split by what each file holds
+std::vector<Payload> payloads(const Patch& p);   // each load's files, the loads in order
+// The patch's sysex load as one stream, its files one after another: what FSVR loads. Empty when it has none.
 std::vector<uint8_t> sysex(const Patch& p);
 
 // ---- tags ------------------------------------------------------------------------------------------------

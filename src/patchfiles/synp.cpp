@@ -13,7 +13,7 @@ using json::Value;
 const char* const kMetaOrder[] = {"format", "version", "uid", "name", "kind", "synth", "synths", "plugin", "category", "categoryNative",
                                   "creators", "description", "created", "modified", "tags", "flags", "group", "variant", "primary",
                                   "payload", "contents", "image", "imageCredit", "origin", "provenance", "licence", "links",
-                                  "knownFrom", "facts", "reference", "score", "steps", "riffs"};
+                                  "analysis", "knownFrom", "facts", "reference", "score", "steps", "riffs"};
 const size_t kMetaOrderSize = sizeof kMetaOrder / sizeof *kMetaOrder;
 
 const char* const kPackOrder[] = {"schema", "id", "uid", "title", "subtitle", "description", "vendor", "creators", "homepage", "image",
@@ -147,7 +147,21 @@ bool parseMeta(const std::vector<uint8_t>& bytes, Value& meta, std::vector<std::
         if (kept.items.size() != list.size() || v->type != Value::Array) problems.push_back("payload has entries without a file and a type");
         meta.set("payload", std::move(kept));
     }
+    if (const Value* v = meta.get("analysis"); v && v->type != Value::Object) {
+        problems.push_back("analysis is not an object");
+        meta.erase("analysis");
+    }
     return true;
+}
+
+std::vector<std::string> generatedTags(const Value& meta) {
+    std::vector<std::string> out;
+    const Value* analysis = meta.get("analysis");
+    const Value* tags = analysis && analysis->type == Value::Object ? analysis->get("tags") : nullptr;
+    if (tags && tags->type == Value::Array)
+        for (auto& t : tags->items)
+            if (t.type == Value::String) out.push_back(t.s);
+    return out;
 }
 
 std::string metaJson(const Value& meta) {
@@ -281,6 +295,10 @@ static bool readXml(const std::vector<uint8_t>& bytes, Patch& out, std::string& 
 // ---- the zip ------------------------------------------------------------------------------------------------
 
 bool fromEntries(std::vector<zip::Entry> entries, Patch& out, std::string& err) {
+    if (entries.size() > kMostFiles) { err = "more than 4,096 files"; return false; }
+    size_t bytes = 0;
+    for (auto& e : entries)
+        if ((bytes += e.data.size()) > kMostBytes) { err = "more than 64 MB unpacked"; return false; }
     Patch p;
     std::vector<uint8_t> metaBytes;
     bool hasMeta = false;
@@ -304,7 +322,6 @@ bool read(const std::vector<uint8_t>& bytes, Patch& out, std::string& err) {
     if (zip::is(bytes)) {
         std::vector<zip::Entry> entries;
         if (!zip::read(bytes, entries)) { err = "a damaged zip archive, or one past 64 MB"; return false; }
-        if (entries.size() > kMostFiles) { err = "more than 4,096 files"; return false; }
         return fromEntries(std::move(entries), out, err);
     }
     if (isFsvrXml(bytes)) return readXml(bytes, out, err);
@@ -330,38 +347,102 @@ std::vector<zip::Entry> entriesOf(const Patch& p) {
     return all;
 }
 
-std::vector<uint8_t> write(const Patch& p) { return zip::write(entriesOf(p)); }
+// Media, which deflate does not make smaller: stored.
+static bool media(const std::string& name) {
+    const size_t dot = name.rfind('.');
+    if (dot == std::string::npos || name.find('/', dot) != std::string::npos) return false;
+    const std::string ext = lower(name.substr(dot));
+    return ext == ".ogg" || ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp";
+}
 
-static bool dataSyx(const std::string& name) {
-    if (name.size() <= 9 || name.compare(0, 5, "data/") != 0 || name.find('/', 5) != std::string::npos) return false;
+std::vector<uint8_t> write(const Patch& p) {
+    const std::vector<zip::Entry> entries = entriesOf(p);
+    std::vector<bool> deflate;
+    for (auto& e : entries) deflate.push_back(!media(e.name));
+    return zip::write(entries, deflate);
+}
+
+std::vector<uint8_t> writeStored(const Patch& p) { return zip::write(entriesOf(p)); }
+
+std::string content(const std::vector<zip::Entry>& entries) {
+    std::vector<const zip::Entry*> sorted;
+    for (auto& e : entries) sorted.push_back(&e);
+    std::sort(sorted.begin(), sorted.end(), [](const zip::Entry* a, const zip::Entry* b) { return json::compareUtf16(a->name, b->name) < 0; });
+    std::string lines;
+    for (const zip::Entry* e : sorted) lines += sha256(e->data.data(), e->data.size()) + " " + e->name + "\n";
+    return sha256((const uint8_t*)lines.data(), lines.size());
+}
+
+std::string contentOf(const Patch& p) { return content(entriesOf(p)); }
+
+bool fileContent(const std::vector<uint8_t>& file, std::string& out) {
+    std::vector<zip::Entry> entries;
+    if (!zip::is(file) || !zip::read(file, entries)) return false;
+    out = content(entries);
+    return true;
+}
+
+bool holds(const std::vector<uint8_t>& file, const Patch& p) {
+    std::string was;
+    return fileContent(file, was) && was == contentOf(p);
+}
+
+bool isPatchFolder(const std::string& folder, const std::vector<std::string>& names) {
+    if (folder.size() < 5 || lower(folder.substr(folder.size() - 5)) != ".synp") return false;
+    return std::any_of(names.begin(), names.end(), [](const std::string& n) { return n == kMeta || n == kSysex; });
+}
+
+bool isSplitSysex(const std::string& name) {
+    if (name.size() <= 9 || lower(name.substr(0, 5)) != "data/" || name.find('/', 5) != std::string::npos) return false;
     return lower(name.substr(name.size() - 4)) == ".syx";
+}
+
+std::vector<Load> loads(const Patch& p) {
+    const bool whole = p.entry(kSysex) != nullptr;   // patch.syx: the split files beside it are not read
+    auto present = [&](const std::string& file) { return p.entry(file) && !(whole && isSplitSysex(file)); };
+    std::vector<Payload> listed;
+    if (const Value* list = p.meta.get("payload"); list && list->type == Value::Array)
+        for (auto& item : list->items) {
+            const Value *file = item.get("file"), *type = item.get("type");
+            if (!file || file->type != Value::String || !type || type->type != Value::String || !present(file->s)) continue;
+            const Value* held = item.get("holds");
+            listed.push_back({file->s, type->s, held ? held->stringList() : std::vector<std::string>{}});
+        }
+    if (listed.empty()) {
+        if (p.entry(kFs1x)) listed.push_back({kFs1x, "fs1x", {}});
+        if (whole) {
+            listed.push_back({kSysex, "sysex", {}});
+        } else {
+            std::vector<std::string> data;
+            for (auto& e : p.entries)
+                if (isSplitSysex(e.name)) data.push_back(e.name);
+            std::sort(data.begin(), data.end(), [](const std::string& a, const std::string& b) { return json::compareUtf16(a, b) < 0; });
+            for (auto& file : data) listed.push_back({file, "sysex", {}});
+        }
+    }
+    std::vector<Load> out;
+    for (auto& one : listed) {
+        auto load = std::find_if(out.begin(), out.end(), [&](const Load& l) { return l.type == one.type; });
+        if (load == out.end()) out.push_back({one.type, {one}});
+        else load->files.push_back(one);
+    }
+    return out;
 }
 
 std::vector<Payload> payloads(const Patch& p) {
     std::vector<Payload> out;
-    if (const Value* listed = p.meta.get("payload"); listed && listed->type == Value::Array)
-        for (auto& item : listed->items) {
-            const Value *file = item.get("file"), *type = item.get("type");
-            if (!file || file->type != Value::String || !type || type->type != Value::String || !p.entry(file->s)) continue;
-            const Value* holds = item.get("holds");
-            out.push_back({file->s, type->s, holds ? holds->stringList() : std::vector<std::string>{}});
-        }
-    if (!out.empty()) return out;
-    if (p.entry(kFs1x)) out.push_back({kFs1x, "fs1x", {}});
-    if (p.entry(kSysex)) out.push_back({kSysex, "sysex", {}});
-    std::vector<std::string> data;
-    for (auto& e : p.entries)
-        if (dataSyx(e.name)) data.push_back(e.name);
-    std::sort(data.begin(), data.end(), [](const std::string& a, const std::string& b) { return json::compareUtf16(a, b) < 0; });
-    for (auto& file : data) out.push_back({file, "sysex", {}});
+    for (auto& load : loads(p)) out.insert(out.end(), load.files.begin(), load.files.end());
     return out;
 }
 
 std::vector<uint8_t> sysex(const Patch& p) {
     std::vector<uint8_t> out;
-    for (auto& payload : payloads(p))
-        if (payload.type == "sysex")
+    for (auto& load : loads(p)) {
+        if (load.type != "sysex") continue;
+        for (auto& payload : load.files)
             if (const zip::Entry* e = p.entry(payload.file)) out.insert(out.end(), e->data.begin(), e->data.end());
+        break;
+    }
     return out;
 }
 

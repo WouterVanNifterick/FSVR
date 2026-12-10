@@ -698,6 +698,25 @@ int main() {
     CHECK(a.until([&] { std::ifstream f(preset, std::ios::binary); const std::vector<uint8_t> x((std::istreambuf_iterator<char>(f)), {});
                         fsvr::PatchFile p;
                         return fsvr::readPatchFile(x, p) && p.kind == "performance" && p.name == "Int Perf" && bulks(p.syx).size() >= 5; }), "Export Preset wrote no .synp");
+    // Its sysex is split by what each file holds, the performance and each part's voice, as its payload list names
+    // them, and deflated; exported again as it is, the file is not written again.
+    {
+        auto bytesOf = [](const fs::path& p) { std::ifstream f(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); };
+        const std::vector<uint8_t> first = bytesOf(preset);
+        fsvr::PatchFile p;
+        std::string files;
+        if (fsvr::readPatchFile(first, p))
+            if (const fsvr::json::Value* list = p.file.meta.get("payload"))
+                for (auto& pl : list->items) files += (files.empty() ? "" : ",") + pl.get("file")->str() + (pl.get("holds") ? "=" + pl.get("holds")->stringList()[0] : "");
+        const size_t stored = fsvr::synp::writeStored(fsvr::patchOf(p)).size();
+        CHECK(files.rfind("data/performance.syx=performance,data/voice-1.syx=voice,", 0) == 0 && !p.file.entry("patch.syx") && first.size() < stored,
+              "the exported .synp holds %s, %zu bytes (stored %zu)", files.c_str(), first.size(), stored);
+        const auto when = fs::last_write_time(preset);
+        a.st->setData("live.message", "");
+        request("fsvr.export", preset.u8string());
+        CHECK(a.until([&] { return a.data("live.message").rfind("Exported", 0) == 0; }), "the second Export Preset said \"%s\"", a.data("live.message").c_str());
+        CHECK(bytesOf(preset) == first && fs::last_write_time(preset) == when, "Export Preset of the same patch wrote its file again");
+    }
     a.st->setData("hollow.modal", "");
     request("patch.import", preset.u8string());
     CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == "Int Perf"; }), "one .synp did not open the Save modal (%s)",
@@ -1232,7 +1251,7 @@ int main() {
 
     // ---- a library of patch files ----------------------------------------------------------------------
     // Everything above keeps a bank as one .syx (FSVR_LIBRARY_FORMAT=syx, set at the top). Without it a new bank
-    // is a folder with one .synp a patch: a zip of meta.json and patch.syx that loads alone, and a pack.json.
+    // is a folder with one .synp a patch: a zip of meta.json and the sysex that loads it alone, and a pack.json.
     {
         auto env = [](const char* key, const std::string& v) {
 #ifdef _WIN32
@@ -1522,7 +1541,7 @@ int main() {
                 CHECK(g.until([&] { return one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 6000), "no catalog.sqlite of the library as it is (%s)",
                       g.data("live.message").c_str());
                 std::string got;
-                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "1" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
+                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "2" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
                       "the catalog's meta says schema %s, builder %s", one("SELECT value FROM meta WHERE key = 'schema'").c_str(), one("SELECT value FROM meta WHERE key = 'builder'").c_str());
                 CHECK((got = one("SELECT id || ' ' || root || ' ' || owner || ' ' || flags || ' ' || writable || ' ' || items FROM packs WHERE slug = 'yamaha-fs1r'")) == "1 packs yamaha 1 0 1883",
                       "the factory set's pack: %s", got.c_str());
@@ -1547,6 +1566,16 @@ int main() {
                       "the voices its parts play: %s, where its file lists parts %s", got.c_str(), parts.c_str());
                 CHECK((got = one("SELECT group_concat(t.key || '=' || t.value, ',') FROM tags t JOIN items i ON i.id = t.item WHERE i.key = '" + renamed + "' AND t.source = 'creator'")) == "=Live,=Bass",
                       "its creator's tags: %s", got.c_str());
+                // Each patch's content hash: a file's as it is, a .synp in a .synpack's and a patch exploded in it alike.
+                std::string content;
+                {
+                    std::ifstream in(bank / "001 Renamed.synp", std::ios::binary);
+                    fsvr::synp::fileContent(std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}), content);
+                }
+                CHECK(!content.empty() && (got = one("SELECT f.content FROM files f JOIN items i ON i.file = f.id WHERE i.key = '" + renamed + "'")) == content,
+                      "its file's content in the catalog is %s, the file's %s", got.c_str(), content.c_str());
+                CHECK((got = one("SELECT count(DISTINCT content) || ' ' || count(content) FROM files f JOIN packs p ON p.id = f.pack WHERE p.slug = 'zipped'")) == "1 3",
+                      "the .synpack's three copies of one patch have %s contents", got.c_str());
                 CHECK((got = one("SELECT i.name FROM items_fts JOIN items i ON i.id = items_fts.rowid WHERE items_fts MATCH 'renam* tester* unit*'")) == "Renamed",
                       "a search by its name, creator and pack found \"%s\"", got.c_str());
                 CHECK((got = one("SELECT kind || ' ' || (entry IS NULL) || ' ' || (SELECT group_concat(e.key, ',') FROM items e WHERE e.parent = i.id) FROM items i WHERE key = 'u:" + loosePatch.meta.uid + "'")) ==
@@ -1567,6 +1596,25 @@ int main() {
                 CHECK(fsvr::writeCatalog(made.u8string(), from, err) && fsvr::catalogStampAt(made.u8string()) == fsvr::catalogStamp(from) && !fsvr::catalogStamp(from).empty(),
                       "a catalog made of a library does not carry its stamp (%s)", err.c_str());
                 CHECK(fsvr::writeCatalog(made.u8string(), from, err), "a catalog was not made over the one there (%s)", err.c_str());
+
+                // An edit that changes nothing writes nothing; one that changes something writes the file.
+                const fs::path renamedFile = bank / "001 Renamed.synp";
+                const int k = l.bankOf(bank.u8string());
+                int at = -1;
+                for (size_t n = 0; k >= 0 && n < l.banks[(size_t)k].files.size(); ++n)
+                    if (fs::u8path(l.banks[(size_t)k].files[n].path).filename() == renamedFile.filename()) at = (int)n;
+                const fsvr::Library::FileRead r = at >= 0 ? l.fileRead(l.banks[(size_t)k].files[(size_t)at].path) : fsvr::Library::FileRead{};
+                CHECK(r.file != nullptr, "the library has no 001 Renamed.synp");
+                if (r.file) {
+                    const auto when = fs::last_write_time(renamedFile);
+                    fsvr::Meta meta = r.file->meta;
+                    CHECK(l.setMeta(k, at, meta, err) && fs::last_write_time(renamedFile) == when, "an edit that changed nothing wrote the file (%s)", err.c_str());
+                    meta.description = "Hold two chords";
+                    fsvr::PatchFile edited;
+                    CHECK(l.setMeta(k, at, meta, err) && fs::last_write_time(renamedFile) != when && patchFile(renamedFile, edited) &&
+                              edited.meta.description == "Hold two chords" && edited.file.text("modified") == fsvr::today(),
+                          "an edit did not write the file (%s)", err.c_str());
+                }
             }
         }
         env("FSVR_LIBRARY_FORMAT", "syx");

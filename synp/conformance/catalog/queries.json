@@ -916,7 +916,7 @@
         "fold": false
       },
       "expect": {
-        "total": 2,
+        "total": 3,
         "rows": [
           [
             16777216,
@@ -927,6 +927,11 @@
             16777219,
             "pack:rave-stabs:organ/Organ Stab.fs1",
             1
+          ],
+          [
+            50331649,
+            "u:01JF6Y8Q4ZKQ7M0F3V9X2B5C1C",
+            2
           ]
         ]
       }
@@ -1247,9 +1252,27 @@
           2
         ],
         [
+          "generated",
+          "",
+          "noisy",
+          1
+        ],
+        [
           "creator",
           "",
           "soft",
+          1
+        ],
+        [
+          "generated",
+          "character",
+          "Bright",
+          1
+        ],
+        [
+          "generated",
+          "character",
+          "Dark",
           1
         ],
         [
@@ -1583,6 +1606,126 @@
           ]
         ]
       }
+    },
+    {
+      "name": "generated-key-value",
+      "call": "search",
+      "query": {
+        "text": "character:bright"
+      },
+      "expect": {
+        "total": 3,
+        "rows": [
+          [
+            16777216,
+            "pack:rave-stabs:g7/Chord G7.fs1",
+            2
+          ],
+          [
+            16777219,
+            "pack:rave-stabs:organ/Organ Stab.fs1",
+            1
+          ],
+          [
+            50331649,
+            "u:01JF6Y8Q4ZKQ7M0F3V9X2B5C1C",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "generated-not-words",
+      "call": "search",
+      "query": {
+        "text": "noisy"
+      },
+      "expect": {
+        "total": 0,
+        "rows": []
+      }
+    },
+    {
+      "name": "generated-tags-member",
+      "call": "search",
+      "query": {
+        "tags": [
+          "noisy"
+        ]
+      },
+      "expect": {
+        "total": 1,
+        "rows": [
+          [
+            50331649,
+            "u:01JF6Y8Q4ZKQ7M0F3V9X2B5C1C",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tags-generated",
+      "call": "tags",
+      "query": {
+        "pack": "my-sounds"
+      },
+      "expect": [
+        [
+          "creator",
+          "",
+          "rave",
+          2
+        ],
+        [
+          "generated",
+          "",
+          "noisy",
+          1
+        ],
+        [
+          "creator",
+          "",
+          "soft",
+          1
+        ],
+        [
+          "generated",
+          "character",
+          "Bright",
+          1
+        ],
+        [
+          "generated",
+          "character",
+          "Dark",
+          1
+        ],
+        [
+          "creator",
+          "character",
+          "Detuned",
+          1
+        ],
+        [
+          "creator",
+          "character",
+          "Warm",
+          1
+        ],
+        [
+          "creator",
+          "era",
+          "1991",
+          1
+        ],
+        [
+          "creator",
+          "instrument",
+          "Synth Pad|Glass",
+          1
+        ]
+      ]
     }
   ]
 }

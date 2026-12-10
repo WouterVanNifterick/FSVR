@@ -1,4 +1,4 @@
-# synp catalog, schema 1
+# synp catalog, schema 2
 
 The catalog is one SQLite database, `catalog.sqlite`, of every pack's patches and entries. It is made from the packs'
 indexes ([format.md](format.md), section 7.4) and is never edited by hand or committed: delete it and it is made again
@@ -15,11 +15,11 @@ The database needs SQLite with FTS5 and the JSON functions (3.38 or later).
 
 | Table | Holds |
 | --- | --- |
-| `meta` | `schema` (`1`) and `builder` (which app and version made it) |
+| `meta` | `schema` (`2`) and `builder` (which app and version made it) |
 | `packs` | one row per pack; its manifest as read in `json` |
-| `files` | one row per file of a pack |
+| `files` | one row per file of a pack; `hash` is its SHA-256, `content` a patch's content hash (format.md, 3.5) |
 | `items` | one row per patch and per entry |
-| `tags` | one row per tag of an item: `source` is `creator` or `user`; `key` is `''` for a plain tag |
+| `tags` | one row per tag of an item: `source` is `creator`, `generated` or `user`; `key` is `''` for a plain tag |
 | `links` | links between items |
 | `items_words` (a view) | the words a search finds an item by |
 | `items_fts` (FTS5) | the index of those words, keeping no text |
@@ -48,7 +48,7 @@ parts.
 
 ### 2.1 A new catalog
 
-Run `schema.sql` on an empty database, then `meta_put` twice: `('schema', '1')` and `('builder', <who>)`. Then put each
+Run `schema.sql` on an empty database, then `meta_put` twice: `('schema', '2')` and `('builder', <who>)`. Then put each
 pack in, in order, at places 1, 2, 3 …
 
 ### 2.2 Putting a pack in
@@ -76,7 +76,8 @@ gives:
       - `key` is NULL as in section 1;
       - the lists become lines;
       - `is_primary` and `preview` are 0 or 1.
-   4. `put_tag` for each of its creator tags, split as format.md section 5 splits them, with source `creator`.
+   4. `put_tag` for each of its creator tags, split as format.md section 5 splits them, with source `creator`; then
+      for each of its generated tags, with source `generated`.
    5. `put_words(first, past)`.
 
    `first` is `place × 2^24`; `past` is `(place + 1) × 2^24`.
@@ -105,7 +106,7 @@ A query is the text of a search box and the facets chosen:
 | `text` | the search box's text (3.1) |
 | `kind`, `synth`, `category`, `pack` | a facet's value; `category` is a shared category or a synth's own; `pack` is a slug |
 | `root` | only packs of this root |
-| `tags` | tags each row must have, as written (`character:Warm`, `stab`), the creator's or the user's |
+| `tags` | tags each row must have, as written (`character:Warm`, `stab`), of any source |
 | `entries` | list entries too, not only patches |
 | `keys` | only these keys (the starred ones) |
 
@@ -118,7 +119,7 @@ are dropped; they keep a value with spaces in one token. Each token is then take
 | --- | --- |
 | `#<c>` (not quoted) | category `c` |
 | `@<s>` (not quoted) | synth `s`, in lower case |
-| `<key>:<value>`, with the colon neither first nor last | `kind:` (value in lower case), `synth:` (value in lower case), `pack:`, `creator:`, `cat:` or `category:`; `tag:<t>` a creator tag; `mytag:<t>` a user tag; any other key, a tag of either source |
+| `<key>:<value>`, with the colon neither first nor last | `kind:` (value in lower case), `synth:` (value in lower case), `pack:`, `creator:`, `cat:` or `category:`; `tag:<t>` a creator tag; `mytag:<t>` a user tag; any other key, a tag of any source |
 | anything else | words: the token cut at every character that is neither a letter nor a digit |
 
 A tag given as `<key>:<value>` has its key in lower case.
@@ -137,7 +138,7 @@ All conditions must hold:
 | **Pack** | for each pack, the item is in the pack of that slug |
 | **Root** | the item's pack has that root |
 | **Creator** | for each creator, it is a part of the item's creators text (case ignored) |
-| **Tag** | for each tag, the item has a tag of that key with that value (value case ignored), of the source asked for or of either |
+| **Tag** | for each tag, the item has a tag of that key with that value (value case ignored), of the source asked for, or of any source |
 | **Keys** | the item's id is among the ids of the keys (3.5) |
 
 ### 3.3 Results and the fold

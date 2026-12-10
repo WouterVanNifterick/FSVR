@@ -4,15 +4,18 @@ Every patch is one file, a bank is a folder, and nothing in a file points at ano
 
 ## The file
 
-A patch file is a `.synp`: a zip of `meta.json` and the payload beside it.
+A patch file is a `.synp`: a zip of `meta.json` and the payloads beside it, revision 2 of synp's format (`synp/spec/format.md`).
 
 ```
 014 Solid Bass.synp
-├── meta.json    what the sysex cannot say
-└── patch.syx    the sysex that loads the patch
+├── meta.json             what the sysex cannot say, and what each file below holds
+└── data/
+    ├── performance.syx   the performance
+    ├── voice-1.syx       the voice of part 1, sent to part 1
+    └── voice-2.syx       the voice of part 2, sent to part 2
 ```
 
-`patch.syx` is plain sysex. For a performance it is the performance bulk, then the voice of each part, each sent to the part it plays on, then the Fseq. An FS1R takes it as it is. For a DX7 voice it is the voice's VCED (after its ACED when it has one), which a DX7 takes as it is. A voice or an Fseq that no performance plays is a file of its own.
+The sysex is split by what each file holds, synp's split SysEx: the performance bulk, the voice of each part it plays, each sent to the part it plays on, and its Fseq as `data/fseq.syx`, a file each. `meta.json`'s `payload` lists them in the order they are sent, each with what it `holds`; one after another they are the stream an FS1R takes as it is. A voice with its Fseq is `data/voice.syx` and `data/fseq.syx`. A voice or an Fseq alone stays one file, `patch.syx`, as does a DX7 voice: its VCED after its ACED when it has one, which a DX7 takes as it is. A voice or an Fseq that no performance plays is a file of its own.
 
 ```json
 {
@@ -34,10 +37,29 @@ A patch file is a `.synp`: a zip of `meta.json` and the payload beside it.
     "DX7",
     "character:Warm"
   ],
-  "origin": {
-    "file": "ROM1A.syx",
-    "imported": "2026-12-01"
-  },
+  "payload": [
+    {
+      "file": "data/performance.syx",
+      "type": "sysex",
+      "holds": [
+        "performance"
+      ]
+    },
+    {
+      "file": "data/voice-1.syx",
+      "type": "sysex",
+      "holds": [
+        "voice"
+      ]
+    },
+    {
+      "file": "data/voice-2.syx",
+      "type": "sysex",
+      "holds": [
+        "voice"
+      ]
+    }
+  ],
   "contents": [
     {
       "kind": "voice",
@@ -49,7 +71,11 @@ A patch file is a `.synp`: a zip of `meta.json` and the payload beside it.
       "name": "Sub",
       "part": 2
     }
-  ]
+  ],
+  "origin": {
+    "file": "ROM1A.syx",
+    "imported": "2026-12-01"
+  }
 }
 ```
 
@@ -58,16 +84,23 @@ A patch file is a `.synp`: a zip of `meta.json` and the payload beside it.
 - **`contents`** lists what the patch holds that loads alone, as the FS1x editor lists it: for a performance, the voice of each part it plays (`part`, 1 to 4; a part that is Bank Off or receives nothing plays none) and then its Fseq; for a file of several patches, each performance, voice and Fseq, a kind at a time. A file of DX voices lists nothing. An item's place in it is its entry number.
 - **`synth`** is `fs1r`, or `dx7` for a file of DX voices.
 - **Tags** are plain words or `key:value`, split at the first colon. These are the creator's; the user's own are kept apart.
+- **`analysis`** is what a tool measured from a render of the patch. FSVR writes none and keeps one as it was; its `tags` are the generated tags, which the catalog keeps apart from the creator's. One that is not an object is dropped, with a problem.
 
-The file is written to the byte as the FS1x editor writes it, so the same patch gives the same file from either:
+The file is written as the FS1x editor writes it, so the same patch has the same content from either:
 
-- **Stored, not compressed**, each entry with its CRC-32, its name in UTF-8 with the zip's UTF-8 flag, dated 1980-01-01, the entries in name order (`meta.json` among them, by UTF-16 code units). The sysex is there to see in a hex editor, and a patch is a few kilobytes. Files another tool has repacked with deflate still read.
+- **Deflated**, each entry, but media (`.ogg`, `.jpg`, `.jpeg`, `.png`, `.webp`) and an entry that deflate does not make smaller, which are stored. Each entry has its CRC-32, its name in UTF-8 with the zip's UTF-8 flag, and the date 1980-01-01, the entries in name order (`meta.json` among them, by UTF-16 code units). FSVR's deflate is its own (`zip::deflate`) and the editor's is the browser's, so the two may pack a patch into different bytes, though never different content. Written stored (`synp::writeStored`), the same patch is the same bytes from either, which synp's vectors pin.
+- **Its content**, the SHA-256 of a line `<SHA-256 of the entry> <name>` for each entry, `meta.json` among them, in name order (`synp::content`), is what a save compares. A save that would not change it writes nothing:
+  - an edit of a patch's attributes that changes nothing;
+  - Save to Bank of a performance as it was;
+  - Export Preset, or the Init Patch saved, over a file of the same patch. The same sysex is the same patch, so the file keeps its uid and what it says.
 - **`meta.json` as JavaScript's `JSON.stringify(meta, null, 2)` writes it**, then a newline: the members FSVR knows in the format's order, the others after them in the order they came, numbers and escapes as JavaScript writes them (`src/patchfiles/json.h`).
 - **What this version does not know is kept.** A member of `meta.json` it has no name for, and any other file in the zip, are written back when FSVR edits the file.
 
-A patch can also be a folder named `<name>.synp`, its entries the files in it. FSVR reads such a folder in the library and writes it again file by file, only the files that changed.
+A patch can also be a folder named `<name>.synp` that holds `meta.json` or `patch.syx`, its entries the files in it, held to a zip's limits (4,096 entries, 64 MiB). A `.synp` folder holding neither is a folder like any other. FSVR reads such a folder in the library and in a `.synpack`, and writes it again file by file, only the files that changed.
 
-Payloads: FSVR loads `patch.syx`, then `data/*.syx` in name order, as one stream, or the sysex files `meta.json`'s `payload` list names, in its order. A patch holding only another plugin's state, or only an FS1x document, says so and is not loaded. When FSVR writes a patch another writer kept the sysex in files of its own, the sysex goes into `patch.syx` and those files go.
+Payloads: the payloads of one type are one load, sent in the order `meta.json`'s `payload` lists them, and FSVR loads the sysex one. Without the list, or when none of its files is there, that load is `patch.syx`, or else every `data/*.syx` in name order. A patch that holds `patch.syx` is read without its `data/*.syx`, listed or not. A patch holding only another plugin's state, or only an FS1x document, says so and is not loaded.
+
+When FSVR writes a patch, the sysex it held before goes, wherever it was kept, and FSVR writes its own. The payload list is always written: FSVR's files take the place of the first sysex payload, and any other payload stays as listed.
 
 ### The proof of concept's `.fsvr`
 
@@ -129,7 +162,7 @@ Ratings are not part of a patch: a factory or Bonus preset takes one without its
 
 ## The catalog
 
-`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables (schema 1, `synp/spec/catalog.md`), made by synp's own SQL as the FS1x editor's is, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file.
+`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables (schema 2, `synp/spec/catalog.md`), made by synp's own SQL as the FS1x editor's is, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file.
 
 - **Packs.** Each bank at the top of the library is a pack, in the order the Bank column shows them:
 
@@ -143,7 +176,8 @@ Ratings are not part of a patch: a factory or Bonus preset takes one without its
   A folder's or a `.synpack`'s `pack.json` also gives the pack's id, uid, title, vendor, status, category and image. Its folders are the files' sections.
 - **Items.** A patch file is an item, with its `contents` under it as entries, keyed `u:<uid>` and `u:<uid>/<n>` as the user's state keys them, so a rating joins on `key`. A file of one voice or one Fseq lists it as its entry 0 as well, as the editor's `contentsOf` does; the rating is the patch's.
 - **Items of a bank.** A `.syx` bank, and a built-in one, is an item of kind `bank`, with its performances, voices and Fseqs under it, each numbered among its kind (`program`). A file of one patch is that patch.
-- **What an item says.** A patch file's `meta.json` gives its name, kind, synth, category, `categoryNative`, creators, group, variant and primary, and else its sysex does. The creator's tags go into `tags`. The user's tags do not, since the user's state is not in the catalog.
+- **What an item says.** A patch file's `meta.json` gives its name, kind, synth, category, `categoryNative`, creators, group, variant and primary, and else its sysex does. The creator's tags go into `tags` as source `creator`, and the generated ones (`meta.analysis.tags`) as source `generated`. The user's tags do not, since the user's state is not in the catalog.
+- **Files.** A `.synp`'s row keeps its content hash (`content`), a `.synp` in a `.synpack` too. An exploded patch is one file: its folder's path, format `synp`, its size the sum of its entries'.
 - **Variants.** The patches of a pack that share a `group` fold into one row: its primary, else its first.
 - **Words.** `items_fts` holds each item's words as `items_words` gives them, as the editor's builder puts them in, so that the editor's `removePack` takes a pack out of FSVR's catalog as it does out of its own.
 - **When it is made.** The worker looks at the library once a second. The catalog is made again once the library has gone two looks without a change, so a run of edits or an import makes it once:
@@ -200,12 +234,12 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 The patch library's spec, its SQL and its conformance vectors are synp's, a repository of their own that FSVR and the FS1x editor both take in. `synp/` is a copy of it and is never edited here: a change is made in synp, committed there, and copied over by `python tools/sync_synp.py <synp checkout>`, which writes `synp/SYNP.stamp`, the commit and a hash of the files copied.
 
 - **The SQL.** The catalog runs `synp/sql/schema.sql` and the named statements of `synp/sql/catalog.sql`, which the build puts into the plug-in (`plugin/synp_sql.h.in`).
-- **The vectors.** `synp_conformance` (`src/selftest/synp_conformance.cpp`) first checks that `synp/` is the copy its stamp names. It then runs synp's vectors against `src/patchfiles`: JSON, tags, `meta.json`, keys, zip and `.synp`, 96 cases. `build.bat test` runs it, and `ctest` as `synp`.
-- **The catalog's vectors.** In a plug-in build it also makes the catalog of `conformance/catalog/packs.json` with `catalog.cpp` and compares each of its seven tables with `tables.json`. The 62 query cases are not run, since FSVR has no query API yet.
+- **The vectors.** `synp_conformance` (`src/selftest/synp_conformance.cpp`) first checks that `synp/` is the copy its stamp names. It then runs synp's vectors against `src/patchfiles`: JSON, tags, `meta.json`, keys, zip and `.synp`, 102 cases. Each `.synp` case reads a file or an exploded folder, and checks what was read, its loads, the patch written stored to the byte, and its content; written deflated, it must read back as the same content. `build.bat test` runs it, and `ctest` as `synp`.
+- **The catalog's vectors.** In a plug-in build it also makes the catalog of `conformance/catalog/packs.json` with `catalog.cpp` and compares each of its seven tables with `tables.json`. The 66 query cases are not run, since FSVR has no query API yet.
 
 ## Checked against the FS1x editor
 
-On 2026-12-10, with the editor's `@montage/patch-files` as it was that day:
+On 2026-12-10, with the editor's `@montage/patch-files` as it was that day, on revision 1 of the format, whose files were stored:
 
 - FSVR made `.synp` files of 43 `.fsvr` presets; the editor read and wrote each again to the same bytes, its registry opened each as an FS1R performance with its metadata, and its `contentsOf` listed what each file's `contents` lists.
 - The editor made `.synp` files of the same 43 presets; FSVR read and wrote each again to the same bytes.
@@ -240,10 +274,10 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | File | What |
 |---|---|
 | `src/patchfiles/json.h`, `json.cpp` | JSON read and written as JavaScript's `JSON.parse` and `JSON.stringify` do |
-| `src/patchfiles/synp.h`, `synp.cpp` | the format: `meta.json`, a `.synp` read and written, its payloads; tags, ULIDs, keys, categories; `pack.json`; `library-state.json` |
-| `src/patchfiles/zip.h`, `zip.cpp` | the zip reader and writer; names read as the library takes them |
+| `src/patchfiles/synp.h`, `synp.cpp` | the format: `meta.json`, a `.synp` read and written, its loads and its content; tags, ULIDs, keys, categories; `pack.json`; `library-state.json` |
+| `src/patchfiles/zip.h`, `zip.cpp` | the zip reader and writer, inflate and deflate; names read as the library takes them |
 | `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
-| `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read |
+| `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read, the sysex split by what each file holds |
 | `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
 | `plugin/catalog.h`, `catalog.cpp` | the catalog's rows written into `catalog.sqlite` with synp's SQL |
 | `plugin/library_catalog.h`, `library_catalog.cpp` | the library's banks as the catalog's packs and their rows |

@@ -1629,6 +1629,15 @@ private:
         f.name = perfName();
         f.category = std::clamp((int)model.perf[14], 0, 22);
         f.syx = presetBytes(f.name);
+        // Over a file of the same patch, the same sysex, it stays that patch: its uid and what its file says are
+        // kept, and a save that would not change its content writes nothing.
+        std::vector<uint8_t> was;
+        PatchFile old;
+        if (readFile(path, was) && readPatchFile(was, old) && old.kind == f.kind && old.syx == f.syx) {
+            f.meta = old.meta;
+            f.file = std::move(old.file);
+            if (holdsPatch(was, f)) return true;
+        }
         return writeFile(path, writePatchFile(f));
     }
 

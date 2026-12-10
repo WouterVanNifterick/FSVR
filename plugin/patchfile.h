@@ -1,14 +1,18 @@
 // One patch as a file: a .synp (src/patchfiles/synp.h), the patch library's file that the FS1x editor reads and
 // writes too. It is a zip that holds
 //
-//   meta.json   what the sysex cannot say: its uid, creators, description, tags, categories, where it came from
-//   patch.syx   the sysex that loads it: a performance with its four voices and its Fseq, or a voice or an
-//               Fseq alone, as an FS1R takes them (a DX voice as a DX7 does)
+//   meta.json              what the sysex cannot say: its uid, creators, description, tags, categories, where it
+//                          came from, and the payload list, which names the files below and what each holds
+//   data/performance.syx   the sysex that loads it, a file for each thing, as an FS1R takes them: the performance,
+//   data/voice-<n>.syx     the voice of each part it plays, sent to that part, and its Fseq; a voice and its
+//   data/fseq.syx          Fseq as data/voice.syx and data/fseq.syx
+//   patch.syx              or all of it in one file: a voice or an Fseq alone, a DX voice as a DX7 takes it
 //
 // and whatever another writer puts beside them, kept as it was. The name and the category are the sysex's own,
 // and meta.json repeats them so the file can be read without knowing the FS1R's bytes. Nothing in it points at
-// another file, so one file is one whole patch wherever it is copied. An .fsvr, the proof of concept's file, is
-// read as the same thing, and written as a .synp when FSVR edits it.
+// another file, so one file is one whole patch wherever it is copied. A save that would not change the file's
+// content (synp::holds) writes nothing. An .fsvr, the proof of concept's file, is read as the same thing, and
+// written as a .synp when FSVR edits it.
 #pragma once
 #include "patchfiles/patchfiles.h"
 #include "patchfiles/synp.h"
@@ -30,14 +34,26 @@ struct PatchFile {
     std::string modified;    // the day to say it was changed, 2026-12-10; empty leaves meta.json's as it is
     // Everything as read, which this version writes back: meta.json's members, and the zip's other entries.
     synp::Patch file;
+    std::string content;     // the file's content hash as read (synp::content), "" for one that is no zip or folder
 };
 
 // False when the file is no patch file, or holds no sysex. One with no meta.json reads, with nothing said about it.
 bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out);
 bool patchFileOf(synp::Patch p, PatchFile& out);   // the same from a patch read already (a folder's entries)
-// The patch as written: meta.json from what p says over what was read, and a uid given once; and its zip.
+// The patch as written: meta.json from what p says over what was read, and a uid given once; and its zip, deflated.
 synp::Patch patchOf(const PatchFile& p);
 std::vector<uint8_t> writePatchFile(const PatchFile& p);
+// Whether the file holds p's content already: saving p over it would change nothing, so it is not written.
+bool holdsPatch(const std::vector<uint8_t>& file, const PatchFile& p);
+// The sysex split as data/*.syx, a file for each thing it holds, in the order they are sent, each with every message
+// of its thing and what it holds: for a performance, the performance, the voice of each part it plays and its Fseq;
+// for a voice with its Fseq, the two. Empty, so that it stays patch.syx, for one voice or one Fseq alone, or a stream
+// of anything but the FS1R's bulk dumps to its edit buffers, each thing once.
+struct SplitFile {
+    std::string file, holds;
+    std::vector<uint8_t> syx;
+};
+std::vector<SplitFile> splitSysex(const std::vector<uint8_t>& syx);
 // What a patch file's sysex holds as meta.json's contents lists it, as the FS1x editor lists it: for a file of one
 // performance and the voices it plays, the voice of each part it plays (a part Bank Off or receiving nothing plays
 // none; "" for a voice not in the file), with the part, 1 to 4, then its Fseq; for any other FS1R file every

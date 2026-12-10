@@ -75,7 +75,9 @@ bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out) {
         for (auto& e : entries)
             if (e.name != kPatchMeta) p.put(e.name, std::move(e.data));
     }
-    return patchFileOf(std::move(p), out);
+    if (!patchFileOf(std::move(p), out)) return false;
+    synp::fileContent(file, out.content);
+    return true;
 }
 
 static std::string trimmedName(const std::string& s) {
@@ -202,35 +204,93 @@ synp::Patch patchOf(const PatchFile& p) {
     if (!contents.items.empty()) m.set("contents", contents);
     else m.erase("contents");
 
-    // The sysex goes in patch.syx. Where another writer kept it in files of its own (data/*.syx, or what its
-    // payload list names), those go, and the list names patch.syx in the first one's place.
-    if (!out.entry(kPatchSysex)) {
-        std::vector<std::string> gone;
-        for (auto& payload : synp::payloads(out))
-            if (payload.type == "sysex") gone.push_back(payload.file);
-        out.entries.erase(std::remove_if(out.entries.begin(), out.entries.end(),
-                                         [&](const zip::Entry& e) { return std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
-                          out.entries.end());
-        if (Value* listed = m.get("payload"); listed && listed->type == Value::Array) {
-            std::vector<Value> kept;
-            bool placed = false;
-            for (auto& item : listed->items) {
-                const Value* type = item.get("type");
-                if (!type || type->str() != "sysex") { kept.push_back(item); continue; }
-                if (placed) continue;
-                Value own = Value::object();
-                own.set("file", Value::string(kPatchSysex));
-                own.set("type", Value::string("sysex"));
-                kept.push_back(std::move(own));
-                placed = true;
-            }
-            listed->items = std::move(kept);
+    // The sysex: split as data/*.syx (splitSysex), or else patch.syx, holding what the patch is when that is one
+    // voice or one Fseq. What the file kept as sysex before (patch.syx, data/*.syx, what its payload list names as
+    // sysex) goes. The payload list is always written: the payloads it named, or the ones a reader found without
+    // it, with these files in the first sysex one's place.
+    std::vector<Value> before;
+    if (const Value* listed = m.get("payload"); listed && listed->type == Value::Array) {
+        before = listed->items;
+    } else {
+        for (auto& payload : synp::payloads(out)) {
+            Value one = Value::object();
+            one.set("file", Value::string(payload.file));
+            one.set("type", Value::string(payload.type));
+            before.push_back(std::move(one));
         }
     }
-    out.put(kPatchSysex, p.syx);
+    auto isSysex = [](const Value& item) { const Value* type = item.get("type"); return type && type->type == Value::String && type->s == "sysex"; };
+    std::vector<std::string> gone = {kPatchSysex};
+    for (auto& item : before)
+        if (const Value* file = item.get("file"); isSysex(item) && file && file->type == Value::String) gone.push_back(file->s);
+    out.entries.erase(std::remove_if(out.entries.begin(), out.entries.end(),
+                                     [&](const zip::Entry& e) { return synp::isSplitSysex(e.name) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
+                      out.entries.end());
+    std::vector<Value> mine;
+    auto payload = [&](const std::string& file, const std::string& holds) {
+        Value one = Value::object();
+        one.set("file", Value::string(file));
+        one.set("type", Value::string("sysex"));
+        if (!holds.empty()) one.set("holds", Value::strings({holds}));
+        mine.push_back(std::move(one));
+    };
+    const std::vector<SplitFile> split = splitSysex(p.syx);
+    if (split.empty()) {
+        out.put(kPatchSysex, p.syx);
+        payload(kPatchSysex, p.kind != "performance" && patchItem(b) ? p.kind : std::string());
+    }
+    for (auto& s : split) {
+        out.put(s.file, s.syx);
+        payload(s.file, s.holds);
+    }
+    Value payloads = Value::array();
+    bool placed = false;
+    for (auto& item : before) {
+        if (!isSysex(item)) { payloads.items.push_back(item); continue; }
+        if (!placed) payloads.items.insert(payloads.items.end(), mine.begin(), mine.end());
+        placed = true;
+    }
+    if (!placed) payloads.items.insert(payloads.items.end(), mine.begin(), mine.end());
+    m.set("payload", std::move(payloads));
+    return out;
+}
+
+std::vector<SplitFile> splitSysex(const std::vector<uint8_t>& syx) {
+    constexpr uint8_t kYamaha = 0x43, kFs1r = 0x5E;
+    constexpr int kPerfBulk = 0x10, kVoiceBulk = 0x40, kFseqBulk = 0x60;   // the edit buffers' addresses
+    std::vector<SplitFile> out;
+    bool perf = false;
+    int voices = 0;
+    for (size_t at = 0; at < syx.size();) {
+        const size_t end = (size_t)(std::find(syx.begin() + (long)at, syx.end(), (uint8_t)0xF7) - syx.begin());
+        if (syx[at] != 0xF0 || end == syx.size() || end - at < 10 || syx[at + 1] != kYamaha || (syx[at + 2] & 0xF0) != 0 || syx[at + 3] != kFs1r) return {};
+        const int address = syx[at + 6];
+        SplitFile one;
+        if (address == kPerfBulk) {
+            one = {"data/performance.syx", "performance", {}};
+            perf = true;
+        } else if (address >= kVoiceBulk && address < kVoiceBulk + 4) {
+            one = {"data/voice-" + std::to_string(address - kVoiceBulk + 1) + ".syx", "voice", {}};
+            ++voices;
+        } else if (address == kFseqBulk) {
+            one = {"data/fseq.syx", "fseq", {}};
+        } else {
+            return {};
+        }
+        if (std::any_of(out.begin(), out.end(), [&](const SplitFile& f) { return f.file == one.file; })) return {};
+        one.syx.assign(syx.begin() + (long)at, syx.begin() + (long)end + 1);
+        out.push_back(std::move(one));
+        at = end + 1;
+    }
+    if (!perf && out.size() < 2) return {};
+    if (!perf && voices == 1)   // a voice, with its Fseq: the voice of a patch of one voice
+        for (auto& f : out)
+            if (f.holds == "voice") f.file = "data/voice.syx";
     return out;
 }
 
 std::vector<uint8_t> writePatchFile(const PatchFile& p) { return synp::write(patchOf(p)); }
+
+bool holdsPatch(const std::vector<uint8_t>& file, const PatchFile& p) { return synp::holds(file, patchOf(p)); }
 
 } // namespace fsvr

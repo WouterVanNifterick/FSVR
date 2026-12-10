@@ -1,8 +1,8 @@
 // patchfiles/zip.h - a zip archive's files, read and written. Ours.
 //
 // Enough of the format for a patch file. Entries stored or deflated are read, so a file another tool has
-// repacked still loads. What is written is stored, with no dates in it: the sysex inside is there to see in a
-// hex editor, and the same patch always gives the same bytes.
+// repacked still loads. What is written has no dates in it, so the same entries always give the same bytes: each
+// entry stored, or deflated where the writer asks and that makes it smaller.
 #pragma once
 #include <cstdint>
 #include <string>
@@ -19,7 +19,9 @@ bool is(const std::vector<uint8_t>& file);   // it starts as a zip does
 // Every file in the archive, in its directory's order. False for a file that is no zip, or a damaged one: a
 // size past the file's end, a method other than stored and deflated, a checksum that does not match.
 bool read(const std::vector<uint8_t>& file, std::vector<Entry>& out);
-std::vector<uint8_t> write(const std::vector<Entry>& entries);
-uint32_t crc32(const std::vector<uint8_t>& data);   // the checksum a zip keeps of each file
+// The entries in their order: each stored, or deflated where tryDeflate says so for it and that is smaller.
+std::vector<uint8_t> write(const std::vector<Entry>& entries, const std::vector<bool>& tryDeflate = {});
+uint32_t crc32(const std::vector<uint8_t>& data);    // the checksum a zip keeps of each file
+std::vector<uint8_t> deflate(const std::vector<uint8_t>& data);   // raw deflate (RFC 1951), as an entry is packed
 
 } // namespace fsvr::zip

@@ -1,4 +1,4 @@
-// The patch library's catalog, catalog.sqlite: packs and their items as the patch library's tables (schema 1,
+// The patch library's catalog, catalog.sqlite: packs and their items as the patch library's tables (schema 2,
 // synp/spec/catalog.md), written with synp's own SQL (synp/sql/schema.sql and the named statements of
 // synp/sql/catalog.sql, built in), so that the FS1x editor's catalog and FSVR's are made by the same statements. The
 // rows come from the library (library_catalog.h) or from packs as an index gives them (the conformance runner).
@@ -10,7 +10,7 @@
 
 namespace fsvr {
 
-constexpr int kCatalogSchema = 1;
+constexpr int kCatalogSchema = 2;
 
 // An item as the catalog keeps it: a patch file, a bank, one patch of a bank, or an entry of a patch.
 struct CatalogRow {
@@ -22,6 +22,7 @@ struct CatalogRow {
     std::vector<std::string> category;   // MIDI 2.0's, the main one first
     std::string categoryNative;
     std::vector<std::string> creators, tags;   // tags: the creator's, as written
+    std::vector<std::string> generated;        // the tags a tool made: a .synp's meta.analysis.tags
     std::string group, variant;
     bool primary = false;
     int program = -1;      // -1 for none
@@ -29,10 +30,12 @@ struct CatalogRow {
     bool preview = false;
 };
 
+// A file of a pack. An exploded patch is one: its folder's path, format synp, its entries' sizes summed, no hash.
 struct CatalogFile {
     std::string path, section, format;
     int64_t size = -1;     // -1 for none
     std::string hash;      // "" for none
+    std::string content;   // a patch's content hash (synp::content), "" for a file that is no patch
 };
 
 struct CatalogPack {

@@ -700,21 +700,48 @@ int selftest_patchfiles() {
       if (fsvr::zip::read(file, in))
           for (auto& e : in) names.push_back(e.name);
       ck("its entries are stored in name order, meta.json among them", names == std::vector<std::string>{"Zeta.txt", "data/a.syx", "data/b.syx", "meta.json", "patch.syx"});
-      ck("each is stored, dated 1980-01-01, its name UTF-8", file.size() > 30 && file[4] == 20 && file[6] == 0x00 && file[7] == 0x08 && file[8] == 0 &&
-         file[10] == 0 && file[11] == 0 && file[12] == 0x21 && file[13] == 0);
+      const Bytes stored = synp::writeStored(p);
+      ck("stored, each entry is method 0, dated 1980-01-01, its name UTF-8", stored.size() > 30 && stored[4] == 20 && stored[6] == 0x00 && stored[7] == 0x08 &&
+         stored[8] == 0 && stored[10] == 0 && stored[11] == 0 && stored[12] == 0x21 && stored[13] == 0);
+      std::vector<fsvr::zip::Entry> packed;
+      for (size_t at = 0; at + 30 <= file.size() && file[at] == 0x50 && file[at + 1] == 0x4B && file[at + 2] == 3 && file[at + 3] == 4;) {
+          const size_t size = (size_t)file[at + 18] | (size_t)file[at + 19] << 8, name = (size_t)file[at + 26] | (size_t)file[at + 27] << 8;
+          packed.push_back({std::string(file.begin() + (long)at + 30, file.begin() + (long)(at + 30 + name)), Bytes(1, file[at + 8])});
+          at += 30 + name + size;
+      }
+      auto method = [&](const char* name) { for (auto& e : packed) if (e.name == name) return (int)e.data[0]; return -1; };
+      ck("written, an entry deflate shrinks is deflated, one it cannot is stored", method("patch.syx") == 8 && method("meta.json") == 8 && method("Zeta.txt") == 0);
+      ck("deflated or stored, the patch's content is the same", synp::holds(file, p) && synp::holds(stored, p) && file.size() < stored.size());
       synp::Patch back;
       ck("a .synp reads back as it was written", synp::read(file, back, err) && back.text("uid") == "01ARZ3NDEKTSV4RRFFQ69G5FAV" && back.entries.size() == 4 &&
-         synp::write(back) == file);
+         synp::write(back) == file && synp::contentOf(back) == synp::contentOf(p));
       std::vector<std::string> order;
       for (auto& pl : synp::payloads(back)) order.push_back(pl.file);
-      ck("patch.syx loads first, then data/*.syx in name order", order == std::vector<std::string>{"patch.syx", "data/a.syx", "data/b.syx"});
+      ck("a patch holding patch.syx loads it, its data/*.syx passed over", order == std::vector<std::string>{"patch.syx"});
       Report r; const Bank b = readPatches(file, "Synp", &r);
-      ck("a .synp reads as all the sysex it holds", b.voices.size() == 3 && b.voices[0].name == "In Synp" && b.voices[1].name == "First");
-      const std::string listed = "{\"format\":\"synp\",\"version\":1,\"name\":\"P\",\"payload\":[{\"file\":\"data/b.syx\",\"type\":\"sysex\"},{\"file\":\"gone.syx\",\"type\":\"sysex\"}]}";
-      synp::parseMeta(Bytes(listed.begin(), listed.end()), back.meta, problems, err);
+      ck("a .synp reads as the sysex it loads", b.voices.size() == 1 && b.voices[0].name == "In Synp");
+      back.entries.erase(std::remove_if(back.entries.begin(), back.entries.end(), [](const fsvr::zip::Entry& e) { return e.name == "patch.syx"; }), back.entries.end());
       order.clear();
       for (auto& pl : synp::payloads(back)) order.push_back(pl.file);
-      ck("meta.json's payload list says what loads, what it holds of it", order == std::vector<std::string>{"data/b.syx"});
+      ck("split, data/*.syx load in name order", order == std::vector<std::string>{"data/a.syx", "data/b.syx"});
+      const std::string listed = "{\"format\":\"synp\",\"version\":1,\"name\":\"P\",\"payload\":[{\"file\":\"data/b.syx\",\"type\":\"sysex\"},{\"file\":\"gone.syx\",\"type\":\"sysex\"},"
+                                 "{\"file\":\"Zeta.txt\",\"type\":\"text\"},{\"file\":\"data/a.syx\",\"type\":\"sysex\"}]}";
+      synp::parseMeta(Bytes(listed.begin(), listed.end()), back.meta, problems, err);
+      const std::vector<synp::Load> loads = synp::loads(back);
+      ck("meta.json's payload list says what loads: a load for each type, its files as listed", loads.size() == 2 && loads[0].type == "sysex" &&
+         loads[0].files.size() == 2 && loads[0].files[0].file == "data/b.syx" && loads[0].files[1].file == "data/a.syx" && loads[1].type == "text");
+      Bytes joined = fs1rVoice("Second");
+      const Bytes first = fs1rVoice("First");
+      joined.insert(joined.end(), first.begin(), first.end());
+      ck("a split patch's sysex is its sysex load's files, one after the other", synp::sysex(back) == joined);
+      const std::string analysed = "{\"format\":\"synp\",\"version\":1,\"name\":\"A\",\"analysis\":{\"tags\":[\"character:Bright\",7,\"noisy\"]}}";
+      ck("meta.analysis.tags are the generated tags, its strings only", synp::parseMeta(Bytes(analysed.begin(), analysed.end()), meta, problems, err) &&
+         synp::generatedTags(meta) == std::vector<std::string>{"character:Bright", "noisy"} && problems.empty());
+      const std::string notObject = "{\"format\":\"synp\",\"version\":1,\"name\":\"A\",\"analysis\":\"bright\"}";
+      ck("an analysis that is no object is dropped, with a problem", synp::parseMeta(Bytes(notObject.begin(), notObject.end()), meta, problems, err) &&
+         !meta.get("analysis") && problems.size() == 1);
+      ck("a folder named .synp is a patch when it holds meta.json or patch.syx", synp::isPatchFolder("Pad.synp", {"data/x.syx", "meta.json"}) &&
+         synp::isPatchFolder("Pad.SYNP", {"patch.syx"}) && !synp::isPatchFolder("Pad.synp", {"data/meta.json"}) && !synp::isPatchFolder("Pad", {"meta.json"}));
 
       // A zip's names as the library takes them: backslashes as slashes, folders and a Mac's resource forks passed over.
       const Bytes odd = fsvr::zip::write({{"meta.json", Bytes(m.begin(), m.end())}, {"sub\\patch.syx", s}, {"__MACOSX/._patch.syx", {1}}, {"empty/", {}}, {"./a/../b.txt", {2}}});
