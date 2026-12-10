@@ -216,10 +216,10 @@ endif()
 option(FSVR_BUILD_PLUGIN "Build the plug-in (downloads its SDKs on the first configure)" OFF)
 
 # The patch library, synp's C++ library (synp/cpp): its format, which the engine links (synp); with the plug-in its
-# catalog (synp_catalog) on the plug-in's SQLite; and its conformance runner, the test "synp", which checks synp/
-# against its stamp and runs synp's vectors, the catalog's too with the plug-in.
+# catalog (synp_catalog) and the library the browser asks (synp_library), on the SQLite synp carries
+# (synp/cpp/third_party/sqlite, so the build fetches none); and its conformance runner, the test "synp", which checks
+# synp/ against its stamp and runs synp's vectors, the catalog's too with the plug-in.
 set(SYNP_CATALOG ${FSVR_BUILD_PLUGIN})
-set(SYNP_SQLITE_TARGET fsvr_sqlite3)
 set(SYNP_TESTS ON)
 add_subdirectory(synp/cpp)
 set_target_properties(synp_conformance PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")

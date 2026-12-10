@@ -1,38 +1,37 @@
 # @synp/core
 
-synp in TypeScript: `.synp` patches, packs' indexes and the SQLite catalog, as [spec/format.md](../spec/format.md) and
-[spec/catalog.md](../spec/catalog.md) say. It is the reference implementation: the conformance vectors' expectations
-are what it gives (`scripts/vectors.ts`).
+synp in TypeScript, for the browser and Node.
 
-It runs in a web page and in Node alike. It needs no packages: deflate and inflate are the platform's
-`CompressionStream` and `DecompressionStream`, hashes are WebCrypto's, and the catalog runs on any SQLite that has FTS5
-and the JSON functions, through the four calls of `Sql` (`src/types.ts`). `src/nodeSqlite.ts` gives Node's own
-`node:sqlite` as one; a page gives sqlite-wasm.
+It has no runtime dependencies: deflate is the platform's `CompressionStream`, hashes are WebCrypto's, and the catalog
+runs on any SQLite with FTS5 through the four calls of `Sql` (`src/types.ts`). `@synp/core/nodeSqlite` gives Node's
+`node:sqlite`; in a web page, wrap sqlite-wasm.
+
+The package is TypeScript source: use it through a bundler (Vite, esbuild) or `tsx`.
 
 | Module | |
 | --- | --- |
-| `zip.ts` | zip archives read (checked, held to limits) and written (deterministic) |
+| `synp.ts` | Patches: read (zip, folder, FSVR's `.fsvr`), write, content hash, loads |
 | `meta.ts` | `meta.json`, tags, uids |
-| `synp.ts` | patches: read from a zip, a folder or FSVR's `.fsvr`; written deflated or stored; content hashes; loads |
-| `categories.ts` | the shared categories and the FS1R's and Montage's mapped onto them |
-| `packIndex.ts` | the rows of a pack's `index.json` |
-| `schema.ts`, `sql.ts`, `sql.gen.ts` | the catalog's SQL, `sql/` as text (`scripts/gen-sql.ts` writes `sql.gen.ts`) |
-| `build.ts`, `query.ts`, `types.ts` | the catalog: packs put in and taken out; search, facets, tags, entries, groups |
-| `vectors.ts` | the answers the conformance vectors keep |
-
-## Use
-
-An app takes the package from its copy of synp. In a pnpm workspace that holds the copy, add its `ts/` folder to the
-workspace and depend on `@synp/core` with `workspace:*`.
+| `zip.ts` | Zip archives, read and written |
+| `build.ts`, `query.ts` | Build a catalog; search it, with facets, tags and entries |
+| `packIndex.ts` | A pack's `index.json` rows |
+| `categories.ts` | The shared categories |
+| `library.ts` | A client of the library: every request, answer and event typed, over HTTP or any JSON transport |
+| `nodeServe.ts` | A transport to `synp serve` (the C++ library's command line), for Node |
 
 ```ts
-import { readSynp, loadsOf, writeSynp } from '@synp/core';
-import { buildCatalog, search } from '@synp/core';
-import { memoryCatalog } from '@synp/core/nodeSqlite';
+import { LibraryClient, httpTransport } from '@synp/core';
+
+const library = new LibraryClient(httpTransport('/@library/call'));
+const { rows } = await library.call({ op: 'search', query: { text: 'warm pad' } });
+const next = await library.call({ op: 'step', query: { text: 'warm pad' }, key: rows[0].key });
 ```
 
 ## Test
 
-`pnpm --filter @synp/core test` runs every conformance case and checks `src/sql.gen.ts` against `sql/`. After a change
-to the spec, add the cases to `conformance/`, then fill in their expectations with
-`pnpm --filter @synp/core run vectors <synp checkout>/conformance`.
+```sh
+npm install
+npm test                             # every case in ../conformance; SYNP_CLI=<synp> also talks to synp serve
+npm run gen-sql                      # after a change to ../sql
+npm run vectors -- ../conformance    # fill in the answers of new cases
+```

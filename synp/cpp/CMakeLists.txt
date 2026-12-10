@@ -3,25 +3,26 @@
 #   synp              the format: meta.json, .synp files and folders, packs, the user's state, tags, keys (C++17, the
 #                     standard library only)
 #   synp_catalog      the catalog, catalog.sqlite: built (catalog.h) and asked (query.h); needs SQLite with FTS5
+#   synp_library      the library (library.h): packs found, the catalog kept current, the user's state, writes,
+#                     history, trash and the journal, answered on a thread of its own; needs synp_catalog
+#   synp_cli          the command line, synp(.exe): one request, or `synp serve` (cli/synp.cpp)
 #   synp_conformance  the conformance runner (test/conformance.cpp), and the test "synp" that runs it on the folder
-#                     this cpp/ is in
+#                     this cpp/ is in; synp_library_conformance runs conformance/library in the program
+#                     ("library") and through synp serve ("library-serve")
 #
 # Options, set before add_subdirectory or with -D:
 #   SYNP_CATALOG        build synp_catalog (ON)
 #   SYNP_SQLITE_TARGET  the host's SQLite target, built with SQLITE_ENABLE_FTS5; it may be defined after this
-#                       directory is added. Empty: SQLite's amalgamation is fetched (FetchContent "sqlite3", so
-#                       FETCHCONTENT_SOURCE_DIR_SQLITE3 points it at a copy on disk)
+#                       directory is added. Empty: synp_sqlite3, built from third_party/sqlite, SQLite 3.53.4 as
+#                       released, so a build needs no network
 #   SYNP_TESTS          build synp_conformance and its test (ON when this is the top project)
 #
 #   cmake -B build -S cpp && cmake --build build --config Release && ctest --test-dir build -C Release
 cmake_minimum_required(VERSION 3.21)
 project(synp_cpp LANGUAGES C CXX)
-if(POLICY CMP0135)
-  cmake_policy(SET CMP0135 NEW)   # a fetched archive's files dated when it is unpacked
-endif()
 
 option(SYNP_CATALOG "Build synp_catalog, the catalog and its queries (needs SQLite)" ON)
-set(SYNP_SQLITE_TARGET "" CACHE STRING "The host's SQLite target, with FTS5; empty to fetch SQLite's amalgamation")
+set(SYNP_SQLITE_TARGET "" CACHE STRING "The host's SQLite target, with FTS5; empty for synp's own copy, third_party/sqlite")
 option(SYNP_TESTS "Build the conformance runner" ${PROJECT_IS_TOP_LEVEL})
 
 set(SYNP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -45,12 +46,10 @@ if(SYNP_CATALOG)
   if(SYNP_SQLITE_TARGET)
     set(_synp_sqlite ${SYNP_SQLITE_TARGET})
   else()
-    # SQLite's amalgamation, public domain, with its full-text search.
-    include(FetchContent)
-    FetchContent_Declare(sqlite3 URL https://www.sqlite.org/2026/sqlite-amalgamation-3530400.zip)
-    FetchContent_MakeAvailable(sqlite3)
-    add_library(synp_sqlite3 STATIC "${sqlite3_SOURCE_DIR}/sqlite3.c")
-    target_include_directories(synp_sqlite3 PUBLIC "${sqlite3_SOURCE_DIR}")
+    # SQLite's amalgamation, public domain, kept in third_party/sqlite so that a build needs no network; with its
+    # full-text search.
+    add_library(synp_sqlite3 STATIC third_party/sqlite/sqlite3.c)
+    target_include_directories(synp_sqlite3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite")
     target_compile_definitions(synp_sqlite3 PRIVATE SQLITE_ENABLE_FTS5 SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0 SQLITE_THREADSAFE=1)
     set_target_properties(synp_sqlite3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
     if(UNIX)
@@ -72,6 +71,21 @@ if(SYNP_CATALOG)
   target_include_directories(synp_catalog PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(synp_catalog PUBLIC synp ${_synp_sqlite})
   synp_flags(synp_catalog)
+
+  add_library(synp_library STATIC src/library.cpp src/library_files.cpp src/library_look.cpp src/library_reads.cpp
+              src/library_writes.cpp src/library_manage.cpp)
+  add_library(synp::library ALIAS synp_library)
+  target_link_libraries(synp_library PUBLIC synp_catalog)
+  if(UNIX)
+    find_package(Threads REQUIRED)
+    target_link_libraries(synp_library PUBLIC Threads::Threads)
+  endif()
+  synp_flags(synp_library)
+
+  add_executable(synp_cli cli/synp.cpp)
+  set_target_properties(synp_cli PROPERTIES OUTPUT_NAME synp)
+  target_link_libraries(synp_cli PRIVATE synp_library)
+  synp_flags(synp_cli)
 endif()
 
 if(SYNP_TESTS)
@@ -84,4 +98,12 @@ if(SYNP_TESTS)
   endif()
   enable_testing()
   add_test(NAME synp COMMAND synp_conformance "${SYNP_ROOT}")
+  if(SYNP_CATALOG)
+    add_executable(synp_library_conformance test/library_conformance.cpp)
+    target_link_libraries(synp_library_conformance PRIVATE synp_library)
+    synp_flags(synp_library_conformance)
+    add_test(NAME library COMMAND synp_library_conformance "${SYNP_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/library-cases")
+    add_test(NAME library-serve COMMAND synp_library_conformance "${SYNP_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/library-serve-cases"
+             --serve $<TARGET_FILE:synp_cli>)
+  endif()
 endif()

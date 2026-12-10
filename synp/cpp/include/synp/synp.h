@@ -140,7 +140,8 @@ std::string packId(const std::string& name);     // a folder's name as an id: lo
 // ---- the user's state --------------------------------------------------------------------------------------
 
 // library-state.json: what a user keeps about items, by key, apart from the files: a star, a rating 0 to 5, their
-// own tags, and the creator's tags they hide. Members it has no name for are kept.
+// own tags, the creator's tags they hide, a colour mark 1 to 7 and junk (read through member). Members it has no
+// name for are kept.
 class State {
 public:
     bool read(const std::vector<uint8_t>& bytes, std::string& err);   // false: not a synp-state file; nothing changes
@@ -152,7 +153,14 @@ public:
     std::vector<std::string> tags(const std::string& key) const;
     void setTags(const std::string& key, const std::vector<std::string>& tags);
     std::vector<std::string> hidden(const std::string& key) const;
-    bool move(const std::string& from, const std::string& to);       // what an item's key held, under another
+    // What an item's key held, carried to another key (spec/library.md, section 4, keys that change): moved, or with
+    // keep copied, as when another item still has the old key (an h: key's other copies). What the new key held
+    // already stays.
+    bool move(const std::string& from, const std::string& to, bool keep = false);
+    // One member of a key's item (star, rating, tags, hidden or another), nullptr when it has none; and set, or with
+    // nullptr taken away. An item left with nothing goes.
+    const json::Value* member(const std::string& key, const std::string& name) const;
+    void setMember(const std::string& key, const std::string& name, const json::Value* value);
     bool empty() const;
     const json::Value& items() const { return items_; }
 private:

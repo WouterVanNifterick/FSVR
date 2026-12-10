@@ -39,8 +39,8 @@ Every item has a key. Everything a user keeps about an item (a star, a rating, t
 | --- | --- | --- |
 | `u:<uid>` | a `.synp` | through renames, moves and edits: the uid is written into `meta.json` once |
 | `u:<uid>/<n>` | the n-th entry a `.synp` holds (`meta.contents`, from 0) | as long as the patch's contents keep their order |
-| `h:<hash>` | an entry of a raw file: the first 16 lower-case hex digits of the SHA-256 of its bytes | as long as its bytes |
-| `pack:<id>:<path>`, `pack:<id>:<path>#<n>` | a patch of a pack that has no uids yet, by its path in the pack, and its n-th entry | as long as its path |
+| `h:<hash>` | an entry of a raw file, or a raw file no reader lists the entries of: the first 16 lower-case hex digits of the SHA-256 of its bytes | as long as its bytes |
+| `pack:<id>:<path>`, `pack:<id>:<path>#<n>` | a patch of a pack that has no uids yet, by its path in the pack, and its n-th entry. In a library of several sources, `<id>` is the pack's slug ([library.md](library.md), section 4) | as long as its path |
 
 - **uid.** A ULID: 26 characters of Crockford's base 32 (`0-9`, `A-Z` without `I`, `L`, `O`, `U`).
   - The first 10 characters are the time in milliseconds since 1970, most significant first.
@@ -238,15 +238,17 @@ A `key:value` tag maps to CLAP's `extra_info`, and to a VST3 attribute where the
 | --- | --- |
 | `instrument` | VST3's `MusicalInstrument`, `\|` between levels: `Synth Lead\|Analog`, `Piano\|A. Piano` |
 | `style` | VST3's `MusicalStyle`: `Electronica/Dance`, `Ambient/ChillOut`, `Pop` … |
-| `character` | VST3's `MusicalCharacter`: `Analog`, `Digital`, `Bright`, `Dark`, `Warm`, `Percussive`, `Moving`, `Long Release` … |
+| `character` | VST3's `MusicalCharacter`: `Analog`, `Digital`, `Bright`, `Dark`, `Warm`, `Percussive`, `Moving`, `Long Release` …; also `Slow` and `Fast`, how soon it sounds |
+| `feature` | what the patch uses, read from it: `mono`, `poly`, `fseq`, `formant`, `arp`, `sequence` … |
 | `era` | a year or a decade: `1983`, `1990s` |
 | `song`, `artist` | where the sound is known from |
 | `fit` | the analyser a fitted patch came from |
 | `engine` | for a sound one of several engines made |
 
-**Generated tags.** A tool that measures a render of a patch (how fast it starts, how bright it is) writes the tags it
-derives into `meta.analysis.tags`, apart from the creator's. They are written as the creator's are (`character:Bright`).
-A browser shows them apart from the others and lets the user hide them.
+**Generated tags.** A tool that measures a render of a patch (how fast it starts, how bright it is) writes the
+`character:` tags it derives into `meta.analysis.tags`, apart from the creator's; a tool that reads the patch itself
+(whether it plays mono, whether it uses a sequence) writes `feature:` tags there. They are written as the creator's are
+(`character:Bright`, `feature:mono`). A browser shows them apart from the others and lets the user hide them.
 
 **The creator's tags and the user's.**
 - **Creator's tags.** These are `meta.json`'s `tags` (and `pack.json`'s for the pack). They travel with the file, and a
@@ -390,11 +392,15 @@ the catalog, so a rebuild loses nothing, and not in the packs, so a pack update 
 
 ```json
 { "format": "synp-state", "version": 1,
-  "items": { "u:01JF…": { "star": true, "rating": 4, "tags": ["live", "set:gig-2027"], "hidden": ["era:1992"] } } }
+  "items": { "u:01JF…": { "star": true, "rating": 4, "tags": ["live", "set:gig-2027"], "hidden": ["era:1992"],
+                          "mark": 3 },
+             "h:3f2a…": { "junk": true } } }
 ```
 
 - `rating` runs from 0 to 5.
 - `hidden` names creator tags the user does not want to see.
+- `mark` is a colour, 1 to 7 ([browse.md](browse.md) names them); none when missing.
+- `junk` marks an item the user does not want listed. A browser lists it only when asked; no file is removed.
 - A browser loads the user's tags into the catalog's `tags` with source `user`.
 
 ## 9. Versions

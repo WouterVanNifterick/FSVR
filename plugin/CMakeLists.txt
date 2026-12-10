@@ -4,17 +4,7 @@ include(FetchContent)
 # Import Audio's decoders, both public domain: dr_wav (WAV, AIFF) and dr_mp3, and stb_vorbis.
 FetchContent_Declare(dr_libs URL https://github.com/mackron/dr_libs/archive/dfe8377631000664666519fdb83da193fd8037f4.tar.gz)
 FetchContent_Declare(stb URL https://github.com/nothings/stb/archive/2c980bb59875b0d32144a71867fbdebb2f77cd20.tar.gz)
-# The patch library's catalog (synp_catalog, synp/cpp): SQLite's amalgamation, public domain, with its full-text search.
-FetchContent_Declare(sqlite3 URL https://www.sqlite.org/2026/sqlite-amalgamation-3530400.zip)
-FetchContent_MakeAvailable(dr_libs stb sqlite3)
-add_library(fsvr_sqlite3 STATIC "${sqlite3_SOURCE_DIR}/sqlite3.c")
-target_include_directories(fsvr_sqlite3 PUBLIC "${sqlite3_SOURCE_DIR}")
-target_compile_definitions(fsvr_sqlite3 PRIVATE SQLITE_ENABLE_FTS5 SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0 SQLITE_THREADSAFE=1)
-set_target_properties(fsvr_sqlite3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
-if(UNIX)
-  find_package(Threads REQUIRED)
-  target_link_libraries(fsvr_sqlite3 PUBLIC Threads::Threads)
-endif()
+FetchContent_MakeAvailable(dr_libs stb)
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
 # presets/ by tools/extract_bonus.py and tools/make_templates.py.
@@ -73,7 +63,7 @@ endif()
 
 # The processor's own check: banks, the sysex round trip, morph, Import Audio (tests/check_plugin.cpp).
 add_executable(check_plugin "${PROJECT_SOURCE_DIR}/tests/check_plugin.cpp")
-target_link_libraries(check_plugin PRIVATE fsvr_lib synp_catalog fsvr_sqlite3)
+target_link_libraries(check_plugin PRIVATE fsvr_lib synp_catalog)
 target_include_directories(check_plugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_plugin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME plugin COMMAND check_plugin)
