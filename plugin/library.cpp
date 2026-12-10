@@ -110,19 +110,6 @@ static std::string safeName(std::string s) {
     return s.substr(std::min(s.find_first_not_of(' '), s.size()));
 }
 
-static std::string today() {
-    const std::time_t t = std::time(nullptr);
-    std::tm tm{};
-#ifdef _WIN32
-    localtime_s(&tm, &t);
-#else
-    localtime_r(&t, &tm);
-#endif
-    char day[16];
-    std::strftime(day, sizeof day, "%Y-%m-%d", &tm);
-    return day;
-}
-
 // Written beside the file and moved over it, so a reader never finds half a file.
 static bool writeWhole(const std::string& utf8Path, const std::vector<uint8_t>& bytes) {
     const std::string tmp = utf8Path + ".tmp";
@@ -147,8 +134,68 @@ static bool discard(const std::string& dir, const fs::path& from, std::string& e
 
 // ---- a bank as patch files ---------------------------------------------------------------------------
 
-constexpr const char* kPatchExt = ".fsvr";
-constexpr const char* kBankInfo = "bank.json";
+constexpr const char* kBankInfo = "bank.json";   // the proof of concept's manifest, read as a pack.json
+
+// A patch file's extension, and an exploded patch's folder's: .synp, and the proof of concept's .fsvr, read alike.
+static bool patchExt(const std::string& ext) { return ext == ".synp" || ext == ".fsvr"; }
+// A pack zipped: .synpack, and the FS1x editor's .fs1xpack.
+static bool packExt(const std::string& ext) { return ext == ".synpack" || ext == ".fs1xpack"; }
+
+std::string itemKey(const Item& it) {
+    if (it.key.empty()) it.key = !it.uid.empty() && it.entry >= -1 ? synp::uidKey(it.uid, it.entry) : synp::hashKey(it.syx);
+    return it.key;
+}
+
+// A folder named <name>.synp: one patch, its entries files ("exploded"), as the FS1x editor's repository keeps
+// its packs so that a diff shows their JSON.
+static bool explodedPatch(const fs::directory_entry& e) {
+    std::error_code ec;
+    return e.is_directory(ec) && lower(e.path().extension().u8string()) == ".synp";
+}
+
+// Its files' paths, sizes and times, which change when any of them does.
+static std::string folderStamp(const fs::path& d) {
+    std::vector<std::string> lines;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec))
+        if (it->is_regular_file(ec))
+            lines.push_back(it->path().u8string() + "|" + std::to_string(it->file_size(ec)) + "|" + std::to_string((long long)it->last_write_time(ec).time_since_epoch().count()));
+    std::sort(lines.begin(), lines.end());
+    std::string s;
+    for (auto& l : lines) s += l + ";";
+    return s;
+}
+
+// An exploded patch: its files as its entries, by their paths under it, the hidden ones passed over.
+static bool readPatchFolder(const fs::path& d, PatchFile& out) {
+    std::vector<zip::Entry> entries;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
+        if (it->path().filename().u8string()[0] == '.') {
+            if (it->is_directory(ec)) it.disable_recursion_pending();
+            continue;
+        }
+        if (!it->is_regular_file(ec)) continue;
+        zip::Entry e;
+        e.name = it->path().lexically_relative(d).generic_u8string();
+        if (!readFile(it->path().u8string(), e.data) || entries.size() >= synp::kMostFiles) return false;
+        entries.push_back(std::move(e));
+    }
+    synp::Patch p;
+    std::string err;
+    return synp::fromEntries(std::move(entries), p, err) && patchFileOf(std::move(p), out);
+}
+
+// A pack's manifest: pack.json, else a collection.json, else the proof of concept's bank.json.
+static bool readManifest(const fs::path& folder, json::Value& pack) {
+    for (const char* name : {synp::kPackManifest, "collection.json", kBankInfo}) {
+        std::vector<uint8_t> bytes;
+        std::vector<std::string> problems;
+        std::string err;
+        if (readFile((folder / name).u8string(), bytes) && synp::parsePack(bytes, pack, problems, err)) return true;
+    }
+    return false;
+}
 
 // Where a performance names a part's voice and its Fseq (Data List: the common block, then four parts).
 constexpr int kParts = 192, kPartSize = 52, kPartBank = 1, kPartProgram = 2, kIntBank = 1;
@@ -236,7 +283,7 @@ bool Library::rescan(bool force) {
     error.clear();
     auto key = [](const fs::directory_entry& e) {
         std::error_code ec;
-        return lower((e.is_directory(ec) ? e.path().filename() : e.path().stem()).u8string());
+        return lower((e.is_directory(ec) && !explodedPatch(e) ? e.path().filename() : e.path().stem()).u8string());
     };
     std::function<bool(const fs::path&, int)> walk = [&](const fs::path& d, int depth) {
         std::error_code ec;
@@ -246,19 +293,24 @@ bool Library::rescan(bool force) {
         std::sort(entries.begin(), entries.end(), [&](const fs::directory_entry& a, const fs::directory_entry& b) { return key(a) < key(b); });
         const size_t self = nodes.size();
         if (depth > 0) nodes.push_back({d, true, depth - 1, {}});
+        if (depth == 1)   // a pack: its manifest is read with it
+            for (const char* name : {synp::kPackManifest, "collection.json", kBankInfo})
+                if (fs::directory_entry m(d / name, ec); m.is_regular_file(ec))
+                    stamp += m.path().u8string() + "|" + std::to_string(m.file_size(ec)) + "|" + std::to_string((long long)m.last_write_time(ec).time_since_epoch().count()) + "\n";
         bool any = false;
         for (auto& e : entries) {
             const std::string name = e.path().filename().u8string();
-            if (e.is_directory(ec)) {
+            const bool exploded = depth > 0 && explodedPatch(e);
+            if (e.is_directory(ec) && !exploded) {
                 if (name[0] != '.' && !(depth == 0 && name == "Deleted") && depth < kDeepest) any |= walk(e.path(), depth + 1);
                 continue;
             }
             const std::string ext = lower(e.path().extension().u8string());
-            if (!e.is_regular_file(ec) || (depth == 0 ? ext != ".syx" && ext != ".fs1" : ext != kPatchExt)) continue;
+            if (!exploded && (!e.is_regular_file(ec) || (depth == 0 ? ext != ".syx" && ext != ".fs1" && !packExt(ext) : !patchExt(ext)))) continue;
             if (depth == 0) nodes.push_back({e.path(), false, 0, {}});
             else nodes[self].files.push_back(e.path());
             const std::string path = e.path().u8string();
-            stamps[path] = std::to_string(e.file_size(ec)) + "|" + std::to_string((long long)e.last_write_time(ec).time_since_epoch().count());
+            stamps[path] = exploded ? folderStamp(e.path()) : std::to_string(e.file_size(ec)) + "|" + std::to_string((long long)e.last_write_time(ec).time_since_epoch().count());
             stamp += path + "|" + stamps[path] + "\n";
             any = true;
         }
@@ -269,8 +321,13 @@ bool Library::rescan(bool force) {
     if (!force && stamp == stamp_) return false;
     stamp_ = stamp;
     banks = builtin;
+    packs.clear();
     for (auto& r : read_) r.second.seen = false;
     for (auto& node : nodes) {
+        if (!node.folder && packExt(lower(node.path.extension().u8string()))) {
+            readPack(node.path.u8string(), stamps[node.path.u8string()]);
+            continue;
+        }
         if (!node.folder) {
             std::vector<uint8_t> bytes;
             if (!readFile(node.path.u8string(), bytes)) {
@@ -288,48 +345,17 @@ bool Library::rescan(bool force) {
         b.path = node.path.u8string();
         b.folder = true;
         b.depth = node.depth;
+        if (json::Value pack; node.depth == 0 && readManifest(node.path, pack)) packs[b.path] = std::move(pack);
         size_t end = 0;
         for (auto& f : node.files) {
             const std::string path = f.u8string();
-            Read& r = read_[path];
-            r.seen = true;
-            if (r.stamp != stamps[path]) {
-                r = Read{};
-                r.stamp = stamps[path];
-                r.seen = true;
+            std::error_code ec;
+            const bool exploded = fs::is_directory(f, ec);
+            readInto(b, end, path, stamps[path], [&](PatchFile& out) {
+                if (exploded) return readPatchFolder(f, out);
                 std::vector<uint8_t> bytes;
-                if (!readFile(path, bytes) || !readPatchFile(bytes, r.file)) {
-                    if (error.empty()) error = "Cannot read " + path;
-                } else {
-                    r.bank = readPatches(r.file.syx, "");
-                    r.stream = r.bank.rewrapped.empty() ? std::move(r.file.syx) : r.bank.rewrapped;
-                    r.file.syx.clear();
-                    // What the file says is about its patch: a performance's file says nothing of the voices and the Fseq in it.
-                    const auto meta = std::make_shared<const Meta>(r.file.meta);
-                    const bool performance = !r.bank.perfs.empty() && !r.bank.perfs[0].ofVoice;
-                    for (auto* list : {&r.bank.perfs, &r.bank.voices, &r.bank.fseqs})
-                        if (!performance || list == &r.bank.perfs)
-                            for (Item& it : *list) it.meta = meta;
-                }
-            }
-            if (r.bank.empty()) continue;
-            const int file = (int)b.files.size(), voices = (int)b.voices.size(), fseqs = (int)b.fseqs.size();
-            auto placed = [&](Item it) {
-                it.at += end;
-                it.file = file;
-                return it;
-            };
-            for (auto& it : r.bank.voices) b.voices.push_back(placed(it));
-            for (auto& it : r.bank.fseqs) b.fseqs.push_back(placed(it));
-            for (auto& perf : r.bank.perfs) {
-                Item it = placed(perf);
-                for (int& v : it.partVoice)
-                    if (v >= 0) v += voices;
-                if (it.fseq >= 0) it.fseq += fseqs;
-                b.perfs.push_back(std::move(it));
-            }
-            b.files.push_back({path, end, r.stream.size()});
-            end += r.stream.size();
+                return readFile(path, bytes) && readPatchFile(bytes, out);
+            });
         }
         banks.push_back(std::move(b));
     }
@@ -344,6 +370,169 @@ bool Library::rescan(bool force) {
         for (int i = 0; i < (int)banks[(size_t)k].voices.size(); ++i) voices.push_back({k, i});
         for (int i = 0; i < (int)banks[(size_t)k].fseqs.size(); ++i) fseqs.push_back({k, i});
     }
+    return true;
+}
+
+void Library::readInto(Bank& b, size_t& end, const std::string& path, const std::string& stamp, const std::function<bool(PatchFile&)>& load) {
+    Read& r = read_[path];
+    r.seen = true;
+    if (r.stamp != stamp) {
+        r = Read{};
+        r.stamp = stamp;
+        r.seen = true;
+        if (!load(r.file)) {
+            if (error.empty()) error = "Cannot read " + path;
+        } else {
+            r.bank = readPatches(r.file.syx, "");
+            r.stream = r.bank.rewrapped.empty() ? std::move(r.file.syx) : r.bank.rewrapped;
+            r.file.syx.clear();
+            // What the file says is about its patch: a performance's file says nothing of the voices and the Fseq in it.
+            const auto meta = std::make_shared<const Meta>(r.file.meta);
+            const bool performance = !r.bank.perfs.empty() && !r.bank.perfs[0].ofVoice;
+            for (auto* list : {&r.bank.perfs, &r.bank.voices, &r.bank.fseqs})
+                if (!performance || list == &r.bank.perfs)
+                    for (Item& it : *list) it.meta = meta;
+            // Each item's place in the file's contents (patchfile.h), what its key counts by, or the patch itself.
+            // A voice's own performance, made on every read, is its voice's.
+            const std::vector<Content> contents = contentsOf(r.bank);
+            for (size_t n = 0; n < contents.size(); ++n)
+                if (contents[n].item) const_cast<Item*>(contents[n].item)->entry = (int)n;
+            if (const Item* patch = patchItem(r.bank)) const_cast<Item*>(patch)->entry = -1;
+            for (Item& it : r.bank.perfs)
+                if (it.ofVoice) it.entry = it.partVoice[0] >= 0 && it.partVoice[0] < (int)r.bank.voices.size() ? r.bank.voices[(size_t)it.partVoice[0]].entry : -2;
+            for (auto* list : {&r.bank.perfs, &r.bank.voices, &r.bank.fseqs})
+                for (Item& it : *list) it.uid = r.file.meta.uid;
+        }
+    }
+    if (r.bank.empty()) return;
+    const int file = (int)b.files.size(), voices = (int)b.voices.size(), fseqs = (int)b.fseqs.size();
+    auto placed = [&](Item it) {
+        it.at += end;
+        it.file = file;
+        return it;
+    };
+    for (auto& it : r.bank.voices) b.voices.push_back(placed(it));
+    for (auto& it : r.bank.fseqs) b.fseqs.push_back(placed(it));
+    for (auto& perf : r.bank.perfs) {
+        Item it = placed(perf);
+        for (int& v : it.partVoice)
+            if (v >= 0) v += voices;
+        if (it.fseq >= 0) it.fseq += fseqs;
+        b.perfs.push_back(std::move(it));
+    }
+    b.files.push_back({path, end, r.stream.size()});
+    end += r.stream.size();
+}
+
+// A .synpack: the pack's folder zipped, every patch a .synp in it. Its top is a bank named after the pack, and
+// each folder in it a bank under it, as a pack's folder in the library is; all of them read only.
+void Library::readPack(const std::string& path, const std::string& stamp) {
+    std::vector<uint8_t> bytes;
+    std::vector<zip::Entry> entries;
+    if (!readFile(path, bytes) || !zip::read(bytes, entries)) {
+        if (error.empty()) error = "Cannot read " + path;
+        return;
+    }
+    auto split = [](const std::string& name) {
+        std::vector<std::string> parts;
+        for (size_t a = 0; a <= name.size();) {
+            const size_t e = std::min(name.find('/', a), name.size());
+            parts.push_back(name.substr(a, e - a));
+            a = e + 1;
+        }
+        return parts;
+    };
+    // A pack zipped with its folder around it: that folder's name before every entry goes.
+    std::string top;
+    for (auto& e : entries) {
+        const size_t slash = e.name.find('/');
+        const std::string first = slash == std::string::npos ? "" : e.name.substr(0, slash + 1);
+        if (&e == &entries[0]) top = first;
+        else if (first != top) top.clear();
+    }
+    if (!top.empty())
+        for (auto& e : entries) e.name.erase(0, top.size());
+    json::Value pack;
+    for (const char* name : {synp::kPackManifest, "collection.json"}) {
+        const auto m = std::find_if(entries.begin(), entries.end(), [&](const zip::Entry& e) { return e.name == name; });
+        std::vector<std::string> problems;
+        std::string err;
+        if (m != entries.end() && synp::parsePack(m->data, pack, problems, err)) {
+            packs[path] = pack;
+            break;
+        }
+    }
+    const json::Value* title = pack.get("title");
+    // Its patches: each .synp in it, and each folder named <name>.synp, whose files are the patch's entries.
+    struct One { std::string name; const zip::Entry* file = nullptr; std::vector<zip::Entry> entries; };
+    std::map<std::string, One> patches;   // by the patch's path in the pack
+    for (auto& e : entries) {
+        const std::vector<std::string> parts = split(e.name);
+        for (size_t k = 0; k < parts.size(); ++k) {
+            if (!patchExt(lower(fs::u8path(parts[k]).extension().u8string()))) continue;
+            std::string at, rest;
+            for (size_t j = 0; j < parts.size(); ++j) (j <= k ? at : rest) += (j && j != k + 1 ? "/" : "") + parts[j];
+            One& p = patches[at];
+            p.name = at;
+            if (k + 1 == parts.size()) p.file = &e;
+            else p.entries.push_back({rest, e.data});
+            break;
+        }
+    }
+    // The folders holding patches and the folders above them, by their names in lower case: depth first, as the walk goes.
+    struct Folder { std::vector<std::string> parts; std::vector<const One*> patches; };
+    std::map<std::vector<std::string>, Folder> folders;
+    folders[{}];
+    for (auto& one : patches) {
+        std::vector<std::string> parts = split(one.first);
+        parts.pop_back();
+        std::vector<std::string> key;
+        for (size_t k = 0; k < parts.size(); ++k) {
+            key.push_back(lower(parts[k]));
+            folders[key].parts.assign(parts.begin(), parts.begin() + (long)k + 1);
+        }
+        folders[key].patches.push_back(&one.second);
+    }
+    for (auto& f : folders) {
+        Folder& folder = f.second;
+        Bank b;
+        b.name = !folder.parts.empty() ? folder.parts.back() : title && !title->str().empty() ? title->str() : fs::u8path(path).stem().u8string();
+        b.path = path;
+        for (auto& part : folder.parts) b.path += "/" + part;
+        b.folder = b.packed = true;
+        b.depth = (int)folder.parts.size();
+        std::sort(folder.patches.begin(), folder.patches.end(), [](const One* x, const One* y) { return lower(x->name) < lower(y->name); });
+        size_t end = 0;
+        for (const One* p : folder.patches)
+            readInto(b, end, path + "/" + p->name, stamp, [&](PatchFile& out) {
+                if (p->file) return readPatchFile(p->file->data, out);
+                synp::Patch read;
+                std::string err;
+                return synp::fromEntries(p->entries, read, err) && patchFileOf(std::move(read), out);
+            });
+        banks.push_back(std::move(b));
+    }
+}
+
+// A patch written where it was read: a zip, or an exploded patch's folder, an entry a file, where what it no
+// longer holds goes.
+bool Library::writePatch(const std::string& path, const PatchFile& f, std::string& err) {
+    std::error_code ec;
+    const fs::path at = fs::u8path(path);
+    if (!fs::is_directory(at, ec)) {
+        if (writeWhole(path, writePatchFile(f))) return true;
+        err = "Cannot write " + path;
+        return false;
+    }
+    const std::vector<zip::Entry> entries = synp::entriesOf(patchOf(f));
+    for (auto& e : entries) {
+        const std::string file = (at / fs::u8path(e.name)).u8string();
+        std::vector<uint8_t> was;
+        if (readFile(file, was) && was == e.data) continue;
+        if (!writeWhole(file, e.data)) { err = "Cannot write " + file; return false; }
+    }
+    for (auto& e : f.file.entries)
+        if (std::none_of(entries.begin(), entries.end(), [&](const zip::Entry& w) { return w.name == e.name; })) fs::remove(at / fs::u8path(e.name), ec);
     return true;
 }
 
@@ -426,18 +615,30 @@ static void describe(PatchFile& f, const Bank& b) {
     if (!it) return;
     f.kind = perf ? "performance" : !b.voices.empty() ? "voice" : "fseq";
     f.name = it->name;
-    const int category = perf || (it->address >= 0x40 && it->address < 0x60) ? std::clamp(it->category, 0, 22) : 0;
-    f.category = category ? kCategories[category] : "";
+    f.category = perf || (it->address >= 0x40 && it->address < 0x60) ? std::clamp(it->category, 0, 22) : 0;
 }
 
-// A bank's folder says where it came from, when it came from a file. FSVR writes it and does not read it yet.
-static void writeBankInfo(const fs::path& folder, const std::string& source) {
+// A pack FSVR makes, a folder in the library's own, gets its manifest: pack.json, schema 2, with a uid given once,
+// its title the folder's name, and where it came from when it came from a file.
+static void writePackInfo(const fs::path& folder, const std::string& source) {
     std::error_code ec;
-    if (fs::exists(folder / kBankInfo, ec)) return;
-    const std::string origin = source.empty() ? "" : ",\n  \"origin\": {\"file\": " + hollow::jsonQuote(source) + ", \"imported\": " + hollow::jsonQuote(today()) + "}";
-    const std::string s = "{\n  \"fsvr\": " + std::to_string(kPatchVersion) + ",\n  \"name\": " + hollow::jsonQuote(folder.filename().u8string()) +
-                          ",\n  \"author\": \"\"" + origin + "\n}\n";
-    writeFile((folder / kBankInfo).u8string(), std::vector<uint8_t>(s.begin(), s.end()));
+    if (fs::exists(folder / synp::kPackManifest, ec)) return;
+    const std::string name = folder.filename().u8string();
+    json::Value pack = json::Value::object();
+    pack.set("schema", json::Value::number(synp::kPackSchema));
+    pack.set("id", json::Value::string(synp::packId(name)));
+    pack.set("uid", json::Value::string(synp::newUid()));
+    pack.set("title", json::Value::string(name));
+    pack.set("flags", json::Value::strings({"user"}));
+    if (!source.empty()) {
+        json::Value origin = json::Value::object();
+        origin.set("file", json::Value::string(source));
+        origin.set("imported", json::Value::string(today()));
+        origin.set("tool", json::Value::string("FSVR"));
+        pack.set("origin", std::move(origin));
+    }
+    const std::string text = synp::packJson(pack);
+    writeFile((folder / synp::kPackManifest).u8string(), std::vector<uint8_t>(text.begin(), text.end()));
 }
 
 // Each patch as a file in the folder. A numbered bank's files sort in the bank's order, "014 Solid Bass", and
@@ -449,7 +650,7 @@ bool Library::writePatches(const std::string& folder, const std::vector<Patch>& 
         PatchFile f;
         f.kind = p.kind;
         f.name = p.name;
-        f.category = p.category > 0 && p.category <= 22 ? kCategories[p.category] : "";
+        f.category = p.category > 0 && p.category <= 22 ? p.category : 0;
         f.meta.tags = p.tags;
         if (!source.empty()) {
             f.meta.source = source;
@@ -479,7 +680,7 @@ int Library::addFolder(const std::string& name, const Bank& b, std::string& err,
     const fs::path folder = fs::u8path(dir) / fs::u8path(uniqueName(name, "", ""));
     const std::vector<Patch> patches = patchesOf(b);
     if (!writePatches(folder.u8string(), patches, source, patches.size() > 1, err)) return -1;   // one patch alone needs no number
-    writeBankInfo(folder, source);
+    writePackInfo(folder, source);
     rescan(true);
     const int k = bankOf(folder.u8string());
     if (k < 0) err = error.empty() ? "cannot find " + folder.u8string() + " after writing it" : error;
@@ -496,21 +697,53 @@ int Library::convert(int bank, std::string& err) {
     const int made = addFolder(b.name, b, err, fs::u8path(b.path).filename().u8string());
     if (made < 0) return -1;
     const std::string folder = banks[(size_t)made].path;
+    // What the user kept about the bank's items follows them into their files, found by their data: a performance's
+    // file sends its performance and voices to the edit buffer and the parts.
+    auto body = [](const Item& it) {
+        constexpr size_t kBulkHead = 9, kBulkTail = 2;   // a native bulk's data is between its address and its checksum
+        return it.address && it.syx.size() > kBulkHead + kBulkTail ? std::vector<uint8_t>(it.syx.begin() + kBulkHead, it.syx.end() - kBulkTail) : it.syx;
+    };
+    std::map<std::vector<uint8_t>, std::string> was[3];
+    for (int kind = 0; kind < 3; ++kind)
+        for (const Item& it : kind == 0 ? b.perfs : kind == 1 ? b.voices : b.fseqs) was[kind].emplace(body(it), itemKey(it));
+    for (const int k : under(made))
+        for (int kind = 0; kind < 3; ++kind)
+            for (const Item& it : kind == 0 ? banks[(size_t)k].perfs : kind == 1 ? banks[(size_t)k].voices : banks[(size_t)k].fseqs)
+                if (auto w = was[kind].find(body(it)); w != was[kind].end()) rekeyed.push_back({w->second, itemKey(it)});
     if (const int old = bankOf(b.path); old >= 0 && !remove(old, err)) return -1;
     return bankOf(folder);
 }
 
+void Library::giveUid(PatchFile& f, const Bank& b, int file) {
+    if (!f.meta.uid.empty()) return;
+    f.meta.uid = synp::newUid();
+    for (auto* list : {&b.perfs, &b.voices, &b.fseqs})
+        for (const Item& it : *list)
+            if (it.file == file && it.entry >= -1) rekeyed.push_back({itemKey(it), synp::uidKey(f.meta.uid, it.entry)});
+}
+
+// An .fsvr the library writes again becomes a .synp, which is what it holds from then on.
+std::string Library::synpPath(const std::string& was) const {
+    const fs::path p = fs::u8path(was);
+    if (lower(p.extension().u8string()) != ".fsvr") return was;
+    return (p.parent_path() / fs::u8path(uniqueName(p.stem().u8string(), p.parent_path().u8string(), kPatchExt) + kPatchExt)).u8string();
+}
+
 bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
     if (bank < 0 || bank >= (int)banks.size() || file < 0 || file >= (int)banks[(size_t)bank].files.size()) return false;
-    const std::string path = banks[(size_t)bank].files[(size_t)file].path;
+    if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
+    const std::string path = banks[(size_t)bank].files[(size_t)file].path, to = synpPath(path);
     PatchFile f = read_[path].file;
     f.meta = meta;
+    f.meta.uid = read_[path].file.meta.uid;
     f.syx = read_[path].stream;
+    f.modified = today();
+    giveUid(f, banks[(size_t)bank], file);
     read_.erase(path);
-    if (!writeWhole(path, writePatchFile(f))) {
-        err = "Cannot write " + path;
-        return false;
-    }
+    read_.erase(to);
+    if (!writePatch(to, f, err)) return false;
+    std::error_code ec;
+    if (to != path) fs::remove(fs::u8path(path), ec);
     rescan(true);
     return true;
 }
@@ -599,6 +832,19 @@ int Library::import(const std::string& path, std::string& err, Report* report) {
         return -1;
     }
     const std::string file = fs::u8path(path).filename().u8string();
+    if (const std::string ext = lower(fs::u8path(path).extension().u8string()); packExt(ext)) {   // a pack zipped goes in as it is
+        const std::string to = (fs::u8path(dir) / fs::u8path(uniqueName(fs::u8path(path).stem().u8string(), "", ext) + ext)).u8string();
+        std::error_code ec;
+        fs::create_directories(fs::u8path(dir), ec);
+        if (!writeFile(to, bytes)) {
+            err = "cannot write " + to;
+            return -1;
+        }
+        rescan(true);
+        const int k = bankOf(to);
+        if (k < 0) err = error.empty() ? "Nothing FSVR can read in " + file + ": no patch in the pack" : error;
+        return k;
+    }
     Report own;
     Pending pending;
     presetsOf(banks, pending);
@@ -698,9 +944,8 @@ std::vector<int> Library::importEach(const std::vector<std::string>& paths, std:
         const bool bank = f.patches.size() > 1;   // a file of one patch is a patch of the folder it was in
         if (bank) in /= fs::u8path(uniqueName(f.path.stem().u8string(), in.u8string(), ""));
         if (!writePatches(in.u8string(), f.patches, file, bank, why)) break;
-        if (bank) writeBankInfo(in, file);
     }
-    writeBankInfo(top, from.filename().u8string());
+    writePackInfo(top, from.filename().u8string());
     rescan(true);
     const std::vector<int> made = under(bankOf(top.u8string()));
     if (made.empty()) return {};
@@ -880,15 +1125,18 @@ bool Library::spliceFolder(int bank, std::vector<Splice> edits, std::string& err
         }
         describe(f, now);
         f.syx = streams[k];
-        std::string to = was;
-        if (f.name != oldName) {   // the file takes its patch's new name, after its number
+        f.modified = today();
+        giveUid(f, b, (int)k);
+        const bool exploded = fs::is_directory(path, ec);   // an exploded patch keeps its folder's name
+        std::string to = exploded ? was : synpPath(was);
+        if (f.name != oldName && !exploded) {   // the file takes its patch's new name, after its number
             const std::string stem = path.stem().u8string(), head = stem.substr(0, numberLength(stem));
             std::string name = safeName(f.name);
             if (name.empty()) name = "Untitled";
             if (lower(head + name) != lower(stem)) to = (path.parent_path() / fs::u8path(uniqueName(head + name, b.path, kPatchExt) + kPatchExt)).u8string();
         }
         read_.erase(to);
-        if (!writeWhole(to, writePatchFile(f))) { err = "Cannot write " + to; return false; }
+        if (!writePatch(to, f, err)) return false;
         if (to != was) fs::remove(path, ec);
     }
     if (!added.empty() && !writePatches(b.path, patchesOf(readPatches(added, "")), "", false, err)) return false;
@@ -906,6 +1154,21 @@ bool Library::remove(int bank, std::string& err) {
     return true;
 }
 
+// A pack's folder renamed: its pack.json's id follows the name, and its title too when it was the old name.
+static void renamePack(const fs::path& folder, const std::string& was) {
+    std::vector<uint8_t> bytes;
+    std::vector<std::string> problems;
+    std::string err;
+    json::Value pack;
+    const std::string file = (folder / synp::kPackManifest).u8string();
+    if (!readFile(file, bytes) || !synp::parsePack(bytes, pack, problems, err)) return;
+    const std::string name = folder.filename().u8string();
+    pack.set("id", json::Value::string(synp::packId(name)));
+    if (const json::Value* title = pack.get("title"); !title || title->str() == was) pack.set("title", json::Value::string(name));
+    const std::string text = synp::packJson(pack);
+    writeFile(file, std::vector<uint8_t>(text.begin(), text.end()));
+}
+
 bool Library::rename(int bank, const std::string& name, std::string& err, std::string* path) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
@@ -918,6 +1181,7 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     const fs::path to = from.parent_path() / fs::u8path(stem + ext);
     fs::rename(from, to, ec);
     if (ec) { err = "Cannot rename " + from.u8string() + ": " + ec.message(); return false; }
+    if (folder && banks[(size_t)bank].depth == 0) renamePack(to, from.filename().u8string());
     if (path) *path = to.u8string();
     rescan(true);
     return true;

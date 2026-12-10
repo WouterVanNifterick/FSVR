@@ -2709,14 +2709,14 @@
       "key": "patch.import",
       "multiple": true,
       "types": {
-       "Patch files": "syx;fs1;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
+       "Patch files": "syx;fs1;synp;synpack;fs1xpack;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
        "All files": "*"
       },
       "title": "Import"
      }
     }
    ],
-   "tip": "Import FSVR presets, FS1R and DX sysex, banks and MIDI files, as a bank; or drop them, or a folder, on the window",
+   "tip": "Import patch files (.synp), FS1R and DX sysex, banks and MIDI files, as a bank; or drop them, or a folder, on the window",
    "text": {
     "text": "Import",
     "font": "caption_white_12",
@@ -2779,9 +2779,9 @@
       "file": "save",
       "key": "fsvr.export",
       "types": {
-       "FSVR preset": "fsvr"
+       "Patch file": "synp"
       },
-      "name": "{data:perf.name|Preset}.fsvr",
+      "name": "{data:perf.name|Preset}.synp",
       "title": "Export Preset"
      }
     },

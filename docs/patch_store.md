@@ -1,13 +1,13 @@
 # Patch files: the library as folders of patches
 
-A proof of concept of the proposal from the developers' thread of 2026-11-30: every patch is one file, a bank is a folder, and nothing in a file points at another file. It is on the branch `patch-store-poc` and is not merged. This page says what it does, what it does not do yet, and what was measured.
+Every patch is one file, a bank is a folder, and nothing in a file points at another file. The proposal is from the developers' thread of 2026-11-30; the proof of concept is on the branch `patch-store-poc`, and this branch, `patch-library`, moves it onto the patch library's format, which the FS1x editor defines and writes too. Neither branch is merged. This page says what it does, what it does not do yet, and what was measured.
 
 ## The file
 
-A patch file is a `.fsvr`, version 2: a zip with two files in it.
+A patch file is a `.synp`: a zip of `meta.json` and the payload beside it.
 
 ```
-014 Solid Bass.fsvr
+014 Solid Bass.synp
 ├── meta.json    what the sysex cannot say
 └── patch.syx    the sysex that loads the patch
 ```
@@ -16,48 +16,116 @@ A patch file is a `.fsvr`, version 2: a zip with two files in it.
 
 ```json
 {
-  "fsvr": 2,
-  "kind": "performance",
+  "format": "synp",
+  "version": 1,
+  "uid": "01KC4ZQ8V0T3N2M6Y5X8B7R9DW",
   "name": "Solid Bass",
-  "category": "Bass",
-  "author": "",
-  "description": "",
-  "tags": ["DX7", "Live set"],
-  "origin": {"file": "ROM1A.syx", "imported": "2026-12-01"}
+  "kind": "performance",
+  "synth": "fs1r",
+  "category": [
+    "Bass"
+  ],
+  "categoryNative": "Ba",
+  "creators": [
+    "someone"
+  ],
+  "created": "2026-12-10",
+  "tags": [
+    "DX7",
+    "character:Warm"
+  ],
+  "origin": {
+    "file": "ROM1A.syx",
+    "imported": "2026-12-01"
+  },
+  "contents": [
+    {
+      "kind": "voice",
+      "name": "Bass 1",
+      "part": 1
+    },
+    {
+      "kind": "voice",
+      "name": "Sub",
+      "part": 2
+    }
+  ]
 }
 ```
 
-The name and the category are the sysex's own. `meta.json` repeats them so the file can be read without knowing the FS1R's bytes, and FSVR rewrites both when the patch is renamed.
+- **The uid** is a ULID, given once when FSVR first writes the file, and kept through renames, moves and edits. What a user keeps about a patch hangs on it (below).
+- **The name and the category** are the sysex's own. `meta.json` repeats them so the file can be read without knowing the FS1R's bytes, and FSVR rewrites both when the patch is renamed or recategorized. `category` is a list of MIDI 2.0 program categories, the one the FS1R's category maps onto first; `categoryNative` is the FS1R's own code.
+- **`contents`** lists what the patch holds that loads alone, as the FS1x editor lists it: for a performance, the voice of each part it plays (`part`, 1 to 4; a part that is Bank Off or receives nothing plays none) and then its Fseq; for a file of several patches, each performance, voice and Fseq, a kind at a time. A file of DX voices lists nothing. An item's place in it is its entry number.
+- **`synth`** is `fs1r`, or `dx7` for a file of DX voices.
+- **Tags** are plain words or `key:value`, split at the first colon. These are the creator's; the user's own are kept apart.
 
-Three properties are deliberate:
+The file is written to the byte as the FS1x editor writes it, so the same patch gives the same file from either:
 
-- **Stored, not compressed.** The sysex is there to see in a hex editor, and a patch is a few kilobytes. Files another tool has repacked with deflate still read.
-- **No dates in the zip.** The same patch always gives the same bytes, so a sync tool or a diff sees a change only when there is one.
-- **What this version does not know is kept.** A member of `meta.json` it has no name for, and any other file in the zip, are written back when FSVR edits the file. A later version can add `params.json`, an icon or a history without an older FSVR destroying them.
+- **Stored, not compressed**, each entry with its CRC-32, its name in UTF-8 with the zip's UTF-8 flag, dated 1980-01-01, the entries in name order (`meta.json` among them, by UTF-16 code units). The sysex is there to see in a hex editor, and a patch is a few kilobytes. Files another tool has repacked with deflate still read.
+- **`meta.json` as JavaScript's `JSON.stringify(meta, null, 2)` writes it**, then a newline: the members FSVR knows in the format's order, the others after them in the order they came, numbers and escapes as JavaScript writes them (`src/patchfiles/json.h`).
+- **What this version does not know is kept.** A member of `meta.json` it has no name for, and any other file in the zip, are written back when FSVR edits the file.
 
-Version 1 (XML with the sysex in base64) still reads. Export Preset now writes version 2, so an exported preset and a file in the library are the same thing.
+A patch can also be a folder named `<name>.synp`, its entries the files in it. FSVR reads such a folder in the library and writes it again file by file, only the files that changed.
+
+Payloads: FSVR loads `patch.syx`, then `data/*.syx` in name order, as one stream, or the sysex files `meta.json`'s `payload` list names, in its order. A patch holding only another plugin's state, or only an FS1x document, says so and is not loaded. When FSVR writes a patch another writer kept the sysex in files of its own, the sysex goes into `patch.syx` and those files go.
+
+### The proof of concept's `.fsvr`
+
+An `.fsvr` reads as the format's version 0: version 2 a zip of `meta.json` and `patch.syx`, version 1 XML with the sysex in base64. Its `author` becomes `creators` and its category word `categoryNative`. When FSVR edits one in the library it writes a `.synp` in its place and removes the `.fsvr`, which then has a uid.
 
 ## The library
 
 ```
 Documents/FSVR/Library/
 ├── DX7 Cartridges/
-│   ├── bank.json
+│   ├── pack.json
 │   ├── ROM1A/
-│   │   ├── bank.json
-│   │   ├── 001 BRASS 1.fsvr
-│   │   └── 002 BRASS 2.fsvr ...
+│   │   ├── 001 BRASS 1.synp
+│   │   └── 002 BRASS 2.synp ...
 │   └── ROM1B/ ...
 ├── My Presets/
-│   └── Fat Pad.fsvr
-├── Old Bank.syx          a bank as every bank was: still read, never touched
-└── Deleted/              where a deleted file or folder goes
+│   └── Fat Pad.synp
+├── Rave Stabs.synpack     a pack zipped, read only
+├── Old Bank.syx           a bank as every bank was: still read, never touched
+└── Deleted/               where a deleted file or folder goes
 ```
 
 - A folder that holds patch files is a bank. A folder that holds only folders groups them. Folders nest six deep.
 - A bank's files are read in name order. An imported bank numbers its files so that order is the source's: `014 Solid Bass`. The number is the performance's place in the bank. Voices and Fseqs that no performance plays count apart, `V003` and `F001`.
-- `bank.json` records where a bank came from. FSVR writes it and does not read it yet.
+- A folder in the library's own is a pack. Its `pack.json` (schema 2) says what it is: FSVR writes one when it imports a folder, with an `id` made from the folder's name, a uid, the title, the `user` flag and where it came from, and keeps its `id` and title in step when the folder is renamed. A `collection.json`, and the proof of concept's `bank.json`, read as one.
+- A `.synpack`, a pack's folder zipped, in the library's own folder is read as banks: the pack, and a bank for each folder in it, all read only. Import copies one into the library as it is.
 - A `.syx` or `.fs1` in the library's own folder is a bank as before. Convert to Patch Files, on the bank's right-click menu, makes a folder of it and moves the `.syx` to Deleted.
+
+## The user's state
+
+Ratings are not part of a patch: a factory or Bonus preset takes one without its read-only bank changing, and an update of a pack loses nothing. `Documents/FSVR/library-state.json` keeps them for every instance, by each item's key:
+
+| Key | For |
+|---|---|
+| `u:<uid>` | a patch file's patch itself: its performance, or the one voice or Fseq the file holds |
+| `u:<uid>/<n>` | the n-th entry of its `contents`, from 0: a performance's voices and its Fseq |
+| `h:<16 hex digits>` | anything else, by the SHA-256 of its sysex: a factory preset, a `.syx` bank's, a file with no uid yet |
+
+```json
+{
+  "format": "synp-state",
+  "version": 1,
+  "items": {
+    "u:01KC4ZQ8V0T3N2M6Y5X8B7R9DW": {
+      "rating": 4,
+      "tags": [
+        "live"
+      ]
+    }
+  }
+}
+```
+
+- A patch file keeps its rating through a rename, new attributes and Save over it: its uid does not change. A `.syx` bank's item is known by its bytes, and its rating moves to its new bytes when it is renamed or recategorized.
+- When FSVR writes a file that had no uid (an `.fsvr` of the proof of concept), it gives it one and moves what its items' `h:` keys held to their `u:` keys. Convert to Patch Files moves them from the `.syx` bank's items to the same data in the new files.
+- `Ratings.json`, where FSVR kept ratings by a hash of the bytes before, is read once into `library-state.json` when there is none yet, and left where it is.
+- The Tags column shows the creator's tags, less those the user hid (`hidden`), then the user's own. `star` and `tags` are read and kept; nothing in FSVR sets them yet.
+- A `library-state.json` FSVR cannot read is left as it is, and nothing is written over it.
 
 ## What Import does
 
@@ -80,26 +148,39 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 - A folder's row shows everything in it and in the folders under it.
 - A Tags column. Import sets `DX7` and `Fseq` from what the patch holds. The Filter box searches the tags with the other columns.
 - A voice a performance's file holds is shown by its name in Parts, since no bank and number finds it. The same voice in several performances' files is listed once on the Voices tab.
-- Edit Attributes has Tags, Author and Notes for a patch file. They go into `meta.json`.
+- Edit Attributes has Tags, Author and Notes for a patch file. They go into `meta.json`, Author as its `creators` (several split at commas).
 - Rename renames the file after its number. Delete moves the file, or the folder, to Deleted. Save to Bank writes one more file, or writes the same file again and keeps its tags.
+- Export Current Preset writes a `.synp`, the same file a library folder holds.
 
 ## What it does not do
 
-- **Parameters the FS1R does not have.** Nothing writes them. They would go in a `params.json` beside the sysex.
-- **Icon, history, variations, the original file kept apart from its changes.** Not written. The format keeps them if something else adds them.
+- **The catalog.** The patch library has one SQLite catalog that the FS1x editor and FSVR build alike; FSVR does not build it yet.
+- **CLAP's preset discovery.** A host cannot list the library's patches yet.
+- **Setting the user's own tags and stars**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file.
+- **A pack's `items.json` and `index.json`.** Not read: a pack is read from its patch files.
+- **Parameters the FS1R does not have.** Nothing writes them. They would go in an entry of their own beside the sysex.
 - **MIDI bank and program by folder.** The Code column still shows U numbers, which are places in the list. They are in no file any more, but program change still goes by them.
-- **An index file.** The library keeps each file as last read, by its path, size and time, and reads only what changed. Nothing is written to disk. See the numbers below.
-- **Reading `bank.json`.**
 - **The factory set as files.** It stays compiled in.
 - **Show in Explorer.** The framework opens web links only.
 - **A voice inside a performance's file cannot be deleted on its own.** It is the performance's.
+- The Init Patch keeps its name, `Init.fsvr`, and holds a `.synp`.
 - `docs/plugin_guide.md` still describes banks as `.syx` files.
 
 `FSVR_LIBRARY_FORMAT=syx` in the environment keeps new banks as one `.syx` each, as on `main`. `tests/check_plugin.cpp` runs its older part that way, and has a part of its own for the patch files.
 
+## Checked against the FS1x editor
+
+On 2026-12-10, with the editor's `@montage/patch-files` as it was that day:
+
+- FSVR made `.synp` files of 43 `.fsvr` presets; the editor read and wrote each again to the same bytes, its registry opened each as an FS1R performance with its metadata, and its `contentsOf` listed what each file's `contents` lists.
+- The editor made `.synp` files of the same 43 presets; FSVR read and wrote each again to the same bytes.
+- FSVR's Library imported the factory performances, the factory Fseqs, the Popular bonus set and the templates into 640 patch files; the editor wrote each again to the same bytes and listed the same `contents` for each.
+- The editor wrote 300 patches whose `meta.json` holds what `JSON.stringify` writes in its less usual ways (exponents, `-0`, escapes, lone surrogates, names that are array indexes, names outside ASCII, deep nesting) and entries with names outside ASCII; FSVR wrote all 300 again to the same bytes.
+- FSVR made its own patch of each of the editor's; the editor wrote each again to the same bytes.
+
 ## Measured
 
-One run on one machine (Windows 11, NVMe, files just written and so in the system's cache), 2026-12-01. Nothing here says how a cold disk or a slow one does.
+On the proof of concept, before this branch's format: one run on one machine (Windows 11, NVMe, files just written and so in the system's cache), 2026-12-01. Nothing here says how a cold disk or a slow one does.
 
 The repository's whole `presets/` folder was imported as patch files: 1,152 DX7 voices, 256 FS1R voices, 384 performances, 90 Fseqs and the four Bonus sets, 2,549 files and 3.4 MiB in all.
 
@@ -110,21 +191,23 @@ The repository's whole `presets/` folder was imported as patch files: 1,152 DX7 
 | Import of 1,152 one-voice files | 8.2 s, about 7 ms a file |
 | Import of the four Bonus dumps, 667 files | 4.2 s |
 
-So reading, unzipping and listing 2,549 files costs 200 to 300 ms at start, about 0.1 ms a file. At this size the library needs no index on disk and no database. Writing is the slow side, and it happens once.
+So reading, unzipping and listing 2,549 files costs 200 to 300 ms at start, about 0.1 ms a file.
 
 The zip code was checked against Python's `zipfile` both ways: archives it wrote stored and deflated at levels 1 and 9 read back byte for byte, and what `zip::write` wrote passed its `testzip()`. 60,000 archives with bits flipped or the end cut off were refused or read, with no crash.
 
-`build.bat test` passes. `check_gui` passes. `check_plugin` passed seven runs of nine. Both failures were the same line of its older part, "A013 did not load": the check waits for the browser's list and then sets `perf.bank`, while Save to Bank, which filled that list, is still about to set `perf.bank` back. This branch does not change the order Save to Bank works in, and the check was not run against `main` to see how often it fails there.
+`check_plugin` has failed now and then at the same line of its older part, "A013 did not load", on the proof of concept and on this branch, both times while the machine was busy with something else: the check waits for the browser's list and then sets `perf.bank`, while Save to Bank, which filled that list, is still about to set `perf.bank` back.
 
 ## Where the code is
 
 | File | What |
 |---|---|
-| `src/patchfiles/zip.h`, `zip.cpp` | the zip reader and writer |
-| `src/patchfiles/container_fsvr.cpp` | a version 2 `.fsvr` read as the sysex it holds, anywhere a patch file is read |
-| `plugin/patchfile.h`, `patchfile.cpp` | a patch file: `meta.json` and `patch.syx` read and written, the rest kept |
-| `plugin/library.h`, `library.cpp` | the folders as banks; a bank split into patches that each load alone; edits, renames and deletes as files |
-| `plugin/plugin.cpp` | the lists the browser shows, Import's report, Edit Attributes, Convert, Export Preset |
-| `plugin/skin/views/library_browser.json`, `dialog_attributes.json` | the Library tree, the Tags column, the three fields |
+| `src/patchfiles/json.h`, `json.cpp` | JSON read and written as JavaScript's `JSON.parse` and `JSON.stringify` do |
+| `src/patchfiles/synp.h`, `synp.cpp` | the format: `meta.json`, a `.synp` read and written, its payloads; tags, ULIDs, keys, categories; `pack.json`; `library-state.json` |
+| `src/patchfiles/zip.h`, `zip.cpp` | the zip reader and writer; names read as the library takes them |
+| `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
+| `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read |
+| `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
+| `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, Import's report, Edit Attributes, Convert, Export Preset |
+| `plugin/skin/views/library_browser.json`, `dialog_attributes.json`, `topbar.json` | the Library tree, the Tags column, the three fields; Import's and Export's file types |
 
 The framework in `hollow/` is not changed.

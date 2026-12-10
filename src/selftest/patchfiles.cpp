@@ -1,6 +1,7 @@
 // selftest/patchfiles.cpp - the patch file reader driven with small files built here, one per format and container.
 #include "engine/synth.h"
 #include "patchfiles/patchfiles.h"
+#include "patchfiles/synp.h"
 #include "patchfiles/zip.h"
 #include <algorithm>
 #include <array>
@@ -638,6 +639,136 @@ int selftest_patchfiles() {
       ck("a damaged zip is not read", b3.empty() && r3.skipped.size() == 1);
       Report r4; const Bank b4 = readPatches(fsvr::zip::write({{"readme.txt", meta}}), "Other", &r4);
       ck("a zip with no patch.syx is not read", b4.empty() && r4.skipped.size() == 1); }
+
+    // JSON as JavaScript's JSON.parse and JSON.stringify make it, which the FS1x editor writes meta.json with.
+    { namespace json = fsvr::json;
+      auto again = [](const std::string& text, int indent = 0) {
+          json::Value v;
+          return json::parse(text, v) ? json::stringify(v, indent) : std::string("(not JSON)");
+      };
+      ck("numbers are written as JavaScript writes them",
+         again("[1,0.1,1e21,1e-7,-0,123456789012345680000,5e-324,1.5e300,100,0.000001,1.7976931348623157e308,2.5e-7]") ==
+             "[1,0.1,1e+21,1e-7,0,123456789012345680000,5e-324,1.5e+300,100,0.000001,1.7976931348623157e+308,2.5e-7]");
+      ck("strings are escaped as JavaScript escapes them",
+         again("[\"\\u0001\\b\\t\\n\\f\\r\\\"\\\\\\/\\u2028\\u00e9\\ud800x\\uDC00y\\ud83d\\ude00\"]") ==
+             "[\"\\u0001\\b\\t\\n\\f\\r\\\"\\\\/\xE2\x80\xA8\xC3\xA9\\ud800x\\udc00y\xF0\x9F\x98\x80\"]");
+      ck("an index name comes first, a repeated name keeps its first place and its last value",
+         again("{\"b\":1,\"2\":2,\"a\":3,\"b\":4,\"10\":5,\"01\":6}") == "{\"2\":2,\"10\":5,\"b\":4,\"a\":3,\"01\":6}");
+      ck("two spaces a level, empty lists and objects closed", again("{\"a\":[1,{}],\"b\":[],\"c\":{\"d\":null}}", 2) ==
+         "{\n  \"a\": [\n    1,\n    {}\n  ],\n  \"b\": [],\n  \"c\": {\n    \"d\": null\n  }\n}");
+      json::Value v;
+      ck("not JSON is not read", !json::parse("{\"a\":1,}", v) && !json::parse("[1] 2", v) && !json::parse("'a'", v) && !json::parse("01", v));
+      const Bytes bom = {0xEF, 0xBB, 0xBF, '"', 0xFF, '"'};
+      ck("a byte order mark goes and a bad byte is U+FFFD", json::parse(bom, v) && v.s == "\xEF\xBF\xBD");
+      ck("strings order by UTF-16 code units", json::compareUtf16("Z", "a") < 0 && json::compareUtf16("\xEF\xBD\x81", "\xF0\x9F\x98\x80") > 0 &&
+         json::compareUtf16("ab", "abc") < 0 && json::compareUtf16("x", "x") == 0); }
+
+    // A .synp: meta.json as the patch library has it, and the zip written to the byte.
+    { using fsvr::json::Value;
+      namespace synp = fsvr::synp;
+      const std::string old = "{\"fsvr\":2,\"kind\":\"performance\",\"name\":\"Solid Bass\",\"category\":\"Bass\",\"author\":\"A B\","
+                              "\"tags\":[\"Live\",\"mood:dark\"],\"colour\":\"teal\",\"origin\":{\"file\":\"U.syx\"}}";
+      Value meta;
+      std::vector<std::string> problems;
+      std::string err;
+      ck("an .fsvr's meta.json reads as version 0", synp::parseMeta(Bytes(old.begin(), old.end()), meta, problems, err) && problems.empty());
+      ck("its author is its creators and its category word the synth's own",
+         meta.get("version")->n == 0 && !meta.get("fsvr") && !meta.get("author") && meta.get("creators")->stringList() == std::vector<std::string>{"A B"} &&
+         !meta.get("category") && meta.get("categoryNative")->str() == "Bass");
+      ck("meta.json is written in the spec's order, version 1, what it has no name for after the rest", synp::metaJson(meta) ==
+         "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"Solid Bass\",\n  \"kind\": \"performance\",\n  \"categoryNative\": \"Bass\",\n"
+         "  \"creators\": [\n    \"A B\"\n  ],\n  \"tags\": [\n    \"Live\",\n    \"mood:dark\"\n  ],\n  \"origin\": {\n    \"file\": \"U.syx\"\n  },\n"
+         "  \"colour\": \"teal\"\n}\n");
+      const std::string bad = "{\"format\":\"synp\",\"version\":\"one\",\"name\":7,\"tags\":[\"a\",2],\"primary\":\"yes\",\"uid\":3}";
+      ck("a member of the wrong type is dropped and named", synp::parseMeta(Bytes(bad.begin(), bad.end()), meta, problems, err) && problems.size() == 4 &&
+         meta.get("version")->n == 0 && meta.get("name")->str() == "" && meta.get("tags")->stringList() == std::vector<std::string>{"a"} && !meta.get("primary") && !meta.get("uid"));
+      const std::string other = "{\"format\":\"other\"}";
+      ck("somebody else's meta.json is not a patch's", !synp::parseMeta(Bytes(other.begin(), other.end()), meta, problems, err));
+
+      synp::Patch p;
+      const std::string m = "{\"format\":\"synp\",\"version\":1,\"uid\":\"01ARZ3NDEKTSV4RRFFQ69G5FAV\",\"name\":\"Pad\"}";
+      synp::parseMeta(Bytes(m.begin(), m.end()), p.meta, problems, err);
+      const Bytes s = fs1rVoice("In Synp");
+      p.put("patch.syx", s);
+      p.put("Zeta.txt", {'z'});
+      p.put("data/b.syx", fs1rVoice("Second"));
+      p.put("data/a.syx", fs1rVoice("First"));
+      const Bytes file = synp::write(p);
+      ck("the same patch is the same bytes", file == synp::write(p));
+      std::vector<fsvr::zip::Entry> in;
+      std::vector<std::string> names;
+      if (fsvr::zip::read(file, in))
+          for (auto& e : in) names.push_back(e.name);
+      ck("its entries are stored in name order, meta.json among them", names == std::vector<std::string>{"Zeta.txt", "data/a.syx", "data/b.syx", "meta.json", "patch.syx"});
+      ck("each is stored, dated 1980-01-01, its name UTF-8", file.size() > 30 && file[4] == 20 && file[6] == 0x00 && file[7] == 0x08 && file[8] == 0 &&
+         file[10] == 0 && file[11] == 0 && file[12] == 0x21 && file[13] == 0);
+      synp::Patch back;
+      ck("a .synp reads back as it was written", synp::read(file, back, err) && back.text("uid") == "01ARZ3NDEKTSV4RRFFQ69G5FAV" && back.entries.size() == 4 &&
+         synp::write(back) == file);
+      std::vector<std::string> order;
+      for (auto& pl : synp::payloads(back)) order.push_back(pl.file);
+      ck("patch.syx loads first, then data/*.syx in name order", order == std::vector<std::string>{"patch.syx", "data/a.syx", "data/b.syx"});
+      Report r; const Bank b = readPatches(file, "Synp", &r);
+      ck("a .synp reads as all the sysex it holds", b.voices.size() == 3 && b.voices[0].name == "In Synp" && b.voices[1].name == "First");
+      const std::string listed = "{\"format\":\"synp\",\"version\":1,\"name\":\"P\",\"payload\":[{\"file\":\"data/b.syx\",\"type\":\"sysex\"},{\"file\":\"gone.syx\",\"type\":\"sysex\"}]}";
+      synp::parseMeta(Bytes(listed.begin(), listed.end()), back.meta, problems, err);
+      order.clear();
+      for (auto& pl : synp::payloads(back)) order.push_back(pl.file);
+      ck("meta.json's payload list says what loads, what it holds of it", order == std::vector<std::string>{"data/b.syx"});
+
+      // A zip's names as the library takes them: backslashes as slashes, folders and a Mac's resource forks passed over.
+      const Bytes odd = fsvr::zip::write({{"meta.json", Bytes(m.begin(), m.end())}, {"sub\\patch.syx", s}, {"__MACOSX/._patch.syx", {1}}, {"empty/", {}}, {"./a/../b.txt", {2}}});
+      in.clear();
+      names.clear();
+      if (fsvr::zip::read(odd, in))
+          for (auto& e : in) names.push_back(e.name);
+      ck("a zip's names are read as the library takes them", names == std::vector<std::string>{"meta.json", "sub/patch.syx"});
+
+      const synp::Tag t = synp::parseTag("character:Warm"), plain = synp::parseTag("Live");
+      ck("a tag splits at its first colon", t.key == "character" && t.value == "Warm" && plain.key.empty() && plain.value == "Live" &&
+         synp::parseTag("a:b:c").value == "b:c" && synp::tagOf("character", "Warm") == "character:Warm" && synp::tagOf("", "Live") == "Live");
+
+      const uint8_t zero[10] = {}, ones[10] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+      ck("a ULID is its time and its randomness in Crockford's base 32", synp::newUid(1469922850259ull, zero) == "01ARZ3NDEK0000000000000000" &&
+         synp::newUid(0, ones) == "0000000000ZZZZZZZZZZZZZZZZ" && synp::isUid(synp::newUid()) && !synp::isUid("01ARZ3NDEK000000000000000U") && !synp::isUid("short"));
+      const std::string abc = "abc", two = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
+      ck("SHA-256", synp::sha256(nullptr, 0) == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" &&
+         synp::sha256((const uint8_t*)abc.data(), abc.size()) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" &&
+         synp::sha256((const uint8_t*)two.data(), two.size()) == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+      ck("an item's key", synp::uidKey("01ARZ3NDEKTSV4RRFFQ69G5FAV") == "u:01ARZ3NDEKTSV4RRFFQ69G5FAV" &&
+         synp::uidKey("01ARZ3NDEKTSV4RRFFQ69G5FAV", 2) == "u:01ARZ3NDEKTSV4RRFFQ69G5FAV/2" && synp::hashKey(Bytes(abc.begin(), abc.end())) == "h:ba7816bf8f01cfea");
+
+      ck("an FS1R category by its code, its Data List name or none", synp::fs1rCategory("Pd") == 12 && synp::fs1rCategory("bass") == 5 &&
+         synp::fs1rCategory("none") == 0 && synp::fs1rCategory("Kazoo") == -1 && std::string(synp::kFs1rCodes[22]) == "Sq");
+      ck("and as MIDI 2.0's", std::string(synp::midiCategory(12)) == "SynPad" && std::string(synp::midiCategory(10)) == "Winds" &&
+         std::string(synp::midiCategory(0)).empty() && std::string(synp::midiCategory(23)).empty());
+
+      // library-state.json: what the user keeps, by key, apart from the files.
+      synp::State st;
+      st.setRating("u:B", 3);
+      st.setStar("h:0123456789abcdef", true);
+      st.setTags("u:B", {"mine", "Live"});
+      const std::string text = st.text();
+      synp::State read;
+      ck("library-state.json reads back", read.read(Bytes(text.begin(), text.end()), err) && read.rating("u:B") == 3 && read.star("h:0123456789abcdef") &&
+         read.tags("u:B") == std::vector<std::string>{"mine", "Live"} && read.text() == text);
+      ck("its items in key order", text.find("\"h:0123456789abcdef\"") < text.find("\"u:B\""));
+      ck("an item moves to a new key", read.move("u:B", "u:C") && !read.rating("u:B") && read.rating("u:C") == 3 && !read.move("u:B", "u:D"));
+      read.setRating("u:C", 0);
+      read.setTags("u:C", {});
+      read.setStar("h:0123456789abcdef", false);
+      ck("an item left with nothing goes", read.empty());
+      const std::string notState = "{\"format\":\"synp\"}";
+      ck("a file that is not one is not read", !read.read(Bytes(notState.begin(), notState.end()), err));
+
+      // pack.json, schema 2, and the proof of concept's bank.json read as one.
+      const std::string bank = "{\"fsvr\":2,\"name\":\"Unit 2\",\"author\":\"\",\"origin\":{\"file\":\"Unit2.syx\",\"imported\":\"2026-12-01\"}}";
+      Value pack;
+      ck("a bank.json reads as a pack.json", synp::parsePack(Bytes(bank.begin(), bank.end()), pack, problems, err) && pack.get("schema")->n == 2 &&
+         pack.get("title")->str() == "Unit 2" && !pack.get("name") && !pack.get("fsvr") && !pack.get("author"));
+      ck("pack.json is written in the spec's order", synp::packJson(pack) ==
+         "{\n  \"schema\": 2,\n  \"title\": \"Unit 2\",\n  \"creators\": [],\n  \"origin\": {\n    \"file\": \"Unit2.syx\",\n    \"imported\": \"2026-12-01\"\n  }\n}\n");
+      ck("a pack's id from its folder's name", synp::packId("Rave Stabs 2") == "rave-stabs-2" && synp::packId("  FM / Basics!  ") == "fm-basics"); }
 
     return fails;
 }

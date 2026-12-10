@@ -1,13 +1,17 @@
 // The bank manager's data: banks of performances, voices and Fseqs. The factory set is one bank, built into
 // the plug-in; the user's library is a folder shared by every instance. A bank in it is a folder of patch
-// files (patchfile.h), one patch a file, and folders nest; a .syx file beside them is a bank too, as every bank
-// was before. Nothing here knows how the engine stores a patch: an item is the sysex that loads it.
+// files (patchfile.h), one patch a file, and folders nest; a folder in the library's own is a pack, which its
+// pack.json describes. A .syx file beside them is a bank too, as every bank was before, and a .synpack (a pack
+// zipped) is a pack of read-only banks. Nothing here knows how the engine stores a patch: an item is the sysex
+// that loads it.
 #pragma once
 #include "patchfile.h"
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fsvr {
@@ -21,6 +25,10 @@ std::vector<uint8_t> recategorized(const Item& it, int category);
 int nameLength(const Item& it);   // 12 a performance, 10 a voice, 8 an Fseq
 // One FS1R native bulk: F0 43 00 5E bc bc ah am al <data> cs F7.
 std::vector<uint8_t> bulk(int ah, int am, int al, const uint8_t* data, size_t size);
+// An item's key in the user's state (synp.h): u:<uid> for a patch file's patch (patchItem), u:<uid>/<n> for the
+// n-th entry of its contents (contentsOf), h:<its sysex's SHA-256, 16 digits> for anything else (a factory preset,
+// a .syx bank's, a file with no uid). Worked out once an item.
+std::string itemKey(const Item& it);
 
 extern const char* const kCategories[23];   // the Data List's names, "--" first
 
@@ -44,12 +52,18 @@ public:
     struct Ref { int bank, index; };
     struct Patch;   // one patch of a bank, on its way into a file
     std::vector<Ref> perfs, voices, fseqs;   // every item, the folder's banks first: U1, U2 ...
+    // Each pack's manifest as read (pack.json, else collection.json or the proof of concept's bank.json, as
+    // schema 2), by its folder's or its .synpack's path.
+    std::map<std::string, json::Value> packs;
+    // Keys of the user's state (itemKey) that an edit changed, from and to, for its owner to move what they held:
+    // a patch file that had no uid given one as it is written again, a .syx bank's items in their new files.
+    std::vector<std::pair<std::string, std::string>> rekeyed;
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
     // Why the last look could not read the folder or one of its files, for the status line; empty when it could.
     std::string error;
     // Copies a file into the folder as a new bank named after it ("Name", "Name 2" ...) and rescans: a .syx
-    // as it is, anything else as the sysex it was read as. The new bank's index, or -1 (err says why: "Nothing
+    // or a .synpack as it is, anything else as the sysex it was read as. The new bank's index, or -1 (err says why: "Nothing
     // FSVR can read in <file>: <reason>"); report says what was skipped.
     int import(const std::string& path, std::string& err, Report* report = nullptr);
     // Several files as one new bank, named name or else after their folder, each performance keeping the voices and Fseq
@@ -99,6 +113,12 @@ private:
         Bank bank;
     };
     std::map<std::string, Read> read_;
+    // A patch file read into b, after the files read before it (end: where their streams end).
+    void readInto(Bank& b, size_t& end, const std::string& path, const std::string& stamp, const std::function<bool(PatchFile&)>& load);
+    void readPack(const std::string& path, const std::string& stamp);   // a .synpack's folders as banks
+    bool writePatch(const std::string& path, const PatchFile& f, std::string& err);   // a file, or a folder of its entries
+    std::string synpPath(const std::string& was) const;   // where a patch file read at was is written: an .fsvr as a .synp
+    void giveUid(PatchFile& f, const Bank& b, int file);   // a file with no uid one, its items' keys in rekeyed
     std::string uniqueName(std::string stem, const std::string& in = "", const std::string& ext = ".syx") const;
     int addFolder(const std::string& name, const Bank& b, std::string& err, const std::string& source);
     bool writePatches(const std::string& folder, const std::vector<Patch>& patches, const std::string& source, bool numbered, std::string& err);

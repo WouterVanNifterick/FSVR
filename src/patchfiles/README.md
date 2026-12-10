@@ -8,11 +8,13 @@ One entry point, `readPatches(bytes, name, report, pending)`. A file is sniffed 
 |---|---|
 | `patchfiles.h` | `Item`, `Bank`, `Report`, `Pending`; `readPatches`; `vmemRenamed` and `vmemBlanked`, a VMEM voice edited in its slot; `Meta` and `Bank::files`, which the plug-in's library fills for a bank that is a folder of patch files |
 | `reading.h` | what the dispatcher, containers and formats share: `Message`, `Reading`, each container's and format's entry |
-| `read.cpp` | `readPatches`: the containers in order (SMF, `.fsvr`, MiniDexed, headerless, sysex), then the formats on each message; why a message nobody took was skipped |
+| `read.cpp` | `readPatches`: the containers in order (SMF, `.synp`, MiniDexed, headerless, sysex), then the formats on each message; why a message nobody took was skipped |
 | `dx7.h`, `dx7.cpp` | DX7 voice data: VCED and ACED messages, the VMEM record packed and unpacked, clamping to the DX7's ranges, INIT VOICE, an AMEM slot as an ACED |
 | `container_sysex.cpp` | a sysex stream: a `.syx`, and an `.fs1`, which is the same messages; a stream whose bulks lost an F7 or a checksum, mended |
-| `container_fsvr.cpp` | FSVR's own `.fsvr`: version 2, a patch file, a zip whose `patch.syx` is the stream; version 1, XML whose `<sysex>` is the stream in base64 |
-| `zip.h`, `zip.cpp` | a zip archive's files: stored and deflated entries read, with their checksums; written stored and with no dates, so the same patch gives the same bytes. The plug-in writes its patch files with it (`plugin/patchfile.h`) |
+| `container_fsvr.cpp` | a patch file, `.synp` (`synp.h`), whose sysex payloads are the stream; the proof of concept's `.fsvr` the same, its version 1 XML whose `<sysex>` is the stream in base64; a zip with somebody else's `meta.json` and a `patch.syx` read as before. A patch holding no sysex is named in the report |
+| `synp.h`, `synp.cpp` | the patch library's files, shared with the FS1x editor to the byte: `meta.json` read (an `.fsvr`'s as version 0) and written in the format's member order with the members it has no name for kept; a `.synp` read from a zip or its entries and written stored in name order, dated 1980-01-01; its payloads in load order; tags, ULIDs, SHA-256 and items' keys; the FS1R's categories and MIDI 2.0's; `pack.json` schema 2 (a `bank.json` read as one); `library-state.json` |
+| `json.h`, `json.cpp` | JSON read and written as JavaScript's `JSON.parse` and `JSON.stringify` do, so `meta.json` is the same bytes from FSVR and from the editor: members in their order, numbers and escapes as JavaScript writes them |
+| `zip.h`, `zip.cpp` | a zip archive's files: stored and deflated entries read, with their checksums, their names as the library takes them (backslashes as slashes, folders and `__MACOSX` passed over, CP437 when the UTF-8 flag is off); written stored, so the same patch gives the same bytes. `synp.h` writes patch files with it |
 | `container_minidexed.cpp` | a MiniDexed `performance.ini`: its first four tone generators with voice data as one FS1R performance and their VCEDs; the rest reported |
 | `container_smf.cpp` | a Standard MIDI File's sysex events, in order |
 | `container_headerless.cpp` | a 4096-byte VMEM with no frame (or one within 256 bytes of header or tail, or several), and bare 155- or 156-byte VCEDs |

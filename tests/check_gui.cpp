@@ -283,7 +283,7 @@ int main() {
                 for (auto& t : a->vars) types += ";" + t.second;
             types += ";";
             CHECK(a && a->type == Action::File && a->target == "open" && a->key == "patch.import" && a->multiple, "Import... is not an open of several files to patch.import");
-            for (const char* t : {"syx", "fs1", "fsvr", "mid", "ini", "bin", "dat", "dx7voice", "*"})
+            for (const char* t : {"syx", "fs1", "synp", "fsvr", "mid", "ini", "bin", "dat", "dx7voice", "*"})
                 CHECK(types.find(";" + std::string(t) + ";") != std::string::npos, "Import...'s dialog does not list %s (%s)", t, types.c_str());
         }
         // With nothing of ours open, Escape is nobody's: the platform forwards exactly what keyDown refuses,

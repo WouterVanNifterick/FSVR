@@ -1,10 +1,11 @@
-// patchfiles/container_fsvr.cpp - FSVR's own .fsvr, both versions. Ours.
+// patchfiles/container_fsvr.cpp - a patch file: a .synp, and FSVR's own .fsvr, both versions. Ours.
 //
-// Version 2 is a patch file, a zip: patch.syx in it is the stream, a performance with its voices and its Fseq
-// (or a voice or an Fseq alone), and meta.json what the plug-in keeps about it (plugin/patchfile.h).
-// Version 1 is XML, <fsvr version="1"> with <name>, <category> and <sysex encoding="base64">.
-// Only the sysex is read here; the name is already the performance's own.
+// A .synp, and an .fsvr of version 2, is a zip (synp.h): its sysex payloads are the stream, patch.syx for what
+// FSVR writes, a performance with its voices and its Fseq (or a voice or an Fseq alone), and meta.json what
+// the plug-in keeps about it (plugin/patchfile.h). Version 1 is XML, <fsvr version="1"> with <name>,
+// <category> and <sysex encoding="base64">. Only the sysex is read here; the name is already the patch's own.
 #include "reading.h"
+#include "synp.h"
 #include "zip.h"
 #include <cstring>
 
@@ -24,17 +25,33 @@ static void unbase64(const char* p, const char* end, Bytes& out) {
     }
 }
 
-// A zip with no patch.syx in it is somebody else's zip, and not read.
+// A patch file's sysex payloads, in the order its meta.json lists them (else patch.syx, then data/*.syx). A
+// zip with neither meta.json nor patch.syx in it is somebody else's zip, and not read; so is one whose meta.json
+// is somebody else's, unless it holds a patch.syx, which is read as it always was.
 static bool patchFileStream(const Bytes& file, Bytes& out, Report& report) {
-    std::vector<zip::Entry> entries;
-    if (!zip::read(file, entries)) return false;
-    for (auto& e : entries)
-        if (e.name == kPatchSysex) {
-            out = std::move(e.data);
-            if (out.empty()) report.skipped.push_back("an FSVR patch file with no sysex in it");
-            return true;
-        }
-    return false;
+    synp::Patch p;
+    std::string err;
+    if (!synp::read(file, p, err)) {
+        std::vector<zip::Entry> entries;
+        if (!zip::read(file, entries)) return false;
+        for (auto& e : entries)
+            if (e.name == kPatchSysex) {
+                out = std::move(e.data);
+                if (out.empty()) report.skipped.push_back("an FSVR patch file with no sysex in it");
+                return true;
+            }
+        return false;
+    }
+    out = synp::sysex(p);
+    if (out.empty()) {
+        std::string types;
+        for (auto& payload : synp::payloads(p))
+            if (payload.type != "sysex" && types.find(payload.type) == std::string::npos) types += (types.empty() ? "" : ", ") + payload.type;
+        report.skipped.push_back(p.entry(kPatchSysex) ? "an FSVR patch file with no sysex in it"
+                                 : types.empty()     ? "a patch file with nothing in it to load"
+                                                     : "a patch file holding only " + types + ", which FSVR does not load");
+    }
+    return true;
 }
 
 bool fsvrStream(const Bytes& file, Bytes& out, Report& report) {

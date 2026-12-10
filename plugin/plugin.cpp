@@ -238,7 +238,7 @@ public:
         lib.rescan(true);
         libraryError();
         readOptions();
-        readRatings();
+        readState();
         // What the LCD and the browser name is what plays: the worker's first look loads the Init Patch (Options), else
         // that factory performance (A001), unless a session arrives first. The standalone's app brings back the state
         // it closed with as a session: Load Last Patch keeps it, and otherwise the Init Patch plays over it (restore).
@@ -1263,7 +1263,18 @@ private:
         for (auto& v : browsed) v.clear();
         // A folder shows what is in it and in the folders under it. Each performance file holds its own copy of
         // its voices and its Fseq, so the same one from several files is listed once.
-        auto tags = [](const Item& it) { return it.meta ? joinTags(it.meta->tags) : std::string(); };
+        // The creator's tags (those the user hid left out), then the user's own.
+        auto tags = [this](const Item& it) {
+            std::vector<std::string> shown;
+            const std::string key = itemKey(it);
+            const std::vector<std::string> hidden = state.hidden(key);
+            if (it.meta)
+                for (auto& t : it.meta->tags)
+                    if (std::find(hidden.begin(), hidden.end(), t) == hidden.end()) shown.push_back(t);
+            for (auto& t : state.tags(key))
+                if (std::find(shown.begin(), shown.end(), t) == shown.end()) shown.push_back(t);
+            return joinTags(shown);
+        };
         std::set<std::vector<uint8_t>> listed[2];
         auto again = [&](int list, const Bank& bank, const Item& it) {   // in a folder: listed already, from another file
             constexpr size_t kBulkHead = 9, kBulkTail = 2;   // a native bulk's data is between its address and its checksum
@@ -1596,7 +1607,7 @@ private:
         return o;
     }
 
-    // Export Preset: FSVR's own .fsvr, a patch file as the library's folders hold them (patchfile.h): the sysex a performance and its voices and Fseq load from, and what is known about it beside it. Version 1, XML with the sysex in base64, still reads.
+    // Export Preset: a .synp, a patch file as the library's folders hold them (patchfile.h): the sysex a performance and its voices and Fseq load from, and what is known about it beside it. The proof of concept's .fsvr, a zip or XML with the sysex in base64, still reads.
     void exportPreset(const std::string& path) {
         bool ok;
         {
@@ -1611,8 +1622,7 @@ private:
         PatchFile f;
         f.kind = "performance";
         f.name = perfName();
-        const int category = std::clamp((int)model.perf[14], 0, 22);
-        f.category = category ? kCategories[category] : "";
+        f.category = std::clamp((int)model.perf[14], 0, 22);
         f.syx = presetBytes(f.name);
         return writeFile(path, writePatchFile(f));
     }
@@ -1658,51 +1668,63 @@ private:
         writeFile(optionsFile("Settings.json"), std::vector<uint8_t>(j.begin(), j.end()));
     }
 
-    // ---- ratings: 0 to 5 stars on any preset, kept for every instance ---------------------------------
-    // A rating belongs to the preset's bytes, not to where it sits: the same sysex in two banks shares one, a
-    // factory or Bonus preset takes one without its read-only bank changing, and a moved or re-imported bank keeps
-    // its own. <Documents>/FSVR/Ratings.json holds them, {"p<hash>": 3, ...}, p v or f for the kind.
-    std::map<std::string, int> ratings;
+    // ---- the user's state: 0 to 5 stars on any preset, and tags, kept for every instance ------------------
+    // What a user keeps about a preset is not part of its bank: a factory or Bonus preset takes a rating without its
+    // read-only bank changing. <Documents>/FSVR/library-state.json holds it (synp.h's State) by the item's key
+    // (library.h's itemKey): a patch file's by its uid, so a moved, renamed or edited file keeps its own, and
+    // anything else's by its bytes. Ratings.json, where FSVR kept ratings by the bytes alone, is read into it once.
+    synp::State state;
+    bool stateRead = true;   // false: library-state.json is there but is not one, and is left as it is
 
-    static std::string ratingKey(int kind, const std::vector<uint8_t>& syx, uint64_t* cache = nullptr) {
-        uint64_t h = cache ? *cache : 0;
-        if (!h) {
-            h = 1469598103934665603ull;   // FNV-1a
-            for (uint8_t b : syx) h = (h ^ b) * 1099511628211ull;
-            if (cache) *cache = h;
-        }
-        char out[20];
-        std::snprintf(out, sizeof out, "%c%016llx", "pvf"[kind], (unsigned long long)h);
-        return out;
-    }
-    static std::string ratingKey(int kind, const Item& it) { return ratingKey(kind, it.syx, &it.hash); }   // hashed once an item
-
-    void readRatings() {
+    void readState() {
         std::vector<uint8_t> raw;
+        std::string err;
+        if (readFile(optionsFile("library-state.json"), raw)) {
+            stateRead = state.read(raw, err);
+            if (!stateRead) message("Cannot read " + optionsFile("library-state.json") + ": " + err);
+            return;
+        }
+        // Ratings.json: {"p<the FNV-1a of its bytes>": 3, ...}, p v or f for the kind.
         Json j;
-        if (readFile(optionsFile("Ratings.json"), raw) && hollow::parseJson(std::string(raw.begin(), raw.end()), j))
-            for (auto& m : j.members)
-                if (const int n = (int)m.second.integer(); n >= 1 && n <= 5) ratings[m.first] = n;
+        if (!readFile(optionsFile("Ratings.json"), raw) || !hollow::parseJson(std::string(raw.begin(), raw.end()), j)) return;
+        std::map<std::string, int> old;
+        for (auto& m : j.members)
+            if (const int n = (int)m.second.integer(); n >= 1 && n <= 5) old[m.first] = n;
+        auto take = [&](int kind, const Item& it) {
+            uint64_t h = 1469598103934665603ull;
+            for (uint8_t b : it.syx) h = (h ^ b) * 1099511628211ull;
+            char key[20];
+            std::snprintf(key, sizeof key, "%c%016llx", "pvf"[kind], (unsigned long long)h);
+            if (auto r = old.find(key); r != old.end() && !state.rating(itemKey(it))) state.setRating(itemKey(it), r->second);
+        };
+        for (int kind = 0; kind < 3; ++kind) {
+            for (const Item& it : kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs) take(kind, it);
+            for (const Bank& b : lib.banks)
+                for (const Item& it : kind == 0 ? b.perfs : kind == 1 ? b.voices : b.fseqs) take(kind, it);
+        }
+        if (!state.empty()) writeState();
     }
 
-    void writeRatings() {
-        std::string j = "{";
-        for (auto& r : ratings) j += std::string(j.size() > 1 ? ",\n " : "\n ") + "\"" + r.first + "\": " + std::to_string(r.second);
-        j += "\n}\n";
+    void writeState() {
+        if (!stateRead) return;
+        const std::string s = state.text();
         std::error_code ec;
         std::filesystem::create_directories(std::filesystem::u8path(optionsFile("")), ec);
-        writeFile(optionsFile("Ratings.json"), std::vector<uint8_t>(j.begin(), j.end()));
+        writeFile(optionsFile("library-state.json"), std::vector<uint8_t>(s.begin(), s.end()));
     }
 
     // Each kind's rated rows for the browser's Rating column, "code<TAB>stars" a line: the factory's by their codes
-    // and the library's by their U numbers.
+    // and the library's by their U numbers. What an edit gave new keys moves to them first.
     void publishRatings() {
+        bool moved = false;
+        for (auto& m : lib.rekeyed) moved |= state.move(m.first, m.second);
+        lib.rekeyed.clear();
+        if (moved) writeState();
         static const char* keys[3] = {"live.rating.perf", "live.rating.voice", "live.rating.fseq"};
         for (int kind = 0; kind < 3; ++kind) {
             std::string out;
             auto add = [&](const std::string& code, const Item& it) {
-                auto r = ratings.find(ratingKey(kind, it));
-                if (r != ratings.end()) out += code + "\t" + std::to_string(r->second) + "\n";
+                if (const int r = state.rating(itemKey(it))) out += code + "\t" + std::to_string(r) + "\n";
             };
             const std::vector<Item>& f = kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs;
             char code[8];
@@ -1736,24 +1758,12 @@ private:
             const int stars = tab == std::string::npos ? 0 : std::atoi(click.c_str() + tab + 1);
             const Item* it = itemOf(targetOf(kind, click.substr(0, tab)));
             if (!it || stars < 0 || stars > 5) continue;
-            const std::string key = ratingKey(kind, *it);
-            if (stars) ratings[key] = stars;
-            else ratings.erase(key);
+            state.setRating(itemKey(*it), stars);
             changed = true;
         }
         if (!changed) return;
-        writeRatings();
+        writeState();
         publishRatings();
-    }
-
-    // An item whose bytes changed in place (a rename, new attributes) keeps its rating.
-    void moveRating(int kind, const std::vector<uint8_t>& from, const std::vector<uint8_t>& to) {
-        auto r = ratings.find(ratingKey(kind, from));
-        if (r == ratings.end()) return;
-        const int n = r->second;
-        ratings.erase(r);
-        ratings[ratingKey(kind, to)] = n;
-        writeRatings();
     }
 
     std::string initName() {
@@ -1981,7 +1991,7 @@ private:
         const Meta* meta = it && it->meta && ref && lib.banks[(size_t)ref->bank].folder ? it->meta.get() : nullptr;
         put(itemFile, meta ? 1 : 0);
         st.setData("item.tags", meta ? joinTags(meta->tags) : "");
-        st.setData("item.author", meta ? meta->author : "");
+        st.setData("item.author", meta ? joinTags(meta->creators) : "");
         st.setData("item.description", meta ? meta->description : "");
     }
 
@@ -2012,7 +2022,11 @@ private:
         if (!it) return;
         const bool categorized = target.kind < 2 && it->address;
         if (r == "clear_rating") {   // any preset, the read-only banks' too: a rating is not part of the bank
-            if (ratings.erase(ratingKey(target.kind, *it))) { writeRatings(); publishRatings(); }
+            if (const std::string key = itemKey(*it); state.rating(key)) {
+                state.setRating(key, 0);
+                writeState();
+                publishRatings();
+            }
             return;
         }
         if (r == "copy") {
@@ -2065,9 +2079,9 @@ private:
             if (r == "attributes" && b.folder && it->meta) {
                 Meta meta = *it->meta;
                 meta.tags = splitTags(st.data("item.tags"));
-                meta.author = trimmed(st.data("item.author"));
+                meta.creators = splitTags(st.data("item.author"));
                 meta.description = trimmed(st.data("item.description"));
-                const bool changed = meta.tags != it->meta->tags || meta.author != it->meta->author || meta.description != it->meta->description;
+                const bool changed = meta.tags != it->meta->tags || meta.creators != it->meta->creators || meta.description != it->meta->description;
                 std::string err;
                 if (changed && !lib.setMeta(ref->bank, it->file, meta, err)) { message(err); return; }
                 if (changed && (!categorized || cat == it->category)) {
@@ -2090,8 +2104,11 @@ private:
         }
         std::string err;
         const std::vector<uint8_t> before = it->syx;
+        const bool inFile = b.folder;
         if (!lib.splice(ref->bank, e, err)) { message(err); return; }
-        if (r != "delete") moveRating(target.kind, before, e.back().bytes);
+        // A .syx bank's item is known by its bytes, and keeps what the user said about it under its new ones. A patch
+        // file's keeps its key.
+        if (r != "delete" && !inFile && state.move(synp::hashKey(before), synp::hashKey(e.back().bytes))) writeState();
         if (isLoaded && r != "delete") setPerf(name.empty() ? nullptr : &name, cat);   // the engine's copy follows its bank
         if (isLoaded && !name.empty()) st.setData("perf.user.name", name);
         relocate(was, path);

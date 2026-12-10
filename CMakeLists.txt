@@ -116,6 +116,8 @@ add_library(fsvrLib STATIC
     src/patchfiles/container_smf.cpp
     src/patchfiles/container_fsvr.cpp
     src/patchfiles/zip.cpp
+    src/patchfiles/json.cpp
+    src/patchfiles/synp.cpp
     src/patchfiles/container_minidexed.cpp
     src/patchfiles/container_headerless.cpp
     src/patchfiles/format_fs1r.cpp
