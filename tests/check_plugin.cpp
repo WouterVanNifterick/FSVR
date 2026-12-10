@@ -1,11 +1,13 @@
 // check_plugin: the FSVR processor end to end, as a host drives it but without one: its State (the skin's
 // params and text data), its worker and its audio, a block at a time. The factory banks, a sysex param
 // round trip through a saved session, Import into the bank manager, a pick from a user bank, the
-// morph square, Import Audio, program change, panic and the monitor, Save to Bank, .synp presets and the
-// browser's right-click menus. Exits non-zero on any failure.
+// morph square, Import Audio, program change, panic and the monitor, Save to Bank, .synp presets, the
+// browser's right-click menus and the catalog. Exits non-zero on any failure.
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
 #include <hollow/hollow.h>
+#include "catalog.h"
 #include "patchfile.h"
+#include <sqlite3.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -524,7 +526,9 @@ int main() {
           a.lines("browse.perf.list"), a.data("live.message").c_str());
     a.st->setData("save.name", "Second");
     request("save.request", "1");
-    CHECK(a.until([&] { return a.lines("browse.perf.list") == 2; }), "a second name did not add a performance (%s)", a.data("live.message").c_str());
+    // The list shows it before the save is done: Save to Bank then selects what it saved, so wait for that too.
+    CHECK(a.until([&] { return a.lines("browse.perf.list") == 2 && a.is("perf.bank", 1) && a.data("perf.user.name") == "Second"; }), "a second name did not add a performance (%s)",
+          a.data("live.message").c_str());
 
     // A saved preset loads back as it was saved: its performance, its four voices and its Fseq, byte for
     // byte but the name, after another performance in between.
@@ -1495,6 +1499,75 @@ int main() {
             const std::string looseRating = "U" + std::to_string(rowOf(g, "voice.user.list", "Loose")) + "\t2";
             CHECK(g.until([&] { return ("\n" + g.data("live.rating.voice")).find("\n" + looseRating + "\n") != npos; }) && stateText().find("\"u:" + loosePatch.meta.uid) != npos,
                   "Ratings.json was not read into library-state.json (\"%s\", %s)", g.data("live.rating.voice").c_str(), stateText().c_str());
+
+            // The catalog: every bank a pack of the patch library's tables, its items by the keys the ratings use, their
+            // entries, tags and words.
+            {
+                const fs::path cat = tmp / "catalog.sqlite";
+                // The first column of the first row, as text; "?" when the query fails. The file is open only meanwhile,
+                // so an instance can put a new catalog in its place.
+                auto one = [&](const std::string& sql) {
+                    std::string out = "?";
+                    sqlite3* db = nullptr;
+                    sqlite3_stmt* s = nullptr;
+                    if (fs::exists(cat) && sqlite3_open_v2(cat.u8string().c_str(), &db, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK &&
+                        sqlite3_prepare_v2(db, sql.c_str(), -1, &s, nullptr) == SQLITE_OK) {
+                        out.clear();
+                        if (sqlite3_step(s) == SQLITE_ROW && sqlite3_column_text(s, 0)) out = (const char*)sqlite3_column_text(s, 0);
+                    }
+                    sqlite3_finalize(s);
+                    sqlite3_close(db);
+                    return out;
+                };
+                CHECK(g.until([&] { return one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 6000), "no catalog.sqlite of the library as it is (%s)",
+                      g.data("live.message").c_str());
+                std::string got;
+                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "1" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
+                      "the catalog's meta says schema %s, builder %s", one("SELECT value FROM meta WHERE key = 'schema'").c_str(), one("SELECT value FROM meta WHERE key = 'builder'").c_str());
+                CHECK((got = one("SELECT id || ' ' || root || ' ' || owner || ' ' || flags || ' ' || writable || ' ' || items FROM packs WHERE slug = 'yamaha-fs1r'")) == "1 packs yamaha 1 0 1883",
+                      "the factory set's pack: %s", got.c_str());
+                CHECK((got = one("SELECT root || ' ' || owner || ' ' || flags || ' ' || writable || ' ' || title FROM packs WHERE path = 'Unit2'")) == "user own 2 1 Unit2",
+                      "a folder's pack: %s", got.c_str());
+                CHECK((got = one("SELECT root || ' ' || writable || ' ' || title || ' ' || slug FROM packs WHERE path = 'Zipped.synpack'")) == "added 0 Zipped Pack zipped",
+                      "a .synpack's pack: %s", got.c_str());
+                CHECK((got = one("SELECT group_concat(f.path || '@' || f.section || '@' || f.format, ',') FROM files f JOIN packs p ON p.id = f.pack WHERE p.slug = 'zipped'")) ==
+                          "Two.synp@@synp,Sub/One.synp@Sub@synp,Sub/Three.synp@Sub@synp",
+                      "the .synpack's files: %s", got.c_str());
+                const std::string renamed = "u:" + tagged.meta.uid;
+                CHECK((got = one("SELECT name || '|' || kind || '|' || synth || '|' || category || '|' || category_native || '|' || creators || '|' || (entry IS NULL) FROM items WHERE key = '" + renamed + "'")) ==
+                          "Renamed|performance|fs1r|Bass|Ba|A Tester|1",
+                      "a performance's patch file: %s", got.c_str());
+                fsvr::PatchFile now;   // the voices of the parts it plays, as its file lists them
+                CHECK(patchFile(bank / "001 Renamed.synp", now), "no 001 Renamed.synp");
+                std::string parts;
+                if (const fsvr::json::Value* c = now.file.meta.get("contents"))
+                    for (auto& e : c->items) parts += (parts.empty() ? "" : ",") + fsvr::json::numberText(e.get("part") ? e.get("part")->n : 0);
+                CHECK(!parts.empty() && (got = one("SELECT group_concat(e.program, ',' ORDER BY e.id) FROM items e JOIN items p ON p.id = e.parent WHERE p.key = '" + renamed +
+                                                   "' AND e.kind = 'voice' AND e.key = '" + renamed + "/' || e.entry")) == parts,
+                      "the voices its parts play: %s, where its file lists parts %s", got.c_str(), parts.c_str());
+                CHECK((got = one("SELECT group_concat(t.key || '=' || t.value, ',') FROM tags t JOIN items i ON i.id = t.item WHERE i.key = '" + renamed + "' AND t.source = 'creator'")) == "=Live,=Bass",
+                      "its creator's tags: %s", got.c_str());
+                CHECK((got = one("SELECT i.name FROM items_fts JOIN items i ON i.id = items_fts.rowid WHERE items_fts MATCH 'renam* tester* unit*'")) == "Renamed",
+                      "a search by its name, creator and pack found \"%s\"", got.c_str());
+                CHECK((got = one("SELECT kind || ' ' || (entry IS NULL) || ' ' || (SELECT group_concat(e.key, ',') FROM items e WHERE e.parent = i.id) FROM items i WHERE key = 'u:" + loosePatch.meta.uid + "'")) ==
+                          "voice 1 u:" + loosePatch.meta.uid + "/0",
+                      "a voice's patch file, which lists the voice as its one entry: %s", got.c_str());
+                CHECK((got = one("SELECT substr(key, 1, 2) || ' ' || kind || ' ' || program FROM items WHERE pack = 1 AND entry = 0")) == "h: performance 1",
+                      "the factory set's first entry: %s", got.c_str());
+                CHECK((got = one("SELECT (SELECT count(*) FROM items WHERE id / 16777216 != pack OR file / 16777216 != pack OR parent / 16777216 != pack) + "
+                                 "(SELECT count(*) FROM files WHERE id / 16777216 != pack) + (SELECT count(*) FROM items WHERE key IS NULL)")) == "0",
+                      "%s items or files out of their pack's range of ids, or with no key", got.c_str());
+                // The catalog of a library carries the stamp of what it was made of, which is how an instance knows to leave it.
+                fsvr::Library l;
+                l.dir = lib.u8string();
+                l.rescan(true);
+                const fsvr::CatalogSource from{nullptr, &l, "check_plugin"};
+                std::string err;
+                const fs::path made = tmp / "made.sqlite";
+                CHECK(fsvr::writeCatalog(made.u8string(), from, err) && fsvr::catalogStampAt(made.u8string()) == fsvr::catalogStamp(from) && !fsvr::catalogStamp(from).empty(),
+                      "a catalog made of a library does not carry its stamp (%s)", err.c_str());
+                CHECK(fsvr::writeCatalog(made.u8string(), from, err), "a catalog was not made over the one there (%s)", err.c_str());
+            }
         }
         env("FSVR_LIBRARY_FORMAT", "syx");
         env("FSVR_LIBRARY", (tmp / "Library").u8string());
@@ -1521,6 +1594,6 @@ int main() {
     }
 
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, and an unreadable library all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the catalog, and an unreadable library all pass\n");
     return fails ? 1 : 0;
 }

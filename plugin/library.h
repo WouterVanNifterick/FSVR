@@ -60,6 +60,16 @@ public:
     std::vector<std::pair<std::string, std::string>> rekeyed;
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
+    // What the last look found: every file's path, size and time, so it changes when one of them does.
+    const std::string& stamp() const { return stamp_; }
+    // A patch file of a folder bank as the last look read it, by its path in Bank::files: what it says (its sysex
+    // aside), its own items, counted in its own sysex, and that sysex. All null for a path it did not read.
+    struct FileRead {
+        const PatchFile* file = nullptr;
+        const Bank* bank = nullptr;
+        const std::vector<uint8_t>* stream = nullptr;
+    };
+    FileRead fileRead(const std::string& path) const;
     // Why the last look could not read the folder or one of its files, for the status line; empty when it could.
     std::string error;
     // Copies a file into the folder as a new bank named after it ("Name", "Name 2" ...) and rescans: a .syx

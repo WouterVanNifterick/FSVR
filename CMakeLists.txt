@@ -5,7 +5,7 @@
 # perfbench        the engine's cost on fixed scenarios, its output hashed, into bin/ (docs/performance.md).
 # With FSVR_BUILD_PLUGIN, the plug-in: Hollow (hollow/) with the FSVR skin (plugin/), every format the
 # platform has into bin/<format>. The first configure downloads the CLAP, VST3 and AU SDKs, RtAudio and
-# RtMidi (through clap-wrapper) and the audio decoders.
+# RtMidi (through clap-wrapper), the audio decoders and SQLite.
 #
 # build.bat is the quick MSVC path; this file is for clang, CI, and the plug-in.
 #   cmake -B build/cmake -S . && cmake --build build/cmake --config Release && ctest --test-dir build/cmake

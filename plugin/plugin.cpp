@@ -10,6 +10,7 @@
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
+#include "catalog.h"
 #include "library.h"
 #include <algorithm>
 #include <array>
@@ -21,6 +22,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <future>
 #include <map>
 #include <mutex>
 #include <set>
@@ -724,6 +726,7 @@ private:
                 std::lock_guard<std::mutex> g(ctl);
                 if (lib.rescan()) writeLists();
                 libraryError();
+                catalog();
             }
             if (n % 10 == 0) watchOptions();
             {
@@ -1231,6 +1234,8 @@ private:
     }
 
     void writeLists() {   // after every change to the library
+        catalogDue = true;
+        catalogQuiet = 0;
         userPerfs = (int)lib.perfs.size();
         std::string perfs, voices, fseqs, banks;
         for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index]) + "\n";
@@ -1675,6 +1680,36 @@ private:
     // anything else's by its bytes. Ratings.json, where FSVR kept ratings by the bytes alone, is read into it once.
     synp::State state;
     bool stateRead = true;   // false: library-state.json is there but is not one, and is left as it is
+
+    // The catalog (catalog.h), <Documents>/FSVR/catalog.sqlite: made again once the library has stood still for
+    // two of the worker's looks after a change, unless the one there was made of the same library. Its rows are read
+    // under ctl, as the library is, and written on a thread of their own, so the worker goes on meanwhile. One that
+    // cannot be written (a reader holding the old one open) is tried again on the next look, and says why once.
+    bool catalogDue = true;
+    int catalogQuiet = 0;                      // looks since the library last changed
+    std::string catalogError;
+    std::future<std::string> catalogWriting;   // the catalog on its way to the file: "" when written, else why not
+    void catalog() {
+        if (catalogWriting.valid()) {
+            if (catalogWriting.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+            const std::string err = catalogWriting.get();
+            if (!err.empty()) {
+                catalogDue = true;
+                if (err != catalogError) message("Cannot write " + optionsFile("catalog.sqlite") + ": " + err);
+            }
+            catalogError = err;
+        }
+        // A library still changing (an import, a run of edits) is left until it has stood still for two looks.
+        if (!catalogDue || ++catalogQuiet < 2) return;
+        catalogDue = false;
+        const CatalogSource from{&factory, &lib, std::string("FSVR ") + FSVR_VERSION};
+        const std::string path = optionsFile("catalog.sqlite");
+        if (catalogStampAt(path) == catalogStamp(from)) return;
+        catalogWriting = std::async(std::launch::async, [path, data = catalogData(from)] {
+            std::string err;
+            return writeCatalog(path, data, err) ? std::string() : err.empty() ? std::string("not written") : err;
+        });
+    }
 
     void readState() {
         std::vector<uint8_t> raw;

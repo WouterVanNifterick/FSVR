@@ -4,7 +4,17 @@ include(FetchContent)
 # Import Audio's decoders, both public domain: dr_wav (WAV, AIFF) and dr_mp3, and stb_vorbis.
 FetchContent_Declare(dr_libs URL https://github.com/mackron/dr_libs/archive/dfe8377631000664666519fdb83da193fd8037f4.tar.gz)
 FetchContent_Declare(stb URL https://github.com/nothings/stb/archive/2c980bb59875b0d32144a71867fbdebb2f77cd20.tar.gz)
-FetchContent_MakeAvailable(dr_libs stb)
+# The patch library's catalog (catalog.cpp): SQLite's amalgamation, public domain, with its full-text search.
+FetchContent_Declare(sqlite3 URL https://www.sqlite.org/2026/sqlite-amalgamation-3530400.zip)
+FetchContent_MakeAvailable(dr_libs stb sqlite3)
+add_library(fsvr_sqlite3 STATIC "${sqlite3_SOURCE_DIR}/sqlite3.c")
+target_include_directories(fsvr_sqlite3 PUBLIC "${sqlite3_SOURCE_DIR}")
+target_compile_definitions(fsvr_sqlite3 PRIVATE SQLITE_ENABLE_FTS5 SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0 SQLITE_THREADSAFE=1)
+set_target_properties(fsvr_sqlite3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(UNIX)
+  find_package(Threads REQUIRED)
+  target_link_libraries(fsvr_sqlite3 PUBLIC Threads::Threads)
+endif()
 
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
@@ -23,7 +33,7 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
 hollow_add_plugin(fsvr
   NAME "FSVR"
   SKIN "${CMAKE_CURRENT_SOURCE_DIR}/skin"
-  SOURCES plugin.cpp library.cpp patchfile.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
+  SOURCES plugin.cpp library.cpp patchfile.cpp catalog.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
   BUNDLE_ID studio.musica.fsvr
   VERSION ${PROJECT_VERSION}
   VENDOR musica.studio
@@ -53,7 +63,7 @@ foreach(pair "clap|CLAP" "vst3|VST3" "auv2|AU" "standalone|Standalone" "vst2|${f
   endif()
 endforeach()
 
-target_link_libraries(fsvr_lib PRIVATE fsvrLib)
+target_link_libraries(fsvr_lib PRIVATE fsvrLib fsvr_sqlite3)
 target_compile_definitions(fsvr_lib PRIVATE FSVR_VERSION="${PROJECT_VERSION}")
 target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}")
 if(WIN32)
@@ -64,7 +74,7 @@ endif()
 
 # The processor's own check: banks, the sysex round trip, morph, Import Audio (tests/check_plugin.cpp).
 add_executable(check_plugin "${PROJECT_SOURCE_DIR}/tests/check_plugin.cpp")
-target_link_libraries(check_plugin PRIVATE fsvr_lib)
+target_link_libraries(check_plugin PRIVATE fsvr_lib fsvr_sqlite3)
 target_include_directories(check_plugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_plugin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME plugin COMMAND check_plugin)

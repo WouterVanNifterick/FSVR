@@ -547,6 +547,12 @@ std::string Library::uniqueName(std::string stem, const std::string& in, const s
     return name;
 }
 
+Library::FileRead Library::fileRead(const std::string& path) const {
+    const auto r = read_.find(path);
+    if (r == read_.end()) return {};
+    return {&r->second.file, &r->second.bank, &r->second.stream};
+}
+
 std::vector<int> Library::under(int bank) const {
     std::vector<int> out;
     if (bank < 0 || bank >= (int)banks.size()) return out;

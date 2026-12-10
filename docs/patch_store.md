@@ -127,6 +127,33 @@ Ratings are not part of a patch: a factory or Bonus preset takes one without its
 - The Tags column shows the creator's tags, less those the user hid (`hidden`), then the user's own. `star` and `tags` are read and kept; nothing in FSVR sets them yet.
 - A `library-state.json` FSVR cannot read is left as it is, and nothing is written over it.
 
+## The catalog
+
+`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables, the FS1x editor's schema 1, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file.
+
+- **Packs.** Each bank at the top of the library is a pack, in the order the Bank column shows them:
+
+  | Bank | Pack's root | Owner | Flags | Writable |
+  |---|---|---|---|---|
+  | the factory set and the other built-in banks | `packs` | `yamaha` (Templates: `third-party`) | `factory` | no |
+  | a folder | `user` | its `pack.json`'s, else `own` | its `pack.json`'s, else `user` | yes |
+  | a `.synpack` | `added` | its `pack.json`'s, else `third-party` | its `pack.json`'s | no |
+  | a `.syx` | `user` | `own` | `user` | yes |
+
+  A folder's or a `.synpack`'s `pack.json` also gives the pack's id, uid, title, vendor, status, category and image. Its folders are the files' sections.
+- **Items.** A patch file is an item, with its `contents` under it as entries, keyed `u:<uid>` and `u:<uid>/<n>` as the user's state keys them, so a rating joins on `key`. A file of one voice or one Fseq lists it as its entry 0 as well, as the editor's `contentsOf` does; the rating is the patch's.
+- **Items of a bank.** A `.syx` bank, and a built-in one, is an item of kind `bank`, with its performances, voices and Fseqs under it, each numbered among its kind (`program`). A file of one patch is that patch.
+- **What an item says.** A patch file's `meta.json` gives its name, kind, synth, category, `categoryNative`, creators, group, variant and primary, and else its sysex does. The creator's tags go into `tags`. The user's tags do not, since the user's state is not in the catalog.
+- **Variants.** The patches of a pack that share a `group` fold into one row: its primary, else its first.
+- **Words.** `items_fts` holds each item's words as `items_words` gives them, as the editor's builder puts them in, so that the editor's `removePack` takes a pack out of FSVR's catalog as it does out of its own.
+- **When it is made.** The worker looks at the library once a second. The catalog is made again once the library has gone two looks without a change, so a run of edits or an import makes it once:
+  - Its rows are read while the library is held, in 10 to 30 ms for check_plugin's library, and the file is written on a thread of its own.
+  - It is skipped when the catalog there was made of the same library: its `meta` holds the stamp of what it was made of.
+  - It is written in a file beside the catalog, which then takes its place.
+  - When a reader holding the catalog open keeps the new one out, FSVR tries again on the next look.
+  - Deleting it loses nothing.
+- FSVR itself reads nothing from it yet.
+
 ## What Import does
 
 Loading a file converts it. Each performance takes along the voices and the Fseq it plays:
@@ -154,8 +181,8 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 
 ## What it does not do
 
-- **The catalog.** The patch library has one SQLite catalog that the FS1x editor and FSVR build alike; FSVR does not build it yet.
-- **CLAP's preset discovery.** A host cannot list the library's patches yet.
+- **A search of the catalog in the browser.** The Filter box still filters the lists it shows.
+- **CLAP's preset discovery.** A host cannot list the library's patches yet. A provider would read the catalog, but the framework's CLAP entry (`hollow/`, changed only with Hollow's own copy) gives out the plug-in factory alone.
 - **Setting the user's own tags and stars**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file.
 - **A pack's `items.json` and `index.json`.** Not read: a pack is read from its patch files.
 - **Parameters the FS1R does not have.** Nothing writes them. They would go in an entry of their own beside the sysex.
@@ -177,6 +204,9 @@ On 2026-12-10, with the editor's `@montage/patch-files` as it was that day:
 - FSVR's Library imported the factory performances, the factory Fseqs, the Popular bonus set and the templates into 640 patch files; the editor wrote each again to the same bytes and listed the same `contents` for each.
 - The editor wrote 300 patches whose `meta.json` holds what `JSON.stringify` writes in its less usual ways (exponents, `-0`, escapes, lone surrogates, names that are array indexes, names outside ASCII, deep nesting) and entries with names outside ASCII; FSVR wrote all 300 again to the same bytes.
 - FSVR made its own patch of each of the editor's; the editor wrote each again to the same bytes.
+- FSVR made the catalog of a library holding those 640 patch files and the editor's 43 presets as a pack, with the factory set: 6 packs, 684 patches and 3,697 items in all, in 0.27 s.
+  - The editor's `@montage/library` searched it by words, `#category`, `@synth` and `kind:`, counted its facets, listed a performance's entries by their `u:<uid>/<n>` keys and found items by key.
+  - Its `removePack` took every pack out, leaving no row and no word.
 
 ## Measured
 
@@ -195,7 +225,7 @@ So reading, unzipping and listing 2,549 files costs 200 to 300 ms at start, abou
 
 The zip code was checked against Python's `zipfile` both ways: archives it wrote stored and deflated at levels 1 and 9 read back byte for byte, and what `zip::write` wrote passed its `testzip()`. 60,000 archives with bits flipped or the end cut off were refused or read, with no crash.
 
-`check_plugin` has failed now and then at the same line of its older part, "A013 did not load", on the proof of concept and on this branch, both times while the machine was busy with something else: the check waits for the browser's list and then sets `perf.bank`, while Save to Bank, which filled that list, is still about to set `perf.bank` back.
+`check_plugin` failed now and then at the same line of its older part, "A013 did not load", on the proof of concept and on this branch, mostly while the machine was busy with something else. The check waited for the browser's list and then set `perf.bank`, while Save to Bank, which filled that list, was still about to set `perf.bank` back. The catalog's work after each change made that more likely, so the check now waits for the save to be done.
 
 ## Where the code is
 
@@ -207,7 +237,8 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
 | `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read |
 | `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
-| `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, Import's report, Edit Attributes, Convert, Export Preset |
+| `plugin/catalog.h`, `catalog.cpp` | `catalog.sqlite`: the library's banks as packs of the catalog's tables |
+| `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
 | `plugin/skin/views/library_browser.json`, `dialog_attributes.json`, `topbar.json` | the Library tree, the Tags column, the three fields; Import's and Export's file types |
 
 The framework in `hollow/` is not changed.

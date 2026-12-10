@@ -81,7 +81,7 @@ cmake --build build/cmake --config Release
 ctest --test-dir build/cmake -C Release   # the self checks
 ```
 
-The plug-in adds one flag. Its first configure downloads the CLAP SDK and [clap-wrapper](https://github.com/free-audio/clap-wrapper), which fetches the VST3 and AU SDKs, RtAudio and RtMidi, and Import Audio's decoders ([dr_libs](https://github.com/mackron/dr_libs) and [stb_vorbis](https://github.com/nothings/stb)), so it needs the network once:
+The plug-in adds one flag. Its first configure downloads the CLAP SDK and [clap-wrapper](https://github.com/free-audio/clap-wrapper), which fetches the VST3 and AU SDKs, RtAudio and RtMidi, Import Audio's decoders ([dr_libs](https://github.com/mackron/dr_libs) and [stb_vorbis](https://github.com/nothings/stb)) and [SQLite](https://www.sqlite.org/) for the patch library's catalog, so it needs the network once:
 
 ```bash
 cmake -B build/plugin -S . -DFSVR_BUILD_PLUGIN=ON
@@ -171,7 +171,7 @@ Ours, with no hardware counterpart:
 **Plugin.** The plug-in layer, which never models synthesis; it moves parameter values in and out of the engine as sysex, exactly as a hardware editor would.
 
 - `plugin/plugin.cpp` the processor: every param a sysex parameter change into `fsvr::Device`, the engine's own bulk dumps read back into the params, program change, the monitor, and the Save and Import menus' and bank manager's requests
-- `plugin/library.cpp` the bank manager's data: patch files as banks (read by `src/patchfiles/`), the factory bank and the user library folder; `audio_decode.cpp` and `audio_fseq.cpp` Import Audio
+- `plugin/library.cpp` the bank manager's data: patch files as banks (read by `src/patchfiles/`), the factory bank and the user library folder; `patchfile.cpp` a patch file as the plug-in edits it; `catalog.cpp` the library's catalog, `catalog.sqlite` ([docs/patch_store.md](docs/patch_store.md)); `audio_decode.cpp` and `audio_fseq.cpp` Import Audio
 - `plugin/skin/` the editor, a [Hollow](hollow/) skin: views, params (`params.json`, 3,223 of them), images (at 1x in `images/`, at 0.5x, 0.75x, 1.5x and 2x in `scales/`) and its TrueType fonts, and `data/fs1r_sysex.json`, the address and packing of every param. This copy is the source: edit it with the web editor of the Hollow project (kept beside this repository, not published), which opens it by default and saves into it
 - `blender/` the skin's artwork as Blender components (the window's chrome, buttons, panels, displays, glyphs, logos, pots, faders, wheels and keys), `blender/scripts/` what builds and renders them into the skin at every scale, and `blender/textures/` the blue mottled chrome they share ([docs/editor.md](docs/editor.md), The art: Blender)
 - `plugin/generated/` the bundled factory banks `fs1r_presets.syx` with its index `fs1r_presets.csv`, `fs1r_performances.syx` and `fs1r_fseqs.syx`, packed from `presets/` by `tools/make_presets_blob.py`, and `parameterDescriptions_fs1r.json`, the 893 parameters with their sysex addresses and bit layouts, which the skin's param table was built from
