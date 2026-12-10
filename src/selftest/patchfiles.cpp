@@ -1,8 +1,8 @@
 // selftest/patchfiles.cpp - the patch file reader driven with small files built here, one per format and container.
 #include "engine/synth.h"
 #include "patchfiles/patchfiles.h"
-#include "patchfiles/synp.h"
-#include "patchfiles/zip.h"
+#include "synp/synp.h"
+#include "synp/zip.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -610,12 +610,12 @@ int selftest_patchfiles() {
     // tool may pack it again; and not read when the zip is damaged or is somebody else's.
     { const Bytes s = fs1rVoice("In Zip");
       const Bytes meta = {'{', '}'};
-      const Bytes stored = fsvr::zip::write({{"meta.json", meta}, {kPatchSysex, s}});
+      const Bytes stored = synp::zip::write({{"meta.json", meta}, {kPatchSysex, s}});
       Report r; const Bank b = readPatches(stored, "Patch", &r);
       ck("a patch file reads as the sysex it carries", b.voices.size() == 1 && b.voices[0].name == "In Zip" && b.rewrapped == s && r.skipped.empty());
-      ck("the same patch is the same file", stored == fsvr::zip::write({{"meta.json", meta}, {kPatchSysex, s}}));
-      std::vector<fsvr::zip::Entry> back;
-      ck("what a zip is written from reads back", fsvr::zip::read(stored, back) && back.size() == 2 && back[0].name == "meta.json" && back[0].data == meta && back[1].data == s);
+      ck("the same patch is the same file", stored == synp::zip::write({{"meta.json", meta}, {kPatchSysex, s}}));
+      std::vector<synp::zip::Entry> back;
+      ck("what a zip is written from reads back", synp::zip::read(stored, back) && back.size() == 2 && back[0].name == "meta.json" && back[0].data == meta && back[1].data == s);
       // The same voice and a meta.json as Python's zipfile deflates them at level 9.
       static const uint8_t deflated[] = {
           0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x21, 0x00, 0x79, 0x7E, 0x69, 0x7C, 0x2B, 0x00, 0x00, 0x00, 0x2E, 0x00,
@@ -637,11 +637,11 @@ int selftest_patchfiles() {
       damaged[0x7C] ^= 0x10;   // a byte of the deflated sysex
       Report r3; const Bank b3 = readPatches(damaged, "Damaged", &r3);
       ck("a damaged zip is not read", b3.empty() && r3.skipped.size() == 1);
-      Report r4; const Bank b4 = readPatches(fsvr::zip::write({{"readme.txt", meta}}), "Other", &r4);
+      Report r4; const Bank b4 = readPatches(synp::zip::write({{"readme.txt", meta}}), "Other", &r4);
       ck("a zip with no patch.syx is not read", b4.empty() && r4.skipped.size() == 1); }
 
     // JSON as JavaScript's JSON.parse and JSON.stringify make it, which the FS1x editor writes meta.json with.
-    { namespace json = fsvr::json;
+    { namespace json = synp::json;
       auto again = [](const std::string& text, int indent = 0) {
           json::Value v;
           return json::parse(text, v) ? json::stringify(v, indent) : std::string("(not JSON)");
@@ -664,8 +664,7 @@ int selftest_patchfiles() {
          json::compareUtf16("ab", "abc") < 0 && json::compareUtf16("x", "x") == 0); }
 
     // A .synp: meta.json as the patch library has it, and the zip written to the byte.
-    { using fsvr::json::Value;
-      namespace synp = fsvr::synp;
+    { using synp::json::Value;
       const std::string old = "{\"fsvr\":2,\"kind\":\"performance\",\"name\":\"Solid Bass\",\"category\":\"Bass\",\"author\":\"A B\","
                               "\"tags\":[\"Live\",\"mood:dark\"],\"colour\":\"teal\",\"origin\":{\"file\":\"U.syx\"}}";
       Value meta;
@@ -695,15 +694,15 @@ int selftest_patchfiles() {
       p.put("data/a.syx", fs1rVoice("First"));
       const Bytes file = synp::write(p);
       ck("the same patch is the same bytes", file == synp::write(p));
-      std::vector<fsvr::zip::Entry> in;
+      std::vector<synp::zip::Entry> in;
       std::vector<std::string> names;
-      if (fsvr::zip::read(file, in))
+      if (synp::zip::read(file, in))
           for (auto& e : in) names.push_back(e.name);
       ck("its entries are stored in name order, meta.json among them", names == std::vector<std::string>{"Zeta.txt", "data/a.syx", "data/b.syx", "meta.json", "patch.syx"});
       const Bytes stored = synp::writeStored(p);
       ck("stored, each entry is method 0, dated 1980-01-01, its name UTF-8", stored.size() > 30 && stored[4] == 20 && stored[6] == 0x00 && stored[7] == 0x08 &&
          stored[8] == 0 && stored[10] == 0 && stored[11] == 0 && stored[12] == 0x21 && stored[13] == 0);
-      std::vector<fsvr::zip::Entry> packed;
+      std::vector<synp::zip::Entry> packed;
       for (size_t at = 0; at + 30 <= file.size() && file[at] == 0x50 && file[at + 1] == 0x4B && file[at + 2] == 3 && file[at + 3] == 4;) {
           const size_t size = (size_t)file[at + 18] | (size_t)file[at + 19] << 8, name = (size_t)file[at + 26] | (size_t)file[at + 27] << 8;
           packed.push_back({std::string(file.begin() + (long)at + 30, file.begin() + (long)(at + 30 + name)), Bytes(1, file[at + 8])});
@@ -720,7 +719,7 @@ int selftest_patchfiles() {
       ck("a patch holding patch.syx loads it, its data/*.syx passed over", order == std::vector<std::string>{"patch.syx"});
       Report r; const Bank b = readPatches(file, "Synp", &r);
       ck("a .synp reads as the sysex it loads", b.voices.size() == 1 && b.voices[0].name == "In Synp");
-      back.entries.erase(std::remove_if(back.entries.begin(), back.entries.end(), [](const fsvr::zip::Entry& e) { return e.name == "patch.syx"; }), back.entries.end());
+      back.entries.erase(std::remove_if(back.entries.begin(), back.entries.end(), [](const synp::zip::Entry& e) { return e.name == "patch.syx"; }), back.entries.end());
       order.clear();
       for (auto& pl : synp::payloads(back)) order.push_back(pl.file);
       ck("split, data/*.syx load in name order", order == std::vector<std::string>{"data/a.syx", "data/b.syx"});
@@ -744,10 +743,10 @@ int selftest_patchfiles() {
          synp::isPatchFolder("Pad.SYNP", {"patch.syx"}) && !synp::isPatchFolder("Pad.synp", {"data/meta.json"}) && !synp::isPatchFolder("Pad", {"meta.json"}));
 
       // A zip's names as the library takes them: backslashes as slashes, folders and a Mac's resource forks passed over.
-      const Bytes odd = fsvr::zip::write({{"meta.json", Bytes(m.begin(), m.end())}, {"sub\\patch.syx", s}, {"__MACOSX/._patch.syx", {1}}, {"empty/", {}}, {"./a/../b.txt", {2}}});
+      const Bytes odd = synp::zip::write({{"meta.json", Bytes(m.begin(), m.end())}, {"sub\\patch.syx", s}, {"__MACOSX/._patch.syx", {1}}, {"empty/", {}}, {"./a/../b.txt", {2}}});
       in.clear();
       names.clear();
-      if (fsvr::zip::read(odd, in))
+      if (synp::zip::read(odd, in))
           for (auto& e : in) names.push_back(e.name);
       ck("a zip's names are read as the library takes them", names == std::vector<std::string>{"meta.json", "sub/patch.syx"});
 

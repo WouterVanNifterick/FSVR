@@ -1,6 +1,8 @@
-#include "catalog.h"
-#include "patchfiles/synp.h"
-#include "synp_sql.h"   // synp/sql/schema.sql and catalog.sql, put in by the build (CMakeLists.txt)
+// SPDX-License-Identifier: MIT
+// synp/catalog.cpp - the catalog built: its tables made and each pack put in (spec/catalog.md, section 2).
+#include "synp/catalog.h"
+#include "synp/synp.h"
+#include "synp_sql.h"   // sql/schema.sql and sql/catalog.sql, put in by the build (CMakeLists.txt)
 #include <sqlite3.h>
 #include <atomic>
 #include <filesystem>
@@ -13,7 +15,7 @@
 #include <unistd.h>
 #endif
 
-namespace fsvr {
+namespace synp {
 
 namespace fs = std::filesystem;
 
@@ -23,7 +25,7 @@ namespace {
 constexpr int64_t kPackSpan = int64_t(1) << 24;
 constexpr int64_t kMostId = (int64_t(1) << 53) - 1;   // the largest id a JavaScript number holds exactly
 
-using Row = CatalogRow;
+using Row = CatalogItem;
 using FileRow = CatalogFile;
 using Pack = CatalogPack;
 
@@ -159,7 +161,7 @@ struct Builder {
     bool ok() const { return pack.ok() && file.ok() && item.ok() && tag.ok() && words.ok(); }
 };
 
-// One pack put in at its place, its rows at the ids from place × 2^24 (synp/spec/catalog.md, Putting a pack in).
+// One pack put in at its place, its rows at the ids from place × 2^24 (spec/catalog.md, Putting a pack in).
 bool putPack(sqlite3* db, Builder& put, const Pack& p, int64_t place, std::string& err) {
     if (place < 1 || place > kMostId / kPackSpan || (int64_t)p.files.size() >= kPackSpan || (int64_t)p.items.size() >= kPackSpan) {
         err = "the pack " + p.slug + " does not fit the catalog's ids";
@@ -202,9 +204,10 @@ bool putPack(sqlite3* db, Builder& put, const Pack& p, int64_t place, std::strin
             .textOrNull(r.variant).number(r.primary ? 1 : 0).numberOrNull(r.program, r.program < 0).number(r.flags)
             .number(r.preview ? 1 : 0);
         if (!put.item.run()) return failed();
-        for (auto source : {std::make_pair("creator", &r.tags), std::make_pair("generated", &r.generated)})
+        const std::pair<const char*, const std::vector<std::string>*> sources[] = {{"creator", &r.tags}, {"generated", &r.generated}};
+        for (const auto& source : sources)
             for (auto& tag : *source.second) {
-                const synp::Tag t = synp::parseTag(tag);
+                const Tag t = parseTag(tag);
                 if (!put.tag.number(id).text(source.first).text(t.key).text(t.value).run()) return failed();
             }
     }
@@ -212,9 +215,9 @@ bool putPack(sqlite3* db, Builder& put, const Pack& p, int64_t place, std::strin
     return exec(db, "COMMIT", err) || failed();
 }
 
-bool build(sqlite3* db, const CatalogData& data, std::string& err) {
+bool buildIn(sqlite3* db, const CatalogData& data, std::string& err) {
     if (!exec(db, "PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; PRAGMA foreign_keys = ON;", err)) return false;
-    if (!exec(db, synp_sql::kSchema, err)) return false;
+    if (!exec(db, sql::kSchema, err)) return false;
     {
         Statement meta(db, catalogStatements().at("meta_put"));
         if (!meta.text("schema").text(std::to_string(kCatalogSchema)).run() || !meta.text("builder").text(data.builder).run() ||
@@ -241,9 +244,13 @@ std::atomic<unsigned> builds{0};
 } // namespace
 
 const std::map<std::string, std::string>& catalogStatements() {
-    static const std::map<std::string, std::string> named = statementsOf(synp_sql::kCatalog);
+    static const std::map<std::string, std::string> named = statementsOf(sql::kCatalog);
     return named;
 }
+
+const char* catalogSchemaSql() { return sql::kSchema; }
+
+bool buildCatalog(sqlite3* db, const CatalogData& data, std::string& err) { return buildIn(db, data, err); }
 
 std::string packStamp(const Pack& p) {
     std::string s = p.title + "\n";
@@ -253,7 +260,7 @@ std::string packStamp(const Pack& p) {
         for (auto& g : r.generated) s += "|" + g;
         s += "\n";
     }
-    return synp::sha256((const uint8_t*)s.data(), s.size()).substr(0, 16);
+    return sha256((const uint8_t*)s.data(), s.size()).substr(0, 16);
 }
 
 std::string catalogStampAt(const std::string& path) {
@@ -285,7 +292,7 @@ bool writeCatalog(const std::string& path, const CatalogData& data, std::string&
     sqlite3* db = nullptr;
     bool ok = sqlite3_open_v2(temp.u8string().c_str(), &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr) == SQLITE_OK;
     if (!ok) err = db ? sqlite3_errmsg(db) : "cannot open " + temp.u8string();
-    else ok = build(db, data, err);
+    else ok = buildIn(db, data, err);
     sqlite3_close(db);
     if (ok) {
         fs::rename(temp, target, ec);
@@ -298,4 +305,4 @@ bool writeCatalog(const std::string& path, const CatalogData& data, std::string&
     return ok;
 }
 
-} // namespace fsvr
+} // namespace synp

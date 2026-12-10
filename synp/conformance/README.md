@@ -15,7 +15,7 @@ Each area has a `cases.json`: `{ "about": "…", "cases": [ … ] }`. A case has
 | `meta/` | `input`: the text of a `meta.json` | `meta`: the object as read; `problems`: how many; `written`: the text a writer writes. Or `refused: true` |
 | `keys/` | `uid` cases: `now` (ms) and `random` (20 hex digits); `isUid` cases: `value`; `hash` cases: `hex` bytes | the uid; true or false; the `h:` key |
 | `zip/` | `file`: a zip next to the cases, made from the case's `entries` (and `deflate`, `damage`) | `entries`: `name`, `size`, `crc32`, `sha256` of each, in directory order; or `refused: true`. A case with `write: true` also expects the stored writer's bytes: `bytes` (the file `<name>.written.zip`) |
-| `synp/` | `file`: a `.synp`, `.fsvr` or other file next to the cases | `meta`, `problems` (a count), `entries` (`name`, `size`, `sha256`, `meta.json` left out, in name order), `payloads` (section 3.1 of the spec), `rewritten` (`size` and `sha256` of the patch written back); or `refused: true` |
+| `synp/` | `file`: a `.synp`, `.fsvr` or other file next to the cases; or `folder`: an exploded patch, a folder next to the cases | `meta`, `problems` (a count), `entries` (`name`, `size`, `sha256`, `meta.json` left out, in name order), `loads` (each `type` and its `files`, in the order a reader tries them, section 3.1 of the spec), `rewritten`: `stored` (`size` and `sha256` of the patch written back with every entry stored) and `content` (its content hash, section 3.5); or `refused: true` |
 | `catalog/` | `packs.json`: packs as `index.json` gives them | `tables.json`: every table's rows in id order after building, and `items_words` for every item. `queries.json`: each query and its answer |
 
 ## What counts as a pass
@@ -25,6 +25,8 @@ Each area has a `cases.json`: `{ "about": "…", "cases": [ … ] }`. A case has
 - **Problem lists.** Only their length is compared, since each implementation words its problems in its own way.
 - **Refusals.** A refusal is any error. Its message is not compared.
 - **Hashes.** They are lower-case hex.
+- **Deflated writes.** Only their content is compared (`rewritten.content`): two deflaters may pack the same entries
+  differently. A runner SHOULD also write each patch deflated and check that it reads back with that content.
 
 ## Where the expectations come from
 

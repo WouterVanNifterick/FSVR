@@ -1,12 +1,13 @@
-// patchfiles/synp.cpp - the patch library's files, read and written as the FS1x editor reads and writes them. Ours.
-#include "synp.h"
+// SPDX-License-Identifier: MIT
+// synp/synp.cpp - the patch library's files, read and written as spec/format.md says.
+#include "synp/synp.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <random>
 
-namespace fsvr::synp {
+namespace synp {
 
 using json::Value;
 
@@ -175,7 +176,7 @@ std::string metaJson(const Value& meta) {
     return json::stringify(out, 2) + "\n";
 }
 
-// ---- FSVR's version 1: <fsvr version="1" type="..."><name/><category/><sysex encoding="base64"/></fsvr> -------
+// ---- an .fsvr's version 1: <fsvr version="1" type="..."><name/><category/><sysex encoding="base64"/></fsvr> -------
 
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f'; }
 static bool isWord(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
@@ -276,7 +277,7 @@ static bool readXml(const std::vector<uint8_t>& bytes, Patch& out, std::string& 
     const size_t sysexAt = opening(text, "sysex", 0);
     const size_t open = sysexAt == std::string::npos ? sysexAt : text.find('>', sysexAt);
     const size_t close = open == std::string::npos ? open : text.find("</sysex>", open);
-    if (close == std::string::npos) { err = "an FSVR preset with no sysex element"; return false; }
+    if (close == std::string::npos) { err = "an .fsvr with no sysex element"; return false; }
     out = Patch{};
     std::string name, type, category;
     element(text, "name", name);
@@ -325,7 +326,7 @@ bool read(const std::vector<uint8_t>& bytes, Patch& out, std::string& err) {
         return fromEntries(std::move(entries), out, err);
     }
     if (isFsvrXml(bytes)) return readXml(bytes, out, err);
-    err = "not a zip archive and not an FSVR preset";
+    err = "not a zip archive and not an .fsvr";
     return false;
 }
 
@@ -573,7 +574,7 @@ bool parsePack(const std::vector<uint8_t>& bytes, Value& pack, std::vector<std::
         pack.erase(from);
         if (!pack.get(to)) pack.set(to, value);
     };
-    pack.erase("fsvr");   // FSVR's bank.json: its name, author and origin
+    pack.erase("fsvr");   // an FSVR bank.json's: its name, author and origin
     rename("name", "title");
     if (const Value* author = pack.get("author")) {
         Value list;
@@ -735,4 +736,4 @@ bool State::move(const std::string& from, const std::string& to) {
 
 bool State::empty() const { return items_.members.empty(); }
 
-} // namespace fsvr::synp
+} // namespace synp

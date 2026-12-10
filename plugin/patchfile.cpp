@@ -5,7 +5,7 @@
 
 namespace fsvr {
 
-using json::Value;
+using synp::json::Value;
 
 std::vector<std::string> splitTags(const std::string& s) {
     std::vector<std::string> tags;
@@ -65,9 +65,9 @@ bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out) {
     std::string err;
     if (!synp::read(file, p, err)) {
         // Somebody else's meta.json beside a patch.syx: the sysex is read as the proof of concept read any zip with one.
-        std::vector<zip::Entry> entries;
-        if (!zip::is(file) || !zip::read(file, entries)) return false;
-        if (std::none_of(entries.begin(), entries.end(), [](const zip::Entry& e) { return e.name == kPatchSysex; })) return false;
+        std::vector<synp::zip::Entry> entries;
+        if (!synp::zip::is(file) || !synp::zip::read(file, entries)) return false;
+        if (std::none_of(entries.begin(), entries.end(), [](const synp::zip::Entry& e) { return e.name == kPatchSysex; })) return false;
         p = synp::Patch{};
         p.meta.set("format", Value::string(synp::kFormat));
         p.meta.set("version", Value::number(0));
@@ -224,7 +224,7 @@ synp::Patch patchOf(const PatchFile& p) {
     for (auto& item : before)
         if (const Value* file = item.get("file"); isSysex(item) && file && file->type == Value::String) gone.push_back(file->s);
     out.entries.erase(std::remove_if(out.entries.begin(), out.entries.end(),
-                                     [&](const zip::Entry& e) { return synp::isSplitSysex(e.name) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
+                                     [&](const synp::zip::Entry& e) { return synp::isSplitSysex(e.name) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
                       out.entries.end());
     std::vector<Value> mine;
     auto payload = [&](const std::string& file, const std::string& holds) {

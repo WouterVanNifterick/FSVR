@@ -4,6 +4,7 @@ rem Everything that runs lands in bin\ (objects and the test binaries in build\)
 rem   build.bat                      -> bin\fsvr_console.exe, the console (:console below)
 rem   build.bat test                 -> builds and runs the self checks (engine, formant, presets) and the patch
 rem                                     library's conformance vectors (synp\conformance) but the catalog's
+rem                                     (synp\cpp's runner, the format alone)
 rem   build.bat plugin               -> every plug-in format through CMake into bin\<format>: CLAP, VST3, VST2 and the
 rem                                     standalone (64-bit, build\x64), then the 32-bit VST2 with the DXi in it (build\x86),
 rem                                     then the plug-in's own checks (check_plugin, check_gui) and the patch
@@ -23,9 +24,9 @@ rem The two hosts and the filters and effects are bit-exact only without FMA con
 rem VS 2022 does not contract under /fp:precise (tools\dsp_bench.cpp writes the same bytes as under /fp:strict).
 set VOP3FLAGS=/nologo /O2 /EHsc /W3 /std:c++20 /fp:precise /I src
 rem The engine too: its lane kernels replay the scalar arithmetic operation for operation (fm::selfcheck tests it).
-set ENGINEFLAGS=/nologo /O2 /EHsc /W3 /std:c++17 /fp:precise
+set ENGINEFLAGS=/nologo /O2 /EHsc /W3 /std:c++17 /fp:precise /I synp\cpp\include
 set VOP3OBJ=build\vop3host\*.obj build\vop3host\isa0\*.obj build\vop3host\isa1\*.obj build\vop3host\isa2\*.obj
-set ENGINE=src\tonegen\*.cpp src\engine\render.cpp src\engine\controllers.cpp src\engine\fseq.cpp src\engine\midi.cpp src\engine\notes.cpp src\presets\patch.cpp src\presets\rom.cpp src\math\fastmath.cpp src\kernel\tonegen.cpp src\patchfiles\*.cpp
+set ENGINE=src\tonegen\*.cpp src\engine\render.cpp src\engine\controllers.cpp src\engine\fseq.cpp src\engine\midi.cpp src\engine\notes.cpp src\presets\patch.cpp src\presets\rom.cpp src\math\fastmath.cpp src\kernel\tonegen.cpp src\patchfiles\*.cpp synp\cpp\src\json.cpp synp\cpp\src\zip.cpp synp\cpp\src\synp.cpp
 rem The tone generator's lane kernel, once per instruction set (src\kernel\README.md), linked with the engine.
 set TGOBJ=build\kernel\isa0\*.obj build\kernel\isa1\*.obj build\kernel\isa2\*.obj
 if defined FSVR_MATH set MATHDEF=/DFSVR_MATH=%FSVR_MATH%
@@ -39,8 +40,8 @@ if "%~1"=="" (
   "%~dp0bin\fsvr_console.exe" -selftest || goto :done
   set FSVR_SIMD=
   python "%~dp0tests\check_isa.py" avx2 "%~dp0build\vop3host\isa2\*.obj" "%~dp0build\kernel\isa2\*.obj" || goto :done
-  rem synp\ against its stamp, and its vectors against src\patchfiles; the catalog's run with the plug-in's build
-  cl %ENGINEFLAGS% /I src src\selftest\synp_conformance.cpp src\patchfiles\json.cpp src\patchfiles\synp.cpp src\patchfiles\zip.cpp /Fe:bin\synp_conformance.exe /Fobuild\ || goto :done
+  rem synp\ against its stamp, and its vectors against synp\cpp's format; the catalog's run with the plug-in's build
+  cl %ENGINEFLAGS% synp\cpp\test\conformance.cpp synp\cpp\src\json.cpp synp\cpp\src\synp.cpp synp\cpp\src\zip.cpp /Fe:bin\synp_conformance.exe /Fobuild\ || goto :done
   "%~dp0bin\synp_conformance.exe" "%~dp0synp" || goto :done
   python "%~dp0tests\check_formant.py" || goto :done
   python "%~dp0tests\check_presets.py"

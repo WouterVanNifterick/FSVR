@@ -93,7 +93,7 @@ The file is written as the FS1x editor writes it, so the same patch has the same
   - an edit of a patch's attributes that changes nothing;
   - Save to Bank of a performance as it was;
   - Export Preset, or the Init Patch saved, over a file of the same patch. The same sysex is the same patch, so the file keeps its uid and what it says.
-- **`meta.json` as JavaScript's `JSON.stringify(meta, null, 2)` writes it**, then a newline: the members FSVR knows in the format's order, the others after them in the order they came, numbers and escapes as JavaScript writes them (`src/patchfiles/json.h`).
+- **`meta.json` as JavaScript's `JSON.stringify(meta, null, 2)` writes it**, then a newline: the members FSVR knows in the format's order, the others after them in the order they came, numbers and escapes as JavaScript writes them (`synp/cpp/include/synp/json.h`).
 - **What this version does not know is kept.** A member of `meta.json` it has no name for, and any other file in the zip, are written back when FSVR edits the file.
 
 A patch can also be a folder named `<name>.synp` that holds `meta.json` or `patch.syx`, its entries the files in it, held to a zip's limits (4,096 entries, 64 MiB). A `.synp` folder holding neither is a folder like any other. FSVR reads such a folder in the library and in a `.synpack`, and writes it again file by file, only the files that changed.
@@ -231,11 +231,12 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 
 ## synp
 
-The patch library's spec, its SQL and its conformance vectors are synp's, a repository of their own that FSVR and the FS1x editor both take in. `synp/` is a copy of it and is never edited here: a change is made in synp, committed there, and copied over by `python tools/sync_synp.py <synp checkout>`, which writes `synp/SYNP.stamp`, the commit and a hash of the files copied.
+The patch library's spec, its SQL, its conformance vectors and its C++ library are synp's, a repository of their own that FSVR and the FS1x editor both take in. `synp/` is a copy of it and is never edited here: a change is made in synp, committed there, and copied over by `python tools/sync_synp.py <synp checkout>`, which writes `synp/SYNP.stamp`, the commit and a hash of the files copied.
 
-- **The SQL.** The catalog runs `synp/sql/schema.sql` and the named statements of `synp/sql/catalog.sql`, which the build puts into the plug-in (`plugin/synp_sql.h.in`).
-- **The vectors.** `synp_conformance` (`src/selftest/synp_conformance.cpp`) first checks that `synp/` is the copy its stamp names. It then runs synp's vectors against `src/patchfiles`: JSON, tags, `meta.json`, keys, zip and `.synp`, 102 cases. Each `.synp` case reads a file or an exploded folder, and checks what was read, its loads, the patch written stored to the byte, and its content; written deflated, it must read back as the same content. `build.bat test` runs it, and `ctest` as `synp`.
-- **The catalog's vectors.** In a plug-in build it also makes the catalog of `conformance/catalog/packs.json` with `catalog.cpp` and compares each of its seven tables with `tables.json`. The 66 query cases are not run, since FSVR has no query API yet.
+- **The code.** FSVR builds synp's C++ library, `synp/cpp` (`add_subdirectory`, and `build.bat` compiles its format's three files with the engine): `synp` the format, which the engine and the console link, and in a plug-in build `synp_catalog`, the catalog and its queries, on the plug-in's SQLite. The plug-in's own code calls `synp::`; `src/patchfiles/container_fsvr.cpp`, `plugin/patchfile.cpp`, `library.cpp` and `library_catalog.cpp` are what is FSVR's of it.
+- **The SQL.** The catalog runs `synp/sql/schema.sql` and the named statements of `synp/sql/catalog.sql`, which synp's build puts into `synp_catalog`.
+- **The vectors.** `synp_conformance` (`synp/cpp/test/conformance.cpp`) first checks that `synp/` is the copy its stamp names. It then runs synp's vectors: JSON, tags, `meta.json`, keys, zip and `.synp`, 102 cases. Each `.synp` case reads a file or an exploded folder, and checks what was read, its loads, the patch written stored to the byte, and its content; written deflated, it must read back as the same content. `build.bat test` runs it, and `ctest` as `synp`.
+- **The catalog's vectors.** In a plug-in build it also makes the catalog of `conformance/catalog/packs.json` in memory, compares each of its seven tables with `tables.json`, and asks it the 66 questions of `queries.json`: 175 cases in all. FSVR's browser does not ask the catalog anything yet.
 
 ## Checked against the FS1x editor
 
@@ -273,16 +274,13 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 
 | File | What |
 |---|---|
-| `src/patchfiles/json.h`, `json.cpp` | JSON read and written as JavaScript's `JSON.parse` and `JSON.stringify` do |
-| `src/patchfiles/synp.h`, `synp.cpp` | the format: `meta.json`, a `.synp` read and written, its loads and its content; tags, ULIDs, keys, categories; `pack.json`; `library-state.json` |
-| `src/patchfiles/zip.h`, `zip.cpp` | the zip reader and writer, inflate and deflate; names read as the library takes them |
+| `synp/cpp/include/synp/json.h`, `synp.h`, `zip.h` | synp's: JSON as JavaScript reads and writes it; the format (`meta.json`, a `.synp` read and written, its loads and its content; tags, ULIDs, keys, categories; `pack.json`; `library-state.json`); the zip reader and writer, inflate and deflate |
 | `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
 | `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read, the sysex split by what each file holds |
 | `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
-| `plugin/catalog.h`, `catalog.cpp` | the catalog's rows written into `catalog.sqlite` with synp's SQL |
+| `synp/cpp/include/synp/catalog.h`, `query.h` | synp's: the catalog's rows written into `catalog.sqlite` with synp's SQL, and its queries |
 | `plugin/library_catalog.h`, `library_catalog.cpp` | the library's banks as the catalog's packs and their rows |
-| `plugin/synp_sql.h.in` | synp's two SQL files as the build puts them into the plug-in |
-| `src/selftest/synp_conformance.cpp` | synp's conformance vectors run against `src/patchfiles`, and in a plug-in build against `catalog.cpp` |
+| `synp/cpp/test/conformance.cpp` | synp's conformance runner, on the format alone in `build.bat test`, with the catalog's tables and queries in a plug-in build |
 | `synp/`, `tools/sync_synp.py` | the copy of synp, and the script that copies it over and checks it against its stamp |
 | `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
 | `plugin/skin/views/library_browser.json`, `dialog_attributes.json`, `topbar.json` | the Library tree, the Tags column, the three fields; Import's and Export's file types |

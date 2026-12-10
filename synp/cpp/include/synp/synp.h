@@ -1,19 +1,19 @@
-// patchfiles/synp.h - the patch library's files: a patch as a .synp, a pack's pack.json, the user's
-// library-state.json, and the keys, tags and categories they share. Ours.
+// SPDX-License-Identifier: MIT
+// synp/synp.h - the patch library's files: a patch as a .synp, a pack's pack.json, the user's
+// library-state.json, and the keys, tags and categories they share.
 //
-// The format is the patch library's, synp's revision 2 (synp/spec/format.md, docs/patch_store.md), shared with the
-// FS1x editor: what FSVR writes, the editor reads, and the other way round. A .synp is a zip of meta.json and the
-// payloads beside it, or a folder <name>.synp holding them; its entries deflated, but for media and what deflate
-// does not shrink. FSVR's .fsvr is read as its version 0: version 2 a zip of meta.json and patch.syx, version 1
-// XML with the sysex in base64.
+// The format is revision 2 of spec/format.md: what this library writes, the TypeScript one reads, and the other
+// way round. A .synp is a zip of meta.json and the payloads beside it, or a folder <name>.synp holding them; its
+// entries deflated, but for media and what deflate does not shrink. An .fsvr is read as the format's version 0:
+// version 2 a zip of meta.json and patch.syx, version 1 XML with the sysex in base64.
 #pragma once
-#include "json.h"
-#include "zip.h"
+#include "synp/json.h"
+#include "synp/zip.h"
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace fsvr::synp {
+namespace synp {
 
 constexpr const char* kFormat = "synp";
 constexpr int kVersion = 1;
@@ -51,17 +51,17 @@ struct Patch {
     void put(const std::string& name, std::vector<uint8_t> data);   // an entry, in its place or added
 };
 
-// meta.json read. FSVR's members become this format's: "fsvr" the version (0), "author" (and "creator") the
+// meta.json read. An .fsvr's members become this format's: "fsvr" the version (0), "author" (and "creator") the
 // creators, a category given as a word the synth's own (categoryNative). A member of the wrong type is dropped
 // and named in problems. False (err says why) for text that is not JSON, not an object, or not a patch's.
 bool parseMeta(const std::vector<uint8_t>& bytes, json::Value& meta, std::vector<std::string>& problems, std::string& err);
 // meta.json as written: format and version first, the members in kMetaOrder, the others after them as they came,
-// two spaces a level and a line feed at the end. JSON.stringify's bytes, so the FS1x editor writes the same.
+// two spaces a level and a line feed at the end. JSON.stringify's bytes, so the TypeScript library writes the same.
 std::string metaJson(const json::Value& meta);
 // The patch's generated tags: the strings of meta.analysis.tags, anything else there passed over.
 std::vector<std::string> generatedTags(const json::Value& meta);
 
-// Whether the bytes are a zip holding meta.json or patch.syx, or FSVR's version 1 XML.
+// Whether the bytes are a zip holding meta.json or patch.syx, or an .fsvr's version 1 XML.
 bool looksLike(const std::vector<uint8_t>& bytes);
 bool isFsvrXml(const std::vector<uint8_t>& bytes);
 // Whether a folder named <name>.synp is a patch ("exploded") rather than a section of a pack: it holds meta.json or
@@ -93,7 +93,7 @@ bool holds(const std::vector<uint8_t>& file, const Patch& p);
 std::vector<Load> loads(const Patch& p);
 bool isSplitSysex(const std::string& name);       // data/<name>.syx: sysex split by what each file holds
 std::vector<Payload> payloads(const Patch& p);   // each load's files, the loads in order
-// The patch's sysex load as one stream, its files one after another: what FSVR loads. Empty when it has none.
+// The patch's sysex load as one stream, its files one after another: what a synth loads. Empty when it has none.
 std::vector<uint8_t> sysex(const Patch& p);
 
 // ---- tags ------------------------------------------------------------------------------------------------
@@ -130,7 +130,7 @@ constexpr const char* kPackManifest = "pack.json";
 constexpr int kPackSchema = 2;
 extern const char* const kPackOrder[];
 extern const size_t kPackOrderSize;
-// A pack's manifest: pack.json of schema 2 or 1, a collection.json, or FSVR's earlier bank.json, as schema 2
+// A pack's manifest: pack.json of schema 2 or 1, a collection.json, or an FSVR bank.json, as schema 2
 // ("name" the title, "author" or "creator" the creators, "fsvr" dropped). False (err says why) for text that is
 // not a JSON object.
 bool parsePack(const std::vector<uint8_t>& bytes, json::Value& pack, std::vector<std::string>& problems, std::string& err);
@@ -162,4 +162,4 @@ private:
     void tidy(const std::string& key);           // an item left with nothing goes
 };
 
-} // namespace fsvr::synp
+} // namespace synp

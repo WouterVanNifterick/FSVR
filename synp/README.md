@@ -13,6 +13,7 @@ tool can.
 | `spec/` | The format, normative: [format.md](spec/format.md) (patches, packs, metadata, tags, keys) and [catalog.md](spec/catalog.md) (the SQLite catalog and its queries) |
 | `sql/` | The catalog's SQL, which every implementation runs verbatim: [schema.sql](sql/schema.sql) and the named statements of [catalog.sql](sql/catalog.sql) |
 | `conformance/` | Language-neutral test vectors: inputs and the outputs every implementation must give ([README](conformance/README.md)) |
+| `ts/` | The TypeScript implementation, `@synp/core` ([README](ts/README.md)) |
 | `docs/` | Overview, user guide and integration guides (to come) |
 
 ## Two implementations, one test suite
@@ -25,11 +26,8 @@ There are two implementations of the library:
 Each runs natively where it is used. One spec, one set of SQL files and one conformance suite keep them identical: a
 change to the format changes the spec, the vectors and both implementations together.
 
-Until the code moves here, the implementations live in the apps:
-
-- **TypeScript:** in the Montage repository's `@montage/patch-files` (`src/synp/`, `zipArchive.ts`) and
-  `@montage/library` (the catalog).
-- **C++:** in FSVR's `src/patchfiles/` and `plugin/catalog.cpp`.
+The TypeScript is here, in `ts/`. Until the C++ joins it in `cpp/`, it lives in FSVR's `src/patchfiles/` and
+`plugin/catalog.cpp`.
 
 ## How the apps take it
 

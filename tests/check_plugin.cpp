@@ -706,9 +706,9 @@ int main() {
         fsvr::PatchFile p;
         std::string files;
         if (fsvr::readPatchFile(first, p))
-            if (const fsvr::json::Value* list = p.file.meta.get("payload"))
+            if (const synp::json::Value* list = p.file.meta.get("payload"))
                 for (auto& pl : list->items) files += (files.empty() ? "" : ",") + pl.get("file")->str() + (pl.get("holds") ? "=" + pl.get("holds")->stringList()[0] : "");
-        const size_t stored = fsvr::synp::writeStored(fsvr::patchOf(p)).size();
+        const size_t stored = synp::writeStored(fsvr::patchOf(p)).size();
         CHECK(files.rfind("data/performance.syx=performance,data/voice-1.syx=voice,", 0) == 0 && !p.file.entry("patch.syx") && first.size() < stored,
               "the exported .synp holds %s, %zu bytes (stored %zu)", files.c_str(), first.size(), stored);
         const auto when = fs::last_write_time(preset);
@@ -1374,7 +1374,7 @@ int main() {
 
             // What a later version adds to a patch file survives an edit by this one: a member of meta.json it
             // does not know, another file in the zip.
-            tagged.file.meta.set("colour", fsvr::json::Value::string("teal"));
+            tagged.file.meta.set("colour", synp::json::Value::string("teal"));
             tagged.file.put("notes/readme.txt", {'h', 'i'});
             writeBytes(bank / "001 Renamed.synp", fsvr::writePatchFile(tagged));
             pause(1500);   // the library looks at its folder about once a second
@@ -1383,7 +1383,7 @@ int main() {
             ask("item.request", "attributes");
             CHECK(f.until([&] { return f.data("perf.user.list").find("Renamed\tBass") != npos; }), "Edit Attributes did not set Bass (%s)", f.data("live.message").c_str());
             fsvr::PatchFile kept;
-            auto colour = [](const fsvr::PatchFile& p) { const fsvr::json::Value* v = p.file.meta.get("colour"); return v ? v->str() : std::string(); };
+            auto colour = [](const fsvr::PatchFile& p) { const synp::json::Value* v = p.file.meta.get("colour"); return v ? v->str() : std::string(); };
             CHECK(patchFile(bank / "001 Renamed.synp", kept) && kept.category == 5 && kept.meta.tags == tags && colour(kept) == "teal" && kept.file.entry("notes/readme.txt") &&
                   kept.file.text("categoryNative") == "Ba" && kept.file.list("category") == std::vector<std::string>{"Bass"} && kept.meta.uid == solo.meta.uid,
                   "an edit lost what the file held beside the patch (colour \"%s\", category %d, %s, [%s], notes %d, uid %s for %s)", colour(kept).c_str(), kept.category,
@@ -1480,17 +1480,17 @@ int main() {
             // A pack zipped, a .synpack, imports as it is into the library's own folder, where it is a bank and a bank for each folder in it, read
             // only; a patch in it a .synp, or a folder named so that holds its entries.
             {
-                std::vector<fsvr::zip::Entry> pack;
+                std::vector<synp::zip::Entry> pack;
                 const std::string manifest = "{\n  \"schema\": 2,\n  \"id\": \"zipped\",\n  \"title\": \"Zipped Pack\"\n}\n";
                 pack.push_back({"pack.json", std::vector<uint8_t>(manifest.begin(), manifest.end())});
                 std::ifstream in(bank / "Fresh.synp", std::ios::binary);
                 const std::vector<uint8_t> fresh((std::istreambuf_iterator<char>(in)), {});
                 pack.push_back({"Sub/One.synp", fresh});
                 pack.push_back({"Two.synp", fresh});
-                std::vector<fsvr::zip::Entry> exploded;   // and one patch as a folder of its entries
-                fsvr::zip::read(fresh, exploded);
+                std::vector<synp::zip::Entry> exploded;   // and one patch as a folder of its entries
+                synp::zip::read(fresh, exploded);
                 for (auto& e : exploded) pack.push_back({"Sub/Three.synp/" + e.name, e.data});
-                writeBytes(tmp / "Zipped.synpack", fsvr::zip::write(pack));
+                writeBytes(tmp / "Zipped.synpack", synp::zip::write(pack));
             }
             ask("patch.import", (tmp / "Zipped.synpack").u8string());
             CHECK(f.until([&] { return row("bank.list", "Zipped Pack") > 0 && row("bank.list", "  Sub") > 0; }, 4000) && fs::exists(lib / "Zipped.synpack"),
@@ -1559,8 +1559,8 @@ int main() {
                 fsvr::PatchFile now;   // the voices of the parts it plays, as its file lists them
                 CHECK(patchFile(bank / "001 Renamed.synp", now), "no 001 Renamed.synp");
                 std::string parts;
-                if (const fsvr::json::Value* c = now.file.meta.get("contents"))
-                    for (auto& e : c->items) parts += (parts.empty() ? "" : ",") + fsvr::json::numberText(e.get("part") ? e.get("part")->n : 0);
+                if (const synp::json::Value* c = now.file.meta.get("contents"))
+                    for (auto& e : c->items) parts += (parts.empty() ? "" : ",") + synp::json::numberText(e.get("part") ? e.get("part")->n : 0);
                 CHECK(!parts.empty() && (got = one("SELECT group_concat(e.program, ',' ORDER BY e.id) FROM items e JOIN items p ON p.id = e.parent WHERE p.key = '" + renamed +
                                                    "' AND e.kind = 'voice' AND e.key = '" + renamed + "/' || e.entry")) == parts,
                       "the voices its parts play: %s, where its file lists parts %s", got.c_str(), parts.c_str());
@@ -1570,7 +1570,7 @@ int main() {
                 std::string content;
                 {
                     std::ifstream in(bank / "001 Renamed.synp", std::ios::binary);
-                    fsvr::synp::fileContent(std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}), content);
+                    synp::fileContent(std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}), content);
                 }
                 CHECK(!content.empty() && (got = one("SELECT f.content FROM files f JOIN items i ON i.file = f.id WHERE i.key = '" + renamed + "'")) == content,
                       "its file's content in the catalog is %s, the file's %s", got.c_str(), content.c_str());
@@ -1593,7 +1593,7 @@ int main() {
                 const fsvr::CatalogSource from{nullptr, &l, "check_plugin"};
                 std::string err;
                 const fs::path made = tmp / "made.sqlite";
-                CHECK(fsvr::writeCatalog(made.u8string(), from, err) && fsvr::catalogStampAt(made.u8string()) == fsvr::catalogStamp(from) && !fsvr::catalogStamp(from).empty(),
+                CHECK(fsvr::writeCatalog(made.u8string(), from, err) && synp::catalogStampAt(made.u8string()) == fsvr::catalogStamp(from) && !fsvr::catalogStamp(from).empty(),
                       "a catalog made of a library does not carry its stamp (%s)", err.c_str());
                 CHECK(fsvr::writeCatalog(made.u8string(), from, err), "a catalog was not made over the one there (%s)", err.c_str());
 

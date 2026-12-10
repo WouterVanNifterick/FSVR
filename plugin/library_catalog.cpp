@@ -1,6 +1,6 @@
 #include "library_catalog.h"
-#include "patchfiles/json.h"
-#include "patchfiles/synp.h"
+#include "synp/json.h"
+#include "synp/synp.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -12,13 +12,13 @@
 namespace fsvr {
 
 namespace fs = std::filesystem;
-using json::Value;
+using synp::json::Value;
 
 namespace {
 
-using Row = CatalogRow;
-using FileRow = CatalogFile;
-using Pack = CatalogPack;
+using Row = synp::CatalogItem;
+using FileRow = synp::CatalogFile;
+using Pack = synp::CatalogPack;
 
 std::string lower(std::string s) {
     for (char& c : s) c = (char)std::tolower((unsigned char)c);
@@ -230,7 +230,7 @@ Pack folderPack(const Library& lib, int top) {
     if (const Value* f = manifest ? manifest->get("flags") : nullptr) p.flags = f->stringList();
     else if (!t.packed) p.flags = {"user"};
     p.writable = !t.packed;
-    if (manifest) p.json = json::stringify(*manifest, 0);
+    if (manifest) p.json = synp::json::stringify(*manifest, 0);
     for (int k : lib.under(top)) {
         const Bank& b = lib.banks[(size_t)k];
         const std::string section = under(b.path, t.path);
@@ -288,7 +288,7 @@ std::vector<Pack> packsOf(const CatalogSource& from) {
 } // namespace
 
 std::string catalogStamp(const CatalogSource& from) {
-    std::string s = from.builder + "\n" + std::to_string(kCatalogSchema) + "\n";
+    std::string s = from.builder + "\n" + std::to_string(synp::kCatalogSchema) + "\n";
     auto sizes = [&](const Bank& b) {
         s += b.name + "|" + std::to_string(b.perfs.size()) + "|" + std::to_string(b.voices.size()) + "|" + std::to_string(b.fseqs.size()) + "\n";
     };
@@ -301,12 +301,12 @@ std::string catalogStamp(const CatalogSource& from) {
     return synp::sha256((const uint8_t*)s.data(), s.size()).substr(0, 16);
 }
 
-CatalogData catalogData(const CatalogSource& from) {
+synp::CatalogData catalogData(const CatalogSource& from) {
     return {from.builder, catalogStamp(from), packsOf(from)};
 }
 
 bool writeCatalog(const std::string& path, const CatalogSource& from, std::string& err) {
-    return writeCatalog(path, catalogData(from), err);
+    return synp::writeCatalog(path, catalogData(from), err);
 }
 
 } // namespace fsvr

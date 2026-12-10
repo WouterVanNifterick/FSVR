@@ -1713,10 +1713,10 @@ private:
         catalogDue = false;
         const CatalogSource from{&factory, &lib, std::string("FSVR ") + FSVR_VERSION};
         const std::string path = optionsFile("catalog.sqlite");
-        if (catalogStampAt(path) == catalogStamp(from)) return;
+        if (synp::catalogStampAt(path) == catalogStamp(from)) return;
         catalogWriting = std::async(std::launch::async, [path, data = catalogData(from)] {
             std::string err;
-            return writeCatalog(path, data, err) ? std::string() : err.empty() ? std::string("not written") : err;
+            return synp::writeCatalog(path, data, err) ? std::string() : err.empty() ? std::string("not written") : err;
         });
     }
 

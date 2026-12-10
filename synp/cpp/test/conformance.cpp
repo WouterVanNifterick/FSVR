@@ -1,11 +1,12 @@
-// synp_conformance <synp folder>: the patch library's conformance vectors (synp/conformance; its README says what
-// counts as a pass) run against src/patchfiles, after checking that the folder is still the copy its SYNP.stamp
-// names. Built with the plug-in (FSVR_SYNP_CATALOG, plugin/CMakeLists.txt), it also builds the catalog of
-// conformance/catalog/packs.json with plugin/catalog.cpp and compares every table with tables.json. Prints each
-// failure and a count per area; exits non-zero on any failure.
-#include "patchfiles/json.h"
-#include "patchfiles/synp.h"
-#include "patchfiles/zip.h"
+// SPDX-License-Identifier: MIT
+// synp_conformance <synp folder>: synp's conformance vectors (conformance/; its README says what counts as a pass)
+// run against this library. A folder holding SYNP.stamp is an app's copy of synp, which is first checked against the
+// stamp. Built with synp_catalog (SYNP_CONFORMANCE_CATALOG), it also builds the catalog of
+// conformance/catalog/packs.json, compares every table with tables.json and asks every question of queries.json.
+// Prints each failure and a count per area; exits non-zero on any failure.
+#include "synp/json.h"
+#include "synp/synp.h"
+#include "synp/zip.h"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -14,16 +15,16 @@
 #include <iterator>
 #include <string>
 #include <vector>
-#ifdef FSVR_SYNP_CATALOG
-#include "catalog.h"
+#ifdef SYNP_CONFORMANCE_CATALOG
+#include "synp/catalog.h"
+#include "synp/query.h"
 #include <sqlite3.h>
 #endif
 
 namespace fs = std::filesystem;
-using fsvr::json::Value;
-namespace json = fsvr::json;
-namespace synp = fsvr::synp;
-namespace zip = fsvr::zip;
+using synp::json::Value;
+namespace json = synp::json;
+namespace zip = synp::zip;
 
 namespace {
 
@@ -122,8 +123,8 @@ void area(const std::string& name, Check check) {
     counts.push_back(c);
 }
 
-// The copy is the one its stamp names: SHA-256 over "<sha-256 of the bytes> <path>" lines, in path order, the stamp
-// left out (tools/sync_synp.py).
+// An app's copy is the one its stamp names: SHA-256 over "<sha-256 of the bytes> <path>" lines, in path order, the
+// stamp left out, as the app's sync script writes it ("tree <hash>", "commit <hash>").
 void stampCheck() {
     std::vector<std::pair<std::string, fs::path>> files;
     std::error_code ec;
@@ -156,11 +157,11 @@ void stampCheck() {
         }
     }
     Count c{"stamp", 1, 0};
-    if (want.empty()) fail("stamp", "SYNP.stamp", "missing");
-    else if (want != have) fail("stamp", "SYNP.stamp", "synp/ is not the copy its stamp names: tree " + have + ", stamped " + want + " (tools/sync_synp.py)");
+    if (want.empty()) fail("stamp", "SYNP.stamp", "names no tree");
+    else if (want != have) fail("stamp", "SYNP.stamp", "the folder is not the copy its stamp names: tree " + have + ", stamped " + want);
     else {
         c.passed = 1;
-        std::printf("synp/ is synp %s, %zu files\n", commit.substr(0, 9).c_str(), files.size());
+        std::printf("the copy is synp %s, %zu files\n", commit.substr(0, 9).c_str(), files.size());
     }
     counts.push_back(c);
 }
@@ -306,7 +307,7 @@ std::string synpCase(const Value& kase, const Value& expect) {
     return "";
 }
 
-#ifdef FSVR_SYNP_CATALOG
+#ifdef SYNP_CONFORMANCE_CATALOG
 
 std::vector<std::string> strings(const Value& v, const char* key) {
     const Value* m = v.get(key);
@@ -318,9 +319,14 @@ int whole(const Value& v, const char* key) {
     return m && m->type == Value::Number ? (int)m->n : -1;
 }
 
+bool flag(const Value& v, const char* key) {
+    const Value* m = v.get(key);
+    return m && m->type == Value::Bool && m->b;
+}
+
 // A pack as an index gives it (packs.json), as the catalog's rows: a file's section is its first item's.
-fsvr::CatalogPack packOf(const Value& v) {
-    fsvr::CatalogPack p;
+synp::CatalogPack packOf(const Value& v) {
+    synp::CatalogPack p;
     p.slug = str(v, "slug");
     p.uid = str(v, "uid");
     p.root = str(v, "root");
@@ -332,8 +338,7 @@ fsvr::CatalogPack packOf(const Value& v) {
     p.image = str(v, "image");
     p.category = strings(v, "category");
     p.flags = strings(v, "flags");
-    const Value* w = v.get("writable");
-    p.writable = w && w->type == Value::Bool && w->b;
+    p.writable = flag(v, "writable");
     p.stamp = str(v, "stamp");
     const Value* info = v.get("info");
     p.json = info ? text(*info) : "null";
@@ -343,7 +348,7 @@ fsvr::CatalogPack packOf(const Value& v) {
     }
     std::vector<bool> placed(p.files.size(), false);
     for (const Value& it : v.get("items")->items) {
-        fsvr::CatalogRow r;
+        synp::CatalogItem r;
         r.key = str(it, "key");
         r.file = whole(it, "file");
         r.entry = whole(it, "entry");
@@ -358,12 +363,10 @@ fsvr::CatalogPack packOf(const Value& v) {
         r.generated = strings(it, "generated");
         r.group = str(it, "group");
         r.variant = str(it, "variant");
-        const Value* primary = it.get("primary");
-        r.primary = primary && primary->type == Value::Bool && primary->b;
+        r.primary = flag(it, "primary");
         r.program = whole(it, "program");
         r.flags = std::max(0, whole(it, "flags"));
-        const Value* preview = it.get("preview");
-        r.preview = preview && preview->type == Value::Bool && preview->b;
+        r.preview = flag(it, "preview");
         if (r.file >= 0 && (size_t)r.file < p.files.size() && !placed[(size_t)r.file]) {
             p.files[(size_t)r.file].section = str(it, "section");
             placed[(size_t)r.file] = true;
@@ -382,32 +385,141 @@ Value cell(sqlite3_stmt* s, int col) {
     }
 }
 
-// The catalog of packs.json against tables.json, a case per table. The queries (queries.json) wait for a query API.
+// ---- the questions ---------------------------------------------------------------------------------------------
+
+synp::CatalogQuery queryOf(const Value* q) {
+    synp::CatalogQuery out;
+    if (!q) return out;
+    out.text = str(*q, "text");
+    out.kind = str(*q, "kind");
+    out.synth = str(*q, "synth");
+    out.category = str(*q, "category");
+    out.pack = str(*q, "pack");
+    out.root = str(*q, "root");
+    out.tags = strings(*q, "tags");
+    out.entries = flag(*q, "entries");
+    if (const Value* keys = q->get("keys"); keys && keys->type == Value::Array) out.keys = keys->stringList();
+    return out;
+}
+
+Value num(int64_t n) { return Value::number((double)n); }
+Value textOrNull(const std::string& s) { return s.empty() ? Value() : Value::string(s); }
+
+// A row as the vectors give it: [id, key, variants], or [id, key] for entries.
+Value rowsValue(const std::vector<synp::CatalogRow>& rows, bool variants) {
+    Value out = Value::array();
+    for (auto& r : rows) {
+        Value row = Value::array({num(r.id), Value::string(r.key)});
+        if (variants) row.items.push_back(num(r.variants));
+        out.items.push_back(std::move(row));
+    }
+    return out;
+}
+
+// What the library answers to a case of queries.json, as the vectors write the answer.
+Value answer(synp::Catalog& catalog, const Value& kase, std::string& why) {
+    const std::string call = str(kase, "call");
+    const synp::CatalogQuery query = queryOf(kase.get("query"));
+    if (call == "search") {
+        synp::PageOptions page;
+        if (const Value* p = kase.get("page")) {
+            if (const Value* v = p->get("offset"); v && v->type == Value::Number) page.offset = (int64_t)v->n;
+            if (const Value* v = p->get("limit"); v && v->type == Value::Number) page.limit = (int64_t)v->n;
+            if (const Value* v = p->get("fold"); v && v->type == Value::Bool) page.fold = v->b;
+        }
+        const synp::Page found = catalog.search(query, page);
+        Value out = Value::object();
+        out.set("total", num(found.total));
+        out.set("rows", rowsValue(found.rows, true));
+        return out;
+    }
+    if (call == "facets") {
+        const std::string name = str(kase, "facet");
+        const synp::Facet facet = name == "kind" ? synp::Facet::Kind : name == "synth" ? synp::Facet::Synth : name == "category" ? synp::Facet::Category : synp::Facet::Pack;
+        Value out = Value::array();
+        for (auto& f : catalog.facetCounts(query, facet)) out.items.push_back(Value::array({Value::string(f.value), num(f.count)}));
+        return out;
+    }
+    if (call == "tags") {
+        const Value* limit = kase.get("limit");
+        Value out = Value::array();
+        for (auto& t : catalog.tagCounts(query, limit && limit->type == Value::Number ? (int)limit->n : 200))
+            out.items.push_back(Value::array({Value::string(t.source), Value::string(t.key), Value::string(t.value), num(t.count)}));
+        return out;
+    }
+    if (call == "entries") return rowsValue(catalog.entriesOf(str(kase, "key")), false);
+    if (call == "group") return rowsValue(catalog.groupItems(str(kase, "pack"), str(kase, "group")), true);
+    if (call == "keys") {
+        Value out = Value::array();
+        for (int64_t id : catalog.idsOfKeys(strings(kase, "keys"))) out.items.push_back(num(id));
+        return out;
+    }
+    if (call == "packs") {
+        Value out = Value::array();
+        for (auto& p : catalog.listPacks()) {
+            Value pack = Value::object();
+            pack.set("place", num(p.place));
+            pack.set("slug", Value::string(p.slug));
+            pack.set("title", Value::string(p.title));
+            pack.set("root", Value::string(p.root));
+            pack.set("owner", Value::string(p.owner));
+            pack.set("items", num(p.items));
+            pack.set("image", textOrNull(p.image));
+            pack.set("path", Value::string(p.path));
+            out.items.push_back(std::move(pack));
+        }
+        return out;
+    }
+    if (call == "stamps") {
+        Value out = Value::array();
+        for (auto& s : catalog.packStamps()) out.items.push_back(Value::array({Value::string(s.first), Value::string(s.second)}));
+        return out;
+    }
+    if (call == "parse") {
+        const synp::ParsedText parsed = synp::parseText(str(kase, "text"));
+        Value out = Value::object();
+        out.set("words", Value::strings(parsed.words));
+        out.set("categories", Value::strings(parsed.categories));
+        out.set("synths", Value::strings(parsed.synths));
+        out.set("kinds", Value::strings(parsed.kinds));
+        out.set("packs", Value::strings(parsed.packs));
+        out.set("creators", Value::strings(parsed.creators));
+        Value tags = Value::array();
+        for (auto& t : parsed.tags) tags.items.push_back(Value::strings(t));
+        out.set("tags", std::move(tags));
+        return out;
+    }
+    why = "no call " + call;
+    return Value();
+}
+
+// The catalog of packs.json, built in memory: its tables against tables.json, a case per table, then each case of
+// queries.json against its answer.
 void catalogArea() {
-    Count c{"catalog"};
+    Count tablesCount{"catalog"}, queriesCount{"queries"};
     const fs::path dir = root / "conformance" / "catalog";
     std::vector<uint8_t> raw;
-    Value packs, tables;
-    if (!readFile(dir / "packs.json", raw) || !json::parse(raw, packs) || !readFile(dir / "tables.json", raw) || !json::parse(raw, tables)) {
-        fail("catalog", "packs.json", "cannot be read");
-        counts.push_back(c);
+    Value packs, tables, queries;
+    if (!readFile(dir / "packs.json", raw) || !json::parse(raw, packs) || !readFile(dir / "tables.json", raw) || !json::parse(raw, tables) ||
+        !readFile(dir / "queries.json", raw) || !json::parse(raw, queries) || !queries.get("cases")) {
+        fail("catalog", "packs.json", "the vectors cannot be read");
+        counts.push_back(tablesCount);
         return;
     }
-    fsvr::CatalogData data;
+    synp::CatalogData data;
     data.builder = "conformance";
     for (const Value& p : packs.get("packs")->items) data.packs.push_back(packOf(p));
-    const fs::path file = fs::temp_directory_path() / ("synp_conformance_" + std::to_string(std::hash<std::string>()(root.u8string())) + ".sqlite");
+    sqlite3* db = nullptr;
     std::string err;
-    if (!fsvr::writeCatalog(file.u8string(), data, err)) {
-        fail("catalog", "build", err);
-        counts.push_back(c);
+    if (sqlite3_open(":memory:", &db) != SQLITE_OK || !synp::buildCatalog(db, data, err)) {
+        fail("catalog", "build", err.empty() && db ? sqlite3_errmsg(db) : err);
+        sqlite3_close(db);
+        counts.push_back(tablesCount);
         return;
     }
-    sqlite3* db = nullptr;
-    sqlite3_open_v2(file.u8string().c_str(), &db, SQLITE_OPEN_READONLY, nullptr);
     for (auto& t : tables.members) {
         if (t.second.type != Value::Object) continue;   // "about"
-        ++c.run;
+        ++tablesCount.run;
         const std::string& table = t.first;
         std::vector<std::string> cols = t.second.get("columns")->stringList();
         std::string list;
@@ -428,7 +540,7 @@ void catalogArea() {
         sqlite3_finalize(s);
         const Value& want = *t.second.get("rows");
         if (same(rows, want)) {
-            ++c.passed;
+            ++tablesCount.passed;
             continue;
         }
         std::string why = std::to_string(rows.items.size()) + " rows, " + std::to_string(want.items.size()) + " expected";
@@ -439,14 +551,19 @@ void catalogArea() {
             }
         fail("catalog", table, why);
     }
+    counts.push_back(tablesCount);
+    synp::Catalog catalog(db);
+    for (const Value& kase : queries.get("cases")->items) {
+        ++queriesCount.run;
+        std::string why;
+        const Value got = answer(catalog, kase, why);
+        if (why.empty() && !catalog.error().empty()) why = "SQLite: " + catalog.error();
+        if (why.empty() && !same(got, *kase.get("expect"))) why = "answered " + text(got) + ", expected " + text(*kase.get("expect"));
+        if (why.empty()) ++queriesCount.passed;
+        else fail("queries", str(kase, "name"), why);
+    }
+    counts.push_back(queriesCount);
     sqlite3_close(db);
-    std::error_code ec;
-    fs::remove(file, ec);
-    std::vector<uint8_t> q;
-    Value queries;
-    if (readFile(dir / "queries.json", q) && json::parse(q, queries) && queries.get("cases"))
-        std::printf("catalog: the %zu query cases are not run; FSVR has no query API yet\n", queries.get("cases")->items.size());
-    counts.push_back(c);
 }
 
 #endif
@@ -454,18 +571,19 @@ void catalogArea() {
 } // namespace
 
 int main(int argc, char** argv) {
-    root = fs::u8path(argc > 1 ? argv[1] : "synp");
-    stampCheck();
+    root = fs::u8path(argc > 1 ? argv[1] : ".");
+    if (fs::exists(root / "SYNP.stamp")) stampCheck();
+    else std::printf("synp at %s, no SYNP.stamp: the repository itself\n", root.u8string().c_str());
     area("json", jsonCase);
     area("tags", tagCase);
     area("meta", metaCase);
     area("keys", keyCase);
     area("zip", zipCase);
     area("synp", synpCase);
-#ifdef FSVR_SYNP_CATALOG
+#ifdef SYNP_CONFORMANCE_CATALOG
     catalogArea();
 #else
-    std::printf("catalog: not built in (the plug-in's build runs it)\n");
+    std::printf("catalog: not built in (built without synp_catalog)\n");
 #endif
     int run = 0, passed = 0;
     std::string line;

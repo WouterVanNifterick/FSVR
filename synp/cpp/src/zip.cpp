@@ -1,12 +1,13 @@
-// patchfiles/zip.cpp - zip archives read and written, their entries stored or deflated. Ours.
-#include "zip.h"
-#include "json.h"
+// SPDX-License-Identifier: MIT
+// synp/zip.cpp - zip archives read and written, their entries stored or deflated.
+#include "synp/zip.h"
+#include "synp/json.h"
 #include <algorithm>
 #include <cstring>
 #include <functional>
 #include <queue>
 
-namespace fsvr::zip {
+namespace synp::zip {
 
 namespace {
 
@@ -403,7 +404,7 @@ const char16_t kCp437[128] = {
     0x03B1, 0x00DF, 0x0393, 0x03C0, 0x03A3, 0x03C3, 0x00B5, 0x03C4, 0x03A6, 0x0398, 0x03A9, 0x03B4, 0x221E, 0x03C6, 0x03B5, 0x2229,
     0x2261, 0x00B1, 0x2265, 0x2264, 0x2320, 0x2321, 0x00F7, 0x2248, 0x00B0, 0x2219, 0x00B7, 0x221A, 0x207F, 0x00B2, 0x25A0, 0x00A0};
 
-// An entry's path as the patch library reads it, the FS1x editor's reader alike: UTF-8 under the flag, code
+// An entry's path as the patch library reads it, in either implementation: UTF-8 under the flag, code
 // page 437 without it; '/' between folders; empty and "." parts dropped. Empty for what is no file of the
 // archive's own: a folder, a hidden file, the Mac's __MACOSX.
 std::string entryPath(const uint8_t* p, size_t n, bool utf8) {
@@ -589,4 +590,4 @@ std::vector<uint8_t> write(const std::vector<Entry>& entries, const std::vector<
     return out;
 }
 
-} // namespace fsvr::zip
+} // namespace synp::zip

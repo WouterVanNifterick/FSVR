@@ -1,25 +1,28 @@
-// The patch library's catalog, catalog.sqlite: packs and their items as the patch library's tables (schema 2,
-// synp/spec/catalog.md), written with synp's own SQL (synp/sql/schema.sql and the named statements of
-// synp/sql/catalog.sql, built in), so that the FS1x editor's catalog and FSVR's are made by the same statements. The
-// rows come from the library (library_catalog.h) or from packs as an index gives them (the conformance runner).
+// SPDX-License-Identifier: MIT
+// synp/catalog.h - the patch library's catalog, catalog.sqlite: packs and their items as the tables of
+// spec/catalog.md (schema 2), written with synp's own SQL (sql/schema.sql and the named statements of
+// sql/catalog.sql, built in), so that every implementation's catalog is made by the same statements. A host gives
+// the rows: its own library's, or packs as an index.json gives them (test/conformance.cpp). query.h reads it.
 #pragma once
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 
-namespace fsvr {
+struct sqlite3;
+
+namespace synp {
 
 constexpr int kCatalogSchema = 2;
 
 // An item as the catalog keeps it: a patch file, a bank, one patch of a bank, or an entry of a patch.
-struct CatalogRow {
+struct CatalogItem {
     std::string key;
     int file = 0;          // its file's place in the pack
     int entry = -1;        // its place in its file, -1 for the whole file
-    int parent = -1;       // the row of the patch or bank it is in, -1 for none
+    int parent = -1;       // the place of the patch or bank it is in, -1 for none
     std::string name, kind, synth;
-    std::vector<std::string> category;   // MIDI 2.0's, the main one first
+    std::vector<std::string> category;   // the shared categories, the main one first
     std::string categoryNative;
     std::vector<std::string> creators, tags;   // tags: the creator's, as written
     std::vector<std::string> generated;        // the tags a tool made: a .synp's meta.analysis.tags
@@ -44,20 +47,24 @@ struct CatalogPack {
     bool writable = false;
     std::string stamp;     // what the pack lists, as one value; "" to have it worked out from the rows
     std::vector<CatalogFile> files;
-    std::vector<CatalogRow> items;
+    std::vector<CatalogItem> items;
 };
 
 // A catalog's rows: what writing it takes.
 struct CatalogData {
-    std::string builder;   // "FSVR 0.8.5", in the catalog's meta
-    std::string stamp;     // what it was made of, kept in meta as "stamp" when not ""
+    std::string builder;   // the app that made it ("FSVR 0.8.5"), in the catalog's meta
+    std::string stamp;     // what it was made of, kept in meta as "stamp" when not ""; a host's own key
     std::vector<CatalogPack> packs;
 };
 
-// synp/sql/catalog.sql's statements by name, each as the file says to run it.
+// sql/catalog.sql's statements by name, each as the file says to run it.
 const std::map<std::string, std::string>& catalogStatements();
+const char* catalogSchemaSql();   // sql/schema.sql as it is
 // What a pack lists, as one value: it changes when its title, a file or an item does.
 std::string packStamp(const CatalogPack& p);
+// The catalog's tables made in an empty database, the packs put in at places 1, 2, 3 ... in their order. False, with
+// err saying why (a pack too big for its ids, an error from SQLite).
+bool buildCatalog(sqlite3* db, const CatalogData& data, std::string& err);
 // The stamp the catalog at path was made with; "" when there is none, it cannot be read, or its schema is another.
 std::string catalogStampAt(const std::string& path);
 // Makes the catalog in a file beside path, which then takes its place, so a reader never sees half of one. False,
@@ -65,4 +72,4 @@ std::string catalogStampAt(const std::string& path);
 // stays as it was.
 bool writeCatalog(const std::string& path, const CatalogData& data, std::string& err);
 
-} // namespace fsvr
+} // namespace synp

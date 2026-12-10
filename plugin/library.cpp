@@ -173,7 +173,7 @@ static std::string folderStamp(const fs::path& d) {
 
 // An exploded patch's files as its entries, by their paths under it, the hidden ones passed over; false past a
 // zip's limits, so a folder past them is not read through.
-static bool folderEntries(const fs::path& d, std::vector<zip::Entry>& entries) {
+static bool folderEntries(const fs::path& d, std::vector<synp::zip::Entry>& entries) {
     std::error_code ec;
     size_t bytes = 0;
     for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
@@ -183,7 +183,7 @@ static bool folderEntries(const fs::path& d, std::vector<zip::Entry>& entries) {
         }
         if (!it->is_regular_file(ec)) continue;
         if (entries.size() >= synp::kMostFiles || (bytes += (size_t)it->file_size(ec)) > synp::kMostBytes) return false;
-        zip::Entry e;
+        synp::zip::Entry e;
         e.name = it->path().lexically_relative(d).generic_u8string();
         if (!readFile(it->path().u8string(), e.data)) return false;
         entries.push_back(std::move(e));
@@ -192,7 +192,7 @@ static bool folderEntries(const fs::path& d, std::vector<zip::Entry>& entries) {
 }
 
 // A patch from the entries of an exploded patch, with their content hash.
-static bool patchOfEntries(std::vector<zip::Entry> entries, PatchFile& out) {
+static bool patchOfEntries(std::vector<synp::zip::Entry> entries, PatchFile& out) {
     const std::string content = synp::content(entries);
     synp::Patch p;
     std::string err;
@@ -202,7 +202,7 @@ static bool patchOfEntries(std::vector<zip::Entry> entries, PatchFile& out) {
 }
 
 static bool readPatchFolder(const fs::path& d, PatchFile& out) {
-    std::vector<zip::Entry> entries;
+    std::vector<synp::zip::Entry> entries;
     return folderEntries(d, entries) && patchOfEntries(std::move(entries), out);
 }
 
@@ -211,7 +211,7 @@ static bool readPatchFolder(const fs::path& d, PatchFile& out) {
 static bool unchanged(const std::string& path, const synp::Patch& p) {
     std::error_code ec;
     if (fs::is_directory(fs::u8path(path), ec)) {
-        std::vector<zip::Entry> entries;
+        std::vector<synp::zip::Entry> entries;
         return folderEntries(fs::u8path(path), entries) && synp::content(entries) == synp::contentOf(p);
     }
     std::vector<uint8_t> was;
@@ -219,7 +219,7 @@ static bool unchanged(const std::string& path, const synp::Patch& p) {
 }
 
 // A pack's manifest: pack.json, else a collection.json, else the proof of concept's bank.json.
-static bool readManifest(const fs::path& folder, json::Value& pack) {
+static bool readManifest(const fs::path& folder, synp::json::Value& pack) {
     for (const char* name : {synp::kPackManifest, "collection.json", kBankInfo}) {
         std::vector<uint8_t> bytes;
         std::vector<std::string> problems;
@@ -377,7 +377,7 @@ bool Library::rescan(bool force) {
         b.path = node.path.u8string();
         b.folder = true;
         b.depth = node.depth;
-        if (json::Value pack; node.depth == 0 && readManifest(node.path, pack)) packs[b.path] = std::move(pack);
+        if (synp::json::Value pack; node.depth == 0 && readManifest(node.path, pack)) packs[b.path] = std::move(pack);
         size_t end = 0;
         for (auto& f : node.files) {
             const std::string path = f.u8string();
@@ -460,8 +460,8 @@ void Library::readInto(Bank& b, size_t& end, const std::string& path, const std:
 // each folder in it a bank under it, as a pack's folder in the library is; all of them read only.
 void Library::readPack(const std::string& path, const std::string& stamp) {
     std::vector<uint8_t> bytes;
-    std::vector<zip::Entry> entries;
-    if (!readFile(path, bytes) || !zip::read(bytes, entries)) {
+    std::vector<synp::zip::Entry> entries;
+    if (!readFile(path, bytes) || !synp::zip::read(bytes, entries)) {
         if (error.empty()) error = "Cannot read " + path;
         return;
     }
@@ -484,9 +484,9 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
     }
     if (!top.empty())
         for (auto& e : entries) e.name.erase(0, top.size());
-    json::Value pack;
+    synp::json::Value pack;
     for (const char* name : {synp::kPackManifest, "collection.json"}) {
-        const auto m = std::find_if(entries.begin(), entries.end(), [&](const zip::Entry& e) { return e.name == name; });
+        const auto m = std::find_if(entries.begin(), entries.end(), [&](const synp::zip::Entry& e) { return e.name == name; });
         std::vector<std::string> problems;
         std::string err;
         if (m != entries.end() && synp::parsePack(m->data, pack, problems, err)) {
@@ -494,7 +494,7 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
             break;
         }
     }
-    const json::Value* title = pack.get("title");
+    const synp::json::Value* title = pack.get("title");
     // Its patches: each .synp in it, and each folder named <name>.synp holding meta.json or patch.syx, whose files
     // are the patch's entries. A .synp folder holding neither is a section like any other folder.
     std::set<std::string> patchFolders;
@@ -504,7 +504,7 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
         const std::string folder = e.name.substr(0, slash), leaf = e.name.substr(slash + 1);
         if (synp::isPatchFolder(folder, {leaf})) patchFolders.insert(folder);
     }
-    struct One { std::string name; const zip::Entry* file = nullptr; std::vector<zip::Entry> entries; };
+    struct One { std::string name; const synp::zip::Entry* file = nullptr; std::vector<synp::zip::Entry> entries; };
     std::map<std::string, One> patches;   // by the patch's path in the pack
     for (auto& e : entries) {
         const std::vector<std::string> parts = split(e.name);
@@ -566,7 +566,7 @@ bool Library::writePatch(const std::string& path, const PatchFile& f, std::strin
         err = "Cannot write " + path;
         return false;
     }
-    const std::vector<zip::Entry> entries = synp::entriesOf(patch);
+    const std::vector<synp::zip::Entry> entries = synp::entriesOf(patch);
     for (auto& e : entries) {
         const std::string file = (at / fs::u8path(e.name)).u8string();
         std::vector<uint8_t> was;
@@ -574,7 +574,7 @@ bool Library::writePatch(const std::string& path, const PatchFile& f, std::strin
         if (!writeWhole(file, e.data)) { err = "Cannot write " + file; return false; }
     }
     for (auto& e : f.file.entries)
-        if (std::none_of(entries.begin(), entries.end(), [&](const zip::Entry& w) { return w.name == e.name; })) fs::remove(at / fs::u8path(e.name), ec);
+        if (std::none_of(entries.begin(), entries.end(), [&](const synp::zip::Entry& w) { return w.name == e.name; })) fs::remove(at / fs::u8path(e.name), ec);
     return true;
 }
 
@@ -672,17 +672,17 @@ static void writePackInfo(const fs::path& folder, const std::string& source) {
     std::error_code ec;
     if (fs::exists(folder / synp::kPackManifest, ec)) return;
     const std::string name = folder.filename().u8string();
-    json::Value pack = json::Value::object();
-    pack.set("schema", json::Value::number(synp::kPackSchema));
-    pack.set("id", json::Value::string(synp::packId(name)));
-    pack.set("uid", json::Value::string(synp::newUid()));
-    pack.set("title", json::Value::string(name));
-    pack.set("flags", json::Value::strings({"user"}));
+    synp::json::Value pack = synp::json::Value::object();
+    pack.set("schema", synp::json::Value::number(synp::kPackSchema));
+    pack.set("id", synp::json::Value::string(synp::packId(name)));
+    pack.set("uid", synp::json::Value::string(synp::newUid()));
+    pack.set("title", synp::json::Value::string(name));
+    pack.set("flags", synp::json::Value::strings({"user"}));
     if (!source.empty()) {
-        json::Value origin = json::Value::object();
-        origin.set("file", json::Value::string(source));
-        origin.set("imported", json::Value::string(today()));
-        origin.set("tool", json::Value::string("FSVR"));
+        synp::json::Value origin = synp::json::Value::object();
+        origin.set("file", synp::json::Value::string(source));
+        origin.set("imported", synp::json::Value::string(today()));
+        origin.set("tool", synp::json::Value::string("FSVR"));
         pack.set("origin", std::move(origin));
     }
     const std::string text = synp::packJson(pack);
@@ -1209,12 +1209,12 @@ static void renamePack(const fs::path& folder, const std::string& was) {
     std::vector<uint8_t> bytes;
     std::vector<std::string> problems;
     std::string err;
-    json::Value pack;
+    synp::json::Value pack;
     const std::string file = (folder / synp::kPackManifest).u8string();
     if (!readFile(file, bytes) || !synp::parsePack(bytes, pack, problems, err)) return;
     const std::string name = folder.filename().u8string();
-    pack.set("id", json::Value::string(synp::packId(name)));
-    if (const json::Value* title = pack.get("title"); !title || title->str() == was) pack.set("title", json::Value::string(name));
+    pack.set("id", synp::json::Value::string(synp::packId(name)));
+    if (const synp::json::Value* title = pack.get("title"); !title || title->str() == was) pack.set("title", synp::json::Value::string(name));
     const std::string text = synp::packJson(pack);
     writeFile(file, std::vector<uint8_t>(text.begin(), text.end()));
 }

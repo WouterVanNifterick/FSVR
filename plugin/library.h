@@ -54,7 +54,7 @@ public:
     std::vector<Ref> perfs, voices, fseqs;   // every item, the folder's banks first: U1, U2 ...
     // Each pack's manifest as read (pack.json, else collection.json or the proof of concept's bank.json, as
     // schema 2), by its folder's or its .synpack's path.
-    std::map<std::string, json::Value> packs;
+    std::map<std::string, synp::json::Value> packs;
     // Keys of the user's state (itemKey) that an edit changed, from and to, for its owner to move what they held:
     // a patch file that had no uid given one as it is written again, a .syx bank's items in their new files.
     std::vector<std::pair<std::string, std::string>> rekeyed;

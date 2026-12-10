@@ -1,4 +1,5 @@
-// patchfiles/zip.h - a zip archive's files, read and written. Ours.
+// SPDX-License-Identifier: MIT
+// synp/zip.h - a zip archive's files, read and written.
 //
 // Enough of the format for a patch file. Entries stored or deflated are read, so a file another tool has
 // repacked still loads. What is written has no dates in it, so the same entries always give the same bytes: each
@@ -8,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace fsvr::zip {
+namespace synp::zip {
 
 struct Entry {
     std::string name;             // its path in the archive, forward slashes
@@ -24,4 +25,4 @@ std::vector<uint8_t> write(const std::vector<Entry>& entries, const std::vector<
 uint32_t crc32(const std::vector<uint8_t>& data);    // the checksum a zip keeps of each file
 std::vector<uint8_t> deflate(const std::vector<uint8_t>& data);   // raw deflate (RFC 1951), as an entry is packed
 
-} // namespace fsvr::zip
+} // namespace synp::zip

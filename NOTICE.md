@@ -30,7 +30,7 @@ His YSS236 core, the reference the C++ filter and effects were checked against, 
 
 **The editor** features aspects under their own licenses: glyphs of the [Saira](https://fonts.google.com/specimen/Saira) typeface (SIL Open Font License 1.1), icons from Google's [Material Symbols](https://fonts.google.com/icons) (Apache License 2.0), and the expert pages' icons, rendered from [Fontaudio](https://github.com/fefanto/fontaudio)'s `fad-cpu`, `fad-ADSR`, `fad-modsine`, `fad-keyboard`, `fad-filter-lowpass` and `fad-arpup` by fefanto (CC BY 4.0, the SVGs unchanged in `blender/icons/`). The layouts in `plugin/skin/views` and the tables in `plugin/skin/data` are this project's.
 
-**`synp/`, under its own licenses:** a copy of synp, the patch library's own repository, by WouterVanNifterick. Its code, SQL and conformance vectors are under the MIT License (`synp/LICENSE`), and its spec and documents under Creative Commons Attribution 4.0 (`synp/LICENSE-spec`). The SysEx in its vectors is made up and holds no Yamaha data.
+**`synp/`, under its own licenses:** a copy of synp, the patch library's own repository, by WouterVanNifterick. Its code (the C++ library in `synp/cpp`, which FSVR builds and links), SQL and conformance vectors are under the MIT License (`synp/LICENSE`), and its spec and documents under Creative Commons Attribution 4.0 (`synp/LICENSE-spec`). The SysEx in its vectors is made up and holds no Yamaha data.
 
 **In `hollow/third_party/`, under their own licenses:** `stb/` (stb_image and stb_image_write, public domain or MIT), `strmbase/` (Microsoft's DirectShow BaseClasses, MIT, for the DXi), and `vst2/`, a minimal VST 2.4 ABI header written for this project from the public interface description.
 

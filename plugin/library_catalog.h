@@ -4,7 +4,7 @@
 // (docs/patch_store.md, The catalog). It is made again whenever the library changes and never edited, so deleting it
 // loses nothing; what the user keeps about items (library-state.json) is not in it.
 #pragma once
-#include "catalog.h"
+#include "synp/catalog.h"
 #include "library.h"
 #include <string>
 
@@ -21,8 +21,8 @@ struct CatalogSource {
 // library's last look found. A catalog made with the same stamp holds what a new one would.
 std::string catalogStamp(const CatalogSource& from);
 // The rows of every bank, read while nothing changes the banks, with that stamp.
-CatalogData catalogData(const CatalogSource& from);
-// The catalog of the banks, read and written (catalog.h, writeCatalog).
+synp::CatalogData catalogData(const CatalogSource& from);
+// The catalog of the banks, read and written (synp/catalog.h, synp::writeCatalog).
 bool writeCatalog(const std::string& path, const CatalogSource& from, std::string& err);
 
 } // namespace fsvr

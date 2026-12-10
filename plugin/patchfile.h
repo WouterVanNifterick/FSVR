@@ -15,7 +15,7 @@
 // written as a .synp when FSVR edits it.
 #pragma once
 #include "patchfiles/patchfiles.h"
-#include "patchfiles/synp.h"
+#include "synp/synp.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -65,7 +65,7 @@ struct Content {
     const Item* item = nullptr;    // the item in the bank, when it is there
 };
 std::vector<Content> contentsOf(const Bank& b);
-json::Value contentsJson(const Bank& b);
+synp::json::Value contentsJson(const Bank& b);
 // The item that is the patch itself: the performance of a file of one, or the one voice or Fseq a file holds. An
 // item's key in the user's state (library.h) is the patch's when it is this one, else that of its place in contents.
 const Item* patchItem(const Bank& b);

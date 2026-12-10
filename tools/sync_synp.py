@@ -5,7 +5,7 @@ hollow/ is kept in step with Hollow: never edited here, only replaced from a com
 The copy is the files synp's HEAD commit holds, byte for byte (taken with `git show`, so the other checkout's
 uncommitted changes stay out). Files the commit no longer has are deleted. synp/SYNP.stamp records the commit and a
 hash of the files copied: SHA-256 over one line `<sha-256 of the file's bytes> <path>` per file, in path order, the
-stamp left out, as the FS1x editor's copy hashes its own. The conformance runner (src/selftest/synp_conformance.cpp)
+stamp left out, as the FS1x editor's copy hashes its own. The conformance runner (synp/cpp/test/conformance.cpp)
 fails when the copy no longer matches its stamp.
 
     python tools/sync_synp.py                       from the checkout beside this repository, ../synp

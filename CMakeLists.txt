@@ -115,9 +115,6 @@ add_library(fsvrLib STATIC
     src/patchfiles/container_sysex.cpp
     src/patchfiles/container_smf.cpp
     src/patchfiles/container_fsvr.cpp
-    src/patchfiles/zip.cpp
-    src/patchfiles/json.cpp
-    src/patchfiles/synp.cpp
     src/patchfiles/container_minidexed.cpp
     src/patchfiles/container_headerless.cpp
     src/patchfiles/format_fs1r.cpp
@@ -131,7 +128,7 @@ add_library(fsvrLib STATIC
     src/selftest/selftest.cpp
     src/selftest/patchfiles.cpp)
 target_include_directories(fsvrLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(fsvrLib PUBLIC vop3host)
+target_link_libraries(fsvrLib PUBLIC vop3host synp)
 # The sample loop's maths backend, src/math/fastmath.h: LUT (the default, and the fastest measured), RAW
 # (libm, kept for A/B renders), CORDIC, or HYBRID, where the table seeds a short CORDIC rotation.
 set(FSVR_MATH "LUT" CACHE STRING "fastmath backend: RAW, LUT, CORDIC or HYBRID")
@@ -210,12 +207,6 @@ if(FSVR_HAVE_AVX2 AND Python3_Interpreter_FOUND)
   add_test(NAME isa COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_isa.py avx2
            $<TARGET_OBJECTS:fsvr_kernel_2> $<TARGET_OBJECTS:fsvr_tg_kernel_2> COMMAND_EXPAND_LISTS)
 endif()
-# The patch library's conformance vectors (synp/conformance) against src/patchfiles, and synp/ against its stamp;
-# with the plug-in, the catalog's vectors too (plugin/CMakeLists.txt).
-add_executable(synp_conformance src/selftest/synp_conformance.cpp)
-target_link_libraries(synp_conformance PRIVATE fsvrLib)
-set_target_properties(synp_conformance PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
-add_test(NAME synp COMMAND synp_conformance "${PROJECT_SOURCE_DIR}/synp")
 # Their cost per sample, and the output's hash (not a test: a number to compare builds by).
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
   add_executable(dsp_bench EXCLUDE_FROM_ALL tools/dsp_bench.cpp)
@@ -223,6 +214,15 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
 endif()
 
 option(FSVR_BUILD_PLUGIN "Build the plug-in (downloads its SDKs on the first configure)" OFF)
+
+# The patch library, synp's C++ library (synp/cpp): its format, which the engine links (synp); with the plug-in its
+# catalog (synp_catalog) on the plug-in's SQLite; and its conformance runner, the test "synp", which checks synp/
+# against its stamp and runs synp's vectors, the catalog's too with the plug-in.
+set(SYNP_CATALOG ${FSVR_BUILD_PLUGIN})
+set(SYNP_SQLITE_TARGET fsvr_sqlite3)
+set(SYNP_TESTS ON)
+add_subdirectory(synp/cpp)
+set_target_properties(synp_conformance PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 if(FSVR_BUILD_PLUGIN)
   add_subdirectory(hollow)
   add_subdirectory(plugin)

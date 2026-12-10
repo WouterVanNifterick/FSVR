@@ -1,7 +1,8 @@
-// patchfiles/json.h - JSON read and written as a web page reads and writes it. Ours.
+// SPDX-License-Identifier: MIT
+// synp/json.h - JSON read and written as a web page reads and writes it.
 //
-// A patch file's meta.json is written by FSVR and by the FS1x editor, which writes it with JavaScript's
-// JSON.stringify. The same patch must give the same bytes from both, so this is JSON.parse and JSON.stringify
+// A patch file's meta.json is written by this library and by the TypeScript one, which writes it with
+// JavaScript's JSON.stringify. The same patch must give the same bytes from both, so this is JSON.parse and JSON.stringify
 // to the byte: members kept in the order they came (a name that is an array index first, in its order, as a
 // JavaScript object keeps them), a repeated name's last value at its first place, numbers written as JavaScript
 // writes them (1, 0.1, 1e+21), strings escaped as it escapes them, two spaces a level.
@@ -11,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace fsvr::json {
+namespace synp::json {
 
 struct Value {
     enum Type { Null, Bool, Number, String, Array, Object } type = Null;
@@ -51,4 +52,4 @@ std::string decodeUtf8(const uint8_t* p, size_t n);
 // -1, 0 or 1 as a < b orders them in JavaScript, by UTF-16 code units.
 int compareUtf16(const std::string& a, const std::string& b);
 
-} // namespace fsvr::json
+} // namespace synp::json

@@ -1,5 +1,6 @@
-// patchfiles/json.cpp - JSON.parse and JSON.stringify to the byte. Ours.
-#include "json.h"
+// SPDX-License-Identifier: MIT
+// synp/json.cpp - JSON.parse and JSON.stringify to the byte.
+#include "synp/json.h"
 #include <algorithm>
 #include <charconv>
 #include <clocale>
@@ -10,7 +11,7 @@
 #include <cstring>
 #include <system_error>
 
-namespace fsvr::json {
+namespace synp::json {
 
 Value Value::string(std::string v) { Value j; j.type = String; j.s = std::move(v); return j; }
 Value Value::number(double v) { Value j; j.type = Number; j.n = v; return j; }
@@ -472,4 +473,4 @@ std::string stringify(const Value& v, int indent) {
     return o;
 }
 
-} // namespace fsvr::json
+} // namespace synp::json
