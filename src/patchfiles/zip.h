@@ -20,5 +20,6 @@ bool is(const std::vector<uint8_t>& file);   // it starts as a zip does
 // size past the file's end, a method other than stored and deflated, a checksum that does not match.
 bool read(const std::vector<uint8_t>& file, std::vector<Entry>& out);
 std::vector<uint8_t> write(const std::vector<Entry>& entries);
+uint32_t crc32(const std::vector<uint8_t>& data);   // the checksum a zip keeps of each file
 
 } // namespace fsvr::zip

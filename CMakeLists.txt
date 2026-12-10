@@ -210,6 +210,12 @@ if(FSVR_HAVE_AVX2 AND Python3_Interpreter_FOUND)
   add_test(NAME isa COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_isa.py avx2
            $<TARGET_OBJECTS:fsvr_kernel_2> $<TARGET_OBJECTS:fsvr_tg_kernel_2> COMMAND_EXPAND_LISTS)
 endif()
+# The patch library's conformance vectors (synp/conformance) against src/patchfiles, and synp/ against its stamp;
+# with the plug-in, the catalog's vectors too (plugin/CMakeLists.txt).
+add_executable(synp_conformance src/selftest/synp_conformance.cpp)
+target_link_libraries(synp_conformance PRIVATE fsvrLib)
+set_target_properties(synp_conformance PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
+add_test(NAME synp COMMAND synp_conformance "${PROJECT_SOURCE_DIR}/synp")
 # Their cost per sample, and the output's hash (not a test: a number to compare builds by).
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
   add_executable(dsp_bench EXCLUDE_FROM_ALL tools/dsp_bench.cpp)

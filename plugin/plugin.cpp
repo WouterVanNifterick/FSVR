@@ -10,8 +10,8 @@
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
-#include "catalog.h"
 #include "library.h"
+#include "library_catalog.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -1681,7 +1681,7 @@ private:
     synp::State state;
     bool stateRead = true;   // false: library-state.json is there but is not one, and is left as it is
 
-    // The catalog (catalog.h), <Documents>/FSVR/catalog.sqlite: made again once the library has stood still for
+    // The catalog (library_catalog.h), <Documents>/FSVR/catalog.sqlite: made again once the library has stood still for
     // two of the worker's looks after a change, unless the one there was made of the same library. Its rows are read
     // under ctl, as the library is, and written on a thread of their own, so the worker goes on meanwhile. One that
     // cannot be written (a reader holding the old one open) is tried again on the next look, and says why once.

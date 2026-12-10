@@ -15,6 +15,13 @@ if(UNIX)
   find_package(Threads REQUIRED)
   target_link_libraries(fsvr_sqlite3 PUBLIC Threads::Threads)
 endif()
+# The catalog runs the patch library's own SQL, synp/sql/schema.sql and the named statements of catalog.sql, built
+# into synp_sql.h, which is made again when either file changes.
+file(READ "${PROJECT_SOURCE_DIR}/synp/sql/schema.sql" SYNP_SCHEMA_SQL)
+file(READ "${PROJECT_SOURCE_DIR}/synp/sql/catalog.sql" SYNP_CATALOG_SQL)
+configure_file(synp_sql.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/synp_sql.h" @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${PROJECT_SOURCE_DIR}/synp/sql/schema.sql" "${PROJECT_SOURCE_DIR}/synp/sql/catalog.sql")
 
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
@@ -33,7 +40,7 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
 hollow_add_plugin(fsvr
   NAME "FSVR"
   SKIN "${CMAKE_CURRENT_SOURCE_DIR}/skin"
-  SOURCES plugin.cpp library.cpp patchfile.cpp catalog.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
+  SOURCES plugin.cpp library.cpp patchfile.cpp catalog.cpp library_catalog.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
   BUNDLE_ID studio.musica.fsvr
   VERSION ${PROJECT_VERSION}
   VENDOR musica.studio
@@ -65,7 +72,7 @@ endforeach()
 
 target_link_libraries(fsvr_lib PRIVATE fsvrLib fsvr_sqlite3)
 target_compile_definitions(fsvr_lib PRIVATE FSVR_VERSION="${PROJECT_VERSION}")
-target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}")
+target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
 if(WIN32)
   target_link_libraries(fsvr_lib PRIVATE mfplat mfreadwrite mfuuid ole32 shell32)
 elseif(APPLE)
@@ -85,3 +92,9 @@ target_link_libraries(check_gui PRIVATE fsvr_lib)
 target_include_directories(check_gui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 set_target_properties(check_gui PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME gui COMMAND check_gui)
+
+# The patch library's conformance runner (the top level's synp test) builds the catalog's vectors too, with catalog.cpp.
+target_sources(synp_conformance PRIVATE catalog.cpp)
+target_link_libraries(synp_conformance PRIVATE fsvr_sqlite3)
+target_include_directories(synp_conformance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_definitions(synp_conformance PRIVATE FSVR_SYNP_CATALOG)

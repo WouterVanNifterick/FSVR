@@ -24,6 +24,8 @@ uint32_t le32(const uint8_t* p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | 
 void put16(std::vector<uint8_t>& o, uint32_t v) { o.push_back((uint8_t)v); o.push_back((uint8_t)(v >> 8)); }
 void put32(std::vector<uint8_t>& o, uint32_t v) { put16(o, v & 0xFFFF); put16(o, v >> 16); }
 
+} // namespace
+
 uint32_t crc32(const std::vector<uint8_t>& d) {
     struct Table {
         uint32_t t[256];
@@ -40,6 +42,8 @@ uint32_t crc32(const std::vector<uint8_t>& d) {
     for (uint8_t b : d) c = table.t[(c ^ b) & 0xFF] ^ (c >> 8);
     return c ^ 0xFFFFFFFFu;
 }
+
+namespace {
 
 // ---- inflate (RFC 1951) ---------------------------------------------------------------------------------
 

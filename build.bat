@@ -2,10 +2,12 @@
 rem Build helper: MSVC x64 from the VS 2022 Professional install (the Community install on E: has a broken vcvarsall).
 rem Everything that runs lands in bin\ (objects and the test binaries in build\).
 rem   build.bat                      -> bin\fsvr_console.exe, the console (:console below)
-rem   build.bat test                 -> builds and runs the self checks (engine, formant, presets)
+rem   build.bat test                 -> builds and runs the self checks (engine, formant, presets) and the patch
+rem                                     library's conformance vectors (synp\conformance) but the catalog's
 rem   build.bat plugin               -> every plug-in format through CMake into bin\<format>: CLAP, VST3, VST2 and the
 rem                                     standalone (64-bit, build\x64), then the 32-bit VST2 with the DXi in it (build\x86),
-rem                                     then the plug-in's own checks (check_plugin, check_gui)
+rem                                     then the plug-in's own checks (check_plugin, check_gui) and the patch
+rem                                     library's conformance vectors with the catalog's
 rem   build.bat bench                -> bin\dsp_bench.exe, the filter and effects' cost and bit-exact output (tools\dsp_bench.cpp)
 rem   build.bat trace                -> bin\wavetrace.exe, a voice's operators sample by sample (tools\wavetrace.cpp)
 rem   build.bat perf                 -> bin\perfbench.exe, the engine's cost on fixed scenarios, hashed (tools\perfbench.cpp)
@@ -37,6 +39,9 @@ if "%~1"=="" (
   "%~dp0bin\fsvr_console.exe" -selftest || goto :done
   set FSVR_SIMD=
   python "%~dp0tests\check_isa.py" avx2 "%~dp0build\vop3host\isa2\*.obj" "%~dp0build\kernel\isa2\*.obj" || goto :done
+  rem synp\ against its stamp, and its vectors against src\patchfiles; the catalog's run with the plug-in's build
+  cl %ENGINEFLAGS% /I src src\selftest\synp_conformance.cpp src\patchfiles\json.cpp src\patchfiles\synp.cpp src\patchfiles\zip.cpp /Fe:bin\synp_conformance.exe /Fobuild\ || goto :done
+  "%~dp0bin\synp_conformance.exe" "%~dp0synp" || goto :done
   python "%~dp0tests\check_formant.py" || goto :done
   python "%~dp0tests\check_presets.py"
 ) else if "%~1"=="plugin" (
@@ -45,7 +50,8 @@ if "%~1"=="" (
   cmake -S . -B build\x86 -G "Visual Studio 17 2022" -A Win32 -DFSVR_BUILD_PLUGIN=ON || goto :done
   cmake --build build\x86 --config Release -- -m || goto :done
   build\x64\check_plugin.exe || goto :done
-  build\x64\check_gui.exe
+  build\x64\check_gui.exe || goto :done
+  build\x64\synp_conformance.exe synp
 ) else if "%~1"=="bench" (
   call :vop3host || goto :done
   cl %VOP3FLAGS% tools\dsp_bench.cpp %VOP3OBJ% /Fe:bin\dsp_bench.exe /Fobuild\

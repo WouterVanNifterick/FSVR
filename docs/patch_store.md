@@ -1,6 +1,6 @@
 # Patch files: the library as folders of patches
 
-Every patch is one file, a bank is a folder, and nothing in a file points at another file. The proposal is from the developers' thread of 2026-11-30; the proof of concept is on the branch `patch-store-poc`, and this branch, `patch-library`, moves it onto the patch library's format, which the FS1x editor defines and writes too. Neither branch is merged. This page says what it does, what it does not do yet, and what was measured.
+Every patch is one file, a bank is a folder, and nothing in a file points at another file. The proposal is from the developers' thread of 2026-11-30; the proof of concept is on the branch `patch-store-poc`, and this branch, `patch-library`, moves it onto the patch library's format, synp, which the FS1x editor writes too; its spec, SQL and conformance vectors are a repository of their own, copied into `synp/` (below, synp). Neither branch is merged. This page says what it does, what it does not do yet, and what was measured.
 
 ## The file
 
@@ -129,7 +129,7 @@ Ratings are not part of a patch: a factory or Bonus preset takes one without its
 
 ## The catalog
 
-`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables, the FS1x editor's schema 1, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file.
+`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables (schema 1, `synp/spec/catalog.md`), made by synp's own SQL as the FS1x editor's is, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file.
 
 - **Packs.** Each bank at the top of the library is a pack, in the order the Bank column shows them:
 
@@ -195,6 +195,14 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 
 `FSVR_LIBRARY_FORMAT=syx` in the environment keeps new banks as one `.syx` each, as on `main`. `tests/check_plugin.cpp` runs its older part that way, and has a part of its own for the patch files.
 
+## synp
+
+The patch library's spec, its SQL and its conformance vectors are synp's, a repository of their own that FSVR and the FS1x editor both take in. `synp/` is a copy of it and is never edited here: a change is made in synp, committed there, and copied over by `python tools/sync_synp.py <synp checkout>`, which writes `synp/SYNP.stamp`, the commit and a hash of the files copied.
+
+- **The SQL.** The catalog runs `synp/sql/schema.sql` and the named statements of `synp/sql/catalog.sql`, which the build puts into the plug-in (`plugin/synp_sql.h.in`).
+- **The vectors.** `synp_conformance` (`src/selftest/synp_conformance.cpp`) first checks that `synp/` is the copy its stamp names. It then runs synp's vectors against `src/patchfiles`: JSON, tags, `meta.json`, keys, zip and `.synp`, 96 cases. `build.bat test` runs it, and `ctest` as `synp`.
+- **The catalog's vectors.** In a plug-in build it also makes the catalog of `conformance/catalog/packs.json` with `catalog.cpp` and compares each of its seven tables with `tables.json`. The 62 query cases are not run, since FSVR has no query API yet.
+
 ## Checked against the FS1x editor
 
 On 2026-12-10, with the editor's `@montage/patch-files` as it was that day:
@@ -237,7 +245,11 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
 | `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read |
 | `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
-| `plugin/catalog.h`, `catalog.cpp` | `catalog.sqlite`: the library's banks as packs of the catalog's tables |
+| `plugin/catalog.h`, `catalog.cpp` | the catalog's rows written into `catalog.sqlite` with synp's SQL |
+| `plugin/library_catalog.h`, `library_catalog.cpp` | the library's banks as the catalog's packs and their rows |
+| `plugin/synp_sql.h.in` | synp's two SQL files as the build puts them into the plug-in |
+| `src/selftest/synp_conformance.cpp` | synp's conformance vectors run against `src/patchfiles`, and in a plug-in build against `catalog.cpp` |
+| `synp/`, `tools/sync_synp.py` | the copy of synp, and the script that copies it over and checks it against its stamp |
 | `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
 | `plugin/skin/views/library_browser.json`, `dialog_attributes.json`, `topbar.json` | the Library tree, the Tags column, the three fields; Import's and Export's file types |
 

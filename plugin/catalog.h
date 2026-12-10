@@ -1,25 +1,16 @@
-// The patch library's catalog: catalog.sqlite, the tables the FS1x editor makes of its packs (schema 1,
-// docs/patch_store.md), made here of FSVR's banks so that a browser, or a host listing presets, finds an item by its
-// words, its kind, its category or its tags without reading the files. Each bank at the top of the library is a pack:
-// the factory set and the other built-in banks, each folder, each .synpack, each .syx. It is made again whenever the
-// library changes and never edited, so deleting it loses nothing; what the user keeps about items
-// (library-state.json) is not in it.
+// The patch library's catalog, catalog.sqlite: packs and their items as the patch library's tables (schema 1,
+// synp/spec/catalog.md), written with synp's own SQL (synp/sql/schema.sql and the named statements of
+// synp/sql/catalog.sql, built in), so that the FS1x editor's catalog and FSVR's are made by the same statements. The
+// rows come from the library (library_catalog.h) or from packs as an index gives them (the conformance runner).
 #pragma once
-#include "library.h"
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
 namespace fsvr {
 
 constexpr int kCatalogSchema = 1;
-
-// What the catalog is made of: the factory set, then the library's banks (the built-in ones lead them).
-struct CatalogSource {
-    const Bank* factory = nullptr;
-    const Library* lib = nullptr;
-    std::string builder;   // "FSVR 0.8.5", in the catalog's meta
-};
 
 // An item as the catalog keeps it: a patch file, a bank, one patch of a bank, or an entry of a patch.
 struct CatalogRow {
@@ -30,41 +21,45 @@ struct CatalogRow {
     std::string name, kind, synth;
     std::vector<std::string> category;   // MIDI 2.0's, the main one first
     std::string categoryNative;
-    std::vector<std::string> creators, tags;
+    std::vector<std::string> creators, tags;   // tags: the creator's, as written
     std::string group, variant;
     bool primary = false;
-    int program = 0;       // 0 for none
+    int program = -1;      // -1 for none
+    int flags = 0;         // CLAP's, as bits: 1 factory, 2 user, 4 demo
+    bool preview = false;
 };
 
 struct CatalogFile {
     std::string path, section, format;
     int64_t size = -1;     // -1 for none
+    std::string hash;      // "" for none
 };
 
 struct CatalogPack {
     std::string slug, uid, root, path, title, vendor, owner, status, image, json = "null";
     std::vector<std::string> category, flags;
     bool writable = false;
+    std::string stamp;     // what the pack lists, as one value; "" to have it worked out from the rows
     std::vector<CatalogFile> files;
     std::vector<CatalogRow> items;
 };
 
-// The catalog's rows, read from the banks: what writing it takes, which the banks may change after.
+// A catalog's rows: what writing it takes.
 struct CatalogData {
-    std::string builder, stamp;
+    std::string builder;   // "FSVR 0.8.5", in the catalog's meta
+    std::string stamp;     // what it was made of, kept in meta as "stamp" when not ""
     std::vector<CatalogPack> packs;
 };
 
-// What the catalog would be made of, as one value: the builder, the schema, the built-in banks' sizes and what the
-// library's last look found. A catalog made with the same stamp holds what a new one would.
-std::string catalogStamp(const CatalogSource& from);
+// synp/sql/catalog.sql's statements by name, each as the file says to run it.
+const std::map<std::string, std::string>& catalogStatements();
+// What a pack lists, as one value: it changes when its title, a file or an item does.
+std::string packStamp(const CatalogPack& p);
 // The stamp the catalog at path was made with; "" when there is none, it cannot be read, or its schema is another.
 std::string catalogStampAt(const std::string& path);
-// The rows of every bank, read while nothing changes the banks.
-CatalogData catalogData(const CatalogSource& from);
 // Makes the catalog in a file beside path, which then takes its place, so a reader never sees half of one. False,
-// with err saying why, when it cannot; the catalog at path stays as it was. The second form reads the banks first.
+// with err saying why, when it cannot (a pack too big for its ids, a reader holding the old one); the catalog at path
+// stays as it was.
 bool writeCatalog(const std::string& path, const CatalogData& data, std::string& err);
-bool writeCatalog(const std::string& path, const CatalogSource& from, std::string& err);
 
 } // namespace fsvr

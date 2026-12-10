@@ -91,7 +91,7 @@ jobs:
       # passes elsewhere). Three tries: a flake passes a rerun, a real regression fails all three.
       - name: Test
         if: matrix.name != 'windows-x86' && !inputs.standalone
-        run: ctest --test-dir build/plugin -C Release -R "plugin|gui" --output-on-failure --repeat until-pass:3
+        run: ctest --test-dir build/plugin -C Release -R "plugin|gui|synp" --output-on-failure --repeat until-pass:3
       # Windows 7 SP1 can load every Windows binary: each import is one its DLLs export (tests/check_win7.py).
       - name: Windows 7
         if: runner.os == 'Windows'

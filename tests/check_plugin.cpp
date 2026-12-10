@@ -5,7 +5,7 @@
 // browser's right-click menus and the catalog. Exits non-zero on any failure.
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
 #include <hollow/hollow.h>
-#include "catalog.h"
+#include "library_catalog.h"
 #include "patchfile.h"
 #include <sqlite3.h>
 #include <algorithm>

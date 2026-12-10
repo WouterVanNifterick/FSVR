@@ -32,6 +32,7 @@ The path tells you what a difference from a real FS1R means.
 | `plugin/` | the plug-in: processor, bank manager, Import Audio | it never models synthesis, see below |
 | `plugin/skin/` | the editor, edited in place with Hollow's web editor | nothing; the hardware has no opinion (`docs/editor.md`) |
 | `hollow/` | the plug-in framework, Hollow's `framework/` | nothing. Keep it in step with Hollow's copy |
+| `synp/` | the patch library's spec, SQL and conformance vectors, synp's own repository | nothing. Never edited here: change synp, then copy it over with `tools/sync_synp.py` |
 | `tests/` | the checks `build.bat test`, `build.bat plugin` and CI run | |
 | `tools/` | developer utilities, and the generators of the tracked tables and banks | |
 | `presets/`, `demosongs/` | the factory banks, and the FS1R's fifteen demo songs as MIDI files | |
@@ -90,7 +91,7 @@ The lines go in that commit, never in the tag's message or the release notes, wh
 build.bat test
 ```
 
-That builds the engine and the console, then runs the engine self check, which covers the effect chip, and `check_formant` and `check_presets`. All of them must pass.
+That builds the engine and the console, then runs the engine self check, which covers the effect chip, the patch library's conformance vectors (`synp_conformance`), and `check_formant` and `check_presets`. All of them must pass.
 
 If you touched the plug-in (`plugin/`, `hollow/` or the skin):
 
