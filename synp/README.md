@@ -10,10 +10,11 @@ tool can.
 
 | Folder | What it holds |
 | --- | --- |
-| `spec/` | The format, normative: [format.md](spec/format.md) (patches, packs, metadata, tags, keys) and [catalog.md](spec/catalog.md) (the SQLite catalog and its queries) |
+| `spec/` | The format, normative: [format.md](spec/format.md) (patches, packs, metadata, tags, keys) and [catalog.md](spec/catalog.md) (the SQLite catalog and its queries); [library.md](spec/library.md), the interface an app opens the library through (a draft) |
 | `sql/` | The catalog's SQL, which every implementation runs verbatim: [schema.sql](sql/schema.sql) and the named statements of [catalog.sql](sql/catalog.sql) |
 | `conformance/` | Language-neutral test vectors: inputs and the outputs every implementation must give ([README](conformance/README.md)) |
 | `ts/` | The TypeScript implementation, `@synp/core` ([README](ts/README.md)) |
+| `cpp/` | The C++17 implementation: the format, the catalog and its queries ([README](cpp/README.md)) |
 | `docs/` | Overview, user guide and integration guides (to come) |
 
 ## Two implementations, one test suite
@@ -26,8 +27,8 @@ There are two implementations of the library:
 Each runs natively where it is used. One spec, one set of SQL files and one conformance suite keep them identical: a
 change to the format changes the spec, the vectors and both implementations together.
 
-The TypeScript is here, in `ts/`. Until the C++ joins it in `cpp/`, it lives in FSVR's `src/patchfiles/` and
-`plugin/catalog.cpp`.
+Both are here: the TypeScript in `ts/`, the C++ in `cpp/`. Each runs every case of `conformance/` in its own test
+suite.
 
 ## How the apps take it
 

@@ -112,17 +112,27 @@ A query is the text of a search box and the facets chosen:
 
 ### 3.1 The text
 
-The text is cut into tokens: a run of characters between double quotes, or a run of non-space characters. The quotes
-are dropped; they keep a value with spaces in one token. Each token is then taken by the first rule that fits:
+The text is cut into tokens, from the left: a run of characters between two double quotes (`"…"`), or else a run of
+characters that are not space. Space is what JavaScript's `\s` matches: Unicode's White_Space, and U+FEFF. One double
+quote at the start of a token and one at its end are dropped, so quotes keep a value with spaces in one token; a quote
+inside a token (`glass"pad`) is part of it, and an unclosed quote begins a token of non-space characters as any other
+character does. Each token is then taken by the first rule that fits:
 
 | Token | Means |
 | --- | --- |
 | `#<c>` (not quoted) | category `c` |
 | `@<s>` (not quoted) | synth `s`, in lower case |
 | `<key>:<value>`, with the colon neither first nor last | `kind:` (value in lower case), `synth:` (value in lower case), `pack:`, `creator:`, `cat:` or `category:`; `tag:<t>` a creator tag; `mytag:<t>` a user tag; any other key, a tag of any source |
-| anything else | words: the token cut at every character that is neither a letter nor a digit |
+| anything else | words: the token cut at every character that is neither a letter nor a number |
 
 A tag given as `<key>:<value>` has its key in lower case.
+
+- **Letters and numbers.** Unicode's general categories L and N (JavaScript's `\p{L}` and `\p{N}`), as Unicode 16.0
+  has them: `²`, `½` and `Ⅻ` are numbers.
+- **Lower case.** Unicode's full default lower-casing, JavaScript's `toLowerCase`, with its rule for a final sigma: `İ`
+  gives `i̇`, and a `Σ` that ends a word gives `ς`.
+- **The query's own members.** `kind` and `synth` are taken as given, not lower-cased. The keys of the tags in `tags`
+  are lower-cased as the text's are.
 
 ### 3.2 Conditions
 
@@ -139,6 +149,9 @@ All conditions must hold:
 | **Root** | the item's pack has that root |
 | **Creator** | for each creator, it is a part of the item's creators text (case ignored) |
 | **Tag** | for each tag, the item has a tag of that key with that value (value case ignored), of the source asked for, or of any source |
+
+**Case ignored** is SQLite's: `lower()` and `COLLATE NOCASE`, which fold A to Z and nothing else. So `Émile` does not
+match `émile`, in either implementation.
 | **Keys** | the item's id is among the ids of the keys (3.5) |
 
 ### 3.3 Results and the fold
@@ -172,11 +185,11 @@ of the `rows` fragment, read for the page's ids.
 
 | Read | Gives |
 | --- | --- |
-| `idsOfKeys(keys)` | the ids of the keys the catalog has, in the order given. A key is first looked up as an item's own key; otherwise `<patch key>#<n>` is the entry `n` of that patch that keeps no key of its own |
+| `idsOfKeys(keys)` | the ids of the keys the catalog has, in the order given. A key is first looked up as an item's own key; otherwise `<patch key>#<n>` is the entry `n` of that patch that keeps no key of its own. `n` is decimal digits, leading zeros allowed: `#01` is entry 1 |
 | `groupItems(pack, group)` | the patches of a group, in id order |
 | `entriesOf(key)` | the entries of a patch, in id order |
 | `listPacks` | the packs in id order (`list_packs`) |
-| `packStamps` | each pack's slug and stamp (`pack_stamps`) |
+| `packStamps` | each pack's slug and stamp, in id order (`pack_stamps`) |
 
 ## 4. Conformance
 

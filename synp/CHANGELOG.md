@@ -29,3 +29,30 @@ Before any app writes `.synp` files in bulk; nothing released read revision 1. N
 - **`meta.analysis`** (4, 5): what a tool measured from a render, its `tags` the patch's generated tags.
 - **`index.json`** (7.4): `files` gains `content`; an exploded patch is one file; the column `generated`.
 - **Catalog schema 2** (catalog.md): `files.content`, and tags of source `generated`.
+
+## Revision 2, clarified, 2026-12-10
+
+Found by the C++ port of the catalog's queries; both implementations already did this.
+
+- **The query text** (catalog.md 3.1): what space is (JavaScript's `\s`), which quotes are dropped, letters and numbers
+  as Unicode 16.0's categories L and N, lower case as Unicode's full default lower-casing; the query's `kind` and
+  `synth` taken as given, its tags' keys lower-cased.
+- **Case ignored** (3.2) folds A to Z only, as SQLite's `lower()` and `NOCASE` do.
+- **`<patch key>#<n>`** (3.5) allows leading zeros.
+- **`pack_stamps`** gives the packs in id order: `ORDER BY id` in `sql/catalog.sql`, the one change to what runs.
+
+## Both implementations here, 2026-12-10
+
+No change to the format.
+
+- **`ts/`**, `@synp/core`: the TypeScript of the FS1x editor, moved here. Its test runs every case and checks the SQL
+  text it embeds against `sql/`.
+- **`cpp/`**: the C++17 of FSVR's `patch-library` branch, moved here, with a port of the catalog's queries. Its runner,
+  `synp_conformance`, runs every case, the queries included.
+
+## The library's interface, a draft, 2026-12-10
+
+[library.md](spec/library.md): the library an app opens with its folders and talks to through JSON requests. It finds
+the packs and keeps the catalog current, keeps the user's state, and makes every change to the files, with history, a
+trash and a journal for undo; adapters and services are what the app gives. `conformance/library/` holds its first 14
+cases, written by hand. No change to the format.

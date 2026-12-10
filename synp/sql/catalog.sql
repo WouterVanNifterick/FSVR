@@ -69,7 +69,7 @@ INSERT INTO items_fts (items_fts) VALUES ('optimize');
 
 -- name: pack_stamps
 -- no parameters
-SELECT slug, stamp FROM packs;
+SELECT slug, stamp FROM packs ORDER BY id;
 
 -- name: list_packs
 -- no parameters
