@@ -1136,7 +1136,52 @@ std::string Gui::listFilter(const Node& n, int i) const {
 // data. Of those, with a filter, the rows with the filter in one of their cells. Each row carries its
 // number before the filter (src), which is how the rest of the editor knows it: the selected row, the
 // row a right-click is for and what a click sets all stay the same while the filter comes and goes.
-std::vector<Gui::ListRow> Gui::listModel(const Node& n, int i, int* total) const {
+struct ListCache {
+    std::string sig;   // what the rows were made of (Gui::listModel)
+    Gui::ListModel rows;
+    int total = 0;
+};
+
+// The rows as listModel last built them, while nothing they are made of has changed: the text data of the
+// rows and of the "lookup" columns (by their revisions), the "min" params, the filter, and the static rows
+// with their {data:} filled in. A midi_map list follows the MIDI map, which has no revision: built each time.
+Gui::ListModel Gui::listModel(const Node& n, int i, int* total) const {
+    const Widget& w = n.view->widgets[i];
+    const Inst& s = n.w[i];
+    if (w.source == Widget::MidiMap) {
+        int t = 0;
+        auto rows = std::make_shared<const std::vector<ListRow>>(buildListModel(n, i, &t));
+        if (total) *total = t;
+        return rows;
+    }
+    std::string sig;
+    for (auto& row : w.rows)
+        for (auto& cell : row) sig += withData(n, cell) + '\x1f';
+    const Json& d = w.json["dataRows"];
+    if (d.has("key")) {
+        const std::string ref = subst(n, d["key"].str());
+        sig += '\x1e' + ref + '#' + std::to_string(state_.dataRevision(ref));
+    }
+    for (const Column& c : w.columns) {
+        if (!c.lookup.empty()) {
+            const std::string ref = subst(n, c.lookup);
+            sig += '\x1e' + ref + '#' + std::to_string(state_.dataRevision(ref));
+        }
+        if (const int mp = c.min.empty() ? -1 : state_.indexOf(subst(n, c.min)); mp >= 0) sig += '\x1e' + std::to_string(state_.get((size_t)mp));
+    }
+    sig += '\x1d' + listFilter(n, i);
+    if (!s.list || s.list->sig != sig || !s.list->rows) {
+        auto made = std::make_shared<ListCache>();
+        made->sig = std::move(sig);
+        made->rows = std::make_shared<const std::vector<ListRow>>(buildListModel(n, i, &made->total));
+        s.list = std::move(made);
+    }
+    if (total) *total = s.list->total;
+    return s.list->rows;
+}
+
+std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total) const {
+    ++listBuilds_;
     const Widget& w = n.view->widgets[i];
     std::vector<ListRow> rows;
     std::vector<std::string> names;
@@ -1266,6 +1311,29 @@ std::vector<std::pair<int, double>> Gui::listRowParams(const Hit& h, int row) co
     return v;
 }
 
+// The first row whose params all hold what it sets. The static rows are tried in order; of the "dataRows" rows
+// only one can hold, the one whose index their param's value names (each sets "first" + its index), so a list
+// of thousands finds it at once.
+int Gui::litRow(const Hit& h, int total) const {
+    const Widget& w = h.node->view->widgets[h.i];
+    auto held = [&](int k) {
+        for (auto& pv : listRowParams(h, k))
+            if (pv.first < 0 || state_.get(pv.first) != pv.second) return false;
+        return true;
+    };
+    const int fixed = std::min((int)w.rows.size(), total);
+    for (int k = 0; k < fixed; ++k)
+        if (held(k)) return k;
+    const Json& d = w.json["dataRows"];
+    if (!d.has("key") || total <= fixed) return -1;
+    const int p = d.has("param") ? paramOf(h, d["param"].str()) : h.node->w[h.i].param;
+    if (p < 0) return -1;
+    const double at = state_.get(p) - d["first"].num();
+    const long long k = std::llround(at);
+    if ((double)k != at || k < 0 || k >= total - fixed) return -1;
+    return held(fixed + (int)k) ? fixed + (int)k : -1;
+}
+
 int Gui::placeOf(const std::vector<ListRow>& rows, int src) {
     auto at = std::lower_bound(rows.begin(), rows.end(), src, [](const ListRow& r, int s) { return r.src < s; });
     return at != rows.end() && at->src == src ? (int)(at - rows.begin()) : -1;
@@ -1280,17 +1348,12 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     Rect content = r;
     content.w -= bar(n, i).w;
     int total = 0;
-    auto model = listModel(n, i, &total);
+    const ListModel keep = listModel(n, i, &total);
+    const auto& model = *keep;
     int pitch = std::max(1, w.rowHeight + w.rowGap), rows = (int)model.size(), sel = s.context >= 0 ? s.context : s.row;
     n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, rows * pitch - r.h));   // fewer rows than it was scrolled for
     if (s.param >= 0 && s.context < 0) {   // a bound list shows the first row whose params all hold what it sets
-        Hit h{&n, i, gen_};
-        sel = -1;
-        for (int k = 0; k < total && sel < 0; ++k) {
-            bool held = true;
-            for (auto& pv : listRowParams(h, k)) held = held && pv.first >= 0 && state_.get(pv.first) == pv.second;
-            if (held) sel = k;
-        }
+        sel = litRow(Hit{&n, i, gen_}, total);
         if (sel != s.revealed) {   // a selection that moved (a load, the host, another list) scrolls into view, once
             Inst& m = n.w[i];
             m.revealed = sel;
@@ -1349,7 +1412,8 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
         const Rect t = skin_->images[cdef.image].tile(0);
         const int ix = cx + (cdef.width - t.w) / 2;
         if (x < ix || x >= ix + t.w) return;
-        const auto model = listModel(*h.node, h.i);
+        const ListModel keep = listModel(*h.node, h.i);
+        const auto& model = *keep;
         const int at = placeOf(model, row);
         if (at < 0 || model[(size_t)at].cells.empty()) return;
         // step 1.."steps" by where it lands; the second press of a double-click, 0
@@ -1379,7 +1443,8 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
 void Gui::listAction(const Hit& h, const Action& a) {
     Inst& s = inst(h);
     int total = 0;
-    auto model = listModel(*h.node, h.i, &total);
+    const ListModel keep = listModel(*h.node, h.i, &total);
+    const auto& model = *keep;
     if (a.target == "reset") {
         for (auto& cp : state_.midiMap()) state_.assign(cp.first, -1);
         applyLearnDefaults(state_, *skin_);
@@ -1936,7 +2001,8 @@ void Gui::rightUp(int x, int y, bool shift) {
     else if (w.kind == Kind::List && w.json.has("contextRow")) {   // the row it is for, as text data, then its menu
         int row = listRowAt(h, y);   // its number before any filter hid rows, which is how the processor counts them
         // The model is built again here, and the processor may have shortened the list since the rows were counted.
-        const auto model = listModel(*h.node, h.i);
+        const ListModel keep = listModel(*h.node, h.i);
+        const auto& model = *keep;
         const int at = placeOf(model, row);
         if (row < 0 || at < 0) return;
         const std::vector<std::string> cells = model[(size_t)at].cells;
@@ -1977,8 +2043,8 @@ int Gui::listRowAt(const Hit& h, int y) const {
     const Widget& w = wid(h);
     int pitch = std::max(1, w.rowHeight + w.rowGap), at = y - rectOf(*h.node, h.i).y + inst(h).scroll, place = at / pitch;
     if (at < 0 || at % pitch >= w.rowHeight) return -1;
-    const auto model = listModel(*h.node, h.i);
-    return place < (int)model.size() ? model[(size_t)place].src : -1;
+    const ListModel model = listModel(*h.node, h.i);
+    return place < (int)model->size() ? (*model)[(size_t)place].src : -1;
 }
 
 void Gui::mouseLeave() {
@@ -2019,7 +2085,7 @@ void Gui::wheel(int x, int y, double notches, bool shift) {
     // Shortcut: 30 px per notch in embeds (a fixed step, not measured), a row in lists.
     if (Hit e = scroller(root_, x, y)) {
         const Widget& w = wid(e);
-        int step = w.kind == Kind::List ? std::max(1, w.rowHeight + w.rowGap) : skin_->dp(30);
+        int step = w.kind == Kind::List ? std::max(1, w.rowHeight + w.rowGap) * w.wheelRows : skin_->dp(30);
         setScroll(*e.node, e.i, inst(e).scroll - (int)std::lround(notches * step));
     }
 }
@@ -2392,7 +2458,8 @@ void Gui::startEdit(const Hit& h, bool atClick, int x, int y) {
 // a fixed label row sets its internal param.
 void Gui::editCell(const Hit& h, int row, int col) {
     const Widget& w = wid(h);
-    auto model = listModel(*h.node, h.i);
+    const ListModel keep = listModel(*h.node, h.i);
+    const auto& model = *keep;
     const int place = placeOf(model, row);   // row is its number before any filter; it is drawn at its place among those shown
     if (w.row.font < 0 || place < 0) return;
     const ListRow r = model[(size_t)place];
@@ -2945,7 +3012,8 @@ void Gui::checkValues(Node& n) {
             if (t != s.caption) { s.caption = t; changed = true; }
         }
         if (w.kind == Kind::List && w.json["dataRows"].has("key")) {   // a list follows the text data its rows come from
-            std::string d = state_.data(subst(n, w.json["dataRows"]["key"].str()));
+            const std::string ref = subst(n, w.json["dataRows"]["key"].str());
+            std::string d = ref + '#' + std::to_string(state_.dataRevision(ref));
             if (d != s.data) { s.data = d; changed = true; }
         }
         if (w.kind == Kind::List && !w.filter.empty()) {   // a list follows its filter, and starts again from the top when it changes
@@ -2955,7 +3023,10 @@ void Gui::checkValues(Node& n) {
         if (w.kind == Kind::List) {   // and its "lookup" columns' data, and their "min" params as it does its filter
             std::string looked, least;
             for (const Column& c : w.columns) {
-                if (!c.lookup.empty()) looked += state_.data(subst(n, c.lookup)) + '\x1f';
+                if (!c.lookup.empty()) {
+                    const std::string ref = subst(n, c.lookup);
+                    looked += ref + '#' + std::to_string(state_.dataRevision(ref)) + '\x1f';
+                }
                 if (const int mp = c.min.empty() ? -1 : state_.indexOf(subst(n, c.min)); mp >= 0) least += std::to_string(state_.get((size_t)mp)) + ' ';
             }
             if (looked != s.looked) { s.looked = looked; changed = true; }
@@ -2963,7 +3034,7 @@ void Gui::checkValues(Node& n) {
         }
         if (w.source == Widget::MidiMap) {   // the list follows the assignments and its CC params
             std::string sig;
-            for (auto& row : listModel(n, (int)i))
+            for (auto& row : *listModel(n, (int)i))
                 for (auto& c : row.cells) sig += c + "";
             if (sig != s.data) { s.data = sig; changed = true; }
         } else if (w.source == Widget::LevelL || w.source == Widget::LevelR) {   // a -60..0 dB meter

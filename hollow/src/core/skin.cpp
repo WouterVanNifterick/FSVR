@@ -886,6 +886,7 @@ struct Loader {
         w.rowHeight = px(j["rowHeight"].num());
         w.rowGap = px(j["rowGap"].num());
         w.colGap = px(j["colGap"].num());
+        w.wheelRows = std::max(1, (int)j["wheelRows"].integer(1));
         for (auto& c : j["columns"].items) {
             std::string a = c["align"].str();
             w.columns.push_back({px(c["width"].num()), a == "center" ? 1 : a == "right" ? 2 : 0, c["edit"].str() == "int", image(c["image"].str()), c["tileCell"].flag(),

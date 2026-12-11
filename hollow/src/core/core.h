@@ -269,6 +269,7 @@ struct Widget {
     uint32_t line = 0xffffffff, line2 = 0xffffffff;
     int drawMode = 0;            // plot: 0 trace, 1 bars, 2 bars and trace, 3 centre bars and trace
     int rowHeight = 0, rowGap = 0, colGap = 0;
+    int wheelRows = 1;           // list: rows a wheel notch scrolls
     std::vector<Column> columns;
     std::vector<std::vector<std::string>> rows;
     std::vector<FixedRow> fixed;
@@ -447,6 +448,7 @@ bool platformFileDialog(PlatformWindow* w, bool save, bool multiple, const std::
 // ---- the GUI: one shown view tree, its input handling and painting --------------------------------
 
 struct Node;
+struct ListCache;                // a list's rows as Gui::listModel last built them (editor.cpp)
 struct Inst {                    // one widget of one shown view
     bool hidden = false, toggled = false;   // hidden: its "hidden" field, flipped by toggle actions
     bool shown = true, enabled = true;      // showIf, enableIf
@@ -468,6 +470,7 @@ struct Inst {                    // one widget of one shown view
     std::string filter;           // lists: the filter at the last look, to repaint and start from the top when it changes
     std::string looked;           // lists: their "lookup" columns' data at the last look, to repaint when it changes
     std::string least;            // lists: their "min" params at the last look, to repaint and start from the top
+    mutable std::shared_ptr<ListCache> list;   // lists: their rows, kept until what they are made of changes
     std::string text;             // text.text with {vars} resolved
     std::string key, data;        // resolved text data key, and its text (or source value) at the last paint
     bool stored = false;          // whether the key held data at the last paint
@@ -565,6 +568,7 @@ public:
     const std::string& modal() const { return modalShown_; }
     struct Probe { std::string path; const Widget* w; Rect r; int param; };
     std::vector<Probe> probes();                          // every visible, enabled widget, embeds' contents too
+    int listBuilds() const { return listBuilds_; }        // how many times a list's rows were read from their data
     std::string subst(const Node& n, const std::string& s) const;   // {var} and {var:upper}
     uint32_t colour(const Node& n, const std::string& s, uint32_t def) const;   // "#..." or "@name" (palette, {vars})
     int paramOf(const Hit& h, const std::string& id) const;         // a param id with {vars}, -1 if unknown
@@ -777,13 +781,21 @@ private:
         int cc = -1, param = -1, ccParam = -1;   // midi_map rows: its CC, the param it moves, the param its CC cell shows
         int src = -1;                            // its place among the list's rows before a filter hid any: the number the rest of the editor knows it by
     };
+    using ListModel = std::shared_ptr<const std::vector<ListRow>>;
+    friend struct ListCache;
     // The rows shown: all of them, or those the filter keeps; *total, when given, is how many there are unfiltered.
-    std::vector<ListRow> listModel(const Node& n, int i, int* total = nullptr) const;
+    // Built once and kept until the text data, filter, lookups, "min" params or static rows they come from change,
+    // so that scrolling a list of thousands of rows does not read them all again; shared, so a caller's copy stays
+    // whole while the next call builds new ones.
+    ListModel listModel(const Node& n, int i, int* total = nullptr) const;
+    std::vector<ListRow> buildListModel(const Node& n, int i, int* total) const;
     std::string listFilter(const Node& n, int i) const;   // the list's "filter" with its {vars} and {data:} filled in
     static int placeOf(const std::vector<ListRow>& rows, int src);   // where the row numbered src stands among the rows shown, -1 when the filter hid it
     std::string withData(const Node& n, const std::string& s) const;   // "{data:key|default}" filled in
     std::vector<std::pair<int, double>> listRowParams(const Hit& h, int row) const;
-    int listRows(const Node& n, int i) const { return (int)listModel(n, i).size(); }
+    int litRow(const Hit& h, int total) const;   // a bound list's row whose params all hold what it sets, -1 for none
+    int listRows(const Node& n, int i) const { return (int)listModel(n, i)->size(); }
+    mutable int listBuilds_ = 0;
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);
     void drag(const Hit& h, int x, int y, bool shift, bool start);

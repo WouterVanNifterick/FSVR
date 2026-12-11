@@ -1183,6 +1183,47 @@ int main() {
             }
         }
 
+        // ---- a list of 10,000 rows scrolls as one of ten does: Hollow reads its rows once, not at every wheel notch
+        // and paint, and finds the lit row without trying each row. ----
+        {
+            Rect L;
+            if (u.rect("pages/library/programs", L)) {
+                const double was = u.get("browse.row");
+                std::string many;
+                for (int k = 1; k <= 10000; ++k) many += std::to_string(k) + "\t0\t0\tName " + std::to_string(k) + "\tPad\tBank\tA001\t0\n";
+                u.st->setData("live.browse.rows", many);
+                u.gui.wheel(L.x + 200, L.y + 100, 1e6, false);   // the top
+                u.gui.pixels();
+                const int built = u.gui.listBuilds();
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int k = 0; k < 40; ++k) {
+                    u.gui.wheel(L.x + 200, L.y + 100, -1, false);
+                    u.gui.pixels();
+                }
+                const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+                std::printf("check_gui: 40 wheel notches over 10,000 rows: %.1f ms, the rows read %d times\n", ms, u.gui.listBuilds() - built);
+                CHECK(u.gui.listBuilds() == built, "40 wheel notches read the list's 10,000 rows %d times", u.gui.listBuilds() - built);
+#ifdef NDEBUG   // 4,650 ms when every notch read the rows again; 230 to 390 ms read once, as the machine is loaded
+                CHECK(ms < 1500, "40 wheel notches over 10,000 rows took %.0f ms", ms);
+#endif
+                // the lit row far down: shown, lit, and found without reading the rows again
+                u.set("browse.row", 9000);
+                u.gui.tick();   // the editor sees the param move, then paints
+                const auto& px = u.gui.pixels();
+                bool litShown = false;
+                for (int y = L.y; y < L.y + L.h && !litShown; ++y) litShown = (px[(size_t)y * u.gui.width() + L.x + 300] & 0xffffff) == 0x82ca9c;
+                CHECK(litShown, "row 9,000 of 10,000 is not shown lit");
+                CHECK(u.gui.listBuilds() == built, "lighting row 9,000 read the rows %d times", u.gui.listBuilds() - built);
+                u.set("browse.row", was);
+                u.click("pages/library/tab_voice");   // the processor's own rows back, a tab at a time as the worker looks
+                CHECK(u.until([&] { return u.lines("live.browse.rows") != 10000; }), "the browser kept the 10,000 test rows");
+                const std::string voices = u.data("live.browse.rows");
+                u.click("pages/library/tab_perf");
+                CHECK(u.until([&] { return u.data("live.browse.rows") != voices; }), "the browser stayed on its voices");
+                u.settle();
+            }
+        }
+
         // ---- copy and paste from the right-click menus: an operator, an envelope from V to N, a part --------
         {
             Rect r;
