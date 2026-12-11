@@ -338,6 +338,7 @@
    ],
    "rowHeight": 23,
    "rowGap": 2,
+   "wheelRows": 3,
    "rowFill": "#434f50ff",
    "gapFill": "#3a4546ff",
    "selectFill": "#82ca9cff",
