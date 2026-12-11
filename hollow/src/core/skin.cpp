@@ -889,10 +889,14 @@ struct Loader {
         w.rowGap = px(j["rowGap"].num());
         w.colGap = px(j["colGap"].num());
         w.wheelRows = std::max(1, (int)j["wheelRows"].integer(1));
+        w.listClick = j["click"].str();
+        w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
+        for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
         for (auto& c : j["columns"].items) {
             std::string a = c["align"].str();
             w.columns.push_back({px(c["width"].num()), a == "center" ? 1 : a == "right" ? 2 : 0, c["edit"].str() == "int", image(c["image"].str()), c["tileCell"].flag(),
                                  c["lookup"].str(), c["click"].str(), (int)c["steps"].integer(1), c["min"].str()});
+            w.columns.back().font = font(c["font"].str());
         }
         for (auto& f : j["fixed"].items) w.fixed.push_back({f["param"].str(), f["label"].str(), f["ccParam"].str()});
         for (auto& row : j["rows"].items) {

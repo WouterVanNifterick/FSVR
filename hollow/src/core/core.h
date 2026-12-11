@@ -182,6 +182,7 @@ struct Column {                  // list columns
     std::string click;
     int steps = 0;
     std::string min;             // "min": a param; rows whose cell is under its value are left out
+    int font = -1;               // "font": its cells' font, unless the row's "rowFont" names one; a width of 0 draws nothing
 };
 
 class Gui;
@@ -271,6 +272,9 @@ struct Widget {
     int drawMode = 0;            // plot: 0 trace, 1 bars, 2 bars and trace, 3 centre bars and trace
     int rowHeight = 0, rowGap = 0, colGap = 0;
     int wheelRows = 1;           // list: rows a wheel notch scrolls
+    std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
+    int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
+    std::map<std::string, int> rowFonts;
     std::vector<Column> columns;
     std::vector<std::vector<std::string>> rows;
     std::vector<FixedRow> fixed;

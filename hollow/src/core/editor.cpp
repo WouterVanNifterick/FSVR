@@ -1377,6 +1377,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
         int x = content.x;
         for (size_t col = 0; col < cells.size(); ++col) {
             int cw = col < w.columns.size() ? w.columns[col].width : content.x + content.w - x;
+            if (col < w.columns.size() && cw <= 0) continue;   // a cell kept for its text (a rowFont's), not shown
             if (col < w.columns.size() && w.columns[col].image >= 0) {   // an icon: tile 1 on the selected row when there is one
                 const Image& img = skin_->images[w.columns[col].image];
                 Rect t = img.tile(0);
@@ -1386,7 +1387,12 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 continue;
             }
             Text style = lit && w.selectRow.font >= 0 ? w.selectRow : w.row;
-            if (col < w.columns.size()) style.align = w.columns[col].align;
+            if (col < w.columns.size()) {
+                style.align = w.columns[col].align;
+                if (w.columns[col].font >= 0) style.font = w.columns[col].font;
+            }
+            if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !(lit && w.selectRow.font >= 0))
+                if (auto f = w.rowFonts.find(cells[(size_t)w.rowFontCell]); f != w.rowFonts.end() && f->second >= 0) style.font = f->second;
             drawCaption(c, style, cells[col], {x, y, cw, w.rowHeight}, w.pad, 0, 0, false);
             x += cw + w.colGap;
         }
@@ -1419,6 +1425,14 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
         // step 1.."steps" by where it lands; the second press of a double-click, 0
         const int step = dbl ? 0 : std::clamp((x - ix) * std::max(1, cdef.steps) / t.w + 1, 1, std::max(1, cdef.steps));
         state_.setData(subst(*h.node, cdef.click), model[(size_t)at].cells[0] + "\t" + std::to_string(step) + "\t" + std::to_string(++clickCount_));
+        invalidate(r);
+        return;
+    }
+    if (!w.listClick.empty()) {   // rows that act as buttons: each press is the row's, and no row is chosen
+        const ListModel keep = listModel(*h.node, h.i);
+        const int at = placeOf(*keep, row);
+        if (at < 0 || (*keep)[(size_t)at].cells.empty()) return;
+        state_.setData(subst(*h.node, w.listClick), (*keep)[(size_t)at].cells[0] + "\t1\t" + std::to_string(++clickCount_));
         invalidate(r);
         return;
     }
