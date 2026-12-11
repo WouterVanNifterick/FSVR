@@ -82,16 +82,20 @@ static bool forwardKey(PlatformWindow* w, UINT msg, WPARAM wp, LPARAM lp) {
     return true;
 }
 
-// A virtual key as a chord names it: a letter or a digit is its own ASCII code, and the minus, plus and
-// period keys, the keypad's minus and plus with them, are '-', '=' and '.'. 0 for any other key.
+// A virtual key as a chord names it: a letter or a digit is its own ASCII code, and the minus, plus, period
+// and comma keys are '-', '=', '.' and ','. The keypad counts as the main keys: its digits, minus, plus and
+// decimal point. 0 for any other key.
 static unsigned chordChar(unsigned vk) {
     if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return vk;
+    if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9) return '0' + (vk - VK_NUMPAD0);
     switch (vk) {
     case VK_OEM_MINUS:
     case VK_SUBTRACT: return '-';
     case VK_OEM_PLUS:
     case VK_ADD: return '=';
-    case VK_OEM_PERIOD: return '.';
+    case VK_OEM_PERIOD:
+    case VK_DECIMAL: return '.';
+    case VK_OEM_COMMA: return ',';
     default: return 0;
     }
 }
@@ -109,18 +113,24 @@ static bool offerKey(Gui& g, WPARAM wp) {
     case VK_DOWN: k = KeyDown; break;
     case VK_HOME: k = KeyHome; break;
     case VK_END: k = KeyEnd; break;
+    case VK_PRIOR: k = KeyPageUp; break;
+    case VK_NEXT: k = KeyPageDown; break;
     case VK_BACK: k = KeyBackspace; break;
     case VK_DELETE: k = KeyDelete; break;
     case VK_RETURN: k = KeyEnter; break;
     case VK_ESCAPE: k = KeyEscape; break;
     case VK_TAB: k = KeyTab; break;
+    case VK_APPS: k = KeyMenu; break;
     case 'A': k = ctrl ? KeySelectAll : KeyNone; break;
+    default:
+        if (wp >= VK_F1 && wp <= VK_F12) k = Key(KeyF1 + (wp - VK_F1));
+        break;
     }
     return g.keyDown(k, GetKeyState(VK_SHIFT) < 0, ctrl, alt, ch);
 }
 
 static bool modifierKey(WPARAM wp) {
-    return wp == VK_MENU || wp == VK_SHIFT || wp == VK_CONTROL || wp == VK_F10;
+    return wp == VK_MENU || wp == VK_SHIFT || wp == VK_CONTROL;
 }
 
 // ---- the keyboard hook ---------------------------------------------------------------------------
@@ -290,7 +300,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         g.tick();
         return 0;
     // The editor holds the keyboard while its window is up, so a skin's "keys" shortcuts work without a
-    // click first. It consumes only what it has a use for: text entry, a menu, a focused list, a modal, or
+    // click first. It consumes only what it has a use for: text entry, a menu, the focused control, a modal, or
     // a chord in the skin's bindings. Anything else goes on to the window focus came from, so the host
     // keeps its own keys, the transport bar included.
     case WM_GETDLGCODE:
@@ -325,6 +335,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         keyLog("key msg=%04x wp=%02x used=%d pending=%d focus=%p", (unsigned)msg, (unsigned)wp, (int)used, (int)g.charPending(),
                (void*)GetFocus());
         if (used) return 0;
+        if (!g.skin().keys.empty() && wp == VK_F10) return 0;   // F10 alone starts menu mode, as Alt does
         if (forwardKey(w, msg, wp, lp)) {
             if (wp < 256) w->sentDown[wp] = true;   // so its release follows it there
             w->dropChar = true;                     // and the host types its character from the press
@@ -332,6 +343,8 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         break;   // not ours and nowhere to send it: DefWindowProc, so Alt+F4 and the system menu still work
     }
+    case WM_CONTEXTMENU:   // the menu key's release, which DefWindowProc turns into this: the editor opened its menu on the press
+        return 0;
     case WM_CHAR:
     case WM_SYSCHAR: {
         // The character of a key we used is used too: forwarding it is what beeps and flashes the title bar,
@@ -607,7 +620,8 @@ static void fillMenu(HMENU m, const std::vector<MenuEntry>& items) {
             fillMenu(sub, e.items);
             AppendMenuW(m, MF_POPUP | MF_STRING | brk, (UINT_PTR)sub, wide(e.label).c_str());
         } else {
-            AppendMenuW(m, MF_STRING | brk | (e.checked ? MF_CHECKED : 0) | (e.disabled ? MF_GRAYED : 0), (UINT_PTR)(e.id + 1), wide(e.label).c_str());
+            const std::string text = e.shortcut.empty() ? e.label : e.label + "\t" + e.shortcut;   // the shortcut right-aligned
+            AppendMenuW(m, MF_STRING | brk | (e.checked ? MF_CHECKED : 0) | (e.disabled ? MF_GRAYED : 0), (UINT_PTR)(e.id + 1), wide(text).c_str());
         }
     }
 }

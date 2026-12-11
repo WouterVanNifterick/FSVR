@@ -3,6 +3,7 @@
   460,
   176
  ],
+ "enter": "init",
  "fill": {
   "image": "backgrounds/page"
  },

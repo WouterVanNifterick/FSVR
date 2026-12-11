@@ -108,12 +108,42 @@ static Key keyOfCode(NSInteger code) {
     case 125: return KeyDown;
     case 115: return KeyHome;
     case 119: return KeyEnd;
+    case 116: return KeyPageUp;
+    case 121: return KeyPageDown;
     case 51: return KeyBackspace;
     case 117: return KeyDelete;
     case 36: case 76: return KeyEnter;
     case 53: return KeyEscape;
     case 48: return KeyTab;
+    case 110: return KeyMenu;   // a PC keyboard's context menu key
+    case 122: return KeyF1;
+    case 120: return KeyF2;
+    case 99: return KeyF3;
+    case 118: return KeyF4;
+    case 96: return KeyF5;
+    case 97: return KeyF6;
+    case 98: return KeyF7;
+    case 100: return KeyF8;
+    case 101: return KeyF9;
+    case 109: return KeyF10;
+    case 103: return KeyF11;
+    case 111: return KeyF12;
     default: return KeyNone;
+    }
+}
+
+// The characters a key typed, to text entry.
+static void typeChars(PlatformWindow* w, NSEvent* e) {
+    NSString* s = [e characters];
+    for (NSUInteger i = 0; i < [s length]; ++i) {
+        unichar c = [s characterAtIndex:i];
+        if (c >= 0xf700 && c <= 0xf8ff) continue;   // function keys
+        if (c >= 0xd800 && c < 0xdc00 && i + 1 < [s length]) {
+            unichar d = [s characterAtIndex:++i];
+            w->gui->keyChar(0x10000 + ((c - 0xd800u) << 10) + (d - 0xdc00u));
+        } else {
+            w->gui->keyChar(c);
+        }
     }
 }
 
@@ -130,16 +160,17 @@ static void keyDown(id self, SEL, NSEvent* e) {
     bool cmd = (m & (NSEventModifierFlagCommand | NSEventModifierFlagControl)) != 0;
     bool alt = (m & NSEventModifierFlagOption) != 0;
     Key k = keyOfCode([e keyCode]);
-    if (!w->gui->wantsKeys()) {   // only a chord in the skin's bindings is ours; the host gets everything else
+    if (!w->gui->typing()) {   // ours is what a menu, a modal, the focused control or a chord uses; the host gets everything else
         // The physical key, so Alt+F is 'F' and not the ƒ that Option+F would type.
         unsigned ch = 0;
         NSString* bare = [e charactersIgnoringModifiers];
         if ([bare length] == 1) {
             unichar c = [[bare uppercaseString] characterAtIndex:0];
-            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '=' || c == '.') ch = c;
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '=' || c == '.' || c == ',') ch = c;
             else if (c == '+') ch = '=';   // the keypad's plus, which a chord names with the = key
         }
         if (!w->gui->keyDown(k, shift, cmd, alt, ch)) [[self nextResponder] keyDown:e];
+        else if (w->gui->charPending()) typeChars(w, e);   // the key started typing into a focused field: it is the first character
         return;
     }
     if (cmd && [[[e charactersIgnoringModifiers] lowercaseString] isEqualToString:@"a"]) k = KeySelectAll;
@@ -148,17 +179,7 @@ static void keyDown(id self, SEL, NSEvent* e) {
         return;
     }
     if (cmd) return;
-    NSString* s = [e characters];
-    for (NSUInteger i = 0; i < [s length]; ++i) {
-        unichar c = [s characterAtIndex:i];
-        if (c >= 0xf700 && c <= 0xf8ff) continue;   // function keys
-        if (c >= 0xd800 && c < 0xdc00 && i + 1 < [s length]) {
-            unichar d = [s characterAtIndex:++i];
-            w->gui->keyChar(0x10000 + ((c - 0xd800u) << 10) + (d - 0xdc00u));
-        } else {
-            w->gui->keyChar(c);
-        }
-    }
+    typeChars(w, e);
 }
 
 static void selectAll(id self, SEL, id) {   // Edit > Select All of the host's menu bar

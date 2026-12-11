@@ -3,6 +3,7 @@
 // right-clicks and typing, then the params, text data, menus and modals checked. The top bar's menus and
 // toggles, the keyboard's lit keys, every page by its tab, the Operators tab's sub-tabs or the operator column's buttons, the operator panel,
 // the waveform the engine draws for it, its Form header and its frequency box, the skin's keyboard shortcuts and the tooltips that name them,
+// the focus (a press, Tab, the arrows, the Page keys, Home, End, Enter and Escape on a number, a knob, a dropdown, a list and a dialog's fields),
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
@@ -182,7 +183,7 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         for (size_t k = 0; k < text.size(); ++k) {
             const char c = text[k];
             const unsigned ch = c >= 'a' && c <= 'z' ? (unsigned)(c - 'a' + 'A')   // the key, as a platform reports it
-                              : (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ? (unsigned)c : 0;
+                              : (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == ',' ? (unsigned)c : 0;
             gui.keyDown(KeyNone, false, false, false, ch);
             CHECK(gui.charPending(), "typing \"%s\": the key for '%c' took its own character", text.c_str(), c);
             if (gui.charPending()) gui.keyChar((unsigned char)c);
@@ -194,8 +195,15 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         gui.keyDown(KeyEnter, false, false);
         run(2);
     }
+    // The same, left with Tab: in a dialog Enter would press its default button as well.
+    void fill(const std::string& text) {
+        typeKeys(text);
+        gui.keyDown(KeyTab, false, false);
+        run(2);
+    }
     // How many of a browser list's rows hold text, counted from the list's top as it is scrolled, the last
     // one cut by the list's bottom left out: the rows past the data are drawn too, in the same fill, but empty.
+    // The list's outer 3 px are left out, where the focus ring runs when the list has the keyboard.
     int shownRows(const std::string& list) {
         Rect r;
         if (!gui.widgetRect(list, r)) return -1;
@@ -204,8 +212,8 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         const auto [pitch, high] = rowsOf(list);
         for (int k = 0; k * pitch + high <= r.h; ++k) {
             bool ink = false;
-            for (int y = r.y + k * pitch; y < r.y + k * pitch + high && !ink; ++y)
-                for (int x = r.x; x < r.x + 252 && !ink; ++x) {
+            for (int y = std::max(r.y + k * pitch, r.y + 3); y < r.y + k * pitch + high && !ink; ++y)
+                for (int x = r.x + 3; x < r.x + 252 && !ink; ++x) {
                     const uint32_t p = px[(size_t)y * gui.width() + x] & 0xffffff;
                     ink = p != 0x434f50 && p != 0x82ca9c && p != 0x3a4546;
                 }
@@ -563,15 +571,15 @@ int main() {
             u.set("voice.alg.p1", alg);
             u.run(2);
         }
-        {   // OP Att reads the FS1R's dB under Voiced, its value on Level's row; Level's fader stands under Noise
+        {   // OP Atten reads the FS1R's dB under Voiced, its value on Level's row; Level's fader stands under Noise
             const std::string db = u.st->text((size_t)u.at("op.6.v.carrier_corr.p1"), 15);
-            CHECK(db == "-22.5", "OP Att's last step reads \"%s\", not -22.5 dB", db.c_str());
+            CHECK(db == "-22.5", "OP Atten's last step reads \"%s\", not -22.5 dB", db.c_str());
             Rect att, lvl, fader, vb, nb;
             if (u.rect("pages/amp_v_value", att) && u.rect("pages/level_value", lvl) && u.rect("pages/level", fader) &&
                 u.rect("pages/voiced", vb) && u.rect("pages/unvoiced", nb)) {
                 auto mid2 = [](const Rect& r) { return 2 * r.x + r.w; };   // twice the centre, so a half pixel counts
-                CHECK(att.y == lvl.y && att.h == lvl.h, "OP Att's value and Level's are not on one row");
-                CHECK(std::abs(mid2(att) - mid2(vb)) <= 2, "OP Att is not under Voiced");
+                CHECK(att.y == lvl.y && att.h == lvl.h, "OP Atten's value and Level's are not on one row");
+                CHECK(std::abs(mid2(att) - mid2(vb)) <= 2, "OP Atten is not under Voiced");
                 CHECK(std::abs(mid2(fader) - mid2(nb)) <= 2, "Level's fader is not under Noise");
             }
         }
@@ -748,6 +756,205 @@ int main() {
             // Alt+N cycles the var, so both buttons that set one of its values own the chord.
             tipEnds("pages/voiced", "Alt+N");
             tipEnds("pages/unvoiced", "Alt+N");
+
+            // F1 to F4 pick the part, Shift+F1 opens About (whose Enter closes it), Ctrl+S Save Current Preset,
+            // Ctrl+Comma the Options page and Ctrl+O Import; the menus and tooltips name them
+            auto fkey = [&](Key k, bool shift = false) {
+                const bool used = u.gui.keyDown(k, shift, false);
+                u.run(2);
+                return used;
+            };
+            const Key parts[4] = {KeyF1, KeyF2, KeyF3, KeyF4};
+            for (int n = 3; n >= 0; --n)
+                CHECK(fkey(parts[n]) && u.ui().find("\"part\":\"p" + std::to_string(n + 1) + "\"") != std::string::npos, "F%d did not select part %d", n + 1, n + 1);
+            CHECK(fkey(KeyF1, true) && u.gui.modal() == "dialog_about", "Shift+F1 opened \"%s\", not About", u.gui.modal().c_str());
+            CHECK(fkey(KeyEnter) && u.gui.modal().empty(), "Enter left About open");
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'S') && u.until([&] { return u.gui.modal() == "dialog_save"; }), "Ctrl+S opened \"%s\"", u.gui.modal().c_str());
+            fkey(KeyEscape);
+            CHECK(u.gui.modal().empty() && u.chord(',', false, false) == false, "Escape left the Save dialog open, or a bare comma was taken");
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, ',') && (u.run(2), opened("page_options")), "Ctrl+Comma did not open the Options page");
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'O'), "Ctrl+O was left to the host");   // a file dialog, which a test has no window for
+            tipEnds("topbar/logo", "Shift+F1");
+            tipEnds("tab_options", "Ctrl+,");
+            if (u.click("topbar/save_menu")) {
+                CHECK(u.gui.menuShortcuts() == std::vector<std::string>({"Ctrl+S", "", "", ""}), "the Save menu names no Ctrl+S");
+                fkey(KeyEscape);
+            }
+            if (u.click("topbar/import_menu")) {
+                CHECK(u.gui.menuShortcuts() == std::vector<std::string>({"Ctrl+O"}), "the Import menu names no Ctrl+O");
+                fkey(KeyEscape);
+            }
+            u.shiftKey('1');
+        }
+
+        // ---- the focus: a press gives a control the keyboard, Tab moves it on, and the control takes the keys
+        // it has a use for and no others, so the rest stay the chords' and the host's ------------------------
+        {
+            auto key = [&](Key k, bool shift = false) {
+                const bool used = u.gui.keyDown(k, shift, false);
+                u.run(2);
+                return used;
+            };
+            auto focus = [&] { return u.gui.focusPath(); };
+            const std::string rate = "part.lfo1_rate.p1", field = "pages/lfo1_rate_value";
+            const double rateWas = u.get(rate), sw = u.get("part.filter_sw.p1");
+            u.altKey('Z');
+            CHECK(focus().empty() && !u.gui.wantsKeys() && !key(KeyUp) && !key(KeyTab), "with nothing focused the editor wanted the keyboard, or took Up or Tab");
+            // a knob and its value field are one stop: the press on the knob puts the ring on the field
+            u.click("pages/lfo1_rate");
+            CHECK(focus() == field && u.gui.wantsKeys(), "a press on the LFO1 Speed knob focused \"%s\"", focus().c_str());
+            u.shot("focus_number");
+            u.set(rate, 0);
+            CHECK(key(KeyUp) && u.get(rate) == 1, "Up left the focused number at %g, not 1", u.get(rate));
+            CHECK(key(KeyUp, true) && u.get(rate) == 11, "Shift+Up left it at %g, not 11", u.get(rate));
+            CHECK(key(KeyPageDown) && u.get(rate) == 1, "Page Down left it at %g, not 1", u.get(rate));
+            CHECK(key(KeyPageUp) && key(KeyDown, true) && u.get(rate) == 1, "Page Up and Shift+Down left it at %g, not 1", u.get(rate));
+            CHECK(key(KeyLeft) && u.get(rate) == 0 && key(KeyRight) && key(KeyDown) && u.get(rate) == 0, "Left, Right and Down left it at %g, not 0", u.get(rate));
+            u.set(rate, 60);
+            CHECK(key(KeyUp, true) && u.get(rate) == 63 && key(KeyUp) && u.get(rate) == 63, "a step past the top left it at %g, not 63", u.get(rate));
+            // Home and End are the range's ends, Delete and Backspace the default
+            CHECK(key(KeyEnd) && u.get(rate) == 63 && key(KeyHome) && u.get(rate) == -64, "End and Home left it at %g, not -64", u.get(rate));
+            CHECK(key(KeyDelete) && u.get(rate) == 0, "Delete left it at %g, not its default 0", u.get(rate));
+            u.set(rate, 5);
+            CHECK(key(KeyBackspace) && u.get(rate) == 0, "Backspace left it at %g, not its default 0", u.get(rate));
+            // what it has no use for is still the host's, and a chord is never the control's
+            CHECK(!u.gui.keyDown(KeyNone, false, false) && !u.chord('A', false, false), "a focused number took Space or A from the host");
+            CHECK(!u.gui.keyDown(KeyUp, false, true) && !u.gui.keyDown(KeyUp, false, false, true) && u.get(rate) == 0, "Ctrl+Up or Alt+Up stepped the focused number");
+            {   // one press a host delivers twice, to the window and through its API, steps once, and the next press acts
+                const bool a = u.gui.keyDown(KeyUp, false, false, false, 0, false), b = u.gui.keyDown(KeyUp, false, false, false, 0, true);
+                CHECK(a && b && u.get(rate) == 1, "one Up delivered twice left the number at %g, not 1", u.get(rate));
+                CHECK(key(KeyDown) && u.get(rate) == 0, "the press after a doubled one did not act");
+            }
+            // Tab goes on in the skin's order, each knob with its field as one stop, and round the window's ends
+            CHECK(key(KeyTab) && focus() == "pages/lfo1_pmod_value", "Tab went to \"%s\"", focus().c_str());
+            CHECK(key(KeyTab, true) && focus() == field, "Shift+Tab went back to \"%s\"", focus().c_str());
+            {
+                int stops = 0;
+                bool knob = false;
+                do {
+                    key(KeyTab);
+                    knob = knob || focus() == "pages/lfo1_rate" || focus() == "pages/volume";
+                } while (++stops < 400 && focus() != field);
+                CHECK(stops > 20 && stops < 400 && !knob, "Tab came round in %d stops%s", stops, knob ? ", a knob among them though its field is its stop" : "");
+            }
+            // Enter opens the number for typing; Enter again stores it and the number keeps the focus
+            CHECK(key(KeyEnter) && u.gui.typing(), "Enter did not open the focused number for typing");
+            u.type("42");
+            CHECK(u.get(rate) == 42 && !u.gui.typing() && focus() == field, "typing 42 left %g, the focus on \"%s\"", u.get(rate), focus().c_str());
+            // a digit, minus or point on the focused number starts typing, the old value replaced; Shift+digit stays a chord
+            u.type("17");
+            CHECK(u.get(rate) == 17 && !u.gui.typing() && focus() == field, "typing 17 straight onto the focused number left %g", u.get(rate));
+            u.type("-5");
+            CHECK(u.get(rate) == -5 && focus() == field, "typing -5 straight onto it left %g", u.get(rate));
+            CHECK(u.shiftKey('1') && !u.gui.typing() && u.ui().find("\"part\":\"p1\"") != std::string::npos, "Shift+1 on a focused number started typing");
+            CHECK(!u.chord('A', false, false) && !u.gui.typing(), "a letter on a focused number started typing, or was taken from the host");
+            u.type("42");
+            key(KeyEnter);
+            u.typeKeys("7");
+            CHECK(key(KeyTab) && u.get(rate) == 7 && !u.gui.typing() && focus() == "pages/lfo1_pmod_value", "Tab in a number being typed left %g, the focus on \"%s\"",
+                  u.get(rate), focus().c_str());
+            key(KeyTab, true);
+            key(KeyEnter);
+            u.typeKeys("9");
+            CHECK(key(KeyEscape) && u.get(rate) == 7 && focus() == field, "Escape in a number being typed left %g, the focus on \"%s\"", u.get(rate), focus().c_str());
+            // a button and the piano leave the focus alone; the page it is on shown again keeps it; empty space lets go
+            u.click("pages/filter_sw");
+            CHECK(u.get("part.filter_sw.p1") != sw && focus() == field, "a press on a button moved the focus to \"%s\"", focus().c_str());
+            u.click("pages/filter_sw");
+            u.click("keys/piano");
+            CHECK(focus() == field, "a press on the piano moved the focus to \"%s\"", focus().c_str());
+            CHECK(u.altKey('Z') && focus() == field && key(KeyUp) && u.get(rate) == 8, "the page shown again left the focus on \"%s\", the number at %g", focus().c_str(), u.get(rate));
+            Rect pg;
+            if (u.rect("pages", pg)) u.clickAt(pg.x + 3, pg.y + pg.h - 3);
+            CHECK(focus().empty() && !u.gui.wantsKeys(), "a press on empty space left the focus on \"%s\"", focus().c_str());
+            // Escape lets go, and the one after it is the host's again
+            u.click(field);
+            CHECK(focus() == field && key(KeyEscape) && focus().empty() && !u.gui.wantsKeys(), "Escape did not let go of the focused number");
+            CHECK(!key(KeyEscape), "Escape with nothing focused was taken from the host");
+            u.set(rate, rateWas);
+
+            // the same control of another operator keeps the focus, and another page drops it
+            const double f1 = u.get("op.1.v.fine.p1"), f2 = u.get("op.2.v.fine.p1");
+            u.altKey('1');
+            u.click("pages/fine");
+            u.set("op.1.v.fine.p1", 10);
+            u.set("op.2.v.fine.p1", 20);
+            CHECK(focus() == "pages/fine" && key(KeyUp) && u.get("op.1.v.fine.p1") == 11, "Up on Fine left operator 1 at %g", u.get("op.1.v.fine.p1"));
+            CHECK(u.altKey('2') && focus() == "pages/fine", "Alt+2 left the focus on \"%s\"", focus().c_str());
+            CHECK(key(KeyUp) && u.get("op.2.v.fine.p1") == 21 && u.get("op.1.v.fine.p1") == 11, "Up after Alt+2 left operator 2 at %g and operator 1 at %g",
+                  u.get("op.2.v.fine.p1"), u.get("op.1.v.fine.p1"));
+            u.set("op.1.v.fine.p1", f1);
+            u.set("op.2.v.fine.p1", f2);
+            u.altKey('1');
+
+            // a dropdown: a press opens its menu and focuses it, Up and Down set the choice above and below, Enter opens the menu
+            const std::string form = "op.1.v.form.p1";
+            const double formWas = u.get(form);
+            u.click("pages/form");
+            CHECK(!u.gui.menuLabels().empty() && key(KeyEscape) && focus() == "pages/form", "the Form dropdown's press left the focus on \"%s\"", focus().c_str());
+            u.shot("focus_dropdown");
+            u.set(form, 0);
+            CHECK(key(KeyDown) && u.get(form) == 1, "Down left Form at %g, not All 1", u.get(form));
+            CHECK(key(KeyUp) && key(KeyUp) && u.get(form) == 0, "Up twice left Form at %g, not Sine", u.get(form));
+            u.set(form, 7);
+            CHECK(key(KeyDown) && u.get(form) == 7, "Down from the last choice left Form at %g", u.get(form));
+            CHECK(key(KeyEnter) && !u.gui.menuLabels().empty(), "Enter did not open the focused dropdown's menu");
+            CHECK(key(KeyUp) && key(KeyEnter) && u.gui.menuLabels().empty() && u.get(form) == 6, "Up and Enter in its menu left Form at %g, not Res 2", u.get(form));
+            CHECK(key(KeyHome) && u.get(form) == 0 && key(KeyEnd) && u.get(form) == 7 && key(KeyDelete) && u.get(form) == 0, "Home, End and Delete left Form at %g, not Sine", u.get(form));
+            CHECK(focus() == "pages/form" && !key(KeyLeft) && !key(KeyPageUp), "a focused dropdown took Left or Page Up from the host");
+            // a control that goes out of sight lets go: Form is the voiced layer's
+            CHECK(u.altKey('N') && focus().empty() && !u.gui.wantsKeys(), "the Form dropdown, hidden, kept the focus");
+            u.altKey('N');
+            u.set(form, formWas);
+            u.click("pages/fine");
+            CHECK(u.altKey('F') && focus().empty() && !u.gui.wantsKeys(), "the focus outlived its page, on \"%s\"", focus().c_str());
+            // a menu button holds no value and takes no focus
+            u.click("topbar/save_menu");
+            key(KeyEscape);
+            CHECK(focus().empty(), "the Save menu's button took the focus");
+            // a wheel with no value field has the focus itself; the pitch wheel, which springs back, takes none
+            u.click("keys/mod_wheel");
+            const double mod = u.get("keys.mod_wheel");
+            CHECK(focus() == "keys/mod_wheel" && mod < 127 && key(KeyUp) && u.get("keys.mod_wheel") == mod + 1, "Up on the mod wheel left it at %g, from %g", u.get("keys.mod_wheel"), mod);
+            u.click("keys/pitch_wheel");
+            CHECK(focus() == "keys/mod_wheel" && key(KeyHome) && u.get("keys.mod_wheel") == 0, "the pitch wheel took the focus, or Home left the mod wheel at %g", u.get("keys.mod_wheel"));
+            key(KeyEscape);
+        }
+
+        // ---- Alt+period and Alt+comma jump to the first control of the next or previous group, the box a page
+        // draws around its controls; F6 and Shift+F6 to the next or previous pane: top bar, page, operator
+        // column, keyboard. Both go round the ends, and with nothing focused start from the first or the last.
+        {
+            auto focus = [&] { return u.gui.focusPath(); };
+            auto in = [&](const char* pane) { return focus().rfind(pane, 0) == 0; };
+            auto key = [&](Key k, bool shift = false) {
+                const bool used = u.gui.keyDown(k, shift, false);
+                u.run(2);
+                return used;
+            };
+            auto coarse = [&] { return focus() == "pages/coarse_ratio" || focus() == "pages/coarse_fixed"; };
+            u.altKey('1');
+            u.click("pages/fine");
+            CHECK(u.altKey('.') && focus() == "pages/form", "Alt+period from Fine went to \"%s\", not the Oscillator box's Form", focus().c_str());
+            CHECK(u.altKey(',') && coarse(), "Alt+comma from Form went to \"%s\", not Coarse, the Frequency box's first", focus().c_str());
+            // the algorithm matrix, an embed of its own, comes before the boxes in the page's order
+            CHECK(u.altKey(',') && in("pages/fm_matrix/"), "Alt+comma from the Frequency box went to \"%s\", not the matrix", focus().c_str());
+            CHECK(u.altKey(',') && in("topbar/"), "Alt+comma from the page's first group went to \"%s\", not the top bar", focus().c_str());
+            CHECK(u.altKey(',') && in("keys/"), "Alt+comma from the top bar went to \"%s\", not round to the keyboard", focus().c_str());
+            CHECK(u.altKey('.') && in("topbar/") && u.altKey('.') && in("pages/fm_matrix/") && u.altKey('.') && coarse(),
+                  "Alt+period from the keyboard on went to \"%s\"", focus().c_str());
+            CHECK(key(KeyF6) && in("opcol/"), "F6 from the page went to \"%s\", not the operator column", focus().c_str());
+            CHECK(key(KeyF6) && in("keys/"), "F6 from the operator column went to \"%s\", not the keyboard", focus().c_str());
+            CHECK(key(KeyF6) && in("topbar/"), "F6 from the keyboard went to \"%s\", not round to the top bar", focus().c_str());
+            CHECK(key(KeyF6) && in("pages/fm_matrix/"), "F6 from the top bar went to \"%s\", not the page's first control", focus().c_str());
+            CHECK(key(KeyF6, true) && in("topbar/"), "Shift+F6 from the page went to \"%s\", not the top bar", focus().c_str());
+            key(KeyEscape);
+            CHECK(u.altKey('.') && in("topbar/"), "Alt+period with nothing focused went to \"%s\", not the first group", focus().c_str());
+            key(KeyEscape);
+            CHECK(key(KeyF6, true) && in("keys/"), "Shift+F6 with nothing focused went to \"%s\", not the last pane", focus().c_str());
+            key(KeyEscape);
+            CHECK(focus().empty(), "Escape left the focus on \"%s\"", focus().c_str());
+            CHECK(u.gui.tipOf("pages/fine").empty(), "a focus chord named itself in a tooltip it does not belong to");
         }
 
         // ---- the operator page's EG plot -------------------------------------
@@ -1169,6 +1376,42 @@ int main() {
             CHECK(u.until([&] { return u.data("part.voice.p2") == u.data("part.voice.p1") && u.get("part.volume.p2") == 77; }) && u.get("part.rcv_ch.p2") == ch,
                   "Paste Part gave part 2 \"%s\" at volume %g on channel %g, from \"%s\" on %g", u.data("part.voice.p2").c_str(), u.get("part.volume.p2"),
                   u.get("part.rcv_ch.p2"), u.data("part.voice.p1").c_str(), ch);
+
+            // Shift+F10 or the menu key opens the focused control's menu, and a control with none has its box's: the
+            // Operator page's boxes the operator's, its envelope box the envelope's, a Parts column its part's. The
+            // menu takes the arrows and Enter. With nothing focused the keys are the host's.
+            auto key = [&](Key k, bool shift = false) {
+                const bool used = u.gui.keyDown(k, shift, false);
+                u.run(2);
+                return used;
+            };
+            u.altKey('1');
+            u.set("op.1.v.coarse.p1", 7), u.set("op.4.v.coarse.p1", 1);
+            u.settle();
+            u.click("pages/fine");
+            CHECK(key(KeyF10, true), "Shift+F10 on Fine was left to the host");
+            u.menuIs({"Operator 1", "-", "Copy Operator", "Paste Operator"}, "Shift+F10 on Fine");
+            key(KeyDown);   // the heading takes no highlight: Down lands on Copy
+            key(KeyEnter);
+            CHECK(u.gui.menuLabels().empty(), "Enter on the highlighted item left the menu open");
+            u.settle();
+            u.altKey('4');
+            CHECK(u.gui.focusPath() == "pages/fine" && key(KeyMenu), "the menu key on operator 4's Fine was left to the host");
+            u.menuIs({"Operator 4", "-", "Copy Operator", "Paste Operator"}, "the menu key on operator 4's Fine");
+            u.choose("Paste Operator");
+            CHECK(u.until([&] { return u.get("op.4.v.coarse.p1") == 7; }), "Paste Operator from the keyboard left operator 4 at Coarse %g", u.get("op.4.v.coarse.p1"));
+            u.click("pages/env_eg_t1");
+            CHECK(key(KeyF10, true), "Shift+F10 on T1 was left to the host");
+            u.menuIs({"Operator 4 Envelope", "-", "Copy Envelope", "Paste Envelope"}, "Shift+F10 in the envelope box");
+            key(KeyEscape);
+            u.click("tab_parts");
+            u.click("pages/note_low_3");
+            CHECK(key(KeyF10, true), "Shift+F10 on part 3's Note Low was left to the host");
+            u.menuIs({"Part 3", "-", "Copy Part", "Paste Part"}, "Shift+F10 in part 3's column");
+            key(KeyEscape);
+            key(KeyEscape);
+            CHECK(u.gui.focusPath().empty() && !key(KeyF10, true) && !key(KeyMenu), "Shift+F10 or the menu key with nothing focused was taken from the host");
+            u.altKey('1');
         }
 
         // ---- the Fseq speed skips 0.5 to 9.9, where nothing plays: the steppers step across, a value there lands on its nearer end
@@ -1229,7 +1472,7 @@ int main() {
         u.click(M + "name");
         CHECK(u.altKey('F'), "a text field being edited let Alt+F through to the host");
         CHECK(u.ui().find("\"view\":\"page_filter\"") == std::string::npos, "Alt+F changed the page while a text field was being edited");
-        u.gui.keyDown(KeyEnter, false, false);   // commits, so what the chord did or did not type shows up
+        u.gui.keyDown(KeyTab, false, false);   // commits, so what the chord did or did not type shows up (Enter would save too)
         u.run(2);
         CHECK(u.data("save.name") == was, "Alt+F typed into the field being edited: \"%s\"", u.data("save.name").c_str());
         // Escape abandons the edit, and is the editor's: a host that closes the plug-in's window on Escape
@@ -1241,9 +1484,9 @@ int main() {
         u.run(2);
         CHECK(u.data("save.name") == was, "Escape did not abandon the edit: \"%s\"", u.data("save.name").c_str());
         u.click(M + "name");
-        u.type("Zap Edit");
+        u.fill("Zap Edit");
         u.click(M + "bank_name");
-        u.type("GUI Bank");
+        u.fill("GUI Bank");
         CHECK(u.data("save.name") == "Zap Edit" && u.data("save.bank_name") == "GUI Bank", "typing gave \"%s\" and \"%s\"", u.data("save.name").c_str(),
               u.data("save.bank_name").c_str());
         u.click(M + "save");
@@ -1397,7 +1640,7 @@ int main() {
         CHECK(u.until([&] { return u.gui.modal() == "dialog_rename" && u.data("item.new_name") == "Zap Edit"; }), "Rename opened on \"%s\"", u.data("item.new_name").c_str());
         u.settle();
         u.click(M + "name");
-        u.type("Zap Two");
+        u.fill("Zap Two");
         u.click(M + "rename");
         CHECK(u.until([&] { return u.data("browse.perf.list").find("\tZap Two\t") != std::string::npos; }), "Rename did not rename (%s)", u.data("live.message").c_str());
         u.row("pages/library/programs", 0, true);
@@ -1422,12 +1665,17 @@ int main() {
         u.click(M + "delete");
         CHECK(u.until([&] { return u.lineOf("bank.list", "GUI Bank") == 0; }), "deleting the bank's only preset left the bank");
 
-        // ---- a bank's right-click menu: Rename, Delete -----------------------------------------------
+        // ---- a bank's right-click menu: Rename, Delete; and the same from the keyboard, with Enter in each dialog
+        auto press = [&](Key k) {
+            const bool used = u.gui.keyDown(k, false, false);
+            u.run(2);
+            return used;
+        };
         u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save Current Preset..."); });
         CHECK(u.data("save.bank_name") == "My Presets", "the new bank offered is \"%s\"", u.data("save.bank_name").c_str());
         u.row(M + "banks", 0);
-        u.click(M + "save");   // into the offered new bank, "My Presets"
-        CHECK(u.until([&] { return u.lineOf("bank.list", "My Presets") > 0; }), "Save did not make \"My Presets\"");
+        CHECK(press(KeyEnter), "Enter in the Save dialog was left to the host");   // Save, into the offered new bank, "My Presets"
+        CHECK(u.until([&] { return u.lineOf("bank.list", "My Presets") > 0; }), "Enter in the Save dialog did not make \"My Presets\"");
         u.row("pages/library/banks", 0, true);
         u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files"}, "the factory bank's");
         u.choose("Delete");
@@ -1435,18 +1683,23 @@ int main() {
         u.click(M + "cancel");
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"), true);
         u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Convert to Patch Files"}, "a user bank's");
-        u.choose("Rename");
-        CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_rename" && u.data("bank.name") == "My Presets" && u.data("bank.new_name") == "My Presets"; }),
-              "Rename Bank has no name (\"%s\")", u.data("bank.name").c_str());
+        u.gui.keyDown(KeyEscape, false, false);
+        // F2 on the selected row opens Rename with the name focused; the first key replaces it, Enter renames
+        u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"));
         u.settle();
-        u.click(M + "name");
-        u.type("Renamed Bank");
-        u.click(M + "rename");
-        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") > 0 && u.lineOf("bank.list", "My Presets") == 0; }), "Rename Bank did not rename");
-        u.row("pages/library/banks", u.lineOf("bank.list", "Renamed Bank"), true);
-        u.choose("Delete");
-        CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }), "Delete Bank asked about \"%s\"", u.data("bank.name").c_str());
-        u.click(M + "delete");
+        CHECK(press(KeyF2) && u.until([&] { return u.gui.modal() == "dialog_bank_rename" && u.data("bank.name") == "My Presets" && u.data("bank.new_name") == "My Presets"; }),
+              "F2 on the bank's row opened \"%s\" on \"%s\"", u.gui.modal().c_str(), u.data("bank.name").c_str());
+        u.settle();
+        CHECK(u.gui.focusPath() == M + "name" && !u.gui.typing(), "Rename Bank opened with the focus on \"%s\"", u.gui.focusPath().c_str());
+        u.typeKeys("Renamed Bank");
+        press(KeyEnter);
+        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") > 0 && u.lineOf("bank.list", "My Presets") == 0; }), "Enter in Rename Bank did not rename");
+        // Delete on the selected row asks, and Enter deletes
+        u.row("pages/library/banks", u.lineOf("bank.list", "Renamed Bank"));
+        u.settle();
+        CHECK(press(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }),
+              "Delete on the bank's row asked about \"%s\"", u.data("bank.name").c_str());
+        press(KeyEnter);
         CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && fs::is_directory(tmp / "Library" / "Deleted" / "Renamed Bank"),   // a bank is a folder of patch files
               "Delete Bank did not move the bank to Deleted");
 
@@ -1700,9 +1953,10 @@ int main() {
             CHECK(u.until([&] { return u.gui.modal() == "dialog_mark_names" && u.data("mark.new_name.3") == "Yellow"; }), "Name Colours opened \"%s\" with \"%s\"",
                   u.gui.modal().c_str(), u.data("mark.new_name.3").c_str());
             u.settle();
+            CHECK(u.gui.focusPath() == M + "name_1", "Name Colours opened with the focus on \"%s\"", u.gui.focusPath().c_str());
             u.click(M + "name_3");
-            u.type("  Leads ");
-            u.click(M + "save");
+            u.type("  Leads ");   // Enter saves, as the dialog's default button
+            CHECK(u.until([&] { return u.gui.modal().empty(); }), "Enter left Name Colours open");
             CHECK(u.until([&] { return u.data("live.mark.name.3") == "Leads" && filterLabel("s:4") == "Leads"; }), "yellow's name is \"%s\", its filter \"%s\"",
                   u.data("live.mark.name.3").c_str(), filterLabel("s:4").c_str());
             {
@@ -1800,6 +2054,173 @@ int main() {
             }
         }
 
+        // ---- the focus in a list and in a dialog: the arrows, Home, End and the Page keys move the selection as a
+        // click does, Tab goes through a dialog's fields and stays in it, and the list has the keyboard again after
+        {
+            auto key = [&](Key k, bool shift = false) {
+                const bool used = u.gui.keyDown(k, shift, false);
+                u.run(2);
+                return used;
+            };
+            auto focus = [&] { return u.gui.focusPath(); };
+            const std::string L = "pages/library/", list = L + "programs", grid = L + "programs_grid", M = kModal;
+            auto litRows = [&] {   // how many of the list's rows are drawn lit, wherever it is scrolled to
+                Rect r;
+                if (!u.gui.widgetRect(list, r)) return -1;
+                const auto& px = u.gui.pixels();
+                int n = 0;
+                bool was = false;
+                for (int y = r.y + 3; y < r.y + r.h - 3; ++y) {   // inside the focus ring
+                    const bool on = (px[(size_t)y * u.gui.width() + r.x + r.w - 20] & 0xffffff) == 0x82ca9c;
+                    n += on && !was;
+                    was = on;
+                }
+                return n;
+            };
+            // The name in the row at a place among the rows found (live.browse.rows: n, star, mark, name, category, bank, code).
+            auto nameAt = [&](int place) {
+                const std::string d = u.data("live.browse.rows");
+                size_t p = 0;
+                for (int k = 0; k < place && p < d.size(); ++k) p = std::min(d.find('\n', p), d.size()) + 1;
+                if (p >= d.size()) return std::string();
+                const std::string line = d.substr(p, d.find('\n', p) - p);
+                size_t c = 0;
+                for (int k = 0; k < 3 && c != std::string::npos; ++k) c = line.find('\t', c) == std::string::npos ? std::string::npos : line.find('\t', c) + 1;
+                return c == std::string::npos ? std::string() : line.substr(c, line.find('\t', c) - c);
+            };
+            auto loads = [&](const std::string& name) { return u.until([&] { return u.data("perf.name") == name; }); };
+            // The key, then the row it should reach: that row chosen (browse.row counts from 1) and its patch loaded,
+            // one row lit in the list (the grid's cells are not counted).
+            auto reaches = [&](Key k, int place, bool inList = true) {
+                const bool used = key(k);
+                const std::string name = nameAt(place);
+                return used && !name.empty() && u.until([&] { return u.get("browse.row") == place + 1 && u.data("perf.name") == name; }) &&
+                       (!inList || litRows() == 1);
+            };
+            u.click("tab_browser");
+            u.click(L + "tab_perf");
+            u.set("browse.view", 0);
+            u.row(L + "banks", 0);
+            u.settle();
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.rows"));
+            Rect lr;
+            const int page = u.rect(list, lr) ? std::max(1, lr.h / u.rowsOf(list).first - 1) : 1;   // a list's Page key moves what it shows, less a row
+            u.row(list, 1);
+            loads(nameAt(1));
+            u.row(list, 0);
+            CHECK(focus() == list && loads(nameAt(0)) && u.lit(list, 0), "a press on the first row left the focus on \"%s\", \"%s\" loaded", focus().c_str(),
+                  u.data("perf.name").c_str());
+            u.shot("focus_list");
+            CHECK(reaches(KeyDown, 1) && u.lit(list, 1) && !u.lit(list, 0), "Down left row %g, \"%s\" loaded", u.get("browse.row"), u.data("perf.name").c_str());
+            CHECK(reaches(KeyUp, 0) && reaches(KeyUp, 0) && u.lit(list, 0), "Up, and Up at the top, left row %g", u.get("browse.row"));
+            CHECK(reaches(KeyPageDown, page) && u.lit(list, page), "Page Down left row %g, not %d", u.get("browse.row"), page + 1);
+            CHECK(reaches(KeyPageDown, 2 * page), "Page Down again left row %g, %d rows lit", u.get("browse.row"), litRows());
+            CHECK(reaches(KeyPageUp, page), "Page Up left row %g, %d rows lit", u.get("browse.row"), litRows());
+            CHECK(reaches(KeyEnd, 383) && reaches(KeyDown, 383), "End, and Down at the end, left row %g, %d rows lit", u.get("browse.row"), litRows());
+            CHECK(reaches(KeyUp, 382), "Up from the last row left row %g, %d rows lit", u.get("browse.row"), litRows());
+            CHECK(reaches(KeyHome, 0) && u.lit(list, 0), "Home left row %g, \"%s\" loaded", u.get("browse.row"), u.data("perf.name").c_str());
+            CHECK(!key(KeyLeft) && !key(KeyRight) && !u.gui.keyDown(KeyNone, false, false), "a focused list took Left, Right or Space from the host");
+            // with a search the keys move among the rows it found
+            u.click(L + "search");
+            u.typeKeys("zap", "live.browse.filter");
+            CHECK(u.until([&] { return u.lines("live.browse.rows") >= 2 && u.lines("live.browse.rows") < 384; }, 3000), "\"zap\" found %d rows",
+                  u.lines("live.browse.rows"));
+            u.run(3);
+            key(KeyEscape);   // ends the typing, the text kept
+            u.row(list, 0);
+            CHECK(focus() == list && reaches(KeyDown, 1) && u.lit(list, 1), "Down in the rows found left row %g", u.get("browse.row"));
+            CHECK(reaches(KeyHome, 0) && u.lit(list, 0), "Home in the rows found left row %g", u.get("browse.row"));
+            Rect fr;
+            if (u.rect(L + "search", fr)) u.clickAt(fr.x + fr.w - fr.h / 2, fr.y + fr.h / 2);   // its cross
+            key(KeyEscape);
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the search's cross left %d rows", u.lines("live.browse.rows"));
+            u.row(list, 0);
+            loads(nameAt(0));
+
+            // Shift+F10 opens the selected row's menu, the row given to it as a right-click gives it
+            CHECK(reaches(KeyDown, 1) && key(KeyF10, true) && u.data("browse.context").rfind("1\t", 0) == 0 &&
+                      u.data("browse.context").find("\t" + nameAt(1) + "\t") != std::string::npos,
+                  "Shift+F10 on %s's row named \"%s\"", nameAt(1).c_str(), u.data("browse.context").c_str());
+            CHECK(u.gui.menuLabels().size() > 2 && u.gui.menuLabels()[0] == nameAt(1), "Shift+F10 on %s's row opened no menu of its own", nameAt(1).c_str());
+            {   // the menu names the keys that choose its items without it: Rename, Delete, and the attributes'
+                std::vector<std::string> want(17, "");   // the name, Star to Similar, the colours, No Colour, Name Colours...
+                for (const char* s : {"F2", "Delete", "", "Enter", "Ctrl+C", "Ctrl+V"}) want.push_back(s);
+                std::string got;
+                for (auto& s : u.gui.menuShortcuts()) got += "[" + s + "]";
+                CHECK(u.gui.menuShortcuts() == want, "the row's menu names its keys as %s", got.c_str());
+            }
+            u.shot("focus_row_menu");
+            key(KeyEscape);
+            // and those keys choose them on the selected row, with no menu open
+            CHECK(focus() == list && key(KeyF2) && u.until([&] { return u.gui.modal() == "dialog_rename"; }) && u.data("browse.context").rfind("1\t", 0) == 0,
+                  "F2 on the second row opened \"%s\" for \"%s\"", u.gui.modal().c_str(), u.data("browse.context").c_str());
+            key(KeyEscape);
+            CHECK(u.gui.modal().empty() && focus() == list && key(KeyEnter) && u.until([&] { return u.gui.modal() == "dialog_attributes"; }),
+                  "Enter on the row opened \"%s\", the focus on \"%s\"", u.gui.modal().c_str(), focus().c_str());
+            key(KeyEscape);
+            CHECK(key(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_delete"; }), "Delete on the row opened \"%s\"", u.gui.modal().c_str());
+            key(KeyEscape);
+            CHECK(key(KeyBackspace) && u.until([&] { return u.gui.modal() == "dialog_delete"; }), "Backspace on the row opened \"%s\"", u.gui.modal().c_str());
+            key(KeyEscape);
+            u.st->setData("live.message", "");
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'C') && u.until([&] { return u.data("live.message").rfind("Copied", 0) == 0; }),
+                  "Ctrl+C on the row said \"%s\"", u.data("live.message").c_str());
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'V') && u.data("item.request") == "paste", "Ctrl+V on the row asked \"%s\"", u.data("item.request").c_str());
+            u.settle();
+            CHECK(!u.chord('X', false, false) && !u.gui.keyDown(KeyF7, false, false), "a focused row took X or F7, keys nothing binds");
+            CHECK(focus() == list && reaches(KeyHome, 0), "the row's keys left the focus on \"%s\"", focus().c_str());
+
+            // a dialog with nothing to focus: the list under it has the keyboard again when it closes
+            u.row(list, 1, true);
+            u.choose("Delete");
+            CHECK(u.until([&] { return u.gui.modal() == "dialog_delete"; }) && focus().empty(), "the Delete dialog opened with the focus on \"%s\"", focus().c_str());
+            CHECK(key(KeyTab) && focus().empty() && key(KeyDown) && u.get("browse.row") == 1, "a key reached the list behind a dialog");
+            key(KeyEscape);
+            CHECK(u.gui.modal().empty() && focus() == list && key(KeyDown) && loads(nameAt(1)), "after the dialog the focus is on \"%s\", \"%s\" loaded", focus().c_str(),
+                  u.data("perf.name").c_str());
+            key(KeyHome);
+            loads(nameAt(0));
+
+            // the grid: Left and Right move a cell, Up and Down a line of five
+            u.set("browse.view", 1);
+            u.run(3);
+            Rect gr;
+            if (u.rect(grid, gr)) {
+                u.clickAt(gr.x + 75, gr.y + 22);   // the first cell
+                CHECK(focus() == grid && loads(nameAt(0)), "a press on the grid's first cell left the focus on \"%s\"", focus().c_str());
+                CHECK(reaches(KeyRight, 1, false) && reaches(KeyRight, 2, false) && reaches(KeyLeft, 1, false), "Right, Right and Left in the grid left row %g",
+                      u.get("browse.row"));
+                CHECK(reaches(KeyDown, 6, false) && reaches(KeyUp, 1, false), "Down and Up in the grid left row %g", u.get("browse.row"));
+                CHECK(reaches(KeyHome, 0, false), "Home in the grid left row %g", u.get("browse.row"));
+                key(KeyEscape);
+            }
+            u.set("browse.view", 0);
+            u.run(3);
+            u.row(list, 0);
+
+            // the Save dialog opens with the name focused, and Tab stays inside; a field the focus reaches waits for
+            // its first key, which replaces the text
+            CHECK(u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save Current Preset..."); }), "Save Current Preset did not open the Save modal");
+            CHECK(focus() == M + "name" && !u.gui.typing(), "the Save dialog opened with the focus on \"%s\", not the name", focus().c_str());
+            CHECK(key(KeyTab, true) && focus() == M + "banks" && !u.gui.typing(), "Shift+Tab from the name went to \"%s\"", focus().c_str());
+            CHECK(key(KeyHome) && u.get("save.bank") == 0 && u.shows(M + "bank_name"), "Home in its bank list did not choose <New Bank>");
+            u.shot("focus_dialog");
+            CHECK(key(KeyTab) && focus() == M + "name" && !u.gui.typing(), "Tab went to \"%s\", typing %d", focus().c_str(), u.gui.typing());
+            u.typeKeys("Tabbed");
+            CHECK(key(KeyTab) && u.data("save.name") == "Tabbed" && focus() == M + "bank_name" && !u.gui.typing(), "Tab from the name left \"%s\", the focus on \"%s\"",
+                  u.data("save.name").c_str(), focus().c_str());
+            CHECK(key(KeyEnd) && u.gui.typing() && key(KeyBackspace) && key(KeyEscape) && u.data("save.bank_name") == "My Presets" && focus().empty(),
+                  "End, Backspace and Escape on a waiting field left \"%s\", the focus on \"%s\"", u.data("save.bank_name").c_str(), focus().c_str());
+            for (int k = 0; k < 3; ++k) key(KeyTab);   // the bank list, the name, the bank's name
+            CHECK(focus() == M + "bank_name" && key(KeyTab) && focus() == M + "banks" && !u.gui.typing(), "Tab from the last field went to \"%s\"", focus().c_str());
+            CHECK(key(KeyTab, true) && focus() == M + "bank_name" && !u.gui.typing(), "Shift+Tab from the first went to \"%s\"", focus().c_str());
+            // Escape on a focused field closes the dialog, as Cancel does
+            CHECK(key(KeyEscape) && u.gui.modal().empty() && focus() == list, "after Escape in the Save dialog the modal is \"%s\", the focus on \"%s\"",
+                  u.gui.modal().c_str(), focus().c_str());
+            key(KeyEscape);
+            CHECK(focus().empty() && !u.gui.wantsKeys(), "Escape did not let go of the list");
+        }
+
         // ---- every page's controls: each dial and fader drags, each dropdown opens a menu, each toggle flips
         int dials = 0, drops = 0, toggles = 0;
         for (auto& p : pages) {
@@ -1837,6 +2258,6 @@ int main() {
         u.proc.reset();
     }
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_gui: the top bar, its menus and toggles, every page and the Operators tab's sub-tabs, the keyboard shortcuts and their tooltips, the Parts page's steppers, keyboard, velocity curve and radios, copy and paste, the Fseq speed, the browser's right-click menus and ratings, every dialog, the modal's veil, Escape and close X, the close prompt, the Options page and About all pass\n");
+    if (!fails) std::printf("check_gui: the top bar, its menus and toggles, every page and the Operators tab's sub-tabs, the keyboard shortcuts and their tooltips, the focus and its keys, the Parts page's steppers, keyboard, velocity curve and radios, copy and paste, the Fseq speed, the browser's right-click menus and ratings, every dialog, the modal's veil, Escape and close X, the close prompt, the Options page and About all pass\n");
     return fails ? 1 : 0;
 }

@@ -3,6 +3,8 @@
   460,
   196
  ],
+ "enter": "rename",
+ "focus": "name",
  "fill": {
   "image": "backgrounds/page"
  },

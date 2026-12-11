@@ -377,7 +377,7 @@
    ],
    "layer": 0,
    "text": {
-    "text": "OP Att",
+    "text": "Atten",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -452,7 +452,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 1",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.1.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.1.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -1395,7 +1423,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 2",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.2.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.2.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -2338,7 +2394,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 3",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.3.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.3.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -3281,7 +3365,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 4",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.4.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.4.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -4224,7 +4336,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 5",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.5.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.5.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -5167,7 +5307,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 6",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.6.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.6.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -6110,7 +6278,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 7",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.7.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.7.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",
@@ -7053,7 +7249,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator 8",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.8.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.8.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "button",

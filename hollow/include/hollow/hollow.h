@@ -183,8 +183,12 @@ std::unique_ptr<Processor> createProcessor(State& state);
 // ---- the editor window ------------------------------------------------------------------------
 
 // The keys the editor knows by name. Letters and digits are not here: they travel beside these as the
-// physical key's ASCII code, so this stays a list of editing commands.
-enum Key { KeyNone, KeyLeft, KeyRight, KeyUp, KeyDown, KeyHome, KeyEnd, KeyBackspace, KeyDelete, KeyEnter, KeyEscape, KeyTab, KeySelectAll };
+// physical key's ASCII code, so this stays a list of editing commands and the keys that type nothing.
+// KeyMenu is a PC keyboard's context menu key.
+enum Key {
+    KeyNone, KeyLeft, KeyRight, KeyUp, KeyDown, KeyHome, KeyEnd, KeyBackspace, KeyDelete, KeyEnter, KeyEscape, KeyTab, KeySelectAll,
+    KeyPageUp, KeyPageDown, KeyF1, KeyF2, KeyF3, KeyF4, KeyF5, KeyF6, KeyF7, KeyF8, KeyF9, KeyF10, KeyF11, KeyF12, KeyMenu
+};
 
 // Opt-in keyboard diagnostics, for working out where a host's keys go: with HOLLOW_KEYLOG set to a file
 // path, the keyboard path appends what it sees there. One pointer test when the variable is unset.

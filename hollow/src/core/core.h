@@ -116,9 +116,9 @@ struct Text {
     bool wrap = false;           // "wrap": lines broken at spaces to fit the rect's width
 };
 struct Action {
-    enum Type { None, Goto, Set, Cycle, Toggle, Url, Step, MidiMap, Presets, Sequence, Data, File, Value, Standalone, Scale, Modal } type = None;
+    enum Type { None, Goto, Set, Cycle, Toggle, Url, Step, MidiMap, Presets, Sequence, Data, File, Value, Standalone, Scale, Modal, Focus } type = None;
     std::string target, stack;   // Goto: view and stack; Toggle: widget name; Url: the URL; MidiMap: remove / reset;
-                                 // Presets: the data table; Cycle: the var it steps
+                                 // Presets: the data table; Cycle: the var it steps; Focus: where it moves the focus to
     std::vector<std::string> values;   // Cycle: the var's values in order, wrapping past the last
     Vars vars;                   // Goto and Set; Data and Modal: text key (may hold {vars}) to text
     Vars set;                    // Goto and Value: skin-wide vars it sets before it shows the view
@@ -148,6 +148,7 @@ struct Item {                    // dropdown and context menu entries
     double value = 0;
     bool separator = false, check = false, columnBreak = false;
     bool disabled = false;       // shown, never chosen (a heading)
+    std::vector<Binding> keys;   // "key": chords that choose it while its widget has the focus (their action unused)
     Action action;               // run when chosen, instead of setting the value
     int icon = -1, tile = 0;     // menus: an image's tile drawn where a check mark goes
     std::vector<Item> items;     // a submenu
@@ -306,6 +307,8 @@ struct View {
     bool flow = false;           // "flow": "column"
     bool fit = false;            // root view: the window shrinks to its visible widgets
     int gap = 0, animate = 0;    // flow: gap, and px per frame that appearing widgets grow by
+    std::string enter;           // a modal's default button: the widget Enter presses
+    std::string focus;           // a modal's first focus: the widget that has the keyboard when it opens
     Fill fill;
     std::vector<Widget> widgets;
     std::vector<int> order;      // draw order: by layer, then file order
@@ -356,6 +359,8 @@ public:
     std::string learnParam;       // skin.json "learn": the internal param that arms MIDI learn
     uint32_t learnOutline = 0xff000099;
     std::vector<std::pair<int, std::string>> learnDefaults;   // CC and param id of a fresh instance
+    uint32_t focusOutline = 0xc03c78d8;            // skin.json "focus": the ring on the control that has the keyboard,
+    std::vector<int> focusGroups;                  // and the images of the plates that box a group of controls
     std::map<std::string, Json> tables;            // data/<name>.json
     std::map<std::string, std::string> colours;    // skin.json "colours": the palette a view's "@name" colours name
     uint32_t modalVeil = 0x80000000;               // skin.json "modal": the veil over the window behind a modal
@@ -422,6 +427,7 @@ struct MenuEntry {
     bool columnBreak = false;     // native menus: starts a new column
     bool disabled = false;        // shown, never highlighted or chosen
     int icon = -1, tile = 0;      // skinned menus: an image's tile where the check mark goes
+    std::string shortcut;         // the chord that runs it, drawn at the right ("F2", "Ctrl+S")
     std::vector<MenuEntry> items; // a submenu
 };
 PlatformWindow* platformOpen(void* parent, Gui* gui);
@@ -536,14 +542,15 @@ public:
     void rightUp(int x, int y, bool shift);
     void mouseLeave();
     void wheel(int x, int y, double notches, bool shift);
-    // True when the editor used the key: text entry, a menu, a focused list or a modal has them, or the
-    // key matched one of the skin's "keys" bindings. False means the key is the host's, and the platform
+    // True when the editor used the key: text entry, a menu or a modal has them, the focused control has a use
+    // for it, or the key matched one of the skin's "keys" bindings. False means the key is the host's, and the platform
     // hands it on. `ch` is the physical key as an uppercase ASCII letter or digit, 0 for anything else.
     // fromHost marks a key the host delivered through its plug-in API rather than to the window, which is
     // what tells a chord that arrived by both routes from two real presses.
     bool keyDown(Key k, bool shift = false, bool ctrl = false, bool alt = false, unsigned ch = 0, bool fromHost = false);
     void keyChar(unsigned codepoint);
     bool wantsKeys() const;
+    bool typing() const { return editing_on_; }   // text entry is on: every key is its own, and characters go to keyChar
     // After keyDown, whether the character that key types is still to come, so the platform has to let it
     // through rather than take it along with the key. True for a printable key while text entry has the
     // keyboard: the character is the whole of such a key, keyDown does nothing with it on its own, and it
@@ -551,7 +558,7 @@ public:
     // used by the entry itself and spends the character its key would have typed.
     bool charPending() const;
     void releaseKeys();                          // hands the keyboard back, unless the skin has shortcuts
-    void focusLost();                            // commits text entry, closes menus, drops list focus
+    void focusLost();                            // commits text entry, closes menus, drops the focus
     void tick();                                 // about 30 Hz: automation, repeats, tooltips, caret, animation
 
     void watch(std::shared_ptr<Skin> skin);     // Editor: keep this skin, reload it when Skin::dir changes
@@ -578,8 +585,10 @@ public:
     bool widgetRect(const std::string& path, Rect& r);   // a visible widget's rect, by embed path and name
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
+    std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
     const std::string& modal() const { return modalShown_; }
+    std::string focusPath() const;                        // the focused control, by embed path and name; "" when none
     struct Probe { std::string path; const Widget* w; Rect r; int param; };
     std::vector<Probe> probes();                          // every visible, enabled widget, embeds' contents too
     int listBuilds() const { return listBuilds_; }        // how many times a list's rows were read from their data
@@ -659,8 +668,8 @@ private:
     double anchorNorm_ = 0, wheelAcc_ = 0, zone_ = 0;   // zone_: a number drag's units per pixel from its zone, 0 = none
     using Time = std::chrono::steady_clock::time_point;
     Time nextRepeat_, tipStill_, statusUntil_, menuOpened_, blinkStart_, midiUntil_;
-    // A chord a host sends through its API and also lets reach the window arrives twice (seen with
-    // Shift+digit). The last one acted on, so the second copy can be dropped: same chord, other route,
+    // A key a host sends through its API and also lets reach the window arrives twice (seen with
+    // Shift+digit). The last one acted on, so the second copy can be dropped: same key, other route,
     // close enough in time. Two presses by the same route are two presses and always act.
     Time lastChordAt_;
     unsigned lastChordCh_ = 0;
@@ -677,7 +686,32 @@ private:
     Edit edit_;
     bool editing_on_ = false, caretOn_ = true, editDrag_ = false;
     bool charPending_ = false;                   // the last key's character is still to come (charPending)
-    Hit listFocus_;                              // a list with a selected row takes Delete
+    // The control that has the keyboard: a list, a number, a dial, a dropdown or a text box, by a press on it
+    // or by Tab from the one before. It takes the keys it has a use for and no others.
+    Hit focus_;
+    struct Spot { std::string path, view; int i = -1; };   // a widget by where it stands, to find after the tree changed
+    Spot behind_;                                // the focus a modal opened over, back when it closes
+    Spot spotOf(const Hit& h) const;
+    Hit hitAt(const Spot& s);
+    bool reachable(const Hit& h) const;          // shown and enabled, like every embed around it
+    bool focusable(const Hit& h) const;
+    Hit focusFor(const Hit& h) const;            // what a press on the widget focuses: a dial's value field, else itself
+    void setFocus(const Hit& h);
+    std::vector<Hit> focusOrder();               // what Tab visits: the skin's order, a modal's own controls while it is up
+    void tabFocus(int dir, const Hit& from);
+    int groupBox(const Hit& h) const;            // the innermost group box around the control, -1 for none
+    bool focusMenu(const Hit& h, bool open);     // Shift+F10: the control's menu, or its box's
+    bool itemKey(const Hit& h, Key k, unsigned ch, int mods, bool fromHost);   // a chord of one of its menu's items
+    std::vector<Item> listRowItems(const Hit& h, int row);   // a list's menu for a row, the row given to it as text data
+    void focusStep(const std::string& where);    // the Focus action: to the next or previous group or pane
+    Node* modalNode();                           // the node a modal shows in: the modal's embed, or a popup's root
+    Hit defaultButton();                         // the modal's "enter" button, when it is in sight and enabled
+    void focusModal();                           // the modal's "focus" widget takes the keyboard
+    bool focusKey(Key k, bool shift, bool fromHost);
+    bool secondCopy(Key k, unsigned ch, int mods, bool fromHost);
+    void stepDropdown(const Hit& h, int dir);
+    void listKey(const Hit& h, Key k);
+    int listSelected(const Node& n, int i, int total) const;   // the row a list shows lit, by its number before any filter
     unsigned clickCount_ = 0;                    // a "click" column's presses, counted into what each writes
     Hit learnTarget_;                            // MIDI learn: the widget whose param learns
     bool learnOn_ = false;

@@ -3,6 +3,8 @@
   360,
   326
  ],
+ "enter": "save",
+ "focus": "name_1",
  "fill": {
   "image": "backgrounds/page"
  },

@@ -94,7 +94,8 @@ void Gui::rebuild() {
     closeMenus();
     end();
     ++gen_;
-    listFocus_ = {};
+    focus_ = {};
+    behind_ = {};
     learnTarget_ = {};
     const std::string& name = rootName_.empty() ? skin_->root : rootName_;
     const View* v = skin_->view(name);
@@ -144,8 +145,9 @@ void Gui::show(Node& p, int k, const std::string& view, const Vars& vars) {
     releasePress();
     finishEdit(false);
     end();
+    const Spot focus = spotOf(focus_);   // found again below when it, or the same view in its place, is still there
     ++gen_;
-    listFocus_ = {};
+    focus_ = {};
     if (learnTarget_.node) setLearnTarget({});   // leaving a page clears the learn target
     int depth = 0;
     for (Node* q = &p; q->parent; q = q->parent) ++depth;
@@ -156,6 +158,7 @@ void Gui::show(Node& p, int k, const std::string& view, const Vars& vars) {
     s.scroll = 0;
     build(*s.child, view, &p, p.path.empty() ? e.name : p.path + "/" + e.name, depth + 1);
     resolve(*s.child);
+    focus_ = hitAt(focus);
     conds(root_, false);
     relayout();
 }
@@ -808,6 +811,12 @@ const std::vector<uint32_t>& Gui::pixels() {
         dirty_ = {};
         for (int y = c.clip.y; y < c.clip.y + c.clip.h; ++y) std::fill_n(&canvas_[(size_t)y * w_ + c.clip.x], c.clip.w, 0u);
         paint(c, root_);
+        if (live(focus_) && focusable(focus_)) {   // the focused control's ring, inside its rect
+            Rect saved = c.clip;
+            c.clip = c.clip & focus_.node->clip;
+            outline(c, rectOf(*focus_.node, focus_.i), skin_->focusOutline, skin_->lw());
+            c.clip = saved;
+        }
         if (learnOn_ && live(learnTarget_)) {   // the MIDI learn target's outline
             Rect saved = c.clip;
             c.clip = c.clip & learnTarget_.node->clip;
@@ -1370,6 +1379,13 @@ int Gui::placeOf(const std::vector<ListRow>& rows, int src) {
     return at != rows.end() && at->src == src ? (int)(at - rows.begin()) : -1;
 }
 
+// The row a list shows lit, of its `total` rows before any filter: the one last chosen, or for a bound list the
+// first row whose params all hold what it sets (litRow). -1 when none is.
+int Gui::listSelected(const Node& n, int i, int total) const {
+    if (n.w[i].param < 0) return n.w[i].row;
+    return litRow(Hit{const_cast<Node*>(&n), i, gen_}, total);
+}
+
 // Rows from the top, each rowHeight tall and rowGap apart over gapFill, down to the bottom even
 // past the data; cells from the left, colGap apart, in the row text style inset by the widget's pad.
 // A grid's rows are its cells, a line of them at a time (listGeom); a column with "at" goes where it says in one.
@@ -1384,10 +1400,9 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     const auto& model = *keep;
     const ListGeom g = listGeom(n, i);
     const int pitch = g.pitchY, rows = (int)model.size(), height = g.lines(rows) * pitch, cellW = w.gridW > 0 ? g.cellW : content.w;
-    int sel = s.context >= 0 ? s.context : s.row;
+    const int sel = s.context >= 0 ? s.context : listSelected(n, i, total);
     n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, height - r.h));   // fewer rows than it was scrolled for
-    if (s.param >= 0 && s.context < 0) {   // a bound list shows the first row whose params all hold what it sets
-        sel = litRow(Hit{&n, i, gen_}, total);
+    if (s.param >= 0 && s.context < 0) {
         if (sel != s.revealed) {   // a selection that moved (a load, the host, another list) scrolls into view, once
             Inst& m = n.w[i];
             m.revealed = sel;
@@ -1443,8 +1458,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     paintScrollbar(c, n, i);
 }
 
-// A press selects the row under it (and gives the list the keyboard for Delete); a double-click on
-// an "edit": "int" cell of a source row edits it.
+// A press selects the row under it; a double-click on an "edit": "int" cell of a source row edits it.
 void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
     const Widget& w = wid(h);
     Inst& s = inst(h);
@@ -1483,8 +1497,6 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
     }
     s.row = row;
     if (s.param >= 0) setParams(listRowParams(h, row));   // a bound list: the row's params
-    listFocus_ = h;
-    if (window) platformFocus(window, true);
     invalidate(r);
     if (!dbl) return;
     int cx = r.x;
@@ -1601,6 +1613,9 @@ void Gui::runAction(Node& n, int i, const Action& action) {
     case Action::Modal:   // text data first (what the modal is for), then the view, or "" to close it
         for (auto& kv : a.vars) state_.setData(subst(n, kv.first), subst(n, kv.second));
         setModal(a.target);
+        return;
+    case Action::Focus:
+        focusStep(a.target);
         return;
     case Action::Scale:   // a window scale, the next or previous one, or the scale menu under the widget
         if (a.target == "next" || a.target == "prev") stepScale(a.target == "next" ? 1 : -1);
@@ -1846,9 +1861,12 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift) {
     }
     if (live(press_)) return;
     Hit h = hit(x, y);
-    if (live(listFocus_) && !(h == listFocus_)) {
-        listFocus_ = {};
-        releaseKeys();
+    // A press on a control that takes the keyboard focuses it, and one on empty space lets go. A press on
+    // anything else, a button or the piano, leaves the focus where it is, as a toolbar does. A text box
+    // has it while it is typed into (startEdit), which not every press on one begins.
+    if (const Hit f = focusFor(h); !h || (focusable(f) && wid(f).kind != Kind::Textbox)) {
+        setFocus(f);
+        if (!live(focus_)) releaseKeys();
     }
     if (right) {   // context menus open on the release; empty space has none (the scale menu is a skin's { "scale": "menu" })
         if (h && wid(h).kind == Kind::Custom && wid(h).ops && wid(h).ops->right) wid(h).ops->right(*this, h, rectOf(*h.node, h.i), x, y, shift, false);
@@ -2057,37 +2075,45 @@ void Gui::rightUp(int x, int y, bool shift) {
     if (!h) return;
     const Widget& w = wid(h);
     if (w.kind == Kind::Custom && w.ops && w.ops->right) w.ops->right(*this, h, rectOf(*h.node, h.i), x, y, shift, true);
-    else if (w.kind == Kind::List && w.json.has("contextRow")) {   // the row it is for, as text data, then its menu
-        int row = listRowAt(h, x, y);   // its number before any filter hid rows, which is how the processor counts them
-        // The model is built again here, and the processor may have shortened the list since the rows were counted.
-        const ListModel keep = listModel(*h.node, h.i);
-        const auto& model = *keep;
-        const int at = placeOf(model, row);
-        if (row < 0 || at < 0) return;
-        const std::vector<std::string> cells = model[(size_t)at].cells;
-        std::string v = std::to_string(row);
-        for (auto& c : cells) v += "\t" + c;
-        state_.setData(subst(*h.node, w.json["contextRow"].str()), v);
-        unlight(root_);
-        inst(h).context = row;   // lit until its menu, and the modal that may follow, close
-        contextLit_ = true;
-        invalidate(rectOf(*h.node, h.i));
-        // "{cell:n}" in an item's label is the row's n-th cell, so the menu names what it is for.
-        std::function<void(std::vector<Item>&)> fill = [&](std::vector<Item>& items) {
-            for (auto& it : items) {
-                for (size_t at; (at = it.label.find("{cell:")) != std::string::npos;) {
-                    size_t e = it.label.find('}', at);
-                    if (e == std::string::npos) break;
-                    size_t n = (size_t)std::atoi(it.label.c_str() + at + 6);
-                    it.label.replace(at, e - at + 1, n >= 1 && n <= cells.size() ? cells[n - 1] : std::string());
-                }
-                fill(it.items);
-            }
-        };
-        std::vector<Item> items = w.context;
-        fill(items);
+    else if (w.kind == Kind::List && w.json.has("contextRow")) {
+        // the row's number before any filter hid rows, which is how the processor counts them
+        const std::vector<Item> items = listRowItems(h, listRowAt(h, x, y));
         if (!items.empty()) contextMenu(h, x, y, items);
     } else if (!w.context.empty()) contextMenu(h, x, y);
+}
+
+// A list's menu for one of its rows: the row, as "contextRow" text data, for whatever the menu runs, the row lit
+// until the menu and the modal that may follow close, and the items, "{cell:n}" in a label the row's n-th cell so
+// the menu names what it is for. None when the row is not there.
+std::vector<Item> Gui::listRowItems(const Hit& h, int row) {
+    const Widget& w = wid(h);
+    // The model is read again here, and the processor may have shortened the list since the rows were counted.
+    const ListModel keep = listModel(*h.node, h.i);
+    const auto& model = *keep;
+    const int at = placeOf(model, row);
+    if (row < 0 || at < 0) return {};
+    const std::vector<std::string> cells = model[(size_t)at].cells;
+    std::string v = std::to_string(row);
+    for (auto& c : cells) v += "\t" + c;
+    state_.setData(subst(*h.node, w.json["contextRow"].str()), v);
+    unlight(root_);
+    inst(h).context = row;
+    contextLit_ = true;
+    invalidate(rectOf(*h.node, h.i));
+    std::function<void(std::vector<Item>&)> fill = [&](std::vector<Item>& items) {
+        for (auto& it : items) {
+            for (size_t p; (p = it.label.find("{cell:")) != std::string::npos;) {
+                size_t e = it.label.find('}', p);
+                if (e == std::string::npos) break;
+                size_t n = (size_t)std::atoi(it.label.c_str() + p + 6);
+                it.label.replace(p, e - p + 1, n >= 1 && n <= cells.size() ? cells[n - 1] : std::string());
+            }
+            fill(it.items);
+        }
+    };
+    std::vector<Item> items = w.context;
+    fill(items);
+    return items;
 }
 
 void Gui::unlight(Node& n) {
@@ -2159,6 +2185,344 @@ void Gui::wheel(int x, int y, double notches, bool shift) {
     }
 }
 
+// ---- the focus: the control that has the keyboard ---------------------------------------------------
+
+Gui::Spot Gui::spotOf(const Hit& h) const { return live(h) ? Spot{h.node->path, h.node->viewName, h.i} : Spot{}; }
+
+Hit Gui::hitAt(const Spot& s) {
+    Node* n = s.i < 0 ? nullptr : nodeAt(s.path);
+    return n && n->viewName == s.view && s.i < (int)n->w.size() ? Hit{n, s.i, gen_} : Hit{};
+}
+
+bool Gui::reachable(const Hit& h) const {
+    if (!live(h) || !visible(inst(h)) || !enabled(*h.node, h.i)) return false;
+    for (const Node* n = h.node; n->parent; n = n->parent) {
+        const Node& p = *n->parent;
+        size_t k = 0;
+        while (k < p.w.size() && p.w[k].child.get() != n) ++k;
+        if (k == p.w.size() || !visible(p.w[k])) return false;
+    }
+    return true;
+}
+
+// The controls that hold a value the keys can change, or text they can type.
+bool Gui::focusable(const Hit& h) const {
+    if (!reachable(h)) return false;
+    const Widget& w = wid(h);
+    switch (w.kind) {
+    case Kind::Dropdown: return inst(h).param >= 0;   // one with no param is a menu button
+    case Kind::List: return w.rowHeight > 0;
+    case Kind::Dial: return w.spring < 0;   // a wheel that springs back is for holding
+    case Kind::Number: return w.dragOn || w.editable;
+    case Kind::Textbox: return w.editable && !w.key.empty() && w.text.font >= 0;
+    default: return false;
+    }
+}
+
+// A dial hands the focus to the number in its view that shows the same param: that field is where the value
+// reads and where one is typed, so a knob and its value are one stop for Tab, not two.
+Hit Gui::focusFor(const Hit& h) const {
+    if (!h || wid(h).kind != Kind::Dial || inst(h).param < 0) return h;
+    const Node& n = *h.node;
+    for (size_t i = 0; i < n.w.size(); ++i)
+        if (const Hit f{h.node, (int)i, gen_}; n.view->widgets[i].kind == Kind::Number && n.w[i].param == inst(h).param && focusable(f)) return f;
+    return h;
+}
+
+void Gui::setFocus(const Hit& h) {
+    if (live(h) && live(focus_) && h == focus_) return;
+    if (live(focus_)) invalidate(rectOf(*focus_.node, focus_.i) & focus_.node->clip);
+    focus_ = live(h) ? h : Hit{};
+    if (!live(focus_)) return;
+    invalidate(rectOf(*h.node, h.i) & h.node->clip);
+    if (window) platformFocus(window, true);
+}
+
+std::string Gui::focusPath() const {
+    return live(focus_) ? (focus_.node->path.empty() ? "" : focus_.node->path + "/") + wid(focus_).name : std::string();
+}
+
+// The controls in sight, in the order the skin lists them, an embed's where the embed stands.
+std::vector<Hit> Gui::focusOrder() {
+    std::vector<Hit> out;
+    std::function<void(Node&)> walk = [&](Node& n) {
+        for (size_t i = 0; n.view && i < n.w.size(); ++i) {
+            const Hit h{&n, (int)i, gen_};
+            if (n.w[i].child) {
+                if (visible(n.w[i]) && enabled(n, (int)i)) walk(*n.w[i].child);
+            } else if (focusable(h) && focusFor(h) == h && !(rectOf(n, (int)i) & n.clip).empty()) {
+                out.push_back(h);
+            }
+        }
+    };
+    if (modalShown_.empty()) walk(root_);
+    else if (modalBox_ >= 0 && visible(root_.w[modalBox_]) && root_.w[modalBox_].child) walk(*root_.w[modalBox_].child);
+    return out;
+}
+
+// Tab: the control after `from`, or the one before it, round the ends; from none, the first or the last.
+void Gui::tabFocus(int dir, const Hit& from) {
+    const std::vector<Hit> order = focusOrder();
+    if (order.empty()) return;
+    const auto at = live(from) ? std::find(order.begin(), order.end(), from) : order.end();
+    const size_t n = order.size();
+    setFocus(order[at == order.end() ? (dir > 0 ? 0 : n - 1) : ((size_t)(at - order.begin()) + n + dir) % n]);
+}
+
+// The plate the control's centre is in, drawn with one of the skin's "focus" "groups" images, the smallest when
+// boxes nest. Boxes and their controls share a view.
+int Gui::groupBox(const Hit& h) const {
+    const Node& n = *h.node;
+    const Rect r = rectOf(n, h.i);
+    const int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    int best = -1;
+    long long area = 0;
+    for (size_t i = 0; i < n.w.size() && !skin_->focusGroups.empty(); ++i) {
+        const Widget& w = n.view->widgets[i];
+        if (w.kind != Kind::Plate || !visible(n.w[i]) || std::find(skin_->focusGroups.begin(), skin_->focusGroups.end(), w.fill.image) == skin_->focusGroups.end())
+            continue;
+        const Rect b = rectOf(n, (int)i);
+        const long long a = (long long)b.w * b.h;
+        if (b.contains(cx, cy) && (best < 0 || a < area)) best = (int)i, area = a;
+    }
+    return best;
+}
+
+// The Focus action: "nextGroup" and "prevGroup" move to the first control of the group after the focused
+// control's or before it, "nextPane" and "prevPane" to the first control of the pane, round the ends; with
+// nothing focused, to the first or the last. A group is the box a control sits in (groupBox), or its view
+// when it is in none; a pane is the embed of the root view it is in. Both follow the order Tab does.
+void Gui::focusStep(const std::string& where) {
+    const bool pane = where == "nextPane" || where == "prevPane";
+    const int dir = where == "nextGroup" || where == "nextPane" ? 1 : where == "prevGroup" || where == "prevPane" ? -1 : 0;
+    const std::vector<Hit> order = focusOrder();
+    if (!dir || order.empty()) return;
+    auto ownerOf = [&](const Hit& h) {   // the group or pane, as the node that holds it and a box in that node
+        if (!pane) return std::make_pair((const Node*)h.node, groupBox(h));
+        const Node* n = h.node;
+        while (n->parent && n->parent != &root_) n = n->parent;
+        return std::make_pair(n, -1);
+    };
+    std::vector<std::pair<const Node*, int>> owners;   // in the order their first controls stand
+    std::vector<size_t> firsts;
+    int at = -1;
+    for (size_t k = 0; k < order.size(); ++k) {
+        const auto o = ownerOf(order[k]);
+        auto it = std::find(owners.begin(), owners.end(), o);
+        if (it == owners.end()) {
+            owners.push_back(o);
+            firsts.push_back(k);
+            it = owners.end() - 1;
+        }
+        if (live(focus_) && order[k] == focus_) at = (int)(it - owners.begin());
+    }
+    const int n = (int)owners.size();
+    const int to = at < 0 ? (dir > 0 ? 0 : n - 1) : ((at + dir) % n + n) % n;
+    setFocus(order[firsts[(size_t)to]]);
+}
+
+Node* Gui::modalNode() {
+    if (isPopup_) return &root_;
+    if (modalShown_.empty() || modalBox_ < 0 || !visible(root_.w[modalBox_])) return nullptr;
+    return root_.w[modalBox_].child.get();
+}
+
+// The button Enter presses in a modal: its view's "enter", when it shows and takes input.
+Hit Gui::defaultButton() {
+    Node* n = modalNode();
+    Hit b;
+    if (!n || !n->view || n->view->enter.empty() || !findWidget(*n, n->view->enter, b, false)) return {};
+    return reachable(b) ? b : Hit{};
+}
+
+// A modal opening: its view's "focus" widget has the keyboard. A text box waits for its first key to start
+// typing, so it copies its text no sooner than that, by when the processor has filled it in.
+void Gui::focusModal() {
+    Node* n = modalNode();
+    Hit f;
+    if (n && n->view && !n->view->focus.empty() && findWidget(*n, n->view->focus, f, false) && focusable(f)) setFocus(f);
+}
+
+// Shift+F10 or the menu key on the focused control: its right-click menu, under it, or a list's for its selected
+// row, under that row. A control with no menu of its own has the menu of the group box it sits in. Whether there
+// is one; open: and opens it.
+bool Gui::focusMenu(const Hit& h, bool open) {
+    const Widget& w = wid(h);
+    const Rect r = rectOf(*h.node, h.i);
+    if (w.kind == Kind::List && w.json.has("contextRow")) {
+        int total = 0;
+        const ListModel keep = listModel(*h.node, h.i, &total);
+        const int row = listSelected(*h.node, h.i, total), at = placeOf(*keep, row);
+        if (at < 0 || w.context.empty()) return false;
+        if (!open) return true;
+        const ListGeom g = listGeom(*h.node, h.i);
+        const int x = g.x + at % g.across * g.pitchX, y = g.y + at / g.across * g.pitchY - inst(h).scroll + g.cellH;
+        const std::vector<Item> items = listRowItems(h, row);
+        if (!items.empty()) contextMenu(h, std::clamp(x, r.x, r.x + r.w), std::clamp(y, r.y, r.y + r.h), items);
+        return true;
+    }
+    Hit owner = h;
+    if (w.context.empty()) {
+        const int box = groupBox(h);
+        if (box < 0 || h.node->view->widgets[(size_t)box].context.empty()) return false;
+        owner = {h.node, box, gen_};
+    }
+    if (open) contextMenu(owner, r.x, r.y + r.h);
+    return true;
+}
+
+// A chord of one of the focused control's menu items (its "key") chooses that item, as a pick from the menu does:
+// a list's for its selected row. A control with no menu of its own has its box's, as for Shift+F10.
+bool Gui::itemKey(const Hit& h, Key k, unsigned ch, int mods, bool fromHost) {
+    const Widget& w = wid(h);
+    Hit owner = h;
+    if (w.context.empty() && w.kind != Kind::List) {
+        const int box = groupBox(h);
+        if (box < 0) return false;
+        owner = {h.node, box, gen_};
+    }
+    std::function<const Item*(const std::vector<Item>&)> find = [&](const std::vector<Item>& items) -> const Item* {
+        for (auto& it : items) {
+            if (it.separator || it.disabled) continue;
+            for (const Binding& b : it.keys)
+                if ((b.shift ? 1 : 0) + (b.ctrl ? 2 : 0) + (b.alt ? 4 : 0) == mods && (b.ch ? b.ch == ch : b.key == k)) return &it;
+            if (const Item* sub = find(it.items)) return sub;
+        }
+        return nullptr;
+    };
+    const Item* hit = find(wid(owner).context);
+    if (!hit) return false;
+    if (secondCopy(k, ch, mods, fromHost)) return true;
+    const Item it = *hit;   // a copy: what it runs may change the tree under it
+    if (w.kind == Kind::List && w.json.has("contextRow")) {
+        int total = 0;
+        listModel(*h.node, h.i, &total);   // the count only; the rows stay cached
+        if (listRowItems(h, listSelected(*h.node, h.i, total)).empty()) return true;   // no row selected: nothing to act on
+    }
+    if (it.action.type != Action::None) {
+        runAction(*owner.node, owner.i, it.action);
+        return true;
+    }
+    begin(owner);
+    setPlain(owner, it.value);
+    end();
+    runAction(*owner.node, owner.i, wid(owner).action);
+    return true;
+}
+
+// A named key for the focused control, true when the control has a use for it. Tab moves on and Escape lets go.
+// The arrows step a number or a dial by one of its steps, ten with Shift or by Page Up and Page Down, and a
+// dropdown to the choice above or below. Home and End go to the ends: of the range, of a dropdown's choices.
+// Delete and Backspace (the delete key of a keyboard that has only one) set the default. In a list the up and
+// down arrows, Home, End and the Page keys move the selection. Enter opens what there is to open: a number for
+// typing, a dropdown's menu. A text box that has the focus but is not being typed into starts typing on an
+// arrow, Home, End, Delete, Backspace or Enter, and the key then does what it does in the text.
+bool Gui::focusKey(Key k, bool shift, bool fromHost) {
+    const Hit h = focus_;
+    const Widget& w = wid(h);
+    if (k == KeyMenu || (k == KeyF10 && shift)) {   // its right-click menu
+        if (!focusMenu(h, false)) return false;
+        if (!secondCopy(k, 0, 1, fromHost)) focusMenu(h, true);
+        return true;
+    }
+    const bool upDown = k == KeyUp || k == KeyDown, side = k == KeyLeft || k == KeyRight, page = k == KeyPageUp || k == KeyPageDown;
+    const bool ends = k == KeyHome || k == KeyEnd, reset = k == KeyDelete || k == KeyBackspace;
+    bool uses = k == KeyTab || k == KeyEscape;
+    switch (w.kind) {
+    case Kind::Number: uses = uses || upDown || side || page || ends || reset || (k == KeyEnter && w.editable); break;
+    case Kind::Dial: uses = uses || upDown || side || page || ends || reset; break;
+    case Kind::Dropdown: uses = uses || upDown || ends || reset || k == KeyEnter; break;
+    case Kind::List: uses = uses || upDown || page || ends || (side && w.gridW > 0) || (k == KeyDelete && w.source == Widget::MidiMap); break;
+    case Kind::Textbox: uses = uses || side || ends || reset || (k == KeyEnter && !defaultButton()); break;
+    default: break;
+    }
+    if (!uses) return false;
+    if (secondCopy(k, 0, shift ? 1 : 0, fromHost)) return true;
+    const int far = 1 << 20;   // more steps than a range holds, so Home and End stop at its ends
+    if (k == KeyTab) {
+        tabFocus(shift ? -1 : 1, h);
+    } else if (k == KeyEscape) {   // lets go; in a modal, closes it as its Cancel would
+        setFocus({});
+        if (modalNode()) dismiss();
+        releaseKeys();
+    } else if (w.kind == Kind::List) {
+        listKey(h, k);
+    } else if (w.kind == Kind::Textbox) {
+        startEdit(h, false, 0, 0);
+        if (editing_on_ && k != KeyEnter) keyDown(k, shift, false, false);
+    } else if (k == KeyEnter) {
+        if (w.kind == Kind::Dropdown) dropdown(h);
+        else startEdit(h, false, 0, 0);
+    } else if (reset) {
+        begin(h);
+        setPlain(h, defaultOf(h));
+        end();
+        if (w.kind == Kind::Dropdown) runAction(*h.node, h.i, w.action);
+    } else if (w.kind == Kind::Dropdown) {   // down its menu is on; Home is the menu's top
+        stepDropdown(h, (k == KeyDown || k == KeyEnd ? 1 : -1) * (ends ? far : 1));
+    } else {                                  // up is more; Home is the least
+        begin(h);
+        stepNumber(h, (k == KeyUp || k == KeyRight || k == KeyPageUp || k == KeyEnd ? 1 : -1) * (ends ? far : shift || page ? 10 : 1));
+        end();
+    }
+    return true;
+}
+
+// A dropdown's choice `dir` on down its menu (up it when negative), stopping at the first and the last, set as
+// a pick from the menu sets it. Headings, submenu titles and the items that run an action are not choices.
+void Gui::stepDropdown(const Hit& h, int dir) {
+    const std::vector<Item> items = itemsOf(*h.node, h.i);
+    std::vector<double> values;
+    std::function<void(const std::vector<Item>&)> walk = [&](const std::vector<Item>& its) {
+        for (auto& it : its) {
+            if (!it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None) values.push_back(it.value);
+            walk(it.items);
+        }
+    };
+    walk(items);
+    const double v = plain(*h.node, h.i);
+    int at = 0, n = (int)values.size();
+    while (at < n && std::abs(values[(size_t)at] - v) >= 1e-9) ++at;
+    const int to = at == n ? (dir > 0 ? 0 : n - 1) : std::clamp(at + dir, 0, n - 1);   // from a value that is no choice: the first or the last
+    if (!n || to == at) return;
+    begin(h);
+    setPlain(h, values[(size_t)to]);
+    end();
+    runAction(*h.node, h.i, wid(h).action);
+}
+
+// The selection of a list moved among the rows it shows, as a click on the row moves it (a bound list's row
+// sets its params), and kept in sight a row at a time. With none selected it starts from the top, or for the
+// keys that go up from the bottom. In a grid Up and Down move a line of cells, Left and Right a cell, and the Page
+// keys a page of lines. A MIDI map's Delete drops the selected assignment.
+void Gui::listKey(const Hit& h, Key k) {
+    const Widget& w = wid(h);
+    if (k == KeyDelete) {
+        listAction(h, Action{Action::MidiMap, "remove"});
+        return;
+    }
+    int total = 0;
+    const ListModel keep = listModel(*h.node, h.i, &total);
+    const auto& model = *keep;
+    const int rows = (int)model.size();
+    if (!rows) return;
+    Inst& s = inst(h);
+    const Rect r = rectOf(*h.node, h.i);
+    const ListGeom g = listGeom(*h.node, h.i);
+    const int pitch = g.pitchY, line = g.across, page = std::max(1, r.h / pitch - 1) * line;
+    const bool up = k == KeyUp || k == KeyLeft || k == KeyPageUp || k == KeyEnd;
+    int at = placeOf(model, listSelected(*h.node, h.i, total));
+    if (at < 0) at = up ? rows : -1;
+    const int step = k == KeyUp ? -line : k == KeyDown ? line : k == KeyLeft ? -1 : k == KeyRight ? 1 : k == KeyPageUp ? -page : page;
+    at = k == KeyHome ? 0 : k == KeyEnd ? rows - 1 : at + step;
+    at = std::clamp(at, 0, rows - 1);
+    const int row = model[(size_t)at].src, top = at / line * pitch;
+    s.row = s.revealed = row;   // in sight by the scroll below, so the paint has no selection to centre
+    if (s.param >= 0) setParams(listRowParams(h, row));
+    setScroll(*h.node, h.i, std::max(std::min(s.scroll, top), top + g.cellH - r.h));
+    invalidate(r);
+}
+
 // ---- keyboard: text entry, menus, lists -------------------------------------------------------------
 
 // HOLLOW_KEYLOG=<path>: where the keyboard path went, appended a line at a time. Opened once, on the first
@@ -2184,12 +2548,12 @@ void keyLog(const char* fmt, ...) {
     std::fflush(f);
 }
 
-bool Gui::wantsKeys() const { return !menus_.empty() || editing_on_ || live(listFocus_) || !modalShown_.empty(); }
+bool Gui::wantsKeys() const { return !menus_.empty() || editing_on_ || live(focus_) || !modalShown_.empty(); }
 
 bool Gui::charPending() const { return charPending_; }
 
-// Text entry, a menu or a list is done with the keyboard. A skin with shortcuts keeps it anyway, since its
-// chords have to work without a click first; one without hands it back, as the editor always did.
+// Text entry, a menu or the focused control is done with the keyboard. A skin with shortcuts keeps it anyway,
+// since its chords have to work without a click first; one without hands it back, as the editor always did.
 void Gui::releaseKeys() {
     if (window && !wantsKeys() && skin_->keys.empty()) platformFocus(window, false);
 }
@@ -2197,7 +2561,7 @@ void Gui::releaseKeys() {
 void Gui::focusLost() {
     closeMenus();
     finishEdit(true);
-    listFocus_ = {};
+    setFocus({});
 }
 
 // A key nothing in the editor wanted: the skin's "keys" bindings get it, and the first chord that
@@ -2207,24 +2571,28 @@ bool Gui::runKey(Key k, unsigned ch, bool shift, bool ctrl, bool alt, bool fromH
     for (const Binding& b : skin_->keys) {
         if (b.shift != shift || b.ctrl != ctrl || b.alt != alt) continue;
         if (b.ch ? b.ch != ch : b.key != k) continue;
-        // The same chord by the other route, this close behind, is the host sending one press two ways
-        // (seen with Shift+digit): it was acted on already, so this copy is ours and does nothing.
-        // The memory is then spent, so the next press acts whichever route it comes by; a repeat along one
-        // route is two presses and never matches, so holding a key still repeats.
-        const Time now = Clock::now();
-        if (lastChordMods_ == mods && lastChordCh_ == ch && lastChordKey_ == (int)k && lastChordFromHost_ != fromHost &&
-            now - lastChordAt_ < ms(50)) {
-            lastChordMods_ = -1;
-            return true;
-        }
-        lastChordAt_ = now;
-        lastChordCh_ = ch;
-        lastChordKey_ = (int)k;
-        lastChordMods_ = mods;
-        lastChordFromHost_ = fromHost;
-        runAction(root_, 0, b.action);   // Goto, Set and Cycle read no widget, so the root stands in for one
+        if (!secondCopy(k, ch, mods, fromHost)) runAction(root_, 0, b.action);   // Goto, Set and Cycle read no widget, so the root stands in for one
         return true;
     }
+    return false;
+}
+
+// A key about to be acted on: true when it is the same key by the other route, this close behind the last,
+// which is the host sending one press two ways (seen with Shift+digit). That one was acted on already, so
+// this copy is ours and does nothing. The memory is then spent, so the next press acts whichever route it
+// comes by; a repeat along one route is two presses and never matches, so holding a key still repeats.
+bool Gui::secondCopy(Key k, unsigned ch, int mods, bool fromHost) {
+    const Time now = Clock::now();
+    if (lastChordMods_ == mods && lastChordCh_ == ch && lastChordKey_ == (int)k && lastChordFromHost_ != fromHost &&
+        now - lastChordAt_ < ms(50)) {
+        lastChordMods_ = -1;
+        return true;
+    }
+    lastChordAt_ = now;
+    lastChordCh_ = ch;
+    lastChordKey_ = (int)k;
+    lastChordMods_ = mods;
+    lastChordFromHost_ = fromHost;
     return false;
 }
 
@@ -2243,12 +2611,17 @@ std::string Gui::chordName(const Binding& b) {
     case KeyDown: return s + "Down";
     case KeyHome: return s + "Home";
     case KeyEnd: return s + "End";
+    case KeyPageUp: return s + "PgUp";
+    case KeyPageDown: return s + "PgDn";
+    case KeyMenu: return s + "Menu";
     case KeyBackspace: return s + "Backspace";
     case KeyDelete: return s + "Delete";
     case KeyEnter: return s + "Enter";
     case KeyEscape: return s + "Esc";
     case KeyTab: return s + "Tab";
-    default: return {};
+    default:
+        if (b.key >= KeyF1 && b.key <= KeyF12) return s + "F" + std::to_string(b.key - KeyF1 + 1);
+        return {};
     }
 }
 
@@ -2315,18 +2688,33 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
         return true;
     }
     if (!editing_on_) {
-        // A list with a selected row keeps the named keys, the ones that act on a selection, though only
-        // Escape (which lets go) and a MIDI map's Delete do anything yet. A key that types is no use to it and
-        // goes on as if no list had the keyboard, so Space still reaches the host's transport.
-        if (live(listFocus_) && k != KeyNone) {
-            if (k == KeyEscape) listFocus_ = {};
-            else if (k == KeyDelete && wid(listFocus_).source == Widget::MidiMap) listAction(listFocus_, Action{Action::MidiMap, "remove"});
-            return true;
+        // The focused control takes the named keys it has a use for. Any other, and every key that types, goes
+        // on as if nothing had the keyboard, so Space still reaches the host's transport.
+        if (live(focus_) && !focusable(focus_)) setFocus({});   // it was hidden or disabled since
+        // The first key of a value or a name starts typing it, the old text selected so the key replaces it: a
+        // digit, minus or point on a number that can be typed into, any key that types on a text box. The
+        // character comes next. Shift+digit stays a chord.
+        if (live(focus_) && k == KeyNone && !ctrl && !alt) {
+            const Widget& w = wid(focus_);
+            const bool digit = (ch >= '0' && ch <= '9') || ch == '-' || ch == '.';
+            if ((w.kind == Kind::Number && w.editable && digit && !shift) || w.kind == Kind::Textbox) {
+                startEdit(focus_, false, 0, 0);
+                if (editing_on_) {
+                    charPending_ = true;
+                    return true;
+                }
+            }
         }
+        if (live(focus_) && k != KeyNone && !ctrl && !alt && focusKey(k, shift, fromHost)) return true;
+        if (live(focus_) && itemKey(focus_, k, ch, (shift ? 1 : 0) | (ctrl ? 2 : 0) | (alt ? 4 : 0), fromHost)) return true;
         // The skin's shortcuts get the key; a modal keeps them to itself, since its own controls are what the
         // keyboard is for while it is up.
         if (modalShown_.empty() && !isPopup_) return runKey(k, ch, shift, ctrl, alt, fromHost);
-        if (k == KeyEscape) dismiss();   // Escape closes a modal, as its Cancel would
+        if (k == KeyTab && !ctrl && !alt) tabFocus(shift ? -1 : 1, {});   // into a modal's controls, from its first or its last
+        else if (k == KeyEscape) dismiss();   // Escape closes a modal, as its Cancel would
+        else if (k == KeyEnter && !ctrl && !alt) {   // and Enter presses its default button, as its OK would
+            if (const Hit b = defaultButton()) act(b);
+        }
         return true;
     }
     Edit& e = edit_;
@@ -2338,12 +2726,16 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
     case KeyEscape:
         finishEdit(false);
         return true;
-    case KeyTab:
+    case KeyTab: {   // commits, and the next control has the keyboard
+        const Hit from = e.h;
         finishEdit(true);
+        tabFocus(shift ? -1 : 1, from);
         return true;
+    }
     case KeyEnter:
         if (!e.multiline || ctrl) {
             finishEdit(true);
+            if (const Hit b = defaultButton()) act(b);   // in a modal, what was typed is what its OK takes
             return true;
         }
         editInsert("\n");
@@ -2396,6 +2788,8 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
         move = false;
         editChanged();
         break;
+    default:   // the page keys, the F-keys and the menu key type nothing and move nothing
+        return true;
     case KeyNone:
         // A printable key: nothing to do with the key itself, since the character it types is the whole of
         // it and comes next. The press is still the entry's, so the host never sees it, but the character
@@ -2515,6 +2909,7 @@ void Gui::startEdit(const Hit& h, bool atClick, int x, int y) {
         e.commit = [this, key](const std::string& t) { state_.setData(key, t); };
     }
     editing_on_ = true;
+    if (focusable(h)) setFocus(h);
     if (atClick) e.caret = e.anchor = editIndexAt(x, y);
     restartBlink();
     hideTip(true);
@@ -2576,6 +2971,7 @@ void Gui::finishEdit(bool commit) {
         invalidate(e.r);
         if (commit && e.commit) e.commit(e.text);
     }
+    if (live(e.h) && live(focus_) && focus_ == e.h && wid(e.h).kind == Kind::Textbox) setFocus({});   // a text box has it only while typed into
     releaseKeys();
     updateStatus();
 }
@@ -2669,6 +3065,8 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
             e.disabled = it.disabled;
             e.columnBreak = it.columnBreak;
             e.check = it.check;
+            if (!it.keys.empty()) e.shortcut = chordName(it.keys[0]);   // its own key, else a binding that does the same
+            else if (const Binding* b = it.action.type != Action::None ? bindingFor(it.action) : nullptr) e.shortcut = chordName(*b);
             bool on = it.action.type != Action::None ? activeAction(it.action) : std::abs(it.value - v) < 1e-9;
             e.current = current && !it.separator && it.items.empty() && it.action.type == Action::None && on;
             e.checked = it.check && on;
@@ -2826,6 +3224,13 @@ std::vector<std::string> Gui::menuLabels() const {
     return out;
 }
 
+std::vector<std::string> Gui::menuShortcuts() const {
+    std::vector<std::string> out;
+    if (!menus_.empty())
+        for (auto& e : menus_.back().items) out.push_back(e.shortcut);
+    return out;
+}
+
 bool Gui::chooseMenu(const std::string& label) {
     if (menus_.empty()) return false;
     for (auto& e : menus_.back().items)
@@ -2857,7 +3262,8 @@ void Gui::openSkinned(size_t level, std::vector<MenuEntry> items, Rect at, bool 
         const MenuEntry& e = items[k];
         if (e.columnBreak && k > 0) { ++cols; colH = 0; }   // columns side by side, as the native menus have them
         m.col.push_back(cols - 1);
-        if (!e.separator) w = std::max(w, f.width(e.label) + (e.items.empty() ? 0 : sk.dp(10)));
+        if (!e.separator)
+            w = std::max(w, f.width(e.label) + (e.items.empty() ? 0 : sk.dp(10)) + (e.shortcut.empty() ? 0 : sk.dp(24) + f.width(e.shortcut)));
         colH += e.separator ? st->separatorHeight : st->rowHeight;
         h = std::max(h, colH);
         if (e.current) m.sel = (int)k;
@@ -2990,6 +3396,7 @@ void Gui::paintMenu(Canvas& c, const Menu& m) {
             drawImage(c, img, t, {row.x, row.y + (row.h - s.h + 1) / 2, s.w, s.h});
         }
         drawText(c, f, e.label, {textX, textY, row.x + row.w - textX, f.height}, 0, 0, false);
+        if (!e.shortcut.empty()) drawText(c, f, e.shortcut, {textX, textY, row.x + row.w - textX, f.height}, 2, 0, false);
         if (!e.items.empty()) {
             if (st.arrow >= 0) {
                 const Image& img = skin_->images[st.arrow];
@@ -3180,6 +3587,10 @@ void Gui::tick() {
     checkValues(root_);
     loaded = false;
     update();
+    if (live(focus_) && !focusable(focus_)) {   // the focused control was hidden or disabled
+        setFocus({});
+        releaseKeys();
+    }
     updateStatus();
     if (animating_) animate();
     if (skin_->tooltip.on && window && live(tipHit_) && tipShown_.empty() && !tipBlocked_ && menus_.empty() && !live(press_) &&
@@ -3388,7 +3799,8 @@ void Gui::syncModal() {
     if (v == modalShown_) return;
     closeMenus();
     finishEdit(false);
-    listFocus_ = {};
+    if (modalShown_.empty()) behind_ = spotOf(focus_);   // opening: the control that had the keyboard gets it back after
+    setFocus({});
     hover_ = {};
     closePopup();
     modalShown_ = v;
@@ -3403,7 +3815,10 @@ void Gui::syncModal() {
     root_.w[modalBox_].hidden = v.empty() || popped;
     if (!v.empty() && !popped) show(root_, modalBox_, v, {});
     else relayout();
-    if (window) platformFocus(window, !v.empty() && !popped);
+    if (v.empty()) setFocus(hitAt(behind_));
+    else if (popped) popup_->focusModal();
+    else focusModal();
+    if (window) platformFocus(window, live(focus_) || (!v.empty() && !popped));
 }
 
 // A Gui of the modal's view in a window of its own, drawn with this one's skin at this one's scale and vars.
@@ -3611,7 +4026,7 @@ bool Editor::key(Key k, unsigned character, bool shift, bool ctrl, bool alt) {
     if (!ch) {
         if ((character >= '0' && character <= '9') || (character >= 'A' && character <= 'Z')) ch = character;
         else if (character >= 'a' && character <= 'z') ch = character - 'a' + 'A';
-        else if (character == '-' || character == '=' || character == '.') ch = character;
+        else if (character == '-' || character == '=' || character == '.' || character == ',') ch = character;
         else if (character == '+') ch = '=', shift = true;   // the = key with Shift, where a layout puts it
     }
     if (impl_->gui.window) platformHold(impl_->gui.window, true);

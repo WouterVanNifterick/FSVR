@@ -183,14 +183,53 @@ The unit has no keyboard, so these are ours (issue #11): a way to reach any page
 | Alt+N | Voiced and unvoiced, back and forth (the V and N switches) |
 | Shift+1 to Shift+4 | The part the edit pages show |
 | Ctrl+Minus, Ctrl+Plus (Ctrl+Period) | The window's scale, a step smaller or larger |
+| F1 to F4 | The part the edit pages show, as Shift+1 to Shift+4 |
+| Shift+F1 | About |
+| Ctrl+S | Save Current Preset |
+| Ctrl+O | Import |
+| Ctrl+Comma | Options |
+| Alt+Period, Alt+Comma, F6, Shift+F6 | Move the focus a group or a pane at a time (The focus, below) |
 
-- **The editor holds the keyboard while its window is up** and consumes only these chords; every other key goes on to the host, so a DAW keeps its own. A click in the editor takes the keyboard back after the host has had it.
+- **The editor holds the keyboard while its window is up** and consumes only these chords and the keys of the focused control (The focus, below); every other key goes on to the host, so a DAW keeps its own. That includes F1 to F4, F6, Ctrl+S, Ctrl+O and Ctrl+Comma, which many DAWs use for themselves: while FSVR's window has the keyboard they are FSVR's, as they are in Surge XT. A click in the editor takes the keyboard back after the host has had it.
 - **A dialog, or a field being typed into, takes every key**, space included, and no chord fires until it is done. That is what lets a preset be named "Hall 1 Pad" without a letter or a space going astray.
 - **Alt+1 to Alt+8 open the Operator page** on that operator, as a click on the matrix's operator box does: both set the skin-wide `op` the operator panel shows too; the other chords are their tabs and the operator column's page buttons. Alt+N steps the shared `layer` var, which the Operator, Ops and Env pages show, so pressing it elsewhere decides what those pages show when you next reach them. The issue asked for Alt+U; N is the mark the unit itself puts on an unvoiced operator, and the buttons say N, so the chord does too.
 - **Ctrl+Minus and Ctrl+Plus step the window's scale** through GUI Scale's 50% to 200% (skin.json `"scales"`), wrapping round at either end, and the session keeps the scale they reach as it keeps a button's. Ctrl+Plus is the plus key with Shift or without, since a layout puts + on the = key or on a key of its own, and the keypad's plus; Ctrl+Period steps up too. They are Hollow's `{ "scale": "next" }` and `"prev"` actions.
-- **Each chord names itself in the tooltip** of the control that does the same thing: the tabs, the operator column's page buttons and the matrix's operator boxes. Help > Keyboard Shortcuts, a page listing them all, is still to come: there is no Help menu yet to hang it on.
+- **Each chord names itself in the tooltip** of the control that does the same thing, and at the right of the menu item that does it: the tabs, the operator column's page buttons, the matrix's operator boxes, the logo (About), Save and Import. Help > Keyboard Shortcuts, a page listing them all, is still to come: there is no Help menu yet to hang it on.
 - **Hosts take the keyboard off a plug-in's window, and the fix is a message hook.** A host may handle keys in its own message loop, where its accelerators are, so the editor's window never sees them however well it holds focus, and a plug-in that seems to need a click first is usually meeting this rather than a focus bug. So on Windows a skin with bindings hooks the host's message queue (`WH_GETMESSAGE`, `hollow/src/platform/win32.cpp`), takes the chords it uses and passes everything else on, which is what JUCE does and for the same reason. It needs nothing of the host or of the format, so every format works in every host tested, with no setting to turn on and no click first.
 - **The plug-in interface is the second route, and the cooperative one.** A host may also offer keys through the plug-in's own API rather than to the window, and Hollow answers VST2's `effEditKeyDown` through `Editor::key`. VST3 has such a call too, but the wrapper FSVR's VST3 is built with stubs it out, and CLAP has no key event and never will, deliberately: keyboard focus is the window system's job in its view, and VST2's and VST3's key APIs are the mistake, hosts having taken the keyboard away in the first place. So the hook above is what serves those two, and on Windows it makes this route redundant for all three. macOS and Linux need neither: the responder chain and X11 input focus deliver keys without a host in front of them, which is why JUCE hooks on Windows alone.
+
+### The focus
+
+The unit has no keyboard for this either, so it is ours too (issue #32): a control that is pressed takes the keyboard, a thin ring in the LCD's green shows which one has it, and its value follows the keys. It is Hollow's focus ([skin-format.md](../hollow/docs/skin-format.md), The focus), with the ring's colour in `skin.json`'s `"focus"`.
+
+| Key | A number, a knob or a fader | A dropdown | A list |
+|---|---|---|---|
+| Up, Down | A step up, a step down | The choice above, the one below | The row above, the one below |
+| Right, Left | As Up and Down | | |
+| Shift with an arrow | Ten steps | | |
+| Page Up, Page Down | Ten steps up, ten down | | A page of rows up, a page down |
+| Home, End | The least value, the greatest | The first choice, the last | The first row, the last |
+| Delete, Backspace | Its default | Its default | |
+| Enter | Opens it for typing a value | Opens its menu | |
+| A digit, Minus, Period | Starts typing a value, replacing the old one | | |
+| Shift+F10, Menu key | Its box's right-click menu | the same | The selected row's right-click menu |
+| F2, Delete or Backspace, Enter, Ctrl+C, Ctrl+V | | | In the browser: Rename, Delete, Edit Attributes, Copy and Paste Attributes of the selected row |
+| Tab, Shift+Tab | The next control, the one before | the same | the same |
+| Alt+Period, Alt+Comma | The first control of the next group, of the one before | the same | the same |
+| F6, Shift+F6 | The first control of the next pane, of the one before | the same | the same |
+| Escape | Lets go of the keyboard | the same | the same |
+
+- **A knob or a fader and the number under it are one control.** A press on either puts the ring on the number, where the value reads and where Enter types one, so Tab stops once for each parameter.
+- **Shift+F10 and the menu key open the right-click menu from the keyboard**, as they do in Windows and browsers. A control has the menu of the box it sits in: on the Operator page the operator's Copy and Paste (the envelope's in the envelope box), in a Parts column the part's, on Ops and KeySc each row's operator, on Env each envelope's. A right-click on a box's empty area opens the same menu. In the browser it is the selected row's menu. The menus take the arrows and Enter.
+- **The browser's row menus name their keys**, F2 Rename, Delete, Enter Edit Attributes, Ctrl+C and Ctrl+V for the attributes, and those keys act on the selected row with no menu open, as in Explorer and the Finder. Backspace deletes too, since a Mac's Delete key is Backspace. The menu items carry the keys (`"key"` in `library_browser.json`), so the two never drift apart.
+- **A list's keys do what a click on the row does**, so Up and Down in the browser load one preset after another, and the row stays in sight as the list scrolls a row at a time. In the browser's grid Left and Right move a cell, and Up and Down a line of cells.
+- **A button, the piano and the plots leave the focus where it is.** So a value can be nudged while notes are played on the on-screen keyboard, and Alt+1 to Alt+8 keep the ring on the same control of the next operator: Fine on operator 1, Up, Alt+2, Up. Another page drops it, as a control does that goes out of sight (Form, when Alt+N shows the unvoiced operators), and a press on empty space lets go as Escape does.
+- **The focused control takes those keys and no others.** Space, the letters and any chord with Ctrl or Alt still reach the shortcuts and the host. With nothing focused the arrows, Tab and the rest are the host's as before.
+- **Tab follows each view's own order**, the order its widgets stand in the skin, panel by panel: the top bar, the page, the operator column. A text field Tab reaches waits for its first key, which replaces its text, Tab out of it stores what was typed, and Enter or Escape end both.
+- **Alt+Period and Alt+Comma jump a group at a time**, as in Surge XT: a group is a box the page draws (Frequency, Oscillator, Amplitude on the Operator page), or a panel with no boxes in it (the top bar, the algorithm matrix, the operator column, the keyboard). The jump lands on the group's first control, and goes round the ends. Alt, not Ctrl, since Cmd+Comma is Settings on the Mac.
+- **F6 and Shift+F6 jump a pane at a time**, as they move between panes in Windows apps and browsers: the top bar, the page, the operator column and the keyboard.
+- **In a dialog Tab starts at its first control and stays inside**, so Save is the bank list, the name, the new bank's name and round again. When the dialog closes, the control that had the keyboard before it has it again: the browser's list after a Rename or a Delete.
+- **The menus take the arrows and Enter** (`menu.keys` was `"escape"`), so a dropdown opened with Enter is chosen from without the mouse.
 
 ### Copy and paste
 
@@ -202,14 +241,16 @@ The unit copies nothing between operators, envelopes or parts; FSVR does it from
 | Every amplitude EG plot (the operator panel's, the Operator page's, the Envelopes page's eight) | `op.N.{layer}.eg_*`: L1 to L4, T1 to T4, Hold and the time scale. A voiced and an unvoiced operator's EG params share their names, so one pastes onto the other |
 | The Pitch page's plot, the Filter page's plot | The voice's `voice.peg.*`, its `voice.filter.eg_*` |
 | The top bar's Part 1 to 4, the Parts page's lamps | The part's 52 performance bytes and its voice |
+| The boxes around what they edit: the Operator page's (the envelope box has the envelope's), each row of Ops and KeySc, each box of Env, each Parts column | The same as the menu of the operator, envelope or part it is |
 
 - **Params by name.** The menu sends `clip.request`, "copy" or "paste", the clip's name and an id prefix and suffix with the widget's vars filled in (Hollow fills them in a `data` action's texts as in its keys). A copy keeps every param whose id is that prefix, a name and that suffix, by the name; a paste sets the params those names make with its own prefix and suffix as edits the engine hears, one parameter change each, as if each were moved by hand.
 - **A part goes in as a load.** Its bytes go to the engine as parameter changes, its voice as one bulk, and the processor reads back what the engine took, so the part shows the copied voice by its name. It keeps its own Rcv Ch and Rcv Max, so it still answers on the channels it did.
+- **Shift+F10 or the menu key opens these menus from the keyboard**: a focused control has the menu of the box it sits in (The focus, above).
 - **Each instance has its own clipboard**, kept until the instance closes and not saved with the session. A Paste before any Copy does nothing.
 
 ### Modals
 
-Every dialog, the About box too, is a Hollow modal: a view named `dialog_*`, opened by a `modal` action or by the processor through the text data `hollow.modal`, drawn centred over the window behind a dimming veil, with the keyboard (Escape closes it). They share one frame: a dark title bar with the title and a close X, the content well's brushed floor around the browser's dark stripes, a dark rim, dark buttons along the bottom right, text fields dark on a thin light rim, and lists in the browser's colours. With the editor hidden the window is a bar too small for a dialog, so on Windows the dialog opens in a window of its own over it (Hollow's `platformPopup`) and the bar keeps its size; on macOS and Linux the window still grows to hold it.
+Every dialog, the About box too, is a Hollow modal: a view named `dialog_*`, opened by a `modal` action or by the processor through the text data `hollow.modal`, drawn centred over the window behind a dimming veil, with the keyboard: Escape closes it, Enter presses its default button (Save, Rename, OK, Delete, Init, About's close), and one with a name to type opens with the name focused, so F2, the new name and Enter rename a preset. They share one frame: a dark title bar with the title and a close X, the content well's brushed floor around the browser's dark stripes, a dark rim, dark buttons along the bottom right, text fields dark on a thin light rim, and lists in the browser's colours. With the editor hidden the window is a bar too small for a dialog, so on Windows the dialog opens in a window of its own over it (Hollow's `platformPopup`) and the bar keeps its size; on macOS and Linux the window still grows to hold it.
 
 | Modal | Opened by |
 |---|---|

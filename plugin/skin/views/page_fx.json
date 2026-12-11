@@ -261,6 +261,32 @@
    ]
   },
   {
+   "type": "number",
+   "name": "ins_pan_value",
+   "rect": [
+    176,
+    125,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.pan"
+  },
+  {
    "type": "dial",
    "name": "ins_pan",
    "rect": [
@@ -297,6 +323,32 @@
     2,
     2
    ]
+  },
+  {
+   "type": "number",
+   "name": "ins_level_value",
+   "rect": [
+    240,
+    125,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.level"
   },
   {
    "type": "dial",
@@ -353,6 +405,32 @@
    "param": "fx.ins.to_rev"
   },
   {
+   "type": "number",
+   "name": "ins_to_rev_value",
+   "rect": [
+    304,
+    125,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.to_rev"
+  },
+  {
    "type": "plate",
    "name": "ins_to_var_label",
    "rect": [
@@ -373,6 +451,32 @@
     2,
     2
    ]
+  },
+  { 
+   "type": "number",
+   "name": "ins_to_var_value",
+   "rect": [
+    368,
+    125,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.to_var"
   },
   {
    "type": "dial",
@@ -31029,6 +31133,32 @@
     2
    ]
   },
+  { 
+   "type": "number",
+   "name": "var_pan_value",
+   "rect": [
+    176,
+    253,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.pan"
+  },
   {
    "type": "dial",
    "name": "var_pan",
@@ -31068,6 +31198,32 @@
    ]
   },
   {
+   "type": "number",
+   "name": "var_return_value",
+   "rect": [
+    240,
+    253,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.return"
+  },
+  {
    "type": "dial",
    "name": "var_return",
    "rect": [
@@ -31104,6 +31260,32 @@
     2,
     2
    ]
+  },
+  {
+   "type": "number",
+   "name": "var_to_rev_value",
+   "rect": [
+    304,
+    253,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.to_rev"
   },
   {
    "type": "dial",
@@ -47394,6 +47576,32 @@
     2
    ]
   },
+  { 
+   "type": "number",
+   "name": "rev_pan_value",
+   "rect": [
+    176,
+    381,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.pan"
+  },
   {
    "type": "dial",
    "name": "rev_pan",
@@ -47431,6 +47639,32 @@
     2,
     2
    ]
+  },
+  {
+   "type": "number",
+   "name": "rev_return_value",
+   "rect": [
+    240,
+    381,
+    74,
+    14
+   ],
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.return"
   },
   {
    "type": "dial",

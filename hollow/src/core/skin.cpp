@@ -718,12 +718,19 @@ struct Loader {
             else if (tok == "minus") b.ch = '-';
             else if (tok == "equals" || tok == "plus") b.ch = '=';
             else if (tok == "period") b.ch = '.';
+            else if (tok == "comma") b.ch = ',';
+            else if (tok == "menu") b.key = KeyMenu;
+            else if (tok.size() >= 2 && tok.size() <= 3 && tok[0] == 'f' && std::isdigit((unsigned char)tok[1]) &&
+                     std::atoi(tok.c_str() + 1) >= 1 && std::atoi(tok.c_str() + 1) <= 12)
+                b.key = Key(KeyF1 + std::atoi(tok.c_str() + 1) - 1);
             else if (tok == "left") b.key = KeyLeft;
             else if (tok == "right") b.key = KeyRight;
             else if (tok == "up") b.key = KeyUp;
             else if (tok == "down") b.key = KeyDown;
             else if (tok == "home") b.key = KeyHome;
             else if (tok == "end") b.key = KeyEnd;
+            else if (tok == "pageup") b.key = KeyPageUp;
+            else if (tok == "pagedown") b.key = KeyPageDown;
             else if (tok == "backspace") b.key = KeyBackspace;
             else if (tok == "delete") b.key = KeyDelete;
             else if (tok == "enter") b.key = KeyEnter;
@@ -756,6 +763,7 @@ struct Loader {
         else if (a.has("url")) { r.type = Action::Url; r.target = a["url"].str(); }
         else if (a.has("standalone")) { r.type = Action::Standalone; r.target = a["standalone"].str(); }
         else if (a.has("scale")) { r.type = Action::Scale; r.amount = a["scale"].num(0); r.target = a["scale"].str(); }   // a scale to set, "next", "prev" or "menu"
+        else if (a.has("focus")) { r.type = Action::Focus; r.target = a["focus"].str(); }   // "nextGroup", "prevGroup", "nextPane", "prevPane"
         else if (a.has("file")) {
             r.type = Action::File;
             r.target = a["file"].str();
@@ -800,6 +808,11 @@ struct Loader {
             item.columnBreak = it["columnBreak"].flag();
             item.icon = image(it["icon"].str());
             item.tile = std::max(0, it["tile"].integer());
+            const Json& keys = it["key"];   // "f2", or several: ["delete", "backspace"]
+            for (size_t k = 0; k < (keys.type == Json::Array ? keys.size() : keys.type == Json::String ? 1 : 0); ++k) {
+                Binding b;
+                if (chord(keys.type == Json::Array ? keys[k].str() : keys.str(), b)) item.keys.push_back(b);
+            }
             item.action = action(it["action"]);
             if (depth < 8) item.items = items(it["items"], depth + 1);
             out.push_back(std::move(item));
@@ -1105,12 +1118,18 @@ std::shared_ptr<Skin> loadFiles(std::shared_ptr<const Files> all, std::string* e
         v.fit = vj["fit"].flag();
         v.gap = ld.px(vj["gap"].num());
         v.animate = std::max(0, ld.px(vj["animate"].num()));
+        v.enter = vj["enter"].str();
+        v.focus = vj["focus"].str();
         v.fill = ld.fill(vj["fill"]);
         for (auto& wj : vj["widgets"].items) v.widgets.push_back(ld.widget(wj));
         for (int i = 0; i < (int)v.widgets.size(); ++i) v.order.push_back(i);
         std::stable_sort(v.order.begin(), v.order.end(), [&](int a, int b) { return v.widgets[a].layer < v.widgets[b].layer; });
         skin->views[v.name] = std::move(v);
     }
+    // "focus": the ring's colour, and the images that draw a group box (a control's group for the focus actions)
+    skin->focusOutline = Loader::colour(sj["focus"]["outline"].str(), skin->focusOutline);
+    for (auto& g : sj["focus"]["groups"].items)
+        if (int img = ld.image(g.str()); img >= 0) skin->focusGroups.push_back(img);
     // A modal: the root view ends with a veil over the whole window and an embed that shows the modal's
     // view, both hidden until the text data under kModalKey names one (editor.cpp, syncModal).
     skin->modalVeil = Loader::colour(sj["modal"]["veil"].str(), skin->modalVeil);

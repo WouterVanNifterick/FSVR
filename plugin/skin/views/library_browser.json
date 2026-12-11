@@ -412,6 +412,7 @@
     {
      "label": "Rename",
      "value": 1,
+     "key": "f2",
      "action": {
       "modal": "dialog_bank_rename"
      }
@@ -419,6 +420,10 @@
     {
      "label": "Delete",
      "value": 2,
+     "key": [
+      "delete",
+      "backspace"
+     ],
      "action": {
       "modal": "dialog_bank_delete"
      }
@@ -966,6 +971,7 @@
     {
      "label": "Rename",
      "value": 1,
+     "key": "f2",
      "action": {
       "modal": "dialog_rename"
      }
@@ -973,6 +979,10 @@
     {
      "label": "Delete",
      "value": 2,
+     "key": [
+      "delete",
+      "backspace"
+     ],
      "action": {
       "modal": "dialog_delete"
      }
@@ -983,6 +993,7 @@
     {
      "label": "Edit Attributes",
      "value": 3,
+     "key": "enter",
      "action": {
       "modal": "dialog_attributes"
      }
@@ -990,6 +1001,7 @@
     {
      "label": "Copy Attributes",
      "value": 4,
+     "key": "ctrl+c",
      "action": {
       "data": {
        "item.request": "copy"
@@ -999,6 +1011,7 @@
     {
      "label": "Paste Attributes",
      "value": 5,
+     "key": "ctrl+v",
      "action": {
       "data": {
        "item.request": "paste"
@@ -1285,6 +1298,7 @@
     {
      "label": "Rename",
      "value": 1,
+     "key": "f2",
      "action": {
       "modal": "dialog_rename"
      }
@@ -1292,6 +1306,10 @@
     {
      "label": "Delete",
      "value": 2,
+     "key": [
+      "delete",
+      "backspace"
+     ],
      "action": {
       "modal": "dialog_delete"
      }
@@ -1302,6 +1320,7 @@
     {
      "label": "Edit Attributes",
      "value": 3,
+     "key": "enter",
      "action": {
       "modal": "dialog_attributes"
      }
@@ -1309,6 +1328,7 @@
     {
      "label": "Copy Attributes",
      "value": 4,
+     "key": "ctrl+c",
      "action": {
       "data": {
        "item.request": "copy"
@@ -1318,6 +1338,7 @@
     {
      "label": "Paste Attributes",
      "value": 5,
+     "key": "ctrl+v",
      "action": {
       "data": {
        "item.request": "paste"

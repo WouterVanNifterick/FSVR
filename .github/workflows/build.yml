@@ -59,7 +59,9 @@ jobs:
       # since include adds back any leg it lists whatever exclude says.
       matrix:
         name: ${{ fromJSON(inputs.standalone && '["windows","linux","macos"]' || '["windows","windows-x86","linux","macos"]') }}
-    runs-on: ${{ startsWith(matrix.name, 'windows') && 'windows-latest' || matrix.name == 'linux' && 'ubuntu-latest' || 'macos-latest' }}
+    # Linux builds on 24.04, not -latest: a binary links the glibc of the machine that builds it, and 26.04's
+    # 2.43 will not run on Debian 13's 2.41. 24.04's 2.39 runs on Debian 13 and later.
+    runs-on: ${{ startsWith(matrix.name, 'windows') && 'windows-latest' || matrix.name == 'linux' && 'ubuntu-24.04' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       # The editor is an X11 window. The standalone's audio is clap-wrapper's PipeWire and JACK backends and
@@ -85,6 +87,11 @@ jobs:
         run: cmake -B build/plugin -S . -DFSVR_BUILD_PLUGIN=ON ${{ matrix.name == 'windows' && '-A x64 -T v143' || matrix.name == 'windows-x86' && '-A Win32 -T v143' || '-DCMAKE_BUILD_TYPE=Release' }}
       - name: Build
         run: cmake --build build/plugin --config Release ${{ inputs.standalone && '--target fsvr_standalone' || '' }}
+      # Every Linux binary needs a glibc of 2.39 or older, which Debian 13 and later have (tests/check_glibc.py).
+      # Before Test, because a binary that cannot load is the failure worth hearing about first.
+      - name: glibc
+        if: runner.os == 'Linux'
+        run: python tests/check_glibc.py bin
       # check_plugin and check_gui drive the processor and its editor with the worker running on its own
       # thread, and a check that reads the worker's result without polling can miss it on a loaded runner
       # (the InitEP, bank-dialog and saved-sound failures that come and go on main, on legs the same code
@@ -143,7 +150,7 @@ jobs:
   installer:
     needs: plugin
     if: ${{ !inputs.standalone }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # the plug-in's Linux leg's runner, and the Linux setup links that glibc too
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -178,6 +185,9 @@ jobs:
             [[ $a == *x86_64* && $a == *arm64* ]] || { echo "::error::$f is not universal"; exit 1; }
           done
           cd installer/dist && zip -qry FSVR-MacOS-Installer.zip FSVR-MacOS-Installer.app && rm -r FSVR-MacOS-Installer.app && ls -l
+      # The Linux setup is a Linux binary like the plug-ins', and links 24.04's glibc too (tests/check_glibc.py).
+      - name: glibc
+        run: python3 tests/check_glibc.py installer/dist
       - uses: actions/upload-artifact@v4
         with:
           name: FSVR-installers

@@ -27,7 +27,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box_tab"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator {op}",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -41,7 +69,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box_tab"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator {op}",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -55,7 +111,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box_tab"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator {op}",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -69,7 +153,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator {op}",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Operator",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Operator",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste operator.{layer} op.{op}.{layer}. .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -83,7 +195,35 @@
    "layer": 0,
    "fill": {
     "image": "panels/group_box"
-   }
+   },
+   "context": [
+    {
+     "label": "Operator {op} Envelope",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Copy Envelope",
+     "value": 1,
+     "action": {
+      "data": {
+       "clip.request": "copy aeg op.{op}.{layer}.eg_ .{part}"
+      }
+     }
+    },
+    {
+     "label": "Paste Envelope",
+     "value": 2,
+     "action": {
+      "data": {
+       "clip.request": "paste aeg op.{op}.{layer}.eg_ .{part}"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -1860,7 +2000,7 @@
    ],
    "layer": 1,
    "text": {
-    "text": "OP Att",
+    "text": "Atten",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -1900,7 +2040,7 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.v.carrier_corr.{part}",
-   "tip": "Carrier level correction: attenuates this operator's output to the mix, 0 to -22.5 dB in 1.5 dB steps. A modulator ignores it, as on the FS1R",
+   "tip": "Carrier level correction: attenuates operator output in 1.5 dB steps. Operator which acts as a odulator will ignore this setting",
    "fill": {
     "image": "panels/label_plate"
    },
