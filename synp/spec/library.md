@@ -10,8 +10,9 @@ The files it reads and writes are those of [format.md](format.md). "MUST", "SHOU
 This is a draft. Revision 2 took in FSVR's review of the first (47 points, 2026-12-10), and the C++ implementation
 passes its cases. Revision 3 adds what a browser needs ([browse.md](browse.md)): colour marks and junk (8.4), stepping
 through a list (7.1), similar items (7.2) and the `creator` facet. Revision 4 lists a bank's programs without the parts
-of one sound, a query's `entries: "programs"` (catalog.md 3.2, on catalog schema 3). It becomes version 1 when the C++
-implementation passes all of `conformance/library/` and two apps use it.
+of one sound, a query's `entries: "programs"` (catalog.md 3.2, on catalog schema 3). Revision 5 lists what is in
+several places once, by what it holds and never by its name (catalog.md 3.3, schema 4), and adds `copies`. Revision 6 adds `markName`, the user's own names for the colour marks (8.4). It becomes
+version 1 when the C++ implementation passes all of `conformance/library/` and two apps use it.
 
 ## 1. What an app gives and what it gets
 
@@ -89,7 +90,7 @@ opens. From then on the library holds every path absolute, so the working direct
 
 | File | |
 | --- | --- |
-| `catalog-<schema>.sqlite` | the catalog (section 5): `catalog-3.sqlite` for catalog.md's schema 3. A library never changes a catalog of another schema, so two versions of an app keep a catalog each |
+| `catalog-<schema>.sqlite` | the catalog (section 5): `catalog-4.sqlite` for catalog.md's schema 4. A library never changes a catalog of another schema, so two versions of an app keep a catalog each |
 | `library-state.json` | the user's state (format.md, section 8) |
 | `library-journal.jsonl` | the journal (section 9) |
 | `library.lock` | the lock between processes (2.2) |
@@ -291,11 +292,12 @@ Either `{ "ok": { … } }`, always an object, or `{ "error": { "code", "message"
 | --- | --- | --- |
 | `search` | `query`, `offset`, `limit` (at most 10,000), `fold` (default true) | `total`, `rows`, `ready` |
 | `facets` | `query`, `facets` (any of `kind`, `synth`, `category`, `pack`, `creator`) | a member for each facet asked, an array of `{ value, count }` |
-| `tags` | `query`, `limit` (default 200) | `tags`: `{ source, key, value, count }` |
+| `tags` | `query`, `limit` (default 200) | `tags`: `{ source, key, value, count }`; `markNames`: the user's names for colours (8.4) |
 | `packs` | | `packs`: `{ slug, id, source, root, title, items, writable, reason, stamp, dir }` |
 | `pack` | `pack` | `pack`: the manifest as read, its `sections` (paths, the empty ones too), its counts, `writable`, `reason`, `dir` |
 | `group` | `pack`, `group` | `rows`: the patches of a group, in place order |
 | `entries` | `key` | `rows`: a patch's entries, in place order |
+| `copies` | `key` | `rows`: the items that hold what the key's item holds, itself among them, in place order (catalog.md 3.5) |
 | `get` | `key`, or `keys` (several); `file` (bool), `loads` (bool) | for one key, as below; for `keys`, `items`, one for each key in the order given, a key not found as `{ "key", "error" }` |
 | `history` | `key` | `versions`: `{ n, modified, size, content }`, newest first (8.3) |
 | `diff` | `a`, `b`: each `{ key, version }` (`version` optional) | `meta`: `{ member, a, b }` for each member that differs; `entries`: `{ name, a, b }` with `size` and `sha256` each; `params` when an adapter gives them (11.1) |
@@ -323,7 +325,7 @@ sound's parts are in no total, count or step.
 The `creator` facet counts each creator of an item (`items.creators`, a line each) as written, as catalog.md 3.4
 counts the others.
 
-Each row is catalog.md's, its `part` among its members (null for none), with the user's `star` (false when not),
+Each row is catalog.md's, its `part` (null for none), `content` (null for none) and `copies` among its members, with the user's `star` (false when not),
 `rating` (0 when none), `userTags` (`[]` when none), `mark` (0 when none) and `junk` (false when not) always present. A
 row's `key` is never empty: an entry that keeps no key of its own (catalog.md, section 1) is given its patch's key
 followed by `#<entry>`, the key a request names it by.
@@ -348,9 +350,10 @@ gives them (catalog.md 3.3), so a client need not hold the whole list.
 - **The score** of an item is twice the number of `character:` and `feature:` tags it shares with `key`'s item (format.md,
   section 5; of the creator's and the generated tags, not the user's; values compared with case ignored), plus 1 when
   their first categories are the same, plus 1 when their synths are the same.
-- **Listed** are the items that meet `query` and share at least one such tag; `key`'s item and the other items of its
-  group are left out. The rows are folded as `search` folds them (a group's row takes its best score), by score, most
-  first, then in `search`'s order; the first `limit` of them.
+- **Listed** are the items that meet `query` and share at least one such tag; `key`'s item, the items that hold what
+  it holds and the other items of its group are left out. The rows are folded as `search` folds them (a group's row,
+  and the row copies fold into, takes its best score), by score, most first, then in `search`'s order; the first
+  `limit` of them.
 - A later version also weighs `meta.analysis.descriptors`, where both items have them.
 
 ## 8. Writes
@@ -448,6 +451,18 @@ The newest versions are kept, as many as the config's `history`; an older one is
 | `hide` | `keys`, `tags`, `on` | creator tags the user does not want to see |
 | `mark` | `keys`, `color` (1 to 7; 0 clears it) | a colour mark, the user's way to group items (spec/browse.md names the colours) |
 | `junk` | `keys`, `on` | items the user does not want listed: a soft delete, which removes no file |
+| `markName` | `color` (1 to 7), `name` | the user's own name for a colour (`markNames`, format.md, section 8); no `keys`, it is not an item's |
+
+`markName` keeps `name` trimmed of the spaces at either end; an empty one removes the colour's name, so that it has
+its standard name again. A name of more than 32 characters (counted as code points, after trimming) is refused with
+`bad-request` (not trimmed to fit), as is a `color` that is not 1 to 7 or a `name` that is not a string. Setting the name a colour has is no
+change and no journal entry. Its change lists one `state` entry, `{ "member": "markName", "color", "from", "to" }`,
+the names as they were and are (`""` for none), with no `key`; `undo` puts the old name back. The `changed` event
+for it has `why` `"state"` and no `keys`.
+
+The names are read in the answer of `tags` (section 7): its `markNames` is an object from a colour's number as a
+string to the user's name for it, with an entry for each colour that has one, and `{}` when none has. It does not
+depend on the request's `query`.
 
 These change `library-state.json` (format.md, section 8), never a pack, and are journal entries like the writes. A key
 no item has is taken as given: the state outlives packs.

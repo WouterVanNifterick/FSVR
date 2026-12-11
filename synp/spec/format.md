@@ -364,8 +364,9 @@ Generated, and shipped in a `.synpack`. It lets a host list a pack without openi
 { "format": "synpack-index", "version": 1, "stamp": "…", "pack": { "…": "pack.json as read, with counts" },
   "files": [["Brass.syx", "syx", 4104, "<sha-256>", null]],
   "columns": ["key","file","entry","parent","section","name","kind","synth","category","categoryNative",
-              "creators","tags","group","variant","primary","program","flags","preview","generated","part"],
-  "items": [["h:3f…", 0, 3, null, "", "Brass 4", "voice", "dx7", ["Brass"], null, [], ["era:1983"], null, null, 0, 3, 0, 0, [], null]] }
+              "creators","tags","group","variant","primary","program","flags","preview","generated","part","content"],
+  "items": [["h:3f…", 0, 3, null, "", "Brass 4", "voice", "dx7", ["Brass"], null, [], ["era:1983"], null, null, 0, 3, 0, 0, [], null,
+             "dx7:5c0e…"]] }
 ```
 
 - **Rows.** A row carries what a list shows and filters on. It never carries facts, steps or descriptions; those are
@@ -382,6 +383,12 @@ Generated, and shipped in a `.synpack`. It lets a host list a pack without openi
   - `generated` lists its generated tags (section 5): a `.synp`'s are its `meta.analysis.tags`;
   - `part` is the part of its patch's sound an entry plays, from 1, as `contents` gives it (section 4); null for a
     patch and for a bank's program;
+  - `content` says what a patch or an entry holds, as a string, or null where the writer cannot say. Two rows with the
+    same `content` hold the same data, so a list shows them once (catalog.md, 3.3). A writer derives it from all the
+    data the row loads, its name among them where the data keeps one, and never from where the row is: not its file,
+    its folder, its place in a bank or its pack. Writers may derive it differently, so two rows that hold the same may
+    still differ in `content`; a writer SHOULD give the same `content` to the same data in any of the formats it reads
+    (a voice in a bank and the same voice alone in a file). A missing `content` is null;
   - `flags` holds CLAP's flags as bits (1 factory, 2 user, 4 demo);
   - `primary` and `preview` are 0 or 1.
 - **`stamp`.** A hash of what the index lists, so that a reader tells a changed pack by it alone.
@@ -396,13 +403,20 @@ the catalog, so a rebuild loses nothing, and not in the packs, so a pack update 
 { "format": "synp-state", "version": 1,
   "items": { "u:01JF…": { "star": true, "rating": 4, "tags": ["live", "set:gig-2027"], "hidden": ["era:1992"],
                           "mark": 3 },
-             "h:3f2a…": { "junk": true } } }
+             "h:3f2a…": { "junk": true } },
+  "markNames": { "3": "Leads" } }
 ```
 
 - `rating` runs from 0 to 5.
 - `hidden` names creator tags the user does not want to see.
 - `mark` is a colour, 1 to 7 ([browse.md](browse.md) names them); none when missing.
 - `junk` marks an item the user does not want listed. A browser lists it only when asked; no file is removed.
+- `markNames` gives colours names of the user's own, so that a colour works as a category of theirs: an object from a
+  colour's number as a string (`"1"` to `"7"`) to its name, a string of 1 to 32 characters with no space at either
+  end. A colour with no entry has its standard name ([browse.md](browse.md)). An entry for any other key, or with
+  another kind of value, is not a name: a reader passes it over. It belongs to the user, not to an item, so it is a
+  top-level member beside `items`. A reader keeps members it does not know, and a writer that does not know
+  `markNames` keeps it with them.
 - A browser loads the user's tags into the catalog's `tags` with source `user`.
 
 ## 9. Versions
@@ -411,7 +425,7 @@ the catalog, so a rebuild loses nothing, and not in the packs, so a pack update 
 | --- | --- | --- |
 | `meta.json` | `version` 1 | is read (section 4.1) |
 | `pack.json` | `schema` 2 | is read |
-| `index.json` | `version` 1; revision 2 added `content` to `files` and the column `generated`, revision 3 the column `part` | is read: a missing member or column is empty |
+| `index.json` | `version` 1; revision 2 added `content` to `files` and the column `generated`, revision 3 the column `part`, revision 4 the column `content` | is read: a missing member or column is empty |
 | `library-state.json` | `version` 1 | |
 
 Revision 2 changed no version number: a reader of revision 1 already reads deflated entries, keeps members it does not

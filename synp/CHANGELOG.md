@@ -19,6 +19,15 @@
   `similar`, `facets` and `tags` all take it, and their totals and counts leave those entries out. Catalog schema 3
   keeps an entry's part (`items.part`, a row's `part`), from `meta.contents` or the new `index.json` column `part`.
   12 catalog queries and 1 library case more.
+- Library interface, draft revision 5: what is in several places is listed once. An `index.json` row may say what it
+  holds (the column `content`, index revision 4), a patch's file content hash standing in where it does not; catalog
+  schema 4 keeps it (`items.content`), folds rows that hold the same into one, never by name, and gives each row its
+  `copies`. A group's row stays, so its variants stay in reach. `copiesOf` and the request `copies` list the places;
+  `similar` leaves out an item's copies. 11 catalog queries more.
+- Library interface, draft revision 6: the user's own names for the colour marks. `library-state.json` keeps them as
+  the top-level `markNames` (format.md, 8); the write `markName` (`color`, `name`; trimmed, at most 32 characters, an
+  empty name clears it) is a journal entry that `undo` takes back; `tags` answers them as `markNames`. 1 library case
+  more.
 
 ## Revision 2, 2026-12-10
 

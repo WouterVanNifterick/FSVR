@@ -162,7 +162,7 @@ What the user keeps about a preset is not part of the patch: a star, a colour ma
 
 ## The catalog
 
-`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables (schema 3, `synp/spec/catalog.md`), made by synp's own SQL as the FS1x editor's is, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file. A performance file's voices carry the part they play (`part`, 1 to 4), so the file is one sound: a query with `entries: "programs"` lists the performance and none of its voices.
+`Documents/FSVR/catalog.sqlite` lists every item of the library in the patch library's tables (schema 4, `synp/spec/catalog.md`; `library_catalog.cpp` gives no file or item its `content`, so this file does not fold copies into one row, where the library's own catalog does for a file of one patch), made by synp's own SQL as the FS1x editor's is, so that a browser or a host listing presets can find an item by its words, kind, synth, category, pack or tags without opening a file. A performance file's voices carry the part they play (`part`, 1 to 4), so the file is one sound: a query with `entries: "programs"` lists the performance and none of its voices.
 
 - **Packs.** Each bank at the top of the library is a pack, in the order the Bank column shows them:
 

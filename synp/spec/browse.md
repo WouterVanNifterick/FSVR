@@ -45,6 +45,8 @@ The bar that shows the loaded patch.
 - **A row** shows the star, the colour mark, the name (the largest), the category, and smaller and muted, the pack or
   bank and the program number.
 - **Variants** fold into their group's row (`fold`), with their count; opening the row shows them.
+- **Copies** fold too: a sound that is in several banks or packs, with the same data, is one row (`fold`, catalog.md
+  3.3), with its count (`copies`). Two sounds of one name and other data are two rows.
 - **A sound once.** The list asks with `entries: "programs"`: a bank's programs are rows of their own, so a search
   finds a program inside a bank (`rom1a brass`), and a performance is one row, its parts' voices listed only when the
   patch is opened as a folder (`entries`).
@@ -55,6 +57,7 @@ The bar that shows the loaded patch.
 For the patch under the cursor (`get`):
 
 - the name, and where it is: source › pack › section;
+- where else it is, when it has copies (`copies`), each place a way to open it;
 - creators;
 - the description, with how to play it;
 - category, the creator's tags, and apart from them the generated `character:` and `feature:` tags (format.md,
@@ -69,7 +72,9 @@ All three are the user's (`library-state.json`): they work on read-only packs to
 
 - **One star** (`star`). An app MAY also show `rating`.
 - **Colour marks** (`mark`), to group patches the user's own way: 1 red, 2 orange, 3 yellow, 4 green, 5 cyan, 6 blue,
-  7 purple, drawn as a dot. Each colour is a view.
+  7 purple, drawn as a dot. Each colour is a view. The user may give each colour a name of their own (`markName`,
+  kept in `markNames`, read with `tags`), so that a colour is a category of theirs: wherever an app shows a colour's
+  name (a menu, a filter, a tooltip), it shows the user's name for it when there is one.
 - **Junk** (`junk`): hidden everywhere until the user turns on "Show junk", where junk rows are drawn faded. Nothing
   is deleted.
 
