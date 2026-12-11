@@ -1279,87 +1279,6 @@
      }
     },
     {
-     "label": "Mark",
-     "value": 11,
-     "items": [
-      {
-       "label": "Red",
-       "value": 20,
-       "action": {
-        "data": {
-         "browse.request": "mark.1"
-        }
-       }
-      },
-      {
-       "label": "Orange",
-       "value": 21,
-       "action": {
-        "data": {
-         "browse.request": "mark.2"
-        }
-       }
-      },
-      {
-       "label": "Yellow",
-       "value": 22,
-       "action": {
-        "data": {
-         "browse.request": "mark.3"
-        }
-       }
-      },
-      {
-       "label": "Green",
-       "value": 23,
-       "action": {
-        "data": {
-         "browse.request": "mark.4"
-        }
-       }
-      },
-      {
-       "label": "Cyan",
-       "value": 24,
-       "action": {
-        "data": {
-         "browse.request": "mark.5"
-        }
-       }
-      },
-      {
-       "label": "Blue",
-       "value": 25,
-       "action": {
-        "data": {
-         "browse.request": "mark.6"
-        }
-       }
-      },
-      {
-       "label": "Purple",
-       "value": 26,
-       "action": {
-        "data": {
-         "browse.request": "mark.7"
-        }
-       }
-      },
-      {
-       "separator": true
-      },
-      {
-       "label": "No Mark",
-       "value": 27,
-       "action": {
-        "data": {
-         "browse.request": "mark.0"
-        }
-       }
-      }
-     ]
-    },
-    {
      "label": "Junk",
      "value": 12,
      "action": {
@@ -1383,6 +1302,95 @@
      "action": {
       "data": {
        "browse.request": "similar"
+      }
+     }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "{data:live.mark.name.1|Red}",
+     "value": 20,
+     "icon": "library/mark_dots",
+     "tile": 1,
+     "action": {
+      "data": {
+       "browse.request": "mark.1"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.2|Orange}",
+     "value": 21,
+     "icon": "library/mark_dots",
+     "tile": 2,
+     "action": {
+      "data": {
+       "browse.request": "mark.2"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.3|Yellow}",
+     "value": 22,
+     "icon": "library/mark_dots",
+     "tile": 3,
+     "action": {
+      "data": {
+       "browse.request": "mark.3"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.4|Green}",
+     "value": 23,
+     "icon": "library/mark_dots",
+     "tile": 4,
+     "action": {
+      "data": {
+       "browse.request": "mark.4"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.5|Cyan}",
+     "value": 24,
+     "icon": "library/mark_dots",
+     "tile": 5,
+     "action": {
+      "data": {
+       "browse.request": "mark.5"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.6|Blue}",
+     "value": 25,
+     "icon": "library/mark_dots",
+     "tile": 6,
+     "action": {
+      "data": {
+       "browse.request": "mark.6"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.7|Purple}",
+     "value": 26,
+     "icon": "library/mark_dots",
+     "tile": 7,
+     "action": {
+      "data": {
+       "browse.request": "mark.7"
+      }
+     }
+    },
+    {
+     "label": "No Colour",
+     "value": 27,
+     "action": {
+      "data": {
+       "browse.request": "mark.0"
       }
      }
     },

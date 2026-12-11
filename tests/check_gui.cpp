@@ -1265,7 +1265,8 @@ int main() {
         CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.rows"));
         u.row("pages/library/programs", 1, true);   // A002 Shaman
         CHECK(u.lit("pages/library/programs", 1) && !u.lit("pages/library/programs", 0), "the right-clicked row is not the lit one");
-        u.menuIs({"Shaman", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
+        u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+                  "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes"}, "a factory preset's");
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.get("item.readonly") == 1; }) && !u.shows(M + "delete"),
@@ -1376,7 +1377,8 @@ int main() {
         u.row("pages/library/banks", bankRow);
         u.settle();
         u.row("pages/library/programs", 0, true);
-        u.menuIs({"Zap Edit", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
+        u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+                  "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes"}, "a user preset's");
         u.choose("Rename");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_rename" && u.data("item.new_name") == "Zap Edit"; }), "Rename opened on \"%s\"", u.data("item.new_name").c_str());
@@ -1501,8 +1503,38 @@ int main() {
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the All view lists %d rows", u.lines("live.browse.rows"));
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
-            u.menuIs({"Shaman", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                      "Paste Attributes"}, "a browser row's");
+            u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+                  "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes"}, "a browser row's");
+            u.shot("library_row_menu");
+            // A colour straight from the menu, and No Colour takes it off; a colour the library names shows its name.
+            auto markOf = [&](const std::string& name) {   // the mark cell of the row of that name
+                const std::string d = u.data("live.browse.rows");
+                for (size_t p = 0; p < d.size();) {
+                    const size_t e = std::min(d.find('\n', p), d.size());
+                    std::vector<std::string> c;
+                    for (size_t a = p; a <= e;) {
+                        const size_t t = std::min(d.find('\t', a), e);
+                        c.push_back(d.substr(a, t - a));
+                        a = t + 1;
+                    }
+                    if (c.size() > 3 && c[3] == name) return c[2];
+                    p = e + 1;
+                }
+                return std::string();
+            };
+            u.choose("Green");
+            CHECK(u.until([&] { return markOf("Shaman") == "4"; }), "Green marked Shaman \"%s\"", markOf("Shaman").c_str());
+            u.st->setData("live.mark.name.3", "Leads");   // as the library's state names colour 3
+            u.row(list, 1, true);
+            {
+                const auto labels = u.gui.menuLabels();
+                CHECK(std::find(labels.begin(), labels.end(), "Leads") != labels.end() && std::find(labels.begin(), labels.end(), "Yellow") == labels.end(),
+                      "colour 3 named Leads does not show so in the menu");
+            }
+            u.choose("No Colour");
+            CHECK(u.until([&] { return markOf("Shaman") == "0"; }), "No Colour left Shaman's mark \"%s\"", markOf("Shaman").c_str());
+            u.st->setData("live.mark.name.3", "");
+            u.row(list, 1, true);
             u.choose("Junk");
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 383; }), "junk is listed (%d rows)", u.lines("live.browse.rows"));
             u.click(L + "show_junk");
