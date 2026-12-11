@@ -656,7 +656,11 @@
     2,
     0,
     0
-   ]
+   ],
+   "showIf": {
+    "param": "browse.view",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -677,7 +681,11 @@
     2,
     0,
     0
-   ]
+   ],
+   "showIf": {
+    "param": "browse.view",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -698,13 +706,17 @@
     2,
     0,
     0
-   ]
+   ],
+   "showIf": {
+    "param": "browse.view",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
    "name": "head_code",
    "rect": [
-    1131,
+    1079,
     44,
     100,
     25
@@ -719,7 +731,11 @@
     2,
     0,
     0
-   ]
+   ],
+   "showIf": {
+    "param": "browse.view",
+    "equals": 0
+   }
   },
   {
    "type": "list",
@@ -780,10 +796,10 @@
      "width": 150
     },
     {
-     "width": 230
+     "width": 178
     },
     {
-     "width": 66
+     "width": 54
     }
    ],
    "contextRow": "browse.context",
@@ -980,7 +996,403 @@
    "selectRow": {
     "font": "library_row_black_12",
     "valign": "middle"
+   },
+   "showIf": {
+    "param": "browse.view",
+    "equals": 0
    }
+  },
+  {
+   "type": "list",
+   "name": "programs_grid",
+   "rect": [
+    433,
+    67,
+    776,
+    481
+   ],
+   "layer": 4,
+   "param": "browse.row",
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 14
+   },
+   "pad": [
+    3,
+    0,
+    1,
+    0
+   ],
+   "dataRows": {
+    "key": "live.browse.rows",
+    "row": [
+     "{1}",
+     "{2}",
+     "{3}",
+     "{4}",
+     "{5}",
+     "{6}",
+     "{7}"
+    ],
+    "first": 1
+   },
+   "columns": [
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      126,
+      2,
+      22,
+      20
+     ],
+     "image": "library/star_cell",
+     "tileCell": true,
+     "click": "live.browse.star.click",
+     "steps": 1
+    },
+    {
+     "width": 0,
+     "at": [
+      2,
+      2,
+      18,
+      20
+     ],
+     "image": "library/mark_dots",
+     "tileCell": true
+    },
+    {
+     "width": 0,
+     "at": [
+      18,
+      2,
+      108,
+      20
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      3,
+      23,
+      103,
+      19
+     ],
+     "font": "library_text_grey_10"
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      106,
+      23,
+      42,
+      19
+     ],
+     "font": "library_text_grey_10",
+     "align": "right"
+    }
+   ],
+   "contextRow": "browse.context",
+   "context": [
+    {
+     "label": "{cell:4}",
+     "value": 0,
+     "disabled": true
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Star",
+     "value": 10,
+     "action": {
+      "data": {
+       "browse.request": "star"
+      }
+     }
+    },
+    {
+     "label": "Junk",
+     "value": 12,
+     "action": {
+      "data": {
+       "browse.request": "junk"
+      }
+     }
+    },
+    {
+     "label": "Not Junk",
+     "value": 13,
+     "action": {
+      "data": {
+       "browse.request": "unjunk"
+      }
+     }
+    },
+    {
+     "label": "Similar",
+     "value": 14,
+     "action": {
+      "data": {
+       "browse.request": "similar"
+      }
+     }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "{data:live.mark.name.1|Red}",
+     "value": 20,
+     "icon": "library/mark_dots",
+     "tile": 1,
+     "action": {
+      "data": {
+       "browse.request": "mark.1"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.2|Orange}",
+     "value": 21,
+     "icon": "library/mark_dots",
+     "tile": 2,
+     "action": {
+      "data": {
+       "browse.request": "mark.2"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.3|Yellow}",
+     "value": 22,
+     "icon": "library/mark_dots",
+     "tile": 3,
+     "action": {
+      "data": {
+       "browse.request": "mark.3"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.4|Green}",
+     "value": 23,
+     "icon": "library/mark_dots",
+     "tile": 4,
+     "action": {
+      "data": {
+       "browse.request": "mark.4"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.5|Cyan}",
+     "value": 24,
+     "icon": "library/mark_dots",
+     "tile": 5,
+     "action": {
+      "data": {
+       "browse.request": "mark.5"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.6|Blue}",
+     "value": 25,
+     "icon": "library/mark_dots",
+     "tile": 6,
+     "action": {
+      "data": {
+       "browse.request": "mark.6"
+      }
+     }
+    },
+    {
+     "label": "{data:live.mark.name.7|Purple}",
+     "value": 26,
+     "icon": "library/mark_dots",
+     "tile": 7,
+     "action": {
+      "data": {
+       "browse.request": "mark.7"
+      }
+     }
+    },
+    {
+     "label": "No Colour",
+     "value": 27,
+     "action": {
+      "data": {
+       "browse.request": "mark.0"
+      }
+     }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Rename",
+     "value": 1,
+     "action": {
+      "modal": "dialog_rename"
+     }
+    },
+    {
+     "label": "Delete",
+     "value": 2,
+     "action": {
+      "modal": "dialog_delete"
+     }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Edit Attributes",
+     "value": 3,
+     "action": {
+      "modal": "dialog_attributes"
+     }
+    },
+    {
+     "label": "Copy Attributes",
+     "value": 4,
+     "action": {
+      "data": {
+       "item.request": "copy"
+      }
+     }
+    },
+    {
+     "label": "Paste Attributes",
+     "value": 5,
+     "action": {
+      "data": {
+       "item.request": "paste"
+      }
+     }
+    }
+   ],
+   "rowHeight": 44,
+   "rowGap": 3,
+   "wheelRows": 1,
+   "rowFill": "#434f50ff",
+   "gapFill": "#3a4546ff",
+   "selectFill": "#82ca9cff",
+   "row": {
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "selectRow": {
+    "font": "library_row_black_12",
+    "valign": "middle"
+   },
+   "showIf": {
+    "param": "browse.view",
+    "equals": 1
+   },
+   "grid": {
+    "cell": [
+     150,
+     44
+    ],
+    "gap": 3
+   }
+  },
+  {
+   "type": "button",
+   "name": "view_list",
+   "rect": [
+    1131,
+    47,
+    38,
+    19
+   ],
+   "layer": 5,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "List",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "action": {
+    "value": 0
+   },
+   "tip": "The patches as a list, a row each, with their bank",
+   "param": "browse.view"
+  },
+  {
+   "type": "button",
+   "name": "view_grid",
+   "rect": [
+    1171,
+    47,
+    38,
+    19
+   ],
+   "layer": 5,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Grid",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "action": {
+    "value": 1
+   },
+   "tip": "The patches as a grid of cells, about fifty in view",
+   "param": "browse.view"
   },
   {
    "type": "custom",

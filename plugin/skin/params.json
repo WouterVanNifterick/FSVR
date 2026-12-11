@@ -37682,6 +37682,15 @@
   "host": false
  },
  {
+  "id": "browse.view",
+  "name": "Browse View",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "info.star",
   "name": "Info Starred",
   "min": 0,

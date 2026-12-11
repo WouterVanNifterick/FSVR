@@ -1633,6 +1633,52 @@ int main() {
                   "the column's Similar did not list the patches like Nightmare (\"%s\")", u.data("live.browse.status").c_str());
             u.click(L + "similar");
             CHECK(u.until([&] { return !u.shows(L + "similar") && u.lines("live.browse.rows") == 384; }), "the Similar chip did not let go");
+
+            // The grid: the same rows as cells, five to a line. A press on a cell picks its row, its star stars it, a
+            // right-click opens its row's menu, and a wheel notch moves a line of cells.
+            u.click(L + "view_grid");
+            CHECK(u.until([&] { return u.get("browse.view") == 1; }) && u.shows(L + "programs_grid") && !u.shows(list) && !u.shows(L + "head_name"),
+                  "the Grid switch did not show the grid");
+            Rect G;
+            if (u.rect(L + "programs_grid", G)) {
+                const int pitchX = 153, pitchY = 47;   // the cells, 150 x 44, and their gap, as the skin has them
+                auto nameAt = [&](int n) {   // the name of row n, from 1
+                    const std::string d = u.data("live.browse.rows");
+                    size_t p = 0;
+                    for (int k = 1; k < n && p != std::string::npos; ++k) p = d.find('\n', p) + 1;
+                    const std::string line = d.substr(p, d.find('\n', p) - p);
+                    size_t f = 0;
+                    for (int k = 0; k < 3 && f != std::string::npos; ++k) f = line.find('\t', f) + 1;
+                    return line.substr(f, line.find('\t', f) - f);
+                };
+                u.gui.wheel(G.x + 200, G.y + 100, 1e6, false);
+                u.run(2);
+                u.clickAt(G.x + 2 * pitchX + 60, G.y + pitchY + 10);   // the third cell of the second line: row 8
+                CHECK(u.until([&] { return u.get("browse.row") == 8 && u.data("live.info.name") == nameAt(8); }), "a press on the eighth cell chose row %g (\"%s\")",
+                      u.get("browse.row"), u.data("live.info.name").c_str());
+                const std::string eighth = nameAt(8);
+                u.clickAt(G.x + 2 * pitchX + 137, G.y + pitchY + 12);   // its star
+                CHECK(u.until([&] { return starOf(eighth) == "1"; }) && u.get("browse.row") == 8, "the cell's star left %s's star \"%s\"", eighth.c_str(),
+                      starOf(eighth).c_str());
+                u.shot("library_grid");
+                u.clickAt(G.x + 2 * pitchX + 137, G.y + pitchY + 12);
+                CHECK(u.until([&] { return starOf(eighth) == "0"; }), "the cell's star again left %s starred", eighth.c_str());
+                u.rclickAt(G.x + pitchX + 60, G.y + 10);   // the second cell's menu
+                CHECK(u.until([&] { return u.data("browse.context").rfind("1\t2\t", 0) == 0; }), "a right-click on the second cell gave the row \"%s\"",   // row 1 from 0, its n 2
+                      u.data("browse.context").substr(0, 40).c_str());
+                u.choose("Star");
+                CHECK(u.until([&] { return starOf(nameAt(2)) == "1"; }), "the second cell's menu did not star %s", nameAt(2).c_str());
+                u.rclickAt(G.x + pitchX + 60, G.y + 10);
+                u.choose("Star");
+                CHECK(u.until([&] { return starOf(nameAt(2)) == "0"; }), "the second cell's menu did not take %s's star off", nameAt(2).c_str());
+                u.gui.wheel(G.x + 200, G.y + 100, -1, false);   // a line of cells down
+                u.run(2);
+                u.clickAt(G.x + 60, G.y + 10);   // the first cell in view: the second line's, row 6
+                CHECK(u.until([&] { return u.get("browse.row") == 6; }), "after a wheel notch the first cell chose row %g", u.get("browse.row"));
+            }
+            u.click(L + "view_list");
+            CHECK(u.until([&] { return u.get("browse.view") == 0; }) && u.shows(list) && !u.shows(L + "programs_grid"), "the List switch did not show the list");
+
             u.click("tab_parts");
             CHECK(u.shows("opcol") && !u.shows("browse_info"), "the Parts page shows the bank and patch, not the operator column");
             u.click("tab_browser");
