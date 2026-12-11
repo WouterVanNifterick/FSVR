@@ -203,352 +203,12 @@
   },
   {
    "type": "button",
-   "name": "show_junk",
-   "rect": [
-    960,
-    8,
-    120,
-    29
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.junk",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Show Junk",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Lists the patches marked as junk too; they are hidden otherwise"
-  },
-  {
-   "type": "button",
-   "name": "filter_fseq",
-   "rect": [
-    15,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.fseq",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "FSEQ {data:live.browse.n.fseq|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches that play a Formant Sequence; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_formant",
-   "rect": [
-    119,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.formant",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Formant {data:live.browse.n.formant|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches with a formant operator: a voiced one in Formant form, or an unvoiced one; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_unvoiced",
-   "rect": [
-    223,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.unvoiced",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Unvoiced {data:live.browse.n.unvoiced|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches that use an unvoiced operator; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_mono",
-   "rect": [
-    327,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.mono",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Mono {data:live.browse.n.mono|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches with a part in mono; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_poly",
-   "rect": [
-    431,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.poly",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Poly {data:live.browse.n.poly|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches with a part in poly; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_bright",
-   "rect": [
-    535,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.bright",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Bright {data:live.browse.n.bright|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches whose clip sounds bright; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_dark",
-   "rect": [
-    639,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.dark",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Dark {data:live.browse.n.dark|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches whose clip sounds dark; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_fast",
-   "rect": [
-    743,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.fast",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Fast {data:live.browse.n.fast|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches whose clip starts fast; the number is how many of the list do"
-  },
-  {
-   "type": "button",
-   "name": "filter_slow",
-   "rect": [
-    847,
-    45,
-    98,
-    26
-   ],
-   "layer": 3,
-   "fill": {
-    "image": "buttons/library_blank_narrow"
-   },
-   "press": "down",
-   "toggle": true,
-   "param": "browse.f.slow",
-   "pressOffset": [
-    1,
-    1
-   ],
-   "text": {
-    "text": "Slow {data:live.browse.n.slow|}",
-    "font": "library_row_white_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    4,
-    0,
-    4,
-    0
-   ],
-   "tip": "Patches whose clip starts slowly; the number is how many of the list do"
-  },
-  {
-   "type": "button",
    "name": "similar",
    "rect": [
     957,
-    45,
+    8,
     252,
-    26
+    29
    ],
    "layer": 3,
    "fill": {
@@ -588,9 +248,9 @@
    "type": "textbox",
    "name": "status",
    "rect": [
-    983,
-    45,
-    226,
+    960,
+    10,
+    249,
     26
    ],
    "layer": 3,
@@ -601,7 +261,7 @@
    },
    "text": {
     "text": "",
-    "font": "library_text_grey_10",
+    "font": "library_status_dark_10",
     "align": "right",
     "valign": "middle"
    },
@@ -617,9 +277,9 @@
    "name": "banks_frame",
    "rect": [
     15,
-    76,
+    46,
     204,
-    474
+    504
    ],
    "layer": 2,
    "fill": {
@@ -641,9 +301,9 @@
    "name": "banks_bed",
    "rect": [
     17,
-    97,
+    67,
     200,
-    451
+    481
    ],
    "layer": 2,
    "fill": {
@@ -655,7 +315,7 @@
    "name": "all_banks",
    "rect": [
     150,
-    78,
+    48,
     66,
     18
    ],
@@ -691,9 +351,9 @@
    "name": "banks",
    "rect": [
     17,
-    97,
+    67,
     200,
-    451
+    481
    ],
    "layer": 4,
    "param": "browse.bank",
@@ -793,12 +453,12 @@
   },
   {
    "type": "plate",
-   "name": "views_frame",
+   "name": "filters_frame",
    "rect": [
     224,
-    76,
-    172,
-    474
+    46,
+    202,
+    504
    ],
    "layer": 2,
    "fill": {
@@ -811,18 +471,18 @@
     2
    ],
    "text": {
-    "text": "View",
+    "text": "Filters",
     "font": "library_header_white_11"
    }
   },
   {
    "type": "plate",
-   "name": "views_bed",
+   "name": "filters_bed",
    "rect": [
     226,
-    97,
-    168,
-    451
+    67,
+    198,
+    481
    ],
    "layer": 2,
    "fill": {
@@ -830,260 +490,127 @@
    }
   },
   {
+   "type": "button",
+   "name": "filters_clear",
+   "rect": [
+    357,
+    48,
+    66,
+    18
+   ],
+   "layer": 5,
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "action": {
+    "data": {
+     "browse.request": "clear_filters"
+    }
+   },
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Clear",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Every filter off: all the patches but junk"
+  },
+  {
    "type": "list",
-   "name": "views",
+   "name": "filters",
    "rect": [
     226,
-    97,
-    168,
-    451
+    67,
+    198,
+    481
    ],
    "layer": 4,
-   "param": "browse.category",
    "scroll": {
     "track": "scrollbars/list_track",
     "thumb": "scrollbars/library_thumb_flat",
     "width": 14
    },
-   "pad": [
-    2,
-    0,
-    0,
-    0
-   ],
-   "values": [
-    0,
-    30,
-    31,
-    32,
-    33,
-    34,
-    35,
-    36,
-    37,
-    38,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23,
-    24
-   ],
-   "rows": [
-    [
-     "",
-     "All",
-     ""
-    ],
-    [
-     "9",
-     "Starred",
-     ""
-    ],
-    [
-     "1",
-     "Red",
-     ""
-    ],
-    [
-     "2",
-     "Orange",
-     ""
-    ],
-    [
-     "3",
-     "Yellow",
-     ""
-    ],
-    [
-     "4",
-     "Green",
-     ""
-    ],
-    [
-     "5",
-     "Cyan",
-     ""
-    ],
-    [
-     "6",
-     "Blue",
-     ""
-    ],
-    [
-     "7",
-     "Purple",
-     ""
-    ],
-    [
-     "8",
-     "Junk",
-     ""
-    ],
-    [
-     "",
-     "Piano",
-     "{data:live.browse.count.3|}"
-    ],
-    [
-     "",
-     "Chromatic",
-     "{data:live.browse.count.4|}"
-    ],
-    [
-     "",
-     "Organ",
-     "{data:live.browse.count.5|}"
-    ],
-    [
-     "",
-     "Guitar",
-     "{data:live.browse.count.6|}"
-    ],
-    [
-     "",
-     "Bass",
-     "{data:live.browse.count.7|}"
-    ],
-    [
-     "",
-     "Strings",
-     "{data:live.browse.count.8|}"
-    ],
-    [
-     "",
-     "Ensemble",
-     "{data:live.browse.count.9|}"
-    ],
-    [
-     "",
-     "Brass",
-     "{data:live.browse.count.10|}"
-    ],
-    [
-     "",
-     "Reed",
-     "{data:live.browse.count.11|}"
-    ],
-    [
-     "",
-     "Pipe",
-     "{data:live.browse.count.12|}"
-    ],
-    [
-     "",
-     "Synth Lead",
-     "{data:live.browse.count.13|}"
-    ],
-    [
-     "",
-     "Synth Pad",
-     "{data:live.browse.count.14|}"
-    ],
-    [
-     "",
-     "Synth FX",
-     "{data:live.browse.count.15|}"
-    ],
-    [
-     "",
-     "Ethnic",
-     "{data:live.browse.count.16|}"
-    ],
-    [
-     "",
-     "Percussive",
-     "{data:live.browse.count.17|}"
-    ],
-    [
-     "",
-     "Sound FX",
-     "{data:live.browse.count.18|}"
-    ],
-    [
-     "",
-     "Drums",
-     "{data:live.browse.count.19|}"
-    ],
-    [
-     "",
-     "Synth Comp",
-     "{data:live.browse.count.20|}"
-    ],
-    [
-     "",
-     "Vocal",
-     "{data:live.browse.count.21|}"
-    ],
-    [
-     "",
-     "Combination",
-     "{data:live.browse.count.22|}"
-    ],
-    [
-     "",
-     "Material Wave",
-     "{data:live.browse.count.23|}"
-    ],
-    [
-     "",
-     "Sequence",
-     "{data:live.browse.count.24|}"
+   "dataRows": {
+    "key": "live.browse.filters",
+    "row": [
+     "{1}",
+     "{2}",
+     "{3}",
+     "{4}",
+     "{5}",
+     "{6}"
     ]
-   ],
-   "columns": [
-    {
-     "width": 20,
-     "image": "library/mark_dots",
-     "tileCell": true
-    },
-    {
-     "width": 108
-    },
-    {
-     "width": 26,
-     "align": "right"
-    }
-   ],
+   },
    "rowHeight": 20,
    "rowGap": 1,
    "wheelRows": 3,
    "rowFill": "#434f50ff",
    "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
    },
-   "selectRow": {
-    "font": "library_row_black_12",
-    "valign": "middle"
-   }
+   "rowFont": {
+    "cell": 6,
+    "fonts": {
+     "h": "library_section_12",
+     "dim": "library_row_dim_12"
+    }
+   },
+   "pad": [
+    2,
+    0,
+    3,
+    0
+   ],
+   "click": "live.browse.filter.click",
+   "columns": [
+    {
+     "width": 0
+    },
+    {
+     "width": 18,
+     "image": "library/filter_lamps",
+     "tileCell": true
+    },
+    {
+     "width": 16,
+     "image": "library/mark_dots",
+     "tileCell": true
+    },
+    {
+     "width": 105
+    },
+    {
+     "width": 40,
+     "align": "right",
+     "font": "library_text_grey_10"
+    },
+    {
+     "width": 0
+    }
+   ],
+   "tip": "Marks and Category list one at a time, Character and Feature what has them all; a header folds its section"
   },
   {
    "type": "plate",
    "name": "programs_frame",
    "rect": [
-    401,
-    76,
-    810,
-    474
+    431,
+    46,
+    780,
+    504
    ],
    "layer": 2,
    "fill": {
@@ -1100,10 +627,10 @@
    "type": "plate",
    "name": "programs_bed",
    "rect": [
-    403,
-    97,
-    806,
-    451
+    433,
+    67,
+    776,
+    481
    ],
    "layer": 2,
    "fill": {
@@ -1114,8 +641,8 @@
    "type": "plate",
    "name": "head_name",
    "rect": [
-    451,
-    74,
+    481,
+    44,
     100,
     25
    ],
@@ -1135,8 +662,8 @@
    "type": "plate",
    "name": "head_category",
    "rect": [
-    731,
-    74,
+    751,
+    44,
     100,
     25
    ],
@@ -1156,8 +683,8 @@
    "type": "plate",
    "name": "head_bank",
    "rect": [
-    881,
-    74,
+    901,
+    44,
     100,
     25
    ],
@@ -1178,7 +705,7 @@
    "name": "head_code",
    "rect": [
     1131,
-    74,
+    44,
     100,
     25
    ],
@@ -1198,10 +725,10 @@
    "type": "list",
    "name": "programs",
    "rect": [
-    403,
-    97,
-    806,
-    451
+    433,
+    67,
+    776,
+    481
    ],
    "layer": 4,
    "param": "browse.row",
@@ -1247,13 +774,13 @@
      "tileCell": true
     },
     {
-     "width": 280
+     "width": 270
     },
     {
      "width": 150
     },
     {
-     "width": 250
+     "width": 230
     },
     {
      "width": 66

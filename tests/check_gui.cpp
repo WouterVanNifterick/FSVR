@@ -144,6 +144,13 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         else clickAt(x, y);
         return true;
     }
+    // The Filters column's row by its id ("s:1" Starred, "c:3" Piano, "f:5" Bright, "h:0" the Marks header), pressed;
+    // the column unscrolled, so a row past the first 22 needs a section above it folded.
+    bool filter(const std::string& id) {
+        const int n = lineOf("live.browse.filters", id);
+        CHECK(n > 0 && n <= fits("pages/library/filters"), "the Filters column has %s at row %d", id.c_str(), n);
+        return n > 0 && row("pages/library/filters", n - 1);
+    }
     bool tabLit(const std::string& tab) {   // a page tab sunk into the well (its grey floor), not raised (the bright aqua)
         Rect r;
         if (!gui.widgetRect(tab, r)) return false;
@@ -1050,16 +1057,21 @@ int main() {
             auto is = [](const std::string& want) { return [want](const std::string& s) { return s == want; }; };
             if (u.rect("pages/library/programs", L)) {
                 u.row("pages/library/banks", 0);
-                u.row("pages/library/views", 0);
+                u.click("pages/library/filters_clear");
                 CHECK(listed(384), "the factory bank lists %d performances, not 384", u.lines("live.browse.rows"));
                 // the search: its one row is the one it finds
                 u.st->setData("live.browse.filter", "Nightmare");
                 CHECK(listed(1) && all(6, is("A003")), "\"Nightmare\" listed %d rows, not A003 alone", u.lines("live.browse.rows"));
                 u.st->setData("live.browse.filter", "");
-                // a category's view (Piano)
-                u.row("pages/library/views", 10);
-                CHECK(u.until([&] { return u.get("browse.category") == 3 && all(4, is("Piano")); }), "the Piano view lists %d rows", u.lines("live.browse.rows"));
-                u.row("pages/library/views", 0);
+                // a category (Piano), its row in sight once the Marks are folded; pressed again, every category
+                u.filter("h:0");
+                CHECK(u.until([&] { return u.get("browse.fold") == 1 && u.lineOf("live.browse.filters", "s:1") == 0; }), "the Marks did not fold");
+                u.filter("c:3");
+                CHECK(u.until([&] { return u.get("browse.category") == 3 && all(4, is("Piano")); }), "the Piano filter lists %d rows", u.lines("live.browse.rows"));
+                u.filter("c:3");
+                CHECK(u.until([&] { return u.get("browse.category") == 0 && listed(384); }), "Piano pressed again left category %g", u.get("browse.category"));
+                u.filter("h:0");
+                CHECK(u.until([&] { return u.get("browse.fold") == 0 && u.lineOf("live.browse.filters", "s:1") > 0; }), "the Marks did not open");
                 // the factory's voices, and its Fseqs by their two digits
                 u.click("pages/library/tab_voice");
                 CHECK(listed(1408), "the factory bank lists %d voices, not 1408", u.lines("live.browse.rows"));
@@ -1087,15 +1099,15 @@ int main() {
                 u.st->setData("live.browse.rows", many);
                 u.gui.wheel(L.x + 200, L.y + 100, 1e6, false);   // the top
                 u.gui.pixels();
-                const int built = u.gui.listBuilds();
+                const int built = u.gui.listBuilds("live.browse.rows");   // the programs' rows; the Filters column's are read as its counts come
                 const auto t0 = std::chrono::steady_clock::now();
                 for (int k = 0; k < 40; ++k) {
                     u.gui.wheel(L.x + 200, L.y + 100, -1, false);
                     u.gui.pixels();
                 }
                 const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-                std::printf("check_gui: 40 wheel notches over 10,000 rows: %.1f ms, the rows read %d times\n", ms, u.gui.listBuilds() - built);
-                CHECK(u.gui.listBuilds() == built, "40 wheel notches read the list's 10,000 rows %d times", u.gui.listBuilds() - built);
+                std::printf("check_gui: 40 wheel notches over 10,000 rows: %.1f ms, the rows read %d times\n", ms, u.gui.listBuilds("live.browse.rows") - built);
+                CHECK(u.gui.listBuilds("live.browse.rows") == built, "40 wheel notches read the list's 10,000 rows %d times", u.gui.listBuilds("live.browse.rows") - built);
 #ifdef NDEBUG   // 4,650 ms when every notch read the rows again; 230 to 390 ms read once, as the machine is loaded
                 CHECK(ms < 1500, "40 wheel notches over 10,000 rows took %.0f ms", ms);
 #endif
@@ -1106,7 +1118,7 @@ int main() {
                 bool litShown = false;
                 for (int y = L.y; y < L.y + L.h && !litShown; ++y) litShown = (px[(size_t)y * u.gui.width() + L.x + 300] & 0xffffff) == 0x82ca9c;
                 CHECK(litShown, "row 9,000 of 10,000 is not shown lit");
-                CHECK(u.gui.listBuilds() == built, "lighting row 9,000 read the rows %d times", u.gui.listBuilds() - built);
+                CHECK(u.gui.listBuilds("live.browse.rows") == built, "lighting row 9,000 read the rows %d times", u.gui.listBuilds("live.browse.rows") - built);
                 u.set("browse.row", was);
                 u.click("pages/library/tab_voice");   // the processor's own rows back, a tab at a time as the worker looks
                 CHECK(u.until([&] { return u.lines("live.browse.rows") != 10000; }), "the browser kept the 10,000 test rows");
@@ -1243,7 +1255,7 @@ int main() {
         const int bankRow = u.lineOf("bank.list", "GUI Bank");
         CHECK(u.until([&] { return u.get("browse.bank") == bankRow && u.lines("live.browse.rows") == 1 && u.get("browse.row") == 1; }),
               "the browser is on bank %g, %d rows, row %g lit", u.get("browse.bank"), u.lines("live.browse.rows"), u.get("browse.row"));
-        u.row("pages/library/views", 13);   // Guitar: a view left from elsewhere
+        u.set("browse.category", 6);   // Guitar: a category left from elsewhere
         u.row("pages/library/banks", 0);
         u.settle();
         u.row("pages/library/banks", bankRow);
@@ -1442,7 +1454,7 @@ int main() {
             const std::string L = "pages/library/", list = L + "programs";
             Rect R;
             u.row(L + "banks", 0);
-            u.row(L + "views", 0);
+            u.click(L + "filters_clear");
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.rows"));
             u.row(list, 2);   // Nightmare, picked from the factory bank's view
             CHECK(u.until([&] { return u.data("perf.name") == "Nightmare" && u.data("live.lcd.place") == "3 of 384"; }), "row 2 loaded \"%s\", placed \"%s\"",
@@ -1495,12 +1507,12 @@ int main() {
             u.run(2);
             u.clickAt(R.x + 15, R.y + 11);   // row 0's star cell
             CHECK(u.until([&] { return u.data("live.browse.rows").rfind("1\t1\t", 0) == 0; }), "the star cell did not star row 1");
-            u.row(L + "views", 1);
-            CHECK(u.until([&] { return u.lines("live.browse.rows") == 1; }), "the Starred view lists %d rows", u.lines("live.browse.rows"));
+            u.filter("s:1");
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 1 && u.get("browse.show") == 1; }), "Starred lists %d rows", u.lines("live.browse.rows"));
             u.clickAt(R.x + 15, R.y + 11);
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 0; }), "a second click on the star left it starred");
-            u.row(L + "views", 0);
-            CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the All view lists %d rows", u.lines("live.browse.rows"));
+            u.filter("s:0");
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 384 && u.get("browse.show") == 0; }), "All lists %d rows", u.lines("live.browse.rows"));
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
             u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
@@ -1537,18 +1549,36 @@ int main() {
             u.row(list, 1, true);
             u.choose("Junk");
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 383; }), "junk is listed (%d rows)", u.lines("live.browse.rows"));
-            u.click(L + "show_junk");
-            CHECK(u.get("browse.junk") == 1 && u.until([&] { return u.lines("live.browse.rows") == 384; }), "Show Junk did not show it");
-            u.row(list, 1, true);
+            // Junk under the Marks lists the junk alone, with its cross
+            u.filter("s:9");
+            CHECK(u.until([&] { return u.get("browse.show") == 9 && u.lines("live.browse.rows") == 1 && markOf("Shaman") == "8"; }),
+                  "Junk lists %d rows, Shaman's mark \"%s\"", u.lines("live.browse.rows"), markOf("Shaman").c_str());
+            u.row(list, 0, true);
             u.choose("Not Junk");
-            u.click(L + "show_junk");
-            CHECK(u.get("browse.junk") == 0 && u.until([&] { return u.lines("live.browse.rows") == 384; }), "Not Junk did not keep it listed");
-            // The filters: a chip is a switch, its count what the view holds of it
-            u.click(L + "filter_fseq");
-            CHECK(u.get("browse.f.fseq") == 1 && u.until([&] { return u.lines("live.browse.rows") > 0 && u.lines("live.browse.rows") < 384; }),
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 0; }), "Not Junk left %d rows in Junk", u.lines("live.browse.rows"));
+            u.filter("s:0");
+            CHECK(u.until([&] { return u.get("browse.show") == 0 && u.lines("live.browse.rows") == 384; }), "Not Junk did not list it again");
+            // The switches: each one's count what the view holds of it, and a patch must have every one on
+            u.filter("f:0");   // FSEQ
+            CHECK(u.until([&] { return u.get("browse.f.fseq") == 1 && u.lines("live.browse.rows") > 0 && u.lines("live.browse.rows") < 384; }),
                   "Has FSEQ listed %d rows", u.lines("live.browse.rows"));
-            u.click(L + "filter_fseq");
-            CHECK(u.get("browse.f.fseq") == 0 && u.until([&] { return u.lines("live.browse.rows") == 384; }), "Has FSEQ off left %d rows", u.lines("live.browse.rows"));
+            const int fseqs = u.lines("live.browse.rows");
+            u.filter("f:5");   // Bright
+            CHECK(u.until([&] { return u.get("browse.f.bright") == 1 && u.lines("live.browse.rows") < fseqs; }), "FSEQ and Bright listed %d rows of %d",
+                  u.lines("live.browse.rows"), fseqs);
+            u.shot("library_filters");
+            u.filter("f:5");
+            CHECK(u.until([&] { return u.get("browse.f.bright") == 0 && u.lines("live.browse.rows") == fseqs; }), "Bright off left %d rows", u.lines("live.browse.rows"));
+            // A section folds by its header, what it holds still filtering; Clear turns every filter off
+            u.filter("h:3");   // Feature
+            CHECK(u.until([&] { return u.get("browse.fold") == 8 && u.lineOf("live.browse.filters", "f:0") == 0; }) && u.lines("live.browse.rows") == fseqs,
+                  "Feature did not fold (fold %g, %d rows)", u.get("browse.fold"), u.lines("live.browse.rows"));
+            u.filter("s:1");
+            u.click(L + "filters_clear");
+            CHECK(u.until([&] { return u.get("browse.f.fseq") == 0 && u.get("browse.show") == 0 && u.lines("live.browse.rows") == 384; }),
+                  "Clear left FSEQ %g, the marks %g, %d rows", u.get("browse.f.fseq"), u.get("browse.show"), u.lines("live.browse.rows"));
+            CHECK(u.get("browse.fold") == 8, "Clear opened the folded sections (fold %g)", u.get("browse.fold"));
+            u.filter("h:3");
             // Similar from the menu: its chip names the patch, and a click on it lets go
             CHECK(!u.shows(L + "similar"), "the Similar chip shows with nothing to be like");
             u.row(list, 1, true);

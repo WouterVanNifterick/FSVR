@@ -1674,16 +1674,37 @@ int main() {
         const int acid = coded("A004");
         b.st->setData("live.browse.star.click", std::to_string(acid) + "\t1\t1");
         CHECK(b.until([&] { return cell(kRows, acid, 1) == "1"; }), "the star did not light (\"%s\")", cell(kRows, acid, 1).c_str());
+        // A session from before the Filters column kept Starred as its view (browse.category 30): it opens on Starred.
         b.set("browse.category", 30);
-        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "the Starred view lists %d rows", b.lines(kRows));
-        b.set("browse.category", 0);
-        b.until([&] { return b.lines(kRows) == 384; });
+        CHECK(b.until([&] { return b.is("browse.show", 1) && b.is("browse.category", 0) && b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }),
+              "category 30 became marks %g, category %g, %d rows", b.get("browse.show"), b.get("browse.category"), b.lines(kRows));
+        // The Filters column's rows: each mark with how many of the view hold it, the one chosen lit
+        auto filterCell = [&](const std::string& id, int field) {   // a field of the row of that id in live.browse.filters
+            const std::string d = b.data("live.browse.filters");
+            for (size_t p = 0; p < d.size();) {
+                const size_t e = std::min(d.find('\n', p), d.size());
+                if (d.compare(p, id.size() + 1, id + "\t") == 0) {
+                    size_t a = p;
+                    for (int f = 0; f < field && a < e; ++f) a = d.find('\t', a) + 1;
+                    return d.substr(a, std::min(d.find('\t', a), e) - a);
+                }
+                p = e + 1;
+            }
+            return std::string("(none)");
+        };
+        CHECK(b.until([&] { return filterCell("s:1", 1) == "2" && filterCell("s:1", 4) == "1" && filterCell("s:0", 4) == "384"; }),
+              "Starred's row has lamp %s, count %s; All's count %s", filterCell("s:1", 1).c_str(), filterCell("s:1", 4).c_str(), filterCell("s:0", 4).c_str());
+        CHECK(filterCell("s:3", 3) == "Orange" && filterCell("s:3", 5) == "dim" && filterCell("h:0", 5) == "h", "Orange's row is \"%s\", \"%s\"",
+              filterCell("s:3", 3).c_str(), filterCell("s:3", 5).c_str());
+        // a press on a row, by its id: All again
+        b.st->setData("live.browse.filter.click", "s:0\t1\t1");
+        CHECK(b.until([&] { return b.is("browse.show", 0) && b.lines(kRows) == 384; }), "All left marks %g, %d rows", b.get("browse.show"), b.lines(kRows));
         // A mark from the menu, and its view.
         menu(acid, "mark.4");
         CHECK(b.until([&] { return cell(kRows, acid, 2) == "4"; }), "Mark Green left the mark \"%s\"", cell(kRows, acid, 2).c_str());
-        b.set("browse.category", 34);
-        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "the Green view lists %d rows", b.lines(kRows));
-        b.set("browse.category", 0);
+        b.set("browse.show", 5);
+        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "Green lists %d rows", b.lines(kRows));
+        b.set("browse.show", 0);
         b.until([&] { return b.lines(kRows) == 384; });
         // A category's view, and a library bank's rows by their U numbers.
         b.set("browse.category", 3);   // Piano
@@ -1694,13 +1715,14 @@ int main() {
         CHECK(cell(kRows, 1, 6)[0] == 'U', "the Bonus bank's row is coded %s", cell(kRows, 1, 6).c_str());
         b.set("browse.bank", 0);
         b.until([&] { return b.lines(kRows) == 384; });
-        // Junk is hidden unless shown, and shows with its own mark.
+        // Junk is hidden but under Junk, where it is alone, with its own mark.
         menu(acid, "junk");
         CHECK(b.until([&] { return b.lines(kRows) == 383 && coded("A004") == 0; }), "junk left %d rows, A004 at row %d", b.lines(kRows), coded("A004"));
-        b.set("browse.junk", 1);
-        CHECK(b.until([&] { return b.lines(kRows) == 384 && cell(kRows, coded("A004"), 2) == "8"; }), "Show Junk did not show it as junk");
+        b.set("browse.show", 9);
+        CHECK(b.until([&] { return b.lines(kRows) == 1 && cell(kRows, coded("A004"), 2) == "8"; }), "Junk lists %d rows, not A004 as junk", b.lines(kRows));
         menu(coded("A004"), "unjunk");
-        b.set("browse.junk", 0);
+        CHECK(b.until([&] { return b.lines(kRows) == 0; }), "Not Junk left %d rows in Junk", b.lines(kRows));
+        b.set("browse.show", 0);
         CHECK(b.until([&] { return b.lines(kRows) == 384 && cell(kRows, coded("A004"), 2) == "4"; }), "Not Junk did not bring it back marked");
 
         // The filters: what the patches hold, read from their sysex, with how many of the view do.

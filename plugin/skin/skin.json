@@ -186,6 +186,24 @@
    "caret": "#000000ff",
    "selection": "#73888aff"
   },
+  "library_row_dim_12": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#fbfbfb6b",
+   "tracking": 1.31
+  },
+  "library_status_dark_10": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#1e2627e6",
+   "tracking": 1.77
+  },
+  "library_section_12": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#9fdcb5ff",
+   "tracking": 1.77
+  },
   "menu_black_10": {
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,
@@ -751,6 +769,10 @@
   },
   "library/mark_dots": {
    "tiles": 10,
+   "surface": false
+  },
+  "library/filter_lamps": {
+   "tiles": 7,
    "surface": false
   },
   "library/none": {

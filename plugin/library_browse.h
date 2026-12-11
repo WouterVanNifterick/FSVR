@@ -62,7 +62,8 @@ struct BrowseFilter {
 };
 extern const BrowseFilter kBrowseFilters[9];
 
-// The views of the views list (browse.category past the categories): Starred, the seven colour marks, Junk.
+// The views the View list had past the categories (browse.category, before the Filters column took them as browse.show):
+// Starred, the seven colour marks, Junk. A session that kept one is read into browse.show.
 constexpr int kViewStarred = 30, kViewMark = 31, kViewJunk = 38;
 // The colours' names, 1 to 7 (spec/browse.md 6).
 extern const char* const kMarkNames[8];

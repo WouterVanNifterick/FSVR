@@ -460,7 +460,7 @@ private:
         browseBank = P("browse.bank"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
-        browseJunk = P("browse.junk"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
+        browseShow = P("browse.show"); browseFold = P("browse.fold"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
@@ -984,6 +984,10 @@ private:
         if (moved(browseFocus) && get(browseFocus) >= 1) {
             focus((int)get(browseFocus) - 1);
             put(browseFocus, 0);
+        }
+        if (const int v = (int)get(browseCategory); v >= kViewStarred) {   // a session from before the Filters column: its view was a mark
+            put(browseShow, v - kViewStarred + 1);
+            put(browseCategory, 0);
         }
         const bool bank = moved(browseBank);
         if (bank && get(browseCategory) != 0) put(browseCategory, 0);   // another bank opens on All, never on an empty filter
@@ -1995,9 +1999,9 @@ private:
     int pickedKind = -1;
     int stepBy = 0;                        // a step asked and not answered, -1 or 1; 0 none
     bool stepFellBack = false;             // and it was asked again of the item's bank
-    std::string starSeen, browseSeen;
+    std::string starSeen, filterSeen, browseSeen;
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
-    int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseJunk = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
+    int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
@@ -2127,7 +2131,7 @@ private:
         const int kind = kindOfTab(browseTab());
         q.kind = kindName(kind);
         q.text = trimmed(st.data("live.browse.filter"));
-        q.junk = get(browseJunk) > 0 ? "show" : "hide";
+        q.junk = "hide";
         if (quick) return q;
         if (get(browseAll) == 0) {
             q.scoped = true;
@@ -2135,9 +2139,7 @@ private:
         }
         const int v = (int)get(browseCategory);
         if (v >= 3 && v <= 24) q.category = synp::kFs1rCodes[v - 2];
-        q.starred = v == kViewStarred;
-        if (v >= kViewMark && v < kViewMark + 7) q.mark = v - kViewMark + 1;
-        if (v == kViewJunk) q.junk = "only";
+        applyShow(q, (int)get(browseShow));
         for (int k = 0; k < 9; ++k)
             if (get(browseFilter[k]) > 0) q.tags.push_back(kBrowseFilters[k].tag);
         return q;
@@ -2406,6 +2408,16 @@ private:
         f.set("query", q.value());
         f.set("facets", Value::strings({"category"}));
         library.ask("facets", std::move(f));
+        // the Marks, each over the view without them
+        BrowseQuery m = browseQuery(false);
+        for (int s = 0; s < 10; ++s) {
+            applyShow(m, s);
+            Value a = Value::object();
+            a.set("op", Value::string("search"));
+            a.set("query", m.value());
+            a.set("limit", Value::number(0));
+            library.ask("show." + std::to_string(s), std::move(a));
+        }
     }
 
     void publishCounts(const synp::json::Value& tags, bool isTags) {
@@ -2419,6 +2431,13 @@ private:
                         if ((k.empty() ? v : k + ":" + v) == f.tag || (k + ":" + v) == f.tag) n += (int)number(t, "count");
                     }
                 st.setData(std::string("live.browse.n.") + (std::strchr(f.param, '.') + 3), n ? std::to_string(n) : "");
+                tagCount[&f - kBrowseFilters] = n;
+            }
+            const synp::json::Value* names = tags.get("markNames");
+            for (int m = 1; m <= 7; ++m) {
+                const synp::json::Value* name = names ? names->get(std::to_string(m)) : nullptr;
+                markNames[m] = name ? name->str() : "";
+                st.setData("live.mark.name." + std::to_string(m), markNames[m]);
             }
             return;
         }
@@ -2427,7 +2446,68 @@ private:
             for (auto& c : list->items)
                 for (int k = 1; k < 23; ++k)
                     if (field(c, "value") == synp::kFs1rCodes[k]) count[k] = (int)number(c, "count");
-        for (int k = 1; k < 23; ++k) st.setData("live.browse.count." + std::to_string(k + 2), count[k] ? std::to_string(count[k]) : "");
+        for (int k = 1; k < 23; ++k) {
+            st.setData("live.browse.count." + std::to_string(k + 2), count[k] ? std::to_string(count[k]) : "");
+            catCount[k + 2] = count[k];
+        }
+    }
+
+    // The Filters column's Marks, one at a time (browse.show): 0 all but junk, 1 starred, 2 to 8 the colours 1 to 7, 9 junk alone.
+    static void applyShow(BrowseQuery& q, int show) {
+        q.starred = show == 1;
+        q.mark = show >= 2 && show <= 8 ? show - 1 : 0;
+        q.junk = show == 9 ? "only" : "hide";
+    }
+
+    // What the Filters column counts: each of the Marks over the view without them, each category over the view without
+    // one, and each filter's tag over the view; and the user's names for the colours (the library's tags answer).
+    int showCount[10] = {}, catCount[25] = {}, tagCount[9] = {};
+    std::string markNames[8];
+
+    // A colour mark's name: the user's, when the library keeps one, else its own (spec/browse.md 6).
+    std::string markLabel(int m) const { return m >= 1 && m <= 7 ? (markNames[m].empty() ? kMarkNames[m] : markNames[m]) : ""; }
+
+    // The Filters column's rows (live.browse.filters), a line each: id, lamp (library/filter_lamps: 1 and 2 a choice off
+    // and on, 3 and 4 a switch off and on, 5 a section folded, 6 open), dot (library/mark_dots), label, count, and the
+    // row's font ("h" a section's header, "dim" a row off that the view holds none of). Sections fold by browse.fold's bits; the
+    // small ones come first, so that they show whole above the categories.
+    void publishFilters() {
+        const int fold = (int)get(browseFold), show = (int)get(browseShow), cat = (int)get(browseCategory);
+        std::string text;
+        auto open = [&](int s, const char* name) {
+            const bool folded = fold >> s & 1;
+            text += "h:" + std::to_string(s) + "\t" + (folded ? "5" : "6") + "\t\t" + name + "\t\th\n";
+            return !folded;
+        };
+        auto row = [&](const std::string& id, int lamp, int dot, const std::string& label, int count) {
+            text += id + "\t" + std::to_string(lamp) + "\t" + (dot ? std::to_string(dot) : "") + "\t" + label + "\t" +
+                    (count > 0 ? std::to_string(count) : "") + "\t" + (count > 0 || lamp == 2 || lamp == 4 ? "" : "dim") + "\n";
+        };
+        if (open(0, "Marks")) {
+            row("s:0", show == 0 ? 2 : 1, 0, "All", showCount[0]);
+            row("s:1", show == 1 ? 2 : 1, 9, "Starred", showCount[1]);
+            for (int m = 1; m <= 7; ++m) row("s:" + std::to_string(m + 1), show == m + 1 ? 2 : 1, m, markLabel(m), showCount[m + 1]);
+            row("s:9", show == 9 ? 2 : 1, 8, "Junk", showCount[9]);
+        }
+        static const char* const kFilterLabels[9] = {"FSEQ", "Formant", "Unvoiced", "Mono", "Poly", "Bright", "Dark", "Fast", "Slow"};
+        if (open(2, "Character"))
+            for (int k = 5; k < 9; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, kFilterLabels[k], tagCount[k]);
+        if (open(3, "Feature"))
+            for (int k = 0; k < 5; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, kFilterLabels[k], tagCount[k]);
+        if (open(1, "Category"))
+            for (int v = 3; v <= 24; ++v) row("c:" + std::to_string(v), cat == v ? 2 : 1, 0, kCategories[v - 2], catCount[v]);
+        if (st.data("live.browse.filters") != text) st.setData("live.browse.filters", text);
+    }
+
+    // A press on a row of the Filters column, by its id: a section's header folds it; Marks and Category choose one, and
+    // the one chosen again none; Character and Feature switch, and a patch must have every one switched on.
+    void filterClick(const std::string& id) {
+        if (id.size() < 3 || id[1] != ':') return;
+        const int n = std::atoi(id.c_str() + 2);
+        if (id[0] == 'h' && n >= 0 && n < 4) put(browseFold, (double)((int)get(browseFold) ^ 1 << n));
+        else if (id[0] == 's' && n >= 0 && n <= 9) put(browseShow, n != 0 && (int)get(browseShow) == n ? 0 : n);
+        else if (id[0] == 'c' && n >= 3 && n <= 24) put(browseCategory, (int)get(browseCategory) == n ? 0 : n);
+        else if (id[0] == 'f' && n >= 0 && n < 9) put(browseFilter[n], get(browseFilter[n]) > 0 ? 0 : 1);
     }
 
     // A change to the user's state through the library, one op on one key, waited for: library-state.json holds it
@@ -2483,6 +2563,12 @@ private:
     void browseRequest(const std::string& r) {
         using synp::json::Value;
         const BrowseRow* row = contextRowOf(st.data("browse.context"));
+        if (r == "clear_filters") {   // the Filters column's Clear: every filter off
+            put(browseShow, 0);
+            put(browseCategory, 0);
+            for (int k = 0; k < 9; ++k) put(browseFilter[k], 0);
+            return;
+        }
         if (r == "similar_off") {
             similarKey.clear();
             st.setData("live.browse.similar", "");
@@ -2510,7 +2596,7 @@ private:
         const bool changed = library.changed();
         bool counts = changed;
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
-        for (int i : {browseBank, browseAll, browseCategory, browseJunk, browseQuick})
+        for (int i : {browseBank, browseAll, browseCategory, browseShow, browseQuick})
             inputs += "\t" + std::to_string(get(i));
         for (int i : browseFilter) inputs += "\t" + std::to_string(get(i));
         if (changed || inputs != browseInputs)
@@ -2531,6 +2617,8 @@ private:
         if (library.take("quick", a) && okOf(a)) publishRows(1, *okOf(a));
         if (library.take("tags", a) && okOf(a)) publishCounts(*okOf(a), true);
         if (library.take("facets", a) && okOf(a)) publishCounts(*okOf(a), false);
+        for (int s = 0; s < 10; ++s)
+            if (library.take("show." + std::to_string(s), a) && okOf(a)) showCount[s] = (int)number(*okOf(a), "total");
         if (library.take("step", a)) stepped(a);
         if (library.take("place", a)) placed(a);
         if (moved(browseRow) && get(browseRow) >= 1) pickRow(0, (int)get(browseRow));
@@ -2540,7 +2628,12 @@ private:
             starSeen = click;
             if (const BrowseRow* row = rowOf(click)) stateOp("star", row->key, "on", Value::boolean(!row->star));
         }
+        if (std::string click = st.data("live.browse.filter.click"); !click.empty() && click != filterSeen) {
+            filterSeen = click;
+            filterClick(click.substr(0, click.find('\t')));
+        }
         if (std::string r = take("browse.request"); !r.empty()) browseRequest(r);
+        publishFilters();
         const std::string now = playingKey(kindOfTab(browseTab()));
         if (now != browseSeen) {   // another patch plays: the lists light it, and the arrows say where it stands
             browseSeen = now;

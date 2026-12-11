@@ -37664,12 +37664,21 @@
   "host": false
  },
  {
-  "id": "browse.junk",
-  "name": "Show Junk",
+  "id": "browse.show",
+  "name": "Browse Marks",
   "min": 0,
-  "max": 1,
+  "max": 9,
   "default": 0,
-  "steps": 1,
+  "steps": 9,
+  "host": false
+ },
+ {
+  "id": "browse.fold",
+  "name": "Browse Folded Filters",
+  "min": 0,
+  "max": 15,
+  "default": 0,
+  "steps": 15,
   "host": false
  },
  {

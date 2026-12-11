@@ -3,6 +3,7 @@
 #   buttons/step_prev, buttons/step_next  32x32, tiles: at rest, pressed, disabled (dark_up's look, wider)
 #   library/star_cell   the star column: 0 off, 1 on
 #   library/mark_dots   the mark column and the views list: 0 none, 1..7 the colours, 8 junk, 9 starred
+#   library/filter_lamps the Filters column's lamps: 0 none, 1 2 a choice off and on, 3 4 a switch, 5 6 a section folded and open
 #   library/none        1x1 transparent, the list's hidden id column
 import sys
 from PIL import Image, ImageDraw
@@ -91,14 +92,42 @@ def mark_dots(s):
     return out
 
 
+def filter_lamps(s):   # 0 none; 1 2 a choice off, on; 3 4 a switch off, on; 5 a section folded, 6 open
+    n = lround(14 * s)
+    big = 4
+    out = Image.new("RGBA", (n, n * 7), (0, 0, 0, 0))
+    edge, lit, mark = rgba("#8a9698"), rgba("#82ca9c"), rgba("#1c2225")
+    for i in range(7):
+        im = Image.new("RGBA", (n * big, n * big), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        c, r, w = n * big / 2, n * big * 0.34, max(2, round(s * big * 1.2))
+        if i in (1, 2):
+            d.ellipse([c - r, c - r, c + r, c + r], outline=edge if i == 1 else lit, width=w)
+            if i == 2:
+                d.ellipse([c - r * 0.5, c - r * 0.5, c + r * 0.5, c + r * 0.5], fill=lit)
+        elif i in (3, 4):
+            if i == 3:
+                d.rounded_rectangle([c - r, c - r, c + r, c + r], r * 0.3, outline=edge, width=w)
+            else:
+                d.rounded_rectangle([c - r, c - r, c + r, c + r], r * 0.3, fill=lit)
+                d.line([c - r * 0.55, c, c - r * 0.1, c + r * 0.45, c + r * 0.6, c - r * 0.45], fill=mark, width=w, joint="curve")
+        elif i == 5:
+            d.polygon([(c - r * 0.45, c - r * 0.8), (c - r * 0.45, c + r * 0.8), (c + r * 0.65, c)], fill=rgba("#c9d3d5"))
+        elif i == 6:
+            d.polygon([(c - r * 0.8, c - r * 0.45), (c + r * 0.8, c - r * 0.45), (c, c + r * 0.65)], fill=rgba("#c9d3d5"))
+        out.paste(im.resize((n, n), Image.LANCZOS), (0, i * n))
+    return out
+
+
 for s, folder in SCALES.items():
     base = f"{SKIN}/{folder}"
     step_button(s, True).save(f"{base}/buttons/step_prev.png")
     step_button(s, False).save(f"{base}/buttons/step_next.png")
     star_cell(s).save(f"{base}/library/star_cell.png")
     mark_dots(s).save(f"{base}/library/mark_dots.png")
+    filter_lamps(s).save(f"{base}/library/filter_lamps.png")
 Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(f"{SKIN}/images/library/none.png")
 import os, subprocess
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "pngpack.py")] +
-               [f"{SKIN}/{folder}/{f}.png" for folder in SCALES.values() for f in ("buttons/step_prev", "buttons/step_next", "library/star_cell", "library/mark_dots")] +
+               [f"{SKIN}/{folder}/{f}.png" for folder in SCALES.values() for f in ("buttons/step_prev", "buttons/step_next", "library/star_cell", "library/mark_dots", "library/filter_lamps")] +
                [f"{SKIN}/images/library/none.png"], check=True)
