@@ -379,6 +379,22 @@ void measureInk(Font& f) {
     if (last >= first) { f.ink0 = first; f.ink1 = last; }
 }
 
+} // namespace
+
+// Declared in core.h: the skin's art and a picture widget's file decode alike, and art with no render at a scale is resampled.
+bool decodePng(const std::string& bytes, Image& img) {
+    int w, h, n;
+    unsigned char* d = stbi_load_from_memory((const unsigned char*)bytes.data(), (int)bytes.size(), &w, &h, &n, 4);
+    if (!d) return false;
+    img.w = w;
+    img.h = h;
+    img.px.resize((size_t)w * h);
+    for (size_t i = 0; i < img.px.size(); ++i)
+        img.px[i] = (uint32_t)d[i * 4 + 3] << 24 | (uint32_t)d[i * 4] << 16 | (uint32_t)d[i * 4 + 1] << 8 | d[i * 4 + 2];
+    stbi_image_free(d);
+    return true;
+}
+
 // Image src drawn at s times its size, tile by tile so the tiles stay whole: each pixel the average of
 // 4 x 4 bilinear samples over its footprint, in premultiplied alpha. For art with no render at a scale.
 Image resampled(const Image& src, double s) {
@@ -422,6 +438,8 @@ Image resampled(const Image& src, double s) {
     return out;
 }
 
+namespace {
+
 struct Loader {
     const Files& files;
     Skin& skin;
@@ -441,15 +459,7 @@ struct Loader {
     bool decode(const std::string& path, Image& img) {
         auto f = files.find(path);
         if (f == files.end()) return false;
-        int w, h, n;
-        unsigned char* d = stbi_load_from_memory((const unsigned char*)f->second.data(), (int)f->second.size(), &w, &h, &n, 4);
-        if (!d) { err += "cannot decode " + path + "\n"; return false; }
-        img.w = w;
-        img.h = h;
-        img.px.resize((size_t)w * h);
-        for (size_t i = 0; i < img.px.size(); ++i)
-            img.px[i] = (uint32_t)d[i * 4 + 3] << 24 | (uint32_t)d[i * 4] << 16 | (uint32_t)d[i * 4 + 1] << 8 | d[i * 4 + 2];
-        stbi_image_free(d);
+        if (!decodePng(f->second, img)) { err += "cannot decode " + path + "\n"; return false; }
         return true;
     }
 

@@ -390,6 +390,8 @@ struct Canvas {
 void fillRect(Canvas& c, Rect r, uint32_t argb, const Surface* surface = nullptr);
 // Unsliced images draw 1:1 at dst's top-left, or scaled to dst with stretch.
 void drawImage(Canvas& c, const Image& img, int tile, Rect dst, bool stretch = false, const Surface* surface = nullptr, uint32_t tint = 0);
+bool decodePng(const std::string& bytes, Image& img);   // a PNG file's bytes; false when they do not decode
+Image resampled(const Image& src, double s);            // drawn at s times its size, tile by tile
 // The surface burnt into an image drawn with its top-left at window point (x, y) >= 0, every tile at
 // that place: the pixels the runtime shows there, now in the artwork (tools/bake.cpp).
 void bakeSurface(Image& img, int x, int y, const Surface& sf);
@@ -582,6 +584,7 @@ public:
     }
     std::string subst(const Node& n, const std::string& s) const;   // {var} and {var:upper}
     uint32_t colour(const Node& n, const std::string& s, uint32_t def) const;   // "#..." or "@name" (palette, {vars})
+    std::string withData(const Node& n, const std::string& s) const;   // "{data:key|default}" filled in
     int paramOf(const Hit& h, const std::string& id) const;         // a param id with {vars}, -1 if unknown
     double plain(const Node& n, int i, int which = 0) const;        // bound widgets read State, others their local value
     double norm(const Node& n, int i, int which = 0) const;
@@ -802,7 +805,6 @@ private:
     std::vector<ListRow> buildListModel(const Node& n, int i, int* total) const;
     std::string listFilter(const Node& n, int i) const;   // the list's "filter" with its {vars} and {data:} filled in
     static int placeOf(const std::vector<ListRow>& rows, int src);   // where the row numbered src stands among the rows shown, -1 when the filter hid it
-    std::string withData(const Node& n, const std::string& s) const;   // "{data:key|default}" filled in
     std::vector<std::pair<int, double>> listRowParams(const Hit& h, int row) const;
     int litRow(const Hit& h, int total) const;   // a bound list's row whose params all hold what it sets, -1 for none
     int listRows(const Node& n, int i) const { return (int)listModel(n, i)->size(); }
