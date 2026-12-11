@@ -7,6 +7,7 @@
 // each tag takes. A .synp's analysis goes into its meta.analysis; the rest's into the store, analysis.json beside
 // library-state.json (FSVR_LIBRARY's parent folder, else Documents\FSVR), by the h: key of its sysex. An item
 // analysed by this version already is passed over unless --again. --dry writes nothing.
+#define _CRT_SECURE_NO_WARNINGS   // as main.cpp: io/factory.h reads FSVR_ROOT and its files with the C library
 #include "analysis/store.h"
 #include "io/factory.h"
 #include "patchfiles/patchfiles.h"
