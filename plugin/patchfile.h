@@ -35,9 +35,11 @@ struct PatchFile {
     // Everything as read, which this version writes back: meta.json's members, and the zip's other entries.
     synp::Patch file;
     std::string content;     // the file's content hash as read (synp::content), "" for one that is no zip or folder
+    bool noSysex = false;    // a patch file that read, holding no sysex: another synth's (an FS1x-only sound)
 };
 
-// False when the file is no patch file, or holds no sysex. One with no meta.json reads, with nothing said about it.
+// False when the file is no patch file, or holds no sysex (then noSysex says so). One with no meta.json reads, with
+// nothing said about it.
 bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out);
 bool patchFileOf(synp::Patch p, PatchFile& out);   // the same from a patch read already (a folder's entries)
 // The patch as written: meta.json from what p says over what was read, and a uid given once; and its zip, deflated.

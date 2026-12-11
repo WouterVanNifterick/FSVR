@@ -21,6 +21,10 @@
 #endif
 #include "stb_image.h"
 #include "stb_image_write.h"
+#define NANOSVG_IMPLEMENTATION
+#define NANOSVGRAST_IMPLEMENTATION
+#include "nanosvg.h"
+#include "nanosvgrast.h"
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -84,6 +88,33 @@ std::vector<uint8_t> shrunk(const uint8_t* px, int w, int h, int side, int& nw, 
             q[3] = (uint8_t)std::lround(a / n);
         }
     }
+    return out;
+}
+
+// Whether the bytes are an SVG: its <svg element within the first 4 KiB, after any XML declaration, comment or doctype.
+bool isSvg(const std::vector<uint8_t>& bytes) {
+    const std::string head(bytes.begin(), bytes.begin() + (long)std::min<size_t>(bytes.size(), 4096));
+    return head.find("<svg") != std::string::npos;
+}
+
+// An SVG drawn side pixels on its longer side, nanosvg's way: its shapes, strokes and gradients, its text left out.
+// Empty when it cannot be read or has no size.
+std::vector<uint8_t> drawnSvg(std::vector<uint8_t> bytes, int side, int& w, int& h) {
+    bytes.push_back(0);   // nanosvg parses in place, up to a NUL
+    NSVGimage* image = nsvgParse(reinterpret_cast<char*>(bytes.data()), "px", 96.0f);
+    if (!image) return {};
+    std::vector<uint8_t> out;
+    if (image->width > 0 && image->height > 0) {
+        const float scale = (float)side / std::max(image->width, image->height);
+        w = std::max(1, (int)std::lround(image->width * scale));
+        h = std::max(1, (int)std::lround(image->height * scale));
+        if (NSVGrasterizer* r = nsvgCreateRasterizer()) {
+            out.assign((size_t)w * h * 4, 0);
+            nsvgRasterize(r, image, 0, 0, scale, out.data(), w, h, w * 4);
+            nsvgDeleteRasterizer(r);
+        }
+    }
+    nsvgDelete(image);
     return out;
 }
 
@@ -170,12 +201,15 @@ void Covers::run() {
 bool Covers::make(const std::string& source, const std::string& png) {
     std::vector<uint8_t> bytes;
     if (!sourceBytes(source, bytes) || bytes.empty()) return false;
-    int w = 0, h = 0, n = 0;
-    uint8_t* px = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &w, &h, &n, 4);
-    if (!px) return false;
-    int nw = 0, nh = 0;
-    const std::vector<uint8_t> small = shrunk(px, w, h, kCoverSide, nw, nh);
-    stbi_image_free(px);
+    int w = 0, h = 0, n = 0, nw = 0, nh = 0;
+    std::vector<uint8_t> small;
+    if (uint8_t* px = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &w, &h, &n, 4)) {
+        small = shrunk(px, w, h, kCoverSide, nw, nh);
+        stbi_image_free(px);
+    } else if (isSvg(bytes)) {
+        small = drawnSvg(std::move(bytes), kCoverSide, nw, nh);
+    }
+    if (small.empty()) return false;
     std::vector<uint8_t> out;
     if (!stbi_write_png_to_func(appendBytes, &out, nw, nh, 4, small.data(), nw * 4) || out.empty()) return false;
     // written beside it and moved into place, so a reader never meets half a file

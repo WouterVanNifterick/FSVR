@@ -55,6 +55,9 @@ public:
     // Each pack's manifest as read (pack.json, else collection.json or the proof of concept's bank.json, as
     // schema 2), by its folder's or its .synpack's path.
     std::map<std::string, synp::json::Value> packs;
+    // By a folder bank's path, the patch files in it that hold no sysex: another synth's (an FS1x-only sound), which
+    // FSVR does not list. A folder of nothing else is no bank, but its count is kept here.
+    std::map<std::string, int> others;
     // Keys of the user's state (itemKey) that an edit changed, from and to, for its owner to move what they held:
     // a patch file that had no uid given one as it is written again, a .syx bank's items in their new files.
     std::vector<std::pair<std::string, std::string>> rekeyed;
@@ -95,6 +98,10 @@ public:
     int convert(int bank, std::string& err);
     // What a folder bank's file says about its patch, written into it.
     bool setMeta(int bank, int file, const Meta& meta, std::string& err);
+    // A picture (PNG, JPEG or SVG) as the cover of the pack a folder bank is in, the library's folder it is in: copied
+    // in as cover.<ext>, its pack.json's image naming it (a pack.json written from the manifest it had, when it had
+    // none). False (err says why) for a bank not in such a folder, and a picture of another kind.
+    bool setCover(int bank, const std::string& picture, std::string& err);
     // A bank and the banks in the folders under it, in the library's order.
     std::vector<int> under(int bank) const;
     int bankOf(const std::string& path) const;
@@ -121,6 +128,7 @@ private:
         PatchFile file;                  // without its sysex, which is stream
         std::vector<uint8_t> stream;
         Bank bank;
+        bool other = false;              // it read, and holds no sysex (PatchFile::noSysex)
     };
     std::map<std::string, Read> read_;
     // A patch file read into b, after the files read before it (end: where their streams end).

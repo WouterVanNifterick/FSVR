@@ -1385,6 +1385,7 @@ private:
         if (std::string path = take("fseq.import"); !path.empty()) importFiles(path, true);
         if (std::string path = take("sysex.export"); !path.empty()) exportSyx(path);
         if (std::string path = take("fsvr.export"); !path.empty()) exportPreset(path);
+        if (std::string path = take("bank.cover"); !path.empty()) setCover(path);
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
         if (std::string c = st.data("item.context"); c != itemSeen) {
@@ -2586,6 +2587,7 @@ private:
     std::unique_ptr<Covers> covers;                     // made on first use: it has a thread of its own
     std::string coverWaiting;                           // the picture the column waits to show, "" none
     std::map<std::string, std::string> coverSources;    // by a .synpack's path, its cover's (coverSourceOf); "" none
+    std::map<std::string, std::string> readmes;         // by a .synpack's path, its README's text (readmeOf); "" none
 
     // Where a pack's cover is: its manifest's "image", else its cover.jpg, .jpeg, .png, .webp or .svg; a file in its
     // folder, or an entry of its .synpack after a '|'. "" when it has none. A folder's is looked for each time (a
@@ -2622,6 +2624,59 @@ private:
         }
         coverSources[pack] = src;
         return src;
+    }
+
+    // A pack's README.md, README.txt or README, in its folder or its .synpack: its text, a heading's #s left out, at most
+    // 4,000 bytes (cut at a line). "" when it has none. A .synpack's is kept until the library changes.
+    std::string readmeOf(const std::string& pack) {
+        static const char* const names[] = {"README.md", "README.txt", "README", "readme.md"};
+        std::vector<uint8_t> bytes;
+        std::error_code ec;
+        const std::filesystem::path dir = std::filesystem::u8path(pack);
+        if (std::filesystem::is_directory(dir, ec)) {
+            for (const char* n : names)
+                if (std::filesystem::is_regular_file(dir / n, ec)) {
+                    const auto s = (dir / n).u8string();
+                    if (readFile(std::string(s.begin(), s.end()), bytes)) break;
+                }
+        } else if (auto f = readmes.find(pack); f != readmes.end()) {
+            return f->second;
+        } else {
+            std::vector<uint8_t> zip;
+            std::vector<synp::zip::Entry> entries;
+            if (readFile(pack, zip) && synp::zip::read(zip, entries))
+                for (const char* n : names) {
+                    for (auto& e : entries)
+                        if (e.name == n) bytes = e.data;
+                    if (!bytes.empty()) break;
+                }
+        }
+        std::string text, line;
+        const std::string all = synp::json::decodeUtf8(bytes.data(), bytes.size());
+        for (size_t i = 0; i <= all.size(); ++i) {
+            if (i < all.size() && all[i] != '\n') {
+                if (all[i] != '\r') line += all[i];
+                continue;
+            }
+            size_t h = 0;
+            while (h < line.size() && line[h] == '#') ++h;
+            if (h > 0 && h < line.size() && line[h] == ' ') line.erase(0, h + 1);
+            if (text.size() + line.size() > 4000) break;
+            text += line + "\n";
+            line.clear();
+        }
+        while (!text.empty() && (text.back() == '\n' || text.back() == ' ')) text.pop_back();
+        if (!std::filesystem::is_directory(dir, ec)) readmes[pack] = text;
+        return text;
+    }
+
+    // The patch files in a bank's folder and the folders under it that hold no sysex: another synth's (Library::others).
+    int othersUnder(const std::string& path) const {
+        int n = 0;
+        for (auto& [where, count] : lib.others)
+            if (where == path || (where.size() > path.size() && where.compare(0, path.size(), path) == 0 && (where[path.size()] == '/' || where[path.size()] == '\\')))
+                n += count;
+        return n;
     }
 
     // live.info.cover: the PNG made of a picture, once it is (Covers); the card shows until then, and when it cannot be.
@@ -2731,19 +2786,24 @@ private:
     void publishInfo() {
         using synp::json::Value;
         const int kind = kindOfTab(browseTab());
-        auto countOf = [&](const Bank& b) { return kind == 0 ? b.perfs.size() : kind == 1 ? b.voices.size() : b.fseqs.size(); };
         std::string bank = "Yamaha FS1R", title = bank, by = "Yamaha", notes, accent, cover;
-        size_t count = countOf(factory);
+        std::vector<std::string> lines;   // the card's details: what its pack says of it, and what it holds
+        size_t all[3] = {factory.perfs.size(), factory.voices.size(), factory.fseqs.size()};
+        auto add = [&](const Bank& b) { all[0] += b.perfs.size(), all[1] += b.voices.size(), all[2] += b.fseqs.size(); };
+        int others = 0;
+        size_t holdsAt = 0;
         if (get(browseAll) > 0) {
             bank = title = "Every bank";
             by.clear();
-            for (auto& b : lib.banks) count += countOf(b);
+            for (auto& b : lib.banks) add(b);
+            for (auto& o : lib.others) others += o.second;
         } else if (const int k = (int)get(browseBank) - 1; k >= 0 && k < (int)lib.banks.size()) {
             const Bank& b = lib.banks[(size_t)k];
             bank = title = b.name;
             by.clear();
-            count = 0;
-            for (const int u : lib.under(k)) count += countOf(lib.banks[(size_t)u]);
+            all[0] = all[1] = all[2] = 0;
+            for (const int u : lib.under(k)) add(lib.banks[(size_t)u]);
+            others = othersUnder(b.path);
             std::string pack;
             if (const Value* p = packOf(b, &pack)) {
                 cover = coverSourceOf(pack, *p);
@@ -2752,15 +2812,37 @@ private:
                 if (who.empty() && !field(*p, "vendor").empty()) who.push_back(field(*p, "vendor"));
                 by = joinTags(who);
                 notes = field(*p, "description");
+                if (notes.empty()) notes = readmeOf(pack);
                 accent = field(*p, "accent");
+                if (const std::string s = field(*p, "subtitle"); !s.empty()) lines.push_back(s), holdsAt = 1;
+                const std::string version = field(*p, "version"), released = field(*p, "released");
+                if (!version.empty() || !released.empty())
+                    lines.push_back((version.empty() ? "" : "Version " + version) + (version.empty() || released.empty() ? "" : ", released ") +
+                                    (version.empty() && !released.empty() ? "Released " : "") + released);
+                const std::string licence = !field(*p, "licence").empty() ? field(*p, "licence") : field(*p, "license");
+                if (!licence.empty()) lines.push_back("Licence: " + licence);
+                if (const std::string h = field(*p, "homepage"); !h.empty()) lines.push_back(h);
+                if (const std::vector<std::string> tags = stringsOf(*p, "tags"); !tags.empty()) lines.push_back("Tags: " + joinTags(tags));
             }
         }
+        // What it holds, every kind ("Holds 3 performances, 12 voices and 1 Fseq"): its facts line, or where the line says
+        // who made it, the details' under the subtitle.
         static const char* const kinds[3][2] = {{"performance", "performances"}, {"voice", "voices"}, {"Fseq", "Fseqs"}};
-        std::string facts = std::to_string(count) + " " + kinds[kind][count == 1 ? 0 : 1];
-        if (!by.empty()) facts += " \xC2\xB7 by " + by;
+        std::vector<std::string> held;
+        for (int n = 0; n < 3; ++n)
+            if (all[n]) held.push_back(std::to_string(all[n]) + " " + kinds[n][all[n] == 1 ? 0 : 1]);
+        std::string holds = "Holds ";
+        for (size_t n = 0; n < held.size(); ++n) holds += (n == 0 ? "" : n + 1 == held.size() ? " and " : ", ") + held[n];
+        if (held.empty()) holds += "nothing FSVR plays";
+        const std::string facts = by.empty() ? holds : "by " + by;
+        if (!by.empty()) lines.insert(lines.begin() + (long)holdsAt, holds);
+        if (others > 0) lines.push_back(std::to_string(others) + (others == 1 ? " FS1x-only sound" : " FS1x-only sounds") + " not shown");
+        std::string details;
+        for (auto& l : lines) details += (details.empty() ? "" : "\n") + l;
+        if (!notes.empty()) details += (details.empty() ? "" : "\n\n") + notes;
         st.setData("live.info.bank", bank);
         st.setData("live.info.bank_facts", facts);
-        st.setData("live.info.bank_notes", notes);
+        st.setData("live.info.bank_notes", details);
         st.setData("live.info.card", cardColour(title, accent));
         st.setData("live.info.card_text", title);
         showCover(cover);
@@ -2936,6 +3018,7 @@ private:
         if (changed) {
             infoDue = true;
             coverSources.clear();
+            readmes.clear();
         }
         bool counts = changed;
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
@@ -3194,6 +3277,27 @@ private:
         relocate(was, was.path);
         writeLists();
         describeBank(bankSeen);
+    }
+
+    // Set Cover Image...: the picture chosen (PNG, JPEG or SVG) the cover of the pack the bank's row is, or is in.
+    void setCover(const std::string& picture) {
+        std::lock_guard<std::mutex> g(ctl);
+        const int k = bankTarget;
+        if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].readonly()) {
+            message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
+            return;
+        }
+        const std::string name = lib.banks[(size_t)k].name;
+        Loaded was = loaded();
+        std::string err;
+        if (!lib.setCover(k, picture, err)) { message(err); return; }
+        coverSources.clear();
+        infoDue = true;
+        relocate(was, was.path);
+        writeLists();
+        describeBank(bankSeen);
+        const auto file = std::filesystem::u8path(picture).filename().u8string();
+        message("\"" + std::string(file.begin(), file.end()) + "\" is the cover of \"" + name + "\"");
     }
 
     void exportFseq(const std::string& path) {

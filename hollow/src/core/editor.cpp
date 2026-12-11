@@ -477,6 +477,14 @@ int Gui::contentHeight(const Node& n, int i) const {
         const ListGeom g = listGeom(n, i);
         return g.lines(listRows(n, i)) * g.pitchY;
     }
+    if (w.kind == Kind::Textbox && w.scroll.width > 0 && w.text.font >= 0) {   // its lines, wrapped beside its bar (shown or not)
+        const Inst& s = n.w[i];
+        const Rect r = rectOf(n, i);
+        const Font& f = skin_->fonts[w.text.font];
+        const std::string text = !s.key.empty() && state_.hasData(s.key) ? state_.data(s.key) : s.text;
+        const int width = r.w - w.pad[0] - w.pad[2] - std::min(w.scroll.width, r.w);
+        return (int)textLines(f, text, width, w.multiline || w.text.wrap, w.text.wrap).size() * f.height + w.pad[1] + w.pad[3];
+    }
     return 0;
 }
 
@@ -505,7 +513,7 @@ Gui::ListGeom Gui::listGeom(const Node& n, int i) const {
 
 Rect Gui::bar(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
-    if (w.scroll.width <= 0 || (w.kind != Kind::List && !n.w[i].child)) return {};
+    if (w.scroll.width <= 0 || (w.kind != Kind::List && w.kind != Kind::Textbox && !n.w[i].child)) return {};
     Rect r = rectOf(n, i);
     if (!w.scroll.always && contentHeight(n, i) <= r.h) return {};
     int bw = std::min(w.scroll.width, r.w);
@@ -558,7 +566,7 @@ Hit Gui::scroller(Node& n, int x, int y) {
         if (!visible(s) || !rectOf(n, *it).contains(x, y)) continue;
         if (w.kind == Kind::Veil) return {};   // nothing behind a veil (a modal's) scrolls
         bool tall = contentHeight(n, *it) > rectOf(n, *it).h;
-        if (w.kind == Kind::List) {
+        if (w.kind == Kind::List || w.kind == Kind::Textbox) {
             if (tall) return {&n, *it, gen_};
             continue;
         }
@@ -1089,8 +1097,21 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         drawFill(c, fill, r, 0);
         int pad[4] = {w.pad[0], w.pad[1], w.pad[2], w.pad[3]};
         if (w.clear) pad[2] = std::max(pad[2], r.h);   // the text stops short of the cross
-        if (editing(n, i)) paintEdit(c);
-        else drawCaption(c, w.text, shownText(n, i), r, pad, 0, 0, w.multiline);
+        if (editing(n, i)) {
+            paintEdit(c);
+        } else if (w.scroll.width > 0) {   // its lines from where it is scrolled to, beside its bar
+            const std::string text = shownText(n, i);
+            if (text != s.scrolled) s.scrolled = text, s.scroll = 0;   // another text starts from its top
+            const int tall = contentHeight(n, i), bw = std::min(w.scroll.width, r.w);
+            s.scroll = std::clamp(s.scroll, 0, std::max(0, tall - r.h));
+            const Rect saved = c.clip;
+            c.clip = c.clip & r;
+            drawCaption(c, w.text, text, {r.x, r.y - s.scroll, r.w - bw, std::max(tall, r.h + s.scroll)}, pad, 0, 0, w.multiline);
+            c.clip = saved;
+            paintScrollbar(c, n, i);
+        } else {
+            drawCaption(c, w.text, shownText(n, i), r, pad, 0, 0, w.multiline);
+        }
         if (crossShown(n, i)) paintCross(c, w, r);
         break;
     }
@@ -1546,7 +1567,7 @@ Hit Gui::hit(Node& n, int x, int y) {
         if (!enabled(n, i)) continue;
         bool input = w.kind == Kind::Button || w.kind == Kind::Dropdown || w.kind == Kind::Dial || w.kind == Kind::Number ||
                      w.kind == Kind::Veil || w.kind == Kind::List || !w.context.empty() ||
-                     (w.kind == Kind::Textbox && w.editable && !w.key.empty()) ||
+                     (w.kind == Kind::Textbox && w.editable && !w.key.empty()) || (w.kind == Kind::Textbox && bar(n, i).contains(x, y)) ||
                      (w.kind == Kind::Custom && w.ops && (w.ops->down || w.ops->dbl || w.ops->right || w.ops->wheel));
         if (input) return {&n, i, gen_};
     }
@@ -1919,6 +1940,12 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift) {
         else if (w.ops->down && w.ops->down(*this, h, r, x, y, shift)) press_ = h;
         break;
     case Kind::Textbox:
+        if (bar(*h.node, h.i).contains(x, y)) {   // its scrollbar: drag the thumb, or page toward the press
+            Rect t = thumb(*h.node, h.i);
+            if (t.contains(x, y)) { press_ = h; anchorPos_ = y; anchorScroll_ = inst(h).scroll; }
+            else setScroll(*h.node, h.i, inst(h).scroll + (y < t.y ? -r.h : r.h));
+            break;
+        }
         if (!w.editable || w.key.empty()) break;
         if (crossAt(*h.node, h.i, x)) {
             clearBox(h, x, y);
@@ -1985,7 +2012,7 @@ void Gui::mouseMove(int x, int y, bool shift) {
             drag(press_, x, y, shift, false);
         } else if (w.kind == Kind::Custom && w.ops->drag) {
             w.ops->drag(*this, press_, rectOf(*press_.node, press_.i), x, y, shift);
-        } else if (w.kind == Kind::Embed || w.kind == Kind::List) {
+        } else if (w.kind == Kind::Embed || w.kind == Kind::List || w.kind == Kind::Textbox) {
             Node& n = *press_.node;
             Rect b = bar(n, press_.i), t = thumb(n, press_.i);
             int travel = b.h - t.h, range = contentHeight(n, press_.i) - b.h;
@@ -2177,10 +2204,12 @@ void Gui::wheel(int x, int y, double notches, bool shift) {
         end();
         return;
     }
-    // Shortcut: 30 px per notch in embeds (a fixed step, not measured), a row in lists.
+    // Shortcut: 30 px per notch in embeds (a fixed step, not measured), a row in lists, a line in a textbox.
     if (Hit e = scroller(root_, x, y)) {
         const Widget& w = wid(e);
-        int step = w.kind == Kind::List ? listGeom(*e.node, e.i).pitchY * w.wheelRows : skin_->dp(30);
+        int step = w.kind == Kind::List      ? listGeom(*e.node, e.i).pitchY * w.wheelRows
+                   : w.kind == Kind::Textbox ? skin_->fonts[w.text.font].height * w.wheelRows
+                                             : skin_->dp(30);
         setScroll(*e.node, e.i, inst(e).scroll - (int)std::lround(notches * step));
     }
 }
@@ -3191,6 +3220,14 @@ bool Gui::widgetRect(const std::string& path, Rect& r) {
     if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false) || !visible(inst(h))) return false;
     r = rectOf(*h.node, h.i) & h.node->clip;
     return !r.empty();
+}
+
+int Gui::scrollOf(const std::string& path) {
+    size_t slash = path.rfind('/');
+    Node* n = nodeAt(slash == std::string::npos ? "" : path.substr(0, slash));
+    Hit h;
+    if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false) || !visible(inst(h))) return -1;
+    return inst(h).scroll;
 }
 
 // The tooltip a visible widget would show, its keyboard shortcut included, by embed path and name. For

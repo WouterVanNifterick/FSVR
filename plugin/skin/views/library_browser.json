@@ -439,6 +439,18 @@
        "bank.request": "convert"
       }
      }
+    },
+    {
+     "label": "Set Cover Image...",
+     "value": 4,
+     "action": {
+      "file": "open",
+      "key": "bank.cover",
+      "types": {
+       "Pictures": "png;jpg;jpeg;svg"
+      },
+      "title": "Choose the pack's cover"
+     }
     }
    ],
    "columns": [

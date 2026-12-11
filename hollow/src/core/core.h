@@ -407,6 +407,9 @@ Image resampled(const Image& src, double s);            // drawn at s times its 
 void bakeSurface(Image& img, int x, int y, const Surface& sf);
 // Text layout: lines stacked from valign, each aligned in r and clipped to r's right/bottom.
 void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline, bool wrap = false);
+// The lines drawText draws: s split at its line breaks (with multiline; else its first line), and with wrap each
+// broken at its spaces where the next word would run past width.
+std::vector<std::string> textLines(const Font& f, const std::string& s, int width, bool multiline, bool wrap);
 // Where the first line's glyph box goes in a rect of height h so that the text reads as vertically
 // centred: it is the cap band that is centred, not the glyph box, whose blank rows above the caps and
 // below the descenders differ from font to font. Callers that place rows themselves (menus, lists)
@@ -480,13 +483,14 @@ struct Inst {                    // one widget of one shown view
     int cell[2] = {-1, -1};       // resolved "valueText" row / col params
     Rect r;                       // its rect in the view, after flow, fit and animation
     int animH = -1;               // animated flow: current height, -1 = not animating
-    int scroll = 0;               // embeds and lists: pixels scrolled
+    int scroll = 0;               // embeds, lists and scrolling textboxes: pixels scrolled
     int sent = -1;                // dials with midi: the last value sent or received
     int row = -1;                 // lists: the selected row
     int revealed = -2;            // bound lists: the selected row when it was last scrolled into view
     int lit = -1;                 // widgets with onIf: whether it held at the last look, to repaint when it turns
     int context = -1;             // lists: the row a right-click is for, lit while its menu or modal is open
     std::string caption;          // a caption's "{data:}" text at the last look, to repaint when it changes
+    std::string scrolled;         // scrolling textboxes: the text scrolled, so another starts from its top
     std::string filter;           // lists: the filter at the last look, to repaint and start from the top when it changes
     std::string looked;           // lists: their "lookup" columns' data at the last look, to repaint when it changes
     std::string least;            // lists: their "min" params at the last look, to repaint and start from the top
@@ -583,6 +587,7 @@ public:
     bool drop(const std::vector<std::string>& paths);
     // For tests that drive the GUI without a window (tools/check_gui.cpp).
     bool widgetRect(const std::string& path, Rect& r);   // a visible widget's rect, by embed path and name
+    int scrollOf(const std::string& path);               // a visible widget's scroll in pixels (an embed's, list's, textbox's); -1 none
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
@@ -748,7 +753,7 @@ private:
     void placeChild(Node& n, int i);
     void animate();
     int fullHeight(const Node& n, int i) const;
-    Rect bar(const Node& n, int i) const;        // an embed's or list's scrollbar, empty when not shown
+    Rect bar(const Node& n, int i) const;        // an embed's, list's or scrolling textbox's scrollbar, empty when not shown
     Rect thumb(const Node& n, int i) const;
     int contentHeight(const Node& n, int i) const;
     void setScroll(Node& n, int i, int pixels);

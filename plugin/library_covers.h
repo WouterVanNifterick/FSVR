@@ -1,8 +1,9 @@
 #pragma once
 // The browser's covers: a pack's or a patch's picture as the right column shows it.
 //
-// Any picture stb_image reads (PNG, JPEG, BMP, GIF; not WebP or SVG) is made at most kCoverSide pixels on its
-// longer side and written as a PNG into <temp>/FSVR-covers, named by a hash of where it came from and that file's
+// Any picture stb_image reads (PNG, JPEG, BMP, GIF; not WebP) is made at most kCoverSide pixels on its longer
+// side, and an SVG drawn kCoverSide pixels on its longer side by nanosvg (its shapes, strokes and gradients; no
+// text), and written as a PNG into <temp>/FSVR-covers, named by a hash of where it came from and that file's
 // size and time, so it is made once until its file changes. The work is done on a thread of its own, one picture
 // at a time, the one asked for last first: a picture asked for and then left behind is not made. The folder keeps
 // its kCoverFiles newest files.

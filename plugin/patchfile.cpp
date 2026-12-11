@@ -43,7 +43,10 @@ std::string today() {
 bool patchFileOf(synp::Patch p, PatchFile& out) {
     out = PatchFile{};
     out.syx = synp::sysex(p);
-    if (out.syx.empty()) return false;
+    if (out.syx.empty()) {
+        out.noSysex = true;
+        return false;
+    }
     out.kind = p.text("kind");
     out.name = p.text("name");
     out.category = std::max(0, synp::fs1rCategory(p.text("categoryNative")));

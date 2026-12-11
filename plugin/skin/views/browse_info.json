@@ -109,7 +109,14 @@
     "text": "",
     "font": "library_info_grey_10",
     "wrap": true
-   }
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "wheelRows": 1,
+   "tip": "What the bank's pack says of it, what it holds, and its description or README"
   },
   {
    "type": "plate",

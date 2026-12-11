@@ -354,6 +354,7 @@ bool Library::rescan(bool force) {
     stamp_ = stamp;
     banks = builtin;
     packs.clear();
+    others.clear();
     for (auto& r : read_) r.second.seen = false;
     for (auto& node : nodes) {
         if (!node.folder && packExt(lower(node.path.extension().u8string()))) {
@@ -391,6 +392,18 @@ bool Library::rescan(bool force) {
         }
         banks.push_back(std::move(b));
     }
+    // A folder of nothing but another synth's patches, and no bank under it, is no bank: its count stays in others.
+    auto othersUnder = [&](const std::string& path) {
+        for (auto& o : others)
+            if (o.first == path || (o.first.size() > path.size() && o.first.compare(0, path.size(), path) == 0 && (o.first[path.size()] == '/' || o.first[path.size()] == '\\')))
+                return true;
+        return false;
+    };
+    for (size_t k = banks.size(); k-- > 0;) {
+        const Bank& b = banks[k];
+        const bool parent = k + 1 < banks.size() && banks[k + 1].depth > b.depth && banks[k + 1].folder;
+        if (b.folder && b.files.empty() && b.depth > 0 && !parent && othersUnder(b.path)) banks.erase(banks.begin() + (long)k);
+    }
     for (auto it = read_.begin(); it != read_.end();) it = it->second.seen ? std::next(it) : read_.erase(it);
     perfs.clear();
     voices.clear();
@@ -413,7 +426,8 @@ void Library::readInto(Bank& b, size_t& end, const std::string& path, const std:
         r.stamp = stamp;
         r.seen = true;
         if (!load(r.file)) {
-            if (error.empty()) error = "Cannot read " + path;
+            r.other = r.file.noSysex;   // another synth's patch: not FSVR's to list, and nothing wrong with it
+            if (!r.other && error.empty()) error = "Cannot read " + path;
         } else {
             r.bank = readPatches(r.file.syx, "");
             r.stream = r.bank.rewrapped.empty() ? std::move(r.file.syx) : r.bank.rewrapped;
@@ -436,6 +450,7 @@ void Library::readInto(Bank& b, size_t& end, const std::string& path, const std:
                 for (Item& it : *list) it.uid = r.file.meta.uid;
         }
     }
+    if (r.other) ++others[b.path];
     if (r.bank.empty()) return;
     const int file = (int)b.files.size(), voices = (int)b.voices.size(), fseqs = (int)b.fseqs.size();
     auto placed = [&](Item it) {
@@ -1217,6 +1232,48 @@ static void renamePack(const fs::path& folder, const std::string& was) {
     if (const synp::json::Value* title = pack.get("title"); !title || title->str() == was) pack.set("title", synp::json::Value::string(name));
     const std::string text = synp::packJson(pack);
     writeFile(file, std::vector<uint8_t>(text.begin(), text.end()));
+}
+
+bool Library::setCover(int bank, const std::string& picture, std::string& err) {
+    if (bank < 0 || bank >= (int)banks.size()) return false;
+    const Bank& b = banks[(size_t)bank];
+    if (b.readonly() || !b.folder) { err = "\"" + b.name + "\" is " + (b.readonly() ? "read only" : "no folder") + ": only a pack's folder takes a cover"; return false; }
+    std::error_code ec;
+    // the pack: the folder in the library's own that the bank is, or is in
+    const fs::path root = fs::u8path(dir), rel = fs::u8path(b.path).lexically_relative(root);
+    if (rel.empty() || *rel.begin() == "..") { err = "\"" + b.name + "\" is not in the library's folder"; return false; }
+    const fs::path pack = root / *rel.begin();
+    std::string ext = lower(fs::u8path(picture).extension().u8string());
+    if (ext == ".jpeg") ext = ".jpg";
+    if (ext != ".png" && ext != ".jpg" && ext != ".svg") { err = "A cover is a PNG, JPEG or SVG picture"; return false; }
+    const fs::path to = pack / fs::u8path("cover" + ext);
+    if (!fs::exists(to, ec) || !fs::equivalent(fs::u8path(picture), to, ec)) {
+        std::vector<uint8_t> bytes;
+        if (!readFile(picture, bytes) || bytes.empty()) { err = "Cannot read " + picture; return false; }
+        if (!writeWhole(to.u8string(), bytes)) { err = "Cannot write " + to.u8string(); return false; }
+    }
+    // its manifest names it: pack.json as read, else what the pack had (a collection.json, a bank.json), written as one
+    synp::json::Value manifest;
+    if (!readManifest(pack, manifest)) manifest = synp::json::Value::object();
+    const std::string name = pack.filename().u8string();
+    if (!manifest.get("id")) manifest.set("id", synp::json::Value::string(synp::packId(name)));
+    if (!manifest.get("uid")) manifest.set("uid", synp::json::Value::string(synp::newUid()));
+    if (!manifest.get("title")) manifest.set("title", synp::json::Value::string(name));
+    if (synp::json::Value* who = manifest.get("creators"); who && who->type == synp::json::Value::Array) {   // a bank.json's author "" is nobody
+        std::vector<std::string> kept;
+        for (auto& c : who->stringList())
+            if (!c.empty()) kept.push_back(c);
+        if (kept.empty()) manifest.erase("creators");
+        else manifest.set("creators", synp::json::Value::strings(kept));
+    }
+    manifest.set("image", synp::json::Value::string("cover" + ext));
+    const std::string text = synp::packJson(manifest);
+    if (!writeWhole((pack / synp::kPackManifest).u8string(), std::vector<uint8_t>(text.begin(), text.end()))) {
+        err = "Cannot write " + (pack / synp::kPackManifest).u8string();
+        return false;
+    }
+    rescan(true);
+    return true;
 }
 
 bool Library::rename(int bank, const std::string& name, std::string& err, std::string* path) {

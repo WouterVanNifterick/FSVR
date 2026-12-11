@@ -54,7 +54,9 @@ endforeach()
 
 target_link_libraries(fsvr_lib PRIVATE fsvrLib synp_catalog synp_library)
 target_compile_definitions(fsvr_lib PRIVATE FSVR_VERSION="${PROJECT_VERSION}")
-target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}")
+# A pack's SVG cover is drawn by nanosvg (zlib licence, third_party/nanosvg, from memononen/nanosvg as MAME's 3rdparty
+# carries it, 2023-05-05, with one change marked FSVR: in nanosvg.h, NOTICE.md).
+target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nanosvg")
 if(WIN32)
   target_link_libraries(fsvr_lib PRIVATE mfplat mfreadwrite mfuuid ole32 shell32)
 elseif(APPLE)

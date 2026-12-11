@@ -21,6 +21,15 @@
 #include <string>
 #include <thread>
 #include <vector>
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#if defined(_MSC_VER)
+#pragma warning(push, 0)
+#endif
+#include "stb/stb_image.h"   // a cover's pixels, to see it drawn
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 
 using namespace hollow;
 namespace fs = std::filesystem;
@@ -1340,6 +1349,76 @@ int main() {
                   "the bank's cover is \"%s\" (%dx%d), the column on \"%s\"", f.data("live.info.cover").c_str(), cw, chh, f.data("live.info.bank").c_str());
             f.set("browse.bank", 0);
             CHECK(f.until([&] { return f.data("live.info.cover").empty(); }), "the factory bank kept the cover \"%s\"", f.data("live.info.cover").c_str());
+            f.set("browse.bank", wasBank);
+            f.set("browse.all", wasAll);
+            {   // A pack of schema 1 (its creator the vendor, its cover an SVG): the cover drawn, 480 px square; the card
+                // says what pack.json says and what the pack holds, its README for a description; and a sound for another
+                // synth (no sysex, as FS1x's own) is counted, not listed, and no error. A folder of only those is no bank.
+                const fs::path pack = lib / "Wave Pack";
+                auto text = [&](const fs::path& p, const std::string& s) { file(p, std::vector<uint8_t>(s.begin(), s.end())); };
+                text(pack / "pack.json", R"({"schema": 1, "name": "Wave Pack", "creator": "Wave Co", "cover": "art.svg", "subtitle": "Waves to play", )"
+                                         R"("version": "1.2", "released": "2025-03-01", "licence": "CC BY 4.0", "homepage": "https://example.com/waves", "tags": ["Pads", "Bells"]})");
+                text(pack / "art.svg", R"x(<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">)x"
+                                       R"x(<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#204060"/>)x"
+                                       R"x(<stop offset="1" stop-color="#60a0c0"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/>)x"
+                                       R"x(<circle cx="300" cy="300" r="180" fill="#f0c040"/><text x="300" y="560">Waves</text></svg>)x");
+                text(pack / "README.md", "# Wave Pack\r\n\r\nSounds made of waves.\r\n");
+                fs::copy_file(bank / "001 Solo Perf.synp", pack / "Solo.synp", ec);
+                const std::string meta = R"({"format": "synp", "version": 1, "name": "Take Off", "kind": "performance", "synth": "fs1x"})", empty = "{}";
+                const std::vector<uint8_t> other = synp::zip::write({{"meta.json", {meta.begin(), meta.end()}}, {"fs1x.json", {empty.begin(), empty.end()}}});
+                file(pack / "Take Off.synp", other);
+                file(pack / "Others" / "Take Two.synp", other);
+                file(pack / "Others" / "Take Three.synp", other);
+                f.set("browse.all", 0);
+                f.set("browse.bank", 0);
+                CHECK(f.until([&] { return row("bank.list", "Wave Pack") > 0; }), "the pack is no bank");
+                CHECK(row("bank.list", "Others") == 0, "a folder of FS1x-only sounds is a bank");
+                CHECK(f.data("live.message").find("Cannot read") == npos, "an FS1x-only sound is an error: \"%s\"", f.data("live.message").c_str());
+                f.set("browse.bank", row("bank.list", "Wave Pack"));
+                CHECK(f.until([&] { return f.data("live.info.bank") == "Wave Pack" && pngSize(f.data("live.info.cover"), cw, chh); }, 4000) && cw == 480 && chh == 480,
+                      "the SVG cover is \"%s\" (%dx%d)", f.data("live.info.cover").c_str(), cw, chh);
+                {   // drawn: the circle's yellow in the middle, and the gradient from #204060 at the top left corner to #60a0c0 at
+                    // the bottom right (its 0 and 1 fractions of the box, which nanosvg as it came took for pixels: all #60a0c0)
+                    int w = 0, h = 0, n = 0;
+                    unsigned char* px = stbi_load(f.data("live.info.cover").c_str(), &w, &h, &n, 4);
+                    auto at = [&](int x, int y, int c) { return px && x < w && y < h ? (int)px[(y * w + x) * 4 + c] : -1; };
+                    CHECK(at(240, 240, 0) > 200 && at(240, 240, 2) < 100 && at(4, 4, 0) < 0x30 && at(w - 5, h - 5, 0) > 0x58,
+                          "the SVG did not draw: the middle is %d,%d,%d, the corners' red %d and %d", at(240, 240, 0), at(240, 240, 1), at(240, 240, 2), at(4, 4, 0),
+                          at(w - 5, h - 5, 0));
+                    stbi_image_free(px);
+                }
+                const std::string notes = f.data("live.info.bank_notes"), facts = f.data("live.info.bank_facts");
+                CHECK(facts == "by Wave Co", "the card's facts are \"%s\"", facts.c_str());
+                const std::string before = "Waves to play\nHolds 1 performance", after = "\nVersion 1.2, released 2025-03-01\nLicence: CC BY 4.0\nhttps://example.com/waves\n"
+                                                                                               "Tags: Pads, Bells\n3 FS1x-only sounds not shown\n\nWave Pack\n\nSounds made of waves.";
+                CHECK(notes.rfind(before, 0) == 0 && notes.size() > after.size() && notes.compare(notes.size() - after.size(), after.size(), after) == 0,
+                      "the card's details are \"%s\"", notes.c_str());
+
+                // Set Cover Image...: a PNG copied in as cover.png, pack.json (schema 2 now, all else kept) naming it
+                const fs::path picture = tmp / "New Cover.png";
+                writeBytes(picture, testPng(600, 400));
+                f.st->setData("bank.context", std::to_string(row("bank.list", "Wave Pack")) + "\tWave Pack");
+                pause();
+                ask("bank.cover", picture.u8string());
+                CHECK(f.until([&] { return pngSize(f.data("live.info.cover"), cw, chh) && cw == 480 && chh == 320; }, 4000), "Set Cover Image left the cover at %dx%d (%s)", cw, chh,
+                      f.data("live.message").c_str());
+                const std::string json = [&] {   // closed again, so the folder can go below
+                    std::ifstream in(pack / "pack.json", std::ios::binary);
+                    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                }();
+                CHECK(fs::exists(pack / "cover.png") && json.find("\"image\": \"cover.png\"") != npos && json.find("\"schema\": 2") != npos &&
+                      json.find("\"vendor\": \"Wave Co\"") != npos && json.find("\"licence\": \"CC BY 4.0\"") != npos,
+                      "Set Cover Image wrote %s", json.c_str());
+                CHECK(f.data("live.message").find("is the cover of \"Wave Pack\"") != npos, "Set Cover Image said \"%s\"", f.data("live.message").c_str());
+                // the factory's bank takes none
+                f.st->setData("bank.context", "0\tYamaha FS1R");
+                pause();
+                ask("bank.cover", picture.u8string());
+                CHECK(f.until([&] { return f.data("live.message") == "The Yamaha FS1R bank is read only"; }), "a cover for the factory's bank said \"%s\"", f.data("live.message").c_str());
+                fs::remove_all(pack, ec);
+                f.set("browse.bank", 0);
+                CHECK(!ec && f.until([&] { return row("bank.list", "Wave Pack") == 0; }), "the pack stayed (%s)", ec.message().c_str());
+            }
             f.set("browse.bank", wasBank);
             f.set("browse.all", wasAll);
 

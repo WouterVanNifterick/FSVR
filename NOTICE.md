@@ -34,6 +34,8 @@ His YSS236 core, the reference the C++ filter and effects were checked against, 
 
 **In `hollow/third_party/`, under their own licenses:** `stb/` (stb_image and stb_image_write, public domain or MIT), `strmbase/` (Microsoft's DirectShow BaseClasses, MIT, for the DXi), and `vst2/`, a minimal VST 2.4 ABI header written for this project from the public interface description.
 
+**In `plugin/third_party/nanosvg/`, under its own license:** [NanoSVG](https://github.com/memononen/nanosvg) by Mikko Mononen (zlib License, `LICENSE.txt` beside it), which draws a pack's SVG cover in the library browser. One change, marked `FSVR:` in `nanosvg.h`: a gradient's plain numbers in objectBoundingBox units are fractions of the shape's box, as SVG has them (FS1x's covers' `x1="0" y2="1"`), where nanosvg took them as pixels.
+
 **Downloaded by the plug-in build, not redistributed here:** the CLAP SDK and [clap-wrapper](https://github.com/free-audio/clap-wrapper) (MIT), which fetches Steinberg's VST3 SDK (GPLv3 or proprietary), Apple's AudioUnitSDK (Apache License 2.0), RtAudio and RtMidi (MIT-style, and RtAudio carries Steinberg's ASIO SDK, which the Windows standalone builds for its ASIO back end); Import Audio's decoders, [dr_libs](https://github.com/mackron/dr_libs) (dr_wav and dr_mp3) and [stb_vorbis](https://github.com/nothings/stb), both public domain or MIT No Attribution. Release binaries contain them.
 
 **Import Audio's method** follows [fseq-flash](https://github.com/zkarcher/fseq-flash) by Zach Archer (MIT): its pitch detector, spectral analysis and formant picking, rewritten here in C++ with the engine's own byte scales. Its license, from fseq-flash's `docs/license.txt`:

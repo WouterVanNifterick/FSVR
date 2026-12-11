@@ -1677,12 +1677,12 @@ int main() {
         CHECK(press(KeyEnter), "Enter in the Save dialog was left to the host");   // Save, into the offered new bank, "My Presets"
         CHECK(u.until([&] { return u.lineOf("bank.list", "My Presets") > 0; }), "Enter in the Save dialog did not make \"My Presets\"");
         u.row("pages/library/banks", 0, true);
-        u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files"}, "the factory bank's");
+        u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "the factory bank's");
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.get("bank.readonly") == 1; }) && !u.shows(M + "delete"), "the factory bank offered deleting");
         u.click(M + "cancel");
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"), true);
-        u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Convert to Patch Files"}, "a user bank's");
+        u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "a user bank's");
         u.gui.keyDown(KeyEscape, false, false);
         // F2 on the selected row opens Rename with the name focused; the first key replaces it, Enter renames
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"));
@@ -1878,8 +1878,9 @@ int main() {
             u.row(list, 2);   // Nightmare
             CHECK(u.until([&] { return u.data("live.info.name") == "Nightmare" && u.data("live.info.place").find("A003") != std::string::npos; }),
                   "the column shows \"%s\", \"%s\"", u.data("live.info.name").c_str(), u.data("live.info.place").c_str());
-            CHECK(u.data("live.info.bank") == "Yamaha FS1R" && u.data("live.info.bank_facts").rfind("384 performances", 0) == 0,
-                  "the bank is \"%s\", \"%s\"", u.data("live.info.bank").c_str(), u.data("live.info.bank_facts").c_str());
+            CHECK(u.data("live.info.bank") == "Yamaha FS1R" && u.data("live.info.bank_facts") == "by Yamaha" &&
+                      u.data("live.info.bank_notes") == "Holds 384 performances, 1408 voices and 90 Fseqs",
+                  "the bank is \"%s\", \"%s\", \"%s\"", u.data("live.info.bank").c_str(), u.data("live.info.bank_facts").c_str(), u.data("live.info.bank_notes").c_str());
             // A performance's four parts, its effects and its Fseq, and who made it: Nightmare plays its voice on two parts
             // and no Fseq, Hollywood four voices and the Fseq 2BarBeat on part 2. A voice shows none of them.
             auto parts = [&] {
@@ -1902,6 +1903,9 @@ int main() {
                   "the Voices tab's column shows \"%s\" (kind %g) with parts \"%s\"", u.data("live.info.name").c_str(), u.get("info.kind"), parts().c_str());
             u.click(L + "tab_perf");
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the Performances tab came back with %d rows", u.lines("live.browse.rows"));
+            u.settle();   // the list reveals the patch playing as it comes back: from its top again
+            u.gui.wheel(R.x + 200, R.y + 100, 1e6, false);
+            u.run(2);
             u.row(list, 2);   // Nightmare again, for the buttons
             CHECK(u.until([&] { return u.get("info.kind") == 0 && u.data("live.info.name") == "Nightmare"; }), "back on Nightmare the column shows \"%s\"",
                   u.data("live.info.name").c_str());
@@ -1927,6 +1931,89 @@ int main() {
                   "the column's Similar did not list the patches like Nightmare (\"%s\")", u.data("live.browse.status").c_str());
             u.click(L + "similar");
             CHECK(u.until([&] { return !u.shows(L + "similar") && u.lines("live.browse.rows") == 384; }), "the Similar chip did not let go");
+
+            // A pack's card: its SVG cover drawn, who made it, and in its details what pack.json says and what the pack holds,
+            // the wheel scrolling them; Set Cover Image... (as its file dialog leaves the path) takes a PNG in its place
+            {
+                const fs::path pack = tmp / "Library" / "Wave Pack";
+                fs::create_directories(pack, ec);
+                for (auto& e : fs::directory_iterator(tmp / "Library" / "Deleted" / "Renamed Bank", ec))
+                    if (e.path().extension() == ".synp") {
+                        fs::copy_file(e.path(), pack / "Wave One.synp", ec);
+                        break;
+                    }
+                auto text = [&](const fs::path& p, const std::string& s) { std::ofstream(p, std::ios::binary) << s; };
+                text(pack / "pack.json", R"({"schema": 2, "title": "Wave Pack", "subtitle": "Waves to play", "creators": ["Wave Co"], "image": "cover.svg", )"
+                                         R"("version": "1.2", "released": "2025-03-01", "licence": "CC BY 4.0", "homepage": "https://example.com/waves", )"
+                                         R"("tags": ["Pads", "Bells"], "description": "Twelve sounds made of waves: a sine that turns to noise as it is held, )"
+                                         R"(a bell whose partials drift apart, and a pad that breathes. Each was made on the operators alone, no Fseq."})");
+                text(pack / "cover.svg", R"x(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">)x"
+                                         R"x(<stop offset="0" stop-color="#1d3557"/><stop offset="1" stop-color="#e63946"/></linearGradient></defs>)x"
+                                         R"x(<rect width="600" height="600" fill="url(#g)"/><path d="M0 330 C 100 250, 200 410, 300 330 S 500 250, 600 330" )x"
+                                         R"x(stroke="#f1faee" stroke-width="24" fill="none"/><circle cx="460" cy="150" r="70" fill="#f4d35e"/>)x"
+                                         R"x(<text x="40" y="560" font-size="64" fill="#fff">WAVES</text></svg>)x");
+                CHECK(u.until([&] { return u.lineOf("bank.list", "Wave Pack") > 0; }), "the pack is no bank");
+                const int packRow = u.lineOf("bank.list", "Wave Pack");
+                u.row(L + "banks", packRow);
+                CHECK(u.until([&] { return u.data("live.info.bank") == "Wave Pack" && !u.data("live.info.cover").empty(); }, 4000),
+                      "the pack's card shows \"%s\", its cover \"%s\"", u.data("live.info.bank").c_str(), u.data("live.info.cover").c_str());
+                CHECK(u.data("live.info.bank_facts") == "by Wave Co" && u.data("live.info.bank_notes").rfind("Waves to play\nHolds 1 performance", 0) == 0 &&
+                          u.data("live.info.bank_notes").find("\nTags: Pads, Bells\n\nTwelve sounds made of waves") != std::string::npos,
+                      "the pack's card says \"%s\", \"%s\"", u.data("live.info.bank_facts").c_str(), u.data("live.info.bank_notes").c_str());
+                u.settle();
+                u.shot("library_pack");
+                Rect N;
+                CHECK(u.rect("browse_info/bank_notes", N) && u.gui.scrollOf("browse_info/bank_notes") == 0, "the details are not at their top");
+                u.gui.wheel(N.x + 60, N.y + 20, -2, false);
+                u.run(2);
+                const int scrolled = u.gui.scrollOf("browse_info/bank_notes");
+                CHECK(scrolled > 0, "two wheel notches over the details scrolled them %d px", scrolled);
+                u.shot("library_pack_scrolled");
+                u.gui.wheel(N.x + 60, N.y + 20, -100, false);
+                u.run(2);
+                CHECK(u.gui.scrollOf("browse_info/bank_notes") > scrolled, "the wheel did not reach the details' end");
+                // Set Cover Image... is the pack's row's menu's; the file the dialog gives is the cover
+                u.row(L + "banks", packRow, true);
+                u.menuIs({"Bank: Wave Pack", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "a pack's");
+                u.gui.keyDown(KeyEscape, false, false);
+                u.run(2);
+                std::vector<uint8_t> px(300 * 200 * 4);
+                for (int y = 0; y < 200; ++y)
+                    for (int x = 0; x < 300; ++x) {
+                        uint8_t* p = &px[(size_t)(y * 300 + x) * 4];
+                        p[0] = (uint8_t)(40 + x * 200 / 300), p[1] = 160, p[2] = (uint8_t)(220 - y), p[3] = 255;
+                    }
+                const fs::path picture = tmp / "New Cover.png";
+                stbi_write_png(picture.u8string().c_str(), 300, 200, 4, px.data(), 300 * 4);
+                const std::string was = u.data("live.info.cover");
+                u.st->setData("bank.cover", picture.u8string());
+                CHECK(u.until([&] { return fs::exists(pack / "cover.png") && !u.data("live.info.cover").empty() && u.data("live.info.cover") != was; }, 4000),
+                      "Set Cover Image left the cover \"%s\" (%s)", u.data("live.info.cover").c_str(), u.data("live.message").c_str());
+                u.settle();
+                u.shot("library_pack_cover");
+                fs::remove_all(pack, ec);
+                CHECK(u.until([&] { return u.lineOf("bank.list", "Wave Pack") == 0; }), "the pack stayed");
+                // FSVR_GUI_PACKS: pack folders (FS1x's, say), separated by ';', each copied in and its card shot as
+                // library_pack_<folder>: to look at, nothing checked
+                if (const char* more = std::getenv("FSVR_GUI_PACKS"))
+                    for (std::string all = more; !all.empty();) {
+                        const size_t semi = std::min(all.find(';'), all.size());
+                        const fs::path from = fs::u8path(all.substr(0, semi)), to = tmp / "Library" / from.filename();
+                        all.erase(0, std::min(semi + 1, all.size()));
+                        fs::copy(from, to, fs::copy_options::recursive, ec);
+                        const std::string name = from.filename().u8string();
+                        if (!u.until([&] { return u.lineOf("bank.list", name) > 0; }, 8000)) continue;
+                        u.row(L + "banks", u.lineOf("bank.list", name));
+                        u.until([&] { return u.data("live.info.bank") == name && !u.data("live.info.cover").empty(); }, 4000);
+                        u.settle();
+                        u.shot(("library_pack_" + name).c_str());
+                        std::printf("check_gui: %s: \"%s\", \"%s\"\n", name.c_str(), u.data("live.info.bank_facts").c_str(), u.data("live.info.bank_notes").substr(0, 400).c_str());
+                        fs::remove_all(to, ec);
+                        u.until([&] { return u.lineOf("bank.list", name) == 0; }, 8000);
+                    }
+                u.row(L + "banks", 0);
+                CHECK(u.until([&] { return u.get("browse.bank") == 0 && u.lines("live.browse.rows") == 384; }), "back on the factory's bank: %d rows", u.lines("live.browse.rows"));
+            }
 
             // The grid: the same rows as cells, five to a line. A press on a cell picks its row, its star stars it, a
             // right-click opens its row's menu, and a wheel notch moves a line of cells.

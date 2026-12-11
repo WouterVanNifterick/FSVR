@@ -165,7 +165,7 @@ int textTop(const Font& f, int h, int lines) {
     return (h - 1 - top - bottom) / 2;
 }
 
-void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline, bool wrap) {
+std::vector<std::string> textLines(const Font& f, const std::string& s, int width, bool multiline, bool wrap) {
     std::vector<std::string> lines(1);
     for (size_t i = 0; i < s.size(); ++i) {
         bool br = s[i] == '\n' || (s[i] == '\\' && i + 1 < s.size() && s[i + 1] == 'n');
@@ -174,25 +174,29 @@ void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align,
         if (!multiline) break;
         lines.emplace_back();
     }
-    if (wrap) {   // each line broken at its spaces where the next word would run past the rect; a longer word keeps a line of its own
-        std::vector<std::string> out;
-        for (auto& line : lines) {
-            std::string cur;
-            for (size_t i = 0; i <= line.size();) {
-                const size_t e = std::min(line.find(' ', i), line.size());
-                const std::string word = line.substr(i, e - i), longer = cur.empty() ? word : cur + ' ' + word;
-                if (!cur.empty() && f.width(longer) > r.w) {
-                    out.push_back(cur);
-                    cur = word;
-                } else {
-                    cur = longer;
-                }
-                i = e + 1;
+    if (!wrap) return lines;
+    // each line broken at its spaces where the next word would run past the width; a longer word keeps a line of its own
+    std::vector<std::string> out;
+    for (auto& line : lines) {
+        std::string cur;
+        for (size_t i = 0; i <= line.size();) {
+            const size_t e = std::min(line.find(' ', i), line.size());
+            const std::string word = line.substr(i, e - i), longer = cur.empty() ? word : cur + ' ' + word;
+            if (!cur.empty() && f.width(longer) > width) {
+                out.push_back(cur);
+                cur = word;
+            } else {
+                cur = longer;
             }
-            out.push_back(cur);
+            i = e + 1;
         }
-        lines = std::move(out);
+        out.push_back(cur);
     }
+    return out;
+}
+
+void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline, bool wrap) {
+    const std::vector<std::string> lines = textLines(f, s, r.w, multiline, wrap);
     // Middle and bottom go by the cap band rather than the glyph box: a picture font's blank rows
     // above the capitals and below the descenders are lopsided, and centring the box hands that
     // lopsidedness to every dropdown and value field. Top is left alone, since a skin that aligns to
