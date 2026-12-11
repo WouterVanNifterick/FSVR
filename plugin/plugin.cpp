@@ -2274,6 +2274,14 @@ private:
         return bank < 0 || bank >= (int)lib.banks.size() ? std::vector<int>{-1} : lib.under(bank);
     }
 
+    // A bank's view (a query of the bank's keys) lists everything in it: synp folds a group's variants into its head
+    // and the copies of a sound into one row unless asked not to, and the browser has no way to open a group, so the
+    // four other voices of a Vocal Snippets word were out of reach. A search of every bank stays folded.
+    static void unfoldBank(synp::json::Value& request) {
+        const synp::json::Value* q = request.get("query");
+        if (q && q->get("keys")) request.set("fold", synp::json::Value::boolean(false));
+    }
+
     synp::json::Value listRequest(int list) {
         using synp::json::Value;
         const BrowseQuery q = browseQuery(list == 1);
@@ -2291,6 +2299,7 @@ private:
         r.set("op", Value::string("search"));
         r.set("query", q.value());
         r.set("limit", Value::number(10000));
+        unfoldBank(r);
         return r;
     }
 
@@ -2439,6 +2448,7 @@ private:
         Value r = Value::object();
         r.set("op", Value::string("step"));
         r.set("query", stepQuery(key, kind, bank));
+        unfoldBank(r);
         r.set("key", Value::string(key));
         r.set("by", Value::number(by));
         library.ask(by ? "step" : "place", std::move(r));
@@ -2505,6 +2515,7 @@ private:
             a.set("op", Value::string("search"));
             a.set("query", m.value());
             a.set("limit", Value::number(0));
+            unfoldBank(a);
             library.ask("show." + std::to_string(s), std::move(a));
         }
     }

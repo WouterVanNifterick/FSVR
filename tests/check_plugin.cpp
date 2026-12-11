@@ -1683,6 +1683,31 @@ int main() {
             const std::string zipped = f.data("browse.perf.list").substr(0, f.data("browse.perf.list").find('\t'));   // its first row's U number
             f.st->setData("item.context", "0\t" + zipped + "\tFresh");
             CHECK(f.until([&] { return f.data("item.name") == "Fresh" && f.is("item.readonly", 1); }), "the .synpack's patch is not read only");
+            // A bank's view lists all it holds: a group's two variants are two rows, where synp folds them into the group's
+            // row unless asked not to, and the browser has no way to open a group. A search of every bank still folds them.
+            {
+                auto grouped = [&](const fs::path& from, bool primary) {   // the file in the group "pair", a sound of its own (its own uid)
+                    std::ifstream in(from, std::ios::binary);
+                    synp::Patch p;
+                    std::string err;
+                    CHECK(synp::read(std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}), p, err), "%s does not read: %s", from.u8string().c_str(), err.c_str());
+                    p.meta.set("group", synp::json::Value::string("pair"));
+                    p.meta.set("primary", synp::json::Value::boolean(primary));
+                    p.meta.set("uid", synp::json::Value::string(synp::newUid()));
+                    return synp::write(p);
+                };
+                const fs::path pair = lib / "Pair";
+                fs::create_directories(pair, ec);
+                writeBytes(pair / "Fresh.synp", grouped(bank / "Fresh.synp", true));
+                writeBytes(pair / "Renamed.synp", grouped(bank / "001 Renamed.synp", false));
+                CHECK(f.until([&] { return row("bank.list", "Pair") > 0; }, 4000), "the folder Pair is no bank");
+                f.set("browse.bank", row("bank.list", "Pair"));
+                CHECK(f.until([&] { return f.data("live.info.bank") == "Pair" && f.lines("live.browse.rows") == 2; }), "the bank Pair lists %d rows of its group's 2 variants",
+                      f.lines("live.browse.rows"));
+                fs::remove_all(pair, ec);
+                f.set("browse.bank", 0);
+                CHECK(f.until([&] { return row("bank.list", "Pair") == 0; }, 4000), "the folder Pair stayed");
+            }
 
             // Ratings kept by FSVR before, in Ratings.json by the bytes, are read once into library-state.json by the items' keys.
             fsvr::PatchFile loosePatch;
