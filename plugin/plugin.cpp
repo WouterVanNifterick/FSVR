@@ -1180,7 +1180,10 @@ private:
     const Item* fseqOf(const Item& perf, const Bank* bank, int* user = nullptr) const {
         const uint8_t* d = perf.data();
         if (user) *user = -1;
-        if (bank && perf.fseq >= 0) return &bank->fseqs[(size_t)perf.fseq];
+        if (bank && perf.fseq >= 0) {   // the one its file holds: the Fseq page shows it by its U number, as a part its own voice
+            if (const int n = indexOf(bank) >= 0 ? lib.number(lib.fseqs, indexOf(bank), perf.fseq) : 0; user && n > 0) *user = n;
+            return &bank->fseqs[(size_t)perf.fseq];
+        }
         if ((d[0x15] & 7) == 0) return nullptr;
         const int num = d[0x17];
         if (d[0x16] & 1) return num < (int)factory.fseqs.size() ? &factory.fseqs[(size_t)num] : nullptr;

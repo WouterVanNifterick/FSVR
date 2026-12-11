@@ -687,6 +687,41 @@ int main() {
         }
     };
 
+    // A performance whose file holds its own Fseq: as it loads, the Fseq page selects that Fseq by its U number, the
+    // file's own, not the number the page had (Vocal Snippets' words are each such a file, and the page lit U1).
+    {
+        a.set("fseq.bank", 0);
+        a.set("fseq.user", 1);   // the vowel Import Audio made
+        a.set("fseq.part", 1);
+        a.run(4);
+        a.st->setData("save.name", "");
+        a.st->setData("save.open", "1");
+        CHECK(a.until([&] { return !a.data("save.name").empty(); }), "the Save modal did not open for \"Own Fseq\"");
+        a.set("save.bank", 0);
+        a.st->setData("save.bank_name", "Own");
+        a.st->setData("save.name", "Own Fseq");
+        request("save.request", "1");
+        CHECK(a.until([&] { return lineOf("bank.list", "Own") && a.data("perf.user.name") == "Own Fseq"; }), "Save made no bank \"Own\" (%s)", a.data("live.message").c_str());
+        a.set("browse.bank", lineOf("bank.list", "Own"));
+        CHECK(a.until([&] { return a.lines("browse.perf.list") == 1 && a.lines("browse.fseq.list") == 1; }), "\"Own Fseq\"'s file lists %d Fseqs", a.lines("browse.fseq.list"));
+        const int own = std::atoi(a.data("browse.fseq.list").c_str() + 1);   // "U<n>\t..."
+        a.set("perf.bank", 0);
+        a.set("perf.program", 1);
+        CHECK(a.until([&] { return a.data("perf.name") == "Shaman"; }), "A002 did not load before \"Own Fseq\"");
+        a.set("fseq.bank", 0);
+        a.set("fseq.user", own == 1 ? 2 : 1);
+        a.run(4);
+        a.set("browse.perf", 1);
+        CHECK(a.until([&] { return a.data("perf.user.name") == "Own Fseq"; }), "\"Own Fseq\" did not load back (\"%s\")", a.data("perf.name").c_str());
+        CHECK(own > 0 && a.is("fseq.bank", 0) && a.is("fseq.user", own), "the Fseq page shows Fseq bank %g U%g, where \"Own Fseq\" plays its own, U%d", a.get("fseq.bank"),
+              a.get("fseq.user"), own);
+        std::error_code gone;   // the bank a folder, or a .syx where the library writes no patch files
+        fs::remove_all(tmp / "Library" / "Own", gone);
+        fs::remove(tmp / "Library" / "Own.syx", gone);
+        a.set("browse.bank", 0);
+        CHECK(a.until([&] { return !lineOf("bank.list", "Own"); }, 4000), "the bank \"Own\" stayed");
+    }
+
     // A factory performance, edited in a voice and in the performance, saved into a user bank.
     a.set("perf.bank", 0);
     a.set("perf.program", 12);   // A013 Dirt Vocoder
