@@ -575,6 +575,10 @@ public:
     struct Probe { std::string path; const Widget* w; Rect r; int param; };
     std::vector<Probe> probes();                          // every visible, enabled widget, embeds' contents too
     int listBuilds() const { return listBuilds_; }        // how many times a list's rows were read from their data
+    int listBuilds(const std::string& key) const {        // and those of the lists whose rows are the text data under key
+        auto f = listBuildsOf_.find(key);
+        return f == listBuildsOf_.end() ? 0 : f->second;
+    }
     std::string subst(const Node& n, const std::string& s) const;   // {var} and {var:upper}
     uint32_t colour(const Node& n, const std::string& s, uint32_t def) const;   // "#..." or "@name" (palette, {vars})
     int paramOf(const Hit& h, const std::string& id) const;         // a param id with {vars}, -1 if unknown
@@ -802,6 +806,7 @@ private:
     int litRow(const Hit& h, int total) const;   // a bound list's row whose params all hold what it sets, -1 for none
     int listRows(const Node& n, int i) const { return (int)listModel(n, i)->size(); }
     mutable int listBuilds_ = 0;
+    mutable std::map<std::string, int> listBuildsOf_;
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);
     void drag(const Hit& h, int x, int y, bool shift, bool start);

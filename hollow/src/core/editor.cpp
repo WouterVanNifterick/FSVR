@@ -1183,6 +1183,7 @@ Gui::ListModel Gui::listModel(const Node& n, int i, int* total) const {
 std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total) const {
     ++listBuilds_;
     const Widget& w = n.view->widgets[i];
+    if (const Json& d = w.json["dataRows"]; d.has("key")) ++listBuildsOf_[subst(n, d["key"].str())];
     std::vector<ListRow> rows;
     std::vector<std::string> names;
     if (w.source == Widget::MidiMap) {
