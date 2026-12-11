@@ -771,7 +771,7 @@ struct Loader {
         return r;
     }
 
-    static std::vector<Item> items(const Json& j, int depth = 0) {
+    std::vector<Item> items(const Json& j, int depth = 0) {
         std::vector<Item> out;
         for (auto& it : j.items) {
             Item item;
@@ -782,6 +782,8 @@ struct Loader {
             item.value = it["value"].num();
             item.check = it["check"].flag();
             item.columnBreak = it["columnBreak"].flag();
+            item.icon = image(it["icon"].str());
+            item.tile = std::max(0, it["tile"].integer());
             item.action = action(it["action"]);
             if (depth < 8) item.items = items(it["items"], depth + 1);
             out.push_back(std::move(item));

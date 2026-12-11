@@ -148,6 +148,7 @@ struct Item {                    // dropdown and context menu entries
     bool separator = false, check = false, columnBreak = false;
     bool disabled = false;       // shown, never chosen (a heading)
     Action action;               // run when chosen, instead of setting the value
+    int icon = -1, tile = 0;     // menus: an image's tile drawn where a check mark goes
     std::vector<Item> items;     // a submenu
 };
 struct Cond {                    // showIf / enableIf
@@ -408,6 +409,7 @@ struct MenuEntry {
     bool current = false;         // highlighted when the menu opens
     bool columnBreak = false;     // native menus: starts a new column
     bool disabled = false;        // shown, never highlighted or chosen
+    int icon = -1, tile = 0;      // skinned menus: an image's tile where the check mark goes
     std::vector<MenuEntry> items; // a submenu
 };
 PlatformWindow* platformOpen(void* parent, Gui* gui);

@@ -2593,7 +2593,9 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
         for (auto& it : its) {
             if (it.action.type == Action::Standalone && !standalone()) continue;   // only the app has its settings
             MenuEntry e;
-            e.label = subst(*h.node, it.label);
+            e.label = withData(*h.node, subst(*h.node, it.label));
+            e.icon = it.icon;
+            e.tile = it.tile;
             e.separator = it.separator;
             e.disabled = it.disabled;
             e.columnBreak = it.columnBreak;
@@ -2777,8 +2779,10 @@ void Gui::openSkinned(size_t level, std::vector<MenuEntry> items, Rect at, bool 
     m.style = st;
     const Skin& sk = *skin_;
     int checkW = st->check >= 0 ? sk.images[st->check].tile(0).w : sk.dp(5), sh = shadowOf(sk, *st);
-    for (auto& e : items)
-        if (e.check) m.indent = std::max(sk.dp(8), checkW + sk.dp(3));
+    for (auto& e : items) {
+        if (e.check) m.indent = std::max(m.indent, std::max(sk.dp(8), checkW + sk.dp(3)));
+        if (e.icon >= 0) m.indent = std::max(m.indent, sk.images[e.icon].tile(0).w + sk.dp(5));
+    }
     int w = 0, h = 0, colH = 0, cols = 1;
     for (size_t k = 0; k < items.size(); ++k) {
         const MenuEntry& e = items[k];
@@ -2909,6 +2913,12 @@ void Gui::paintMenu(Canvas& c, const Menu& m) {
                     fillRect(c, {row.x + i, row.y + row.h / 2 - hgt / 2, 1, hgt}, st.separator);
                 }
             }
+        }
+        if (e.icon >= 0) {   // in the check mark's place
+            const Image& img = skin_->images[e.icon];
+            const int t = std::clamp(e.tile, 0, img.tiles - 1);
+            const Rect s = img.tile(t);
+            drawImage(c, img, t, {row.x, row.y + (row.h - s.h + 1) / 2, s.w, s.h});
         }
         drawText(c, f, e.label, {textX, textY, row.x + row.w - textX, f.height}, 0, 0, false);
         if (!e.items.empty()) {
