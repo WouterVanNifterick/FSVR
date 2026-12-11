@@ -2274,6 +2274,92 @@ int main() {
                 u.gui.mouseUp(F.x + 60, filterY("s:1"), false);
                 u.settle();
                 CHECK(cellOf(9, 1) == "0", "a drag let go with Escape starred row 9");
+
+                // Dragging patches onto a bank: a plain drop copies them in, Shift moves them, and a performance of the factory's,
+                // read only, is copied even with Shift; the factory's own bank refuses, the ghost saying why. A patch file of a
+                // folder goes whole (moved, it leaves its folder), anything else as sysex, a new file of the bank.
+                {
+                    const fs::path one = tmp / "Library" / "Drop One", two = tmp / "Library" / "Drop Two";
+                    auto synps = [&](const fs::path& d) {
+                        int n = 0;
+                        for (auto& e : fs::directory_iterator(d, ec)) n += e.path().extension() == ".synp";
+                        return n;
+                    };
+                    fs::path zap;
+                    for (auto& e : fs::directory_iterator(tmp / "Library" / "Deleted" / "Renamed Bank", ec))
+                        if (e.path().extension() == ".synp") zap = e.path();
+                    fs::create_directories(one, ec);
+                    fs::create_directories(two, ec);
+                    fs::copy_file(zap, one / "Zap Edit.synp", ec);
+                    {   // Drop Two's own, the same patch as another (a uid of its own)
+                        std::ifstream in(zap, std::ios::binary);
+                        const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                        synp::Patch p;
+                        std::string err;
+                        CHECK(synp::read(bytes, p, err), "Zap Edit.synp does not read: %s", err.c_str());
+                        p.meta.set("uid", synp::json::Value::string(synp::newUid()));
+                        const std::vector<uint8_t> out = synp::write(p);
+                        std::ofstream(two / "Seed.synp", std::ios::binary).write((const char*)out.data(), (std::streamsize)out.size());
+                    }
+                    CHECK(u.until([&] { return u.lineOf("bank.list", "Drop One") > 0 && u.lineOf("bank.list", "Drop Two") > 0; }, 8000), "the two folders are no banks");
+                    Rect B;
+                    u.rect(L + "banks", B);
+                    const auto [bpitch, bhigh] = u.rowsOf(L + "banks");
+                    auto bankY = [&](const std::string& name) { return B.y + u.lineOf("bank.list", name) * bpitch + bhigh / 2; };   // under the factory's row
+                    u.row(L + "banks", 0);
+                    CHECK(u.until([&] { return u.get("browse.bank") == 0 && u.lines("live.browse.rows") == 384; }), "the factory's bank: %d rows", u.lines("live.browse.rows"));
+                    u.gui.wheel(P.x + 200, P.y + 100, 1e6, false);
+                    u.run(2);
+                    const std::string third = cellOf(3, 3), fourth = cellOf(4, 3);
+                    const std::string dropped = u.data("live.bank.drop");
+                    dragTo(P.x + 60, rowY(2), B.x + 60, B.y + bhigh / 2, false, "library_drop_refused");   // onto the factory's bank: refused
+                    u.settle();
+                    CHECK(u.data("live.bank.drop") == dropped && synps(one) == 1, "the factory's bank took a drop: \"%s\"", u.data("live.bank.drop").c_str());
+                    dragTo(P.x + 60, rowY(2), B.x + 60, bankY("Drop One"), false, nullptr);   // the third performance copied in
+                    CHECK(u.until([&] { return u.data("live.message") == "Copied \"" + third + "\" to Drop One" && synps(one) == 2; }, 8000),
+                          "the drop on Drop One said \"%s\", %d files", u.data("live.message").c_str(), synps(one));
+                    dragTo(P.x + 60, rowY(3), B.x + 60, bankY("Drop One"), true, "library_drag_copy");   // Shift on the factory's: still a copy
+                    CHECK(u.until([&] { return u.data("live.message") == "Copied \"" + fourth + "\" to Drop One (Yamaha FS1R is read only, so nothing left it)" &&
+                                               synps(one) == 3; }, 8000),
+                          "Shift on the factory's said \"%s\", %d files", u.data("live.message").c_str(), synps(one));
+                    // Drop One's own patch file (Zap Edit.synp), moved whole with Shift
+                    u.row(L + "banks", u.lineOf("bank.list", "Drop One"));
+                    CHECK(u.until([&] { return u.lines("live.browse.rows") == 3; }, 8000), "Drop One lists %d", u.lines("live.browse.rows"));
+                    int at = 0;
+                    for (int n = 1; n <= 3; ++n)
+                        if (cellOf(n, 3) != third && cellOf(n, 3) != fourth) at = n;
+                    CHECK(at > 0, "Drop One holds no patch of its own");
+                    const std::string own = cellOf(at, 3);
+                    dragTo(P.x + 60, rowY(at - 1), B.x + 60, bankY("Drop Two"), true, "library_drag_move");
+                    CHECK(u.until([&] { return u.data("live.message") == "Moved \"" + own + "\" to Drop Two" && synps(one) == 2 && synps(two) == 2; }, 8000),
+                          "the move said \"%s\", %d and %d files", u.data("live.message").c_str(), synps(one), synps(two));
+                    auto bytesOf = [&](const fs::path& f) {
+                        std::ifstream in(f, std::ios::binary);
+                        return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    };
+                    auto namesIn = [&](const fs::path& d) {
+                        std::string s;
+                        for (auto& e : fs::directory_iterator(d, ec)) s += (s.empty() ? "" : ", ") + e.path().filename().u8string();
+                        return s;
+                    };
+                    CHECK(!bytesOf(zap).empty() && bytesOf(two / "Zap Edit.synp") == bytesOf(zap), "Zap Edit.synp did not go whole to Drop Two (%zu bytes there, %zu before; it holds %s, Drop One %s)",
+                          bytesOf(two / "Zap Edit.synp").size(), bytesOf(zap).size(), namesIn(two).c_str(), namesIn(one).c_str());
+                    // two picked, copied to Drop Two
+                    CHECK(u.until([&] { return u.lines("live.browse.rows") == 2; }, 8000), "Drop One lists %d after the move", u.lines("live.browse.rows"));
+                    u.row(list, 0);
+                    pickRow(1, false, true);
+                    CHECK(u.until([&] { return u.lines("browse.picked") == 2; }), "%d picked in Drop One", u.lines("browse.picked"));
+                    dragTo(P.x + 60, rowY(1), B.x + 60, bankY("Drop Two"), false, nullptr);
+                    CHECK(u.until([&] { return u.data("live.message") == "Copied 2 patches to Drop Two" && synps(two) == 4 && synps(one) == 2; }, 8000),
+                          "the picks' copy said \"%s\", %d and %d files", u.data("live.message").c_str(), synps(one), synps(two));
+                    u.gui.keyDown(KeyEscape, false, false);
+                    fs::remove_all(one, ec);
+                    fs::remove_all(two, ec);
+                    CHECK(u.until([&] { return u.lineOf("bank.list", "Drop One") == 0 && u.lineOf("bank.list", "Drop Two") == 0; }, 8000), "the two banks stayed");
+                    u.row(L + "banks", 0);
+                    CHECK(u.until([&] { return u.get("browse.bank") == 0 && u.lines("live.browse.rows") == 384; }), "back on the factory's bank: %d rows",
+                          u.lines("live.browse.rows"));
+                }
             }
 
             // Colours named: from a patch's menu, a name of the user's own for yellow is the Filters column's and the menus'

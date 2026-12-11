@@ -1289,13 +1289,18 @@ private:
         }
         // A bank's row is its name, set in under the folders it is in, and its kind picks the row's icon.
         enum { kBuiltIn, kFolder, kSyxFile };
-        std::string writable, kinds;
+        std::string writable, kinds, bankRows, writableRows;
         for (auto& b : lib.banks) {
             const std::string row = std::string((size_t)b.depth * 2, ' ') + b.name;
             (b.readonly() ? banks : writable) += row + "\n";
+            // the bank list's rows: each with what patches dragged onto it get (Hollow's "drop"), a copy or with Shift
+            // a move, a read-only bank none
+            (b.readonly() ? bankRows : writableRows) += row + "\t" + (b.readonly() ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\n";
             kinds += row + "\t" + std::to_string(b.readonly() ? kBuiltIn : b.folder ? kFolder : kSyxFile) + "\n";
         }
         banks += writable;   // the built-in banks lead, as rescan() puts them
+        st.setData("live.bank.rows", bankRows + writableRows);
+        st.setData("live.bank.factory.drop", "!Yamaha FS1R is read only");   // the skin's own row, the factory's
         st.setData("save.bank.list", writable);
         st.setData("live.bank.kind", kinds);
         st.setData("perf.user.list", perfs);
@@ -2050,7 +2055,7 @@ private:
     int pickedKind = -1;
     int stepBy = 0;                        // a step asked and not answered, -1 or 1; 0 none
     bool stepFellBack = false;             // and it was asked again of the item's bank
-    std::string starSeen, filterSeen, browseSeen, dropSeen;
+    std::string starSeen, filterSeen, browseSeen, dropSeen, bankDropSeen;
     std::set<std::string> tagFilter;          // the Filters column's Tags switched on: an item must have each
     std::map<std::string, int> userTagCount;  // the user's tags over the view, by tag
     std::vector<std::string> tagWaiting;      // the patches dropped on New Tag..., which its dialog's Add tags
@@ -2117,6 +2122,7 @@ private:
         user.label = "Library";
         user.path = lib.dir;
         user.root = "user";
+        user.writable = true;   // patches dropped on a bank are copied and moved through it; FSVR writes the rest itself
         user.ignore = {"Deleted"};
         synp::LibrarySource builtin;   // the factory set and the built-in banks, as the bank manager lists them
         builtin.id = "fsvr";
@@ -3011,6 +3017,130 @@ private:
         return trimmed(t);
     }
 
+    // Where a folder bank is among the library's packs: its pack's slug and the folder's path in it ("" its top). False
+    // for a folder no pack holds.
+    bool packAt(const std::string& folder, std::string& slug, std::string& section) {
+        using synp::json::Value;
+        auto norm = [](std::string p) {
+            std::replace(p.begin(), p.end(), '\\', '/');
+            while (!p.empty() && p.back() == '/') p.pop_back();
+            return p;
+        };
+        const std::string want = norm(folder);
+        Value r = Value::object();
+        r.set("op", Value::string("packs"));
+        const Value a = library.now(std::move(r));
+        size_t best = 0;
+        if (const Value* ok = okOf(a))
+            if (const Value* packs = ok->get("packs"))
+                for (auto& p : packs->items) {
+                    const std::string dir = norm(field(p, "dir"));
+                    if (dir.empty() || dir.size() < best || !flag(p, "writable")) continue;
+                    if (want == dir || (want.size() > dir.size() && want.compare(0, dir.size(), dir) == 0 && want[dir.size()] == '/')) {
+                        best = dir.size();
+                        slug = field(p, "slug");
+                        section = want.size() > dir.size() ? want.substr(dir.size() + 1) : std::string();
+                    }
+                }
+        return best > 0;
+    }
+
+    // Patches dragged onto a bank (live.bank.drop, as dropRows' with the bank's row last): copied into it, or with
+    // Shift moved. A patch file of a folder bank goes whole through the library (its meta, uid and history with it;
+    // a copy takes a new uid, derived from the original's), into a folder bank; any other patch as its sysex (a
+    // performance with the voices and the Fseq that came with it) at the end of the bank, as Save to Bank puts one,
+    // and a move then takes the performance, voice or Fseq out of its own bank. A read-only bank's patches are copied.
+    void dropOnBank(const std::string& d) {
+        using synp::json::Value;
+        std::vector<std::string> f;
+        for (size_t a = 0; a <= d.size();) {
+            const size_t b = std::min(d.find('\t', a), d.size());
+            f.push_back(d.substr(a, b - a));
+            a = b + 1;
+        }
+        if (f.size() < 5) return;
+        const bool move = f[1] == "move";
+        // the factory's row first, then the banks as bank.list lists them: the read-only ones ahead of the rest
+        std::vector<int> listed;
+        for (int ro = 1; ro >= 0; --ro)
+            for (size_t i = 0; i < lib.banks.size(); ++i)
+                if (lib.banks[i].readonly() == (ro == 1)) listed.push_back((int)i);
+        const int row = std::atoi(f[4].c_str()) - 1;
+        if (row < 0 || row >= (int)listed.size()) return;
+        const int k = listed[(size_t)row];
+        if (trimmed(f[0]) != lib.banks[(size_t)k].name) return;
+        const std::string toName = lib.banks[(size_t)k].name, toPath = lib.banks[(size_t)k].path;
+        if (lib.banks[(size_t)k].readonly()) return message(toName + " is read only");
+        std::string slug, section;
+        const bool inPack = lib.banks[(size_t)k].folder && packAt(toPath, slug, section);
+        std::vector<std::string> whole[2];                 // the keys of whole patch files, copied and moved
+        std::vector<uint8_t> append;                       // the rest, as sysex
+        std::map<int, std::vector<Library::Splice>> cut;   // by bank, what a move takes out
+        std::string what, readOnly;
+        int count = 0, there = 0;
+        for (size_t a = 0; a < f[3].size();) {
+            const size_t b = std::min(f[3].find(',', a), f[3].size());
+            const int n = std::atoi(f[3].c_str() + a);
+            a = b + 1;
+            if (n < 1 || n > (int)rows[0].size()) continue;
+            const BrowseRow& row = rows[0][(size_t)n - 1];
+            const Item* it = itemOf(row.target);
+            if (!it) continue;
+            const Library::Ref* ref = refOf(row.target);
+            if (ref && ref->bank == k) { ++there; continue; }
+            const Bank* from = ref ? &lib.banks[(size_t)ref->bank] : nullptr;
+            const bool canMove = from && !from->readonly();
+            if (move && !canMove) readOnly = from ? from->name : "Yamaha FS1R";
+            ++count;
+            what = "\"" + trimmed(it->name) + "\"";
+            const bool file = from && from->folder && it->entry == -1 && it->file >= 0 && it->file < (int)from->files.size() &&
+                              std::filesystem::u8path(from->files[(size_t)it->file].path).extension() == ".synp";
+            if (file && inPack) {
+                whole[move && canMove].push_back(row.key);
+                continue;
+            }
+            append.insert(append.end(), it->syx.begin(), it->syx.end());
+            std::vector<Library::Splice> mine{{it->at, it->len, {}}};
+            if (from && row.target.kind == 0) {   // a performance's voices and Fseq that came with it
+                for (int v : it->partVoice)
+                    if (v >= 0 && v < (int)from->voices.size()) {
+                        append.insert(append.end(), from->voices[(size_t)v].syx.begin(), from->voices[(size_t)v].syx.end());
+                        if (from->folder) mine.push_back({from->voices[(size_t)v].at, from->voices[(size_t)v].len, {}});
+                    }
+                if (it->fseq >= 0 && it->fseq < (int)from->fseqs.size()) {
+                    append.insert(append.end(), from->fseqs[(size_t)it->fseq].syx.begin(), from->fseqs[(size_t)it->fseq].syx.end());
+                    if (from->folder) mine.push_back({from->fseqs[(size_t)it->fseq].at, from->fseqs[(size_t)it->fseq].len, {}});
+                }
+            }
+            if (move && canMove) cut[ref->bank].insert(cut[ref->bank].end(), mine.begin(), mine.end());
+        }
+        if (count == 0) return message(there ? "Already in " + toName : std::string("Nothing to put in ") + toName);
+        std::string err;
+        for (int m = 0; m < 2 && err.empty(); ++m) {
+            if (whole[m].empty()) continue;
+            Value r = Value::object(), to = Value::object();
+            r.set("op", Value::string(m ? "move" : "copy"));
+            r.set("keys", Value::strings(whole[m]));
+            to.set("pack", Value::string(slug));
+            if (!section.empty()) to.set("section", Value::string(section));
+            r.set("to", std::move(to));
+            const Value a = library.now(std::move(r));
+            if (const Value* e = a.get("error")) err = field(*e, "message");
+        }
+        if (err.empty() && !append.empty() && !lib.splice(k, {{SIZE_MAX, 0, append}}, err) && err.empty()) err = "the bank could not be written";
+        if (err.empty())
+            for (auto c = cut.rbegin(); c != cut.rend() && err.empty(); ++c) {   // the last bank first: one left empty goes, and the rest keep their places
+                std::sort(c->second.begin(), c->second.end(), [](const Library::Splice& x, const Library::Splice& y) { return x.at < y.at; });
+                lib.splice(c->first, c->second, err);
+            }
+        lib.rescan();
+        writeLists();
+        if (!err.empty()) return message("Not all of it went to " + toName + ": " + err);
+        const std::string them = count == 1 ? what : std::to_string(count) + " patches";
+        message((move && readOnly.empty() ? "Moved " : "Copied ") + them + " to " + toName +
+                (move && !readOnly.empty() ? " (" + readOnly + " is read only, so nothing left it)" : ""));
+    }
+
     // Patches dropped on the Filters column or the right column's keys (live.browse.drop, Hollow's "drop": "<target>\t
     // <copy|move>\t<count>\t<rows>"): Starred stars them, a colour marks them, Junk junks them, a tag of the user's tags
     // them, and New Tag... keeps them for its dialog.
@@ -3284,6 +3414,10 @@ private:
         if (std::string d = st.data("live.browse.drop"); !d.empty() && d != dropSeen) {   // patches dragged onto a filter or a key
             dropSeen = d;
             dropRows(d);
+        }
+        if (std::string d = st.data("live.bank.drop"); !d.empty() && d != bankDropSeen) {   // and onto a bank
+            bankDropSeen = d;
+            dropOnBank(d);
         }
         if (std::string click = st.data("live.browse.filter.click"); !click.empty() && click != filterSeen) {
             filterSeen = click;

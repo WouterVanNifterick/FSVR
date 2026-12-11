@@ -360,7 +360,8 @@
    "rows": [
     [
      "Yamaha FS1R",
-     "Yamaha FS1R"
+     "Yamaha FS1R",
+     "{data:live.bank.factory.drop|}"
     ]
    ],
    "scroll": {
@@ -369,10 +370,11 @@
     "width": 14
    },
    "dataRows": {
-    "key": "bank.list",
+    "key": "live.bank.rows",
     "row": [
      "{1}",
-     "{1}"
+     "{1}",
+     "{2}"
     ],
     "first": 1,
     "set": {
@@ -483,10 +485,18 @@
     },
     {
      "width": 164
+    },
+    {
+     "width": 0
     }
    ],
    "set": {
     "browse.all": 0
+   },
+   "drop": {
+    "key": "live.bank.drop",
+    "cell": 3,
+    "id": "{cell:2}"
    }
   },
   {

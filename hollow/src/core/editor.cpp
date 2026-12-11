@@ -1709,7 +1709,7 @@ void Gui::dragOver(int x, int y, bool shift) {
                 const std::string say = w.dropCell >= 0 && w.dropCell < (int)cells.size() ? cells[(size_t)w.dropCell] : std::string();
                 if (!say.empty() && !cells.empty()) {   // the row's drop cell says what it does; "!" refuses, saying why
                     rowDrag_.target = h;
-                    rowDrag_.id = cells[0];
+                    rowDrag_.id = w.dropId.empty() ? cells[0] : rowLabel(w.dropId, {cells}, 0, false);   // a list's id: {cell:n}
                     rowDrag_.row = (*keep)[(size_t)place].src;
                     rowDrag_.mark = cell & rectOf(*h.node, h.i);
                     rowDrag_.takes = say[0] != '!';

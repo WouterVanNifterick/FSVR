@@ -214,6 +214,7 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 - A voice a performance's file holds is shown by its name in Parts, since no bank and number finds it. The same voice in several performances' files is listed once on the Voices tab.
 - Edit Attributes has Tags, Author and Notes for a patch file. They go into `meta.json`, Author as its `creators` (several split at commas).
 - Rename renames the file after its number. Delete moves the file, or the folder, to Deleted. Save to Bank writes one more file, or writes the same file again and keeps its tags.
+- Patches dragged onto a bank are copied into it, or with Shift moved. A patch file of a folder bank goes whole through synp's `copy` or `move` into the bank's pack and folder, its meta, uid and state with it; a copy is a new patch, a new uid that links `derived-from` the old one. Any other patch, a `.syx` bank's or the factory's, goes as its sysex (a performance with the voices and the Fseq that came with it) to the end of the bank, as Save to Bank writes one, and a move then takes it out of its own bank. A read-only bank takes nothing, and its patches are copied, never moved.
 - Export Current Preset writes a `.synp`, the same file a library folder holds.
 
 ## How patches sound: the analyser
@@ -238,7 +239,7 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 ## What it does not do
 
 - **CLAP's preset discovery.** A host cannot list the library's patches yet. A provider would read the catalog, but the framework's CLAP entry (`hollow/`, changed only with Hollow's own copy) gives out the plug-in factory alone.
-- **Setting the user's own tags**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file. Stars, marks and junk are set, in `library-state.json`; a rating is kept as it is.
+- **Hiding a creator's tag.** A creator's tags are read and shown, and kept when FSVR writes the file. The user's own tags (Add Tag..., a drop on a tag), stars, marks and junk are set, in `library-state.json`; a rating is kept as it is.
 - **A pack's `items.json` and `index.json`.** Not read: a pack is read from its patch files.
 - **Parameters the FS1R does not have.** Nothing writes them. They would go in an entry of their own beside the sysex.
 - **MIDI bank and program by folder.** The Code column still shows U numbers, which are places in the list. They are in no file any more, but program change still goes by them.
