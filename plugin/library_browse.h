@@ -52,6 +52,7 @@ struct BrowseQuery {
     int mark = 0;                           // 1..7 one colour's items, 0 any
     std::string junk = "hide";              // hide, show or only
     std::vector<std::string> tags;          // the filters': feature:fseq, character:Bright
+    std::vector<std::string> userTags;      // the user's own tags an item must have
     synp::json::Value value() const;
 };
 

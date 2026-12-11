@@ -2033,7 +2033,7 @@ int main() {
             CHECK(s.until([&] { return starOf(s, acid) == "0" && read(now) && !now.star(key); }), "A004's star did not go out (%s)", stateNow().c_str());
             CHECK(read(now) && now.rating(key) == 3, "the library's write lost A004's rating (%s)", stateNow().c_str());
             const std::string rows = s.data(kRows);
-            CHECK(std::count(rows.begin(), rows.end(), '\t') == 6 * std::count(rows.begin(), rows.end(), '\n'), "the browser's rows are not of seven cells");
+            CHECK(std::count(rows.begin(), rows.end(), '\t') == 7 * std::count(rows.begin(), rows.end(), '\n'), "the browser's rows are not of eight cells");
         }
     }
 

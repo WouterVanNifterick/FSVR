@@ -86,6 +86,7 @@ Value BrowseQuery::value() const {
     }
     q.set("junk", Value::string(junk));
     if (!tags.empty()) q.set("tags", Value::strings(tags));
+    if (!userTags.empty()) q.set("userTags", Value::strings(userTags));
     return q;
 }
 

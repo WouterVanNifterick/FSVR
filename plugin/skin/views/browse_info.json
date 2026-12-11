@@ -176,7 +176,12 @@
      "browse.request": "info.star"
     }
    },
-   "tip": "Stars the patch playing, or takes its star off"
+   "tip": "Stars the patch playing, or takes its star off",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:1",
+    "label": "Star"
+   }
   },
   {
    "type": "button",
@@ -219,7 +224,12 @@
      "browse.request": "info.junk"
     }
    },
-   "tip": "Marks the patch playing as junk, hidden but under Junk in the Filters, or takes it off"
+   "tip": "Marks the patch playing as junk, hidden but under Junk in the Filters, or takes it off",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:9",
+    "label": "Junk"
+   }
   },
   {
    "type": "button",
@@ -351,7 +361,12 @@
      "browse.request": "info.mark.1"
     }
    },
-   "tip": "{data:live.mark.name.1|Red}"
+   "tip": "{data:live.mark.name.1|Red}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:2",
+    "label": "Mark {data:live.mark.name.1|Red}"
+   }
   },
   {
    "type": "button",
@@ -395,7 +410,12 @@
      "browse.request": "info.mark.2"
     }
    },
-   "tip": "{data:live.mark.name.2|Orange}"
+   "tip": "{data:live.mark.name.2|Orange}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:3",
+    "label": "Mark {data:live.mark.name.2|Orange}"
+   }
   },
   {
    "type": "button",
@@ -439,7 +459,12 @@
      "browse.request": "info.mark.3"
     }
    },
-   "tip": "{data:live.mark.name.3|Yellow}"
+   "tip": "{data:live.mark.name.3|Yellow}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:4",
+    "label": "Mark {data:live.mark.name.3|Yellow}"
+   }
   },
   {
    "type": "button",
@@ -483,7 +508,12 @@
      "browse.request": "info.mark.4"
     }
    },
-   "tip": "{data:live.mark.name.4|Green}"
+   "tip": "{data:live.mark.name.4|Green}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:5",
+    "label": "Mark {data:live.mark.name.4|Green}"
+   }
   },
   {
    "type": "button",
@@ -527,7 +557,12 @@
      "browse.request": "info.mark.5"
     }
    },
-   "tip": "{data:live.mark.name.5|Cyan}"
+   "tip": "{data:live.mark.name.5|Cyan}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:6",
+    "label": "Mark {data:live.mark.name.5|Cyan}"
+   }
   },
   {
    "type": "button",
@@ -571,7 +606,12 @@
      "browse.request": "info.mark.6"
     }
    },
-   "tip": "{data:live.mark.name.6|Blue}"
+   "tip": "{data:live.mark.name.6|Blue}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:7",
+    "label": "Mark {data:live.mark.name.6|Blue}"
+   }
   },
   {
    "type": "button",
@@ -615,7 +655,12 @@
      "browse.request": "info.mark.7"
     }
    },
-   "tip": "{data:live.mark.name.7|Purple}"
+   "tip": "{data:live.mark.name.7|Purple}",
+   "drop": {
+    "key": "live.browse.drop",
+    "id": "s:8",
+    "label": "Mark {data:live.mark.name.7|Purple}"
+   }
   },
   {
    "type": "plate",

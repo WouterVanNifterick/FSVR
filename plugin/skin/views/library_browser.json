@@ -587,7 +587,8 @@
      "{3}",
      "{4}",
      "{5}",
-     "{6}"
+     "{6}",
+     "{7}"
     ]
    },
    "rowHeight": 20,
@@ -637,6 +638,9 @@
     },
     {
      "width": 0
+    },
+    {
+     "width": 0
     }
    ],
    "tip": "Marks and Category list one at a time, Character and Feature what has them all; a header folds its section",
@@ -652,7 +656,14 @@
       }
      }
     }
-   ]
+   ],
+   "drop": {
+    "key": "live.browse.drop",
+    "cell": 7,
+    "action": {
+     "modal": "dialog_add_tag"
+    }
+   }
   },
   {
    "type": "plate",
@@ -819,7 +830,8 @@
      "{4}",
      "{5}",
      "{6}",
-     "{7}"
+     "{7}",
+     "{8}"
     ],
     "first": 1
    },
@@ -851,6 +863,9 @@
     },
     {
      "width": 54
+    },
+    {
+     "width": 0
     }
    ],
    "contextRow": "browse.context",
@@ -897,6 +912,86 @@
       "modal": "dialog_add_tag",
       "data": {
        "browse.request": "tag.edit"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.1}\"",
+     "value": 41,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.1"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.2}\"",
+     "value": 42,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.2"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.3}\"",
+     "value": 43,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.3"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.4}\"",
+     "value": 44,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.4"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.5}\"",
+     "value": 45,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.5"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.6}\"",
+     "value": 46,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.6"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.7}\"",
+     "value": 47,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.7"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.8}\"",
+     "value": 48,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.8"
       }
      }
     },
@@ -1102,7 +1197,8 @@
     "equals": 0
    },
    "picked": "browse.picked",
-   "pickFill": "#5c7766ff"
+   "pickFill": "#5c7766ff",
+   "drag": "{picked:# patches|{cell:4}}"
   },
   {
    "type": "list",
@@ -1135,7 +1231,8 @@
      "{4}",
      "{5}",
      "{6}",
-     "{7}"
+     "{7}",
+     "{8}"
     ],
     "first": 1
    },
@@ -1211,6 +1308,15 @@
      ],
      "font": "library_text_grey_10",
      "align": "right"
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      0,
+      0
+     ]
     }
    ],
    "contextRow": "browse.context",
@@ -1257,6 +1363,86 @@
       "modal": "dialog_add_tag",
       "data": {
        "browse.request": "tag.edit"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.1}\"",
+     "value": 41,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.1"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.2}\"",
+     "value": 42,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.2"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.3}\"",
+     "value": 43,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.3"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.4}\"",
+     "value": 44,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.4"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.5}\"",
+     "value": 45,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.5"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.6}\"",
+     "value": 46,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.6"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.7}\"",
+     "value": 47,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.7"
+      }
+     }
+    },
+    {
+     "label": "Remove \"{cell:8.8}\"",
+     "value": 48,
+     "optional": true,
+     "action": {
+      "data": {
+       "browse.request": "untag.8"
       }
      }
     },
@@ -1469,7 +1655,8 @@
     "gap": 3
    },
    "picked": "browse.picked",
-   "pickFill": "#5c7766ff"
+   "pickFill": "#5c7766ff",
+   "drag": "{picked:# patches|{cell:4}}"
   },
   {
    "type": "button",

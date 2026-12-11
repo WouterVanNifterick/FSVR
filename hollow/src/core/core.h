@@ -149,6 +149,7 @@ struct Item {                    // dropdown and context menu entries
     double value = 0;
     bool separator = false, check = false, columnBreak = false;
     bool disabled = false;       // shown, never chosen (a heading)
+    bool optional = false;       // a context menu's: left out when a {cell:} of its label comes out empty
     std::vector<Binding> keys;   // "key": chords that choose it while its widget has the focus (their action unused)
     Action action;               // run when chosen, instead of setting the value
     int icon = -1, tile = 0;     // menus: an image's tile drawn where a check mark goes
@@ -284,6 +285,12 @@ struct Widget {
     std::string picked;          // list "picked": the rows Ctrl, Shift and Ctrl+A pick, their first cells a line each, there
     bool hasPickFill = false;    // list "pickFill": a picked row's fill
     uint32_t pickFill = 0;
+    std::string dragLabel;       // list "drag": its rows drag (the picks, pressed on one), the ghost captioned so
+    // "drop": {"key", "cell", "id", "label", "action"}: a drag of rows lands here and writes to key. A list's row takes
+    // it when its cell (from 0) holds text, which says what the drop does; any other widget always, as id and label
+    std::string dropKey, dropId, dropLabel;
+    int dropCell = -1;
+    Action dropAction;           // run after the drop, on a row whose drop cell starts with "+"
     int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
     std::map<std::string, int> rowFonts;
     std::vector<Column> columns;
@@ -678,6 +685,25 @@ private:
     Hit hover_, press_;
     std::vector<int> editing_;                   // params inside a begin/endEdit gesture
     int anchorPos_ = 0, anchorScroll_ = 0, mouseX_ = 0, mouseY_ = 0;
+    // A drag of a list's rows ("drag"): armed by a press on a row, under way after 4 px, dropped on a "drop".
+    struct RowDrag {
+        Hit from, target;
+        int x = 0, y = 0, row = -1;     // where the press was; the target row's number, -1 a widget
+        bool on = false, deferred = false, takes = false, runs = false;
+        std::vector<std::string> ids;   // the rows dragged, by their first cells
+        std::string label, text, id;    // the ghost's caption; it with what a drop there does; the target's id
+        Rect ghost, mark;               // the ghost, and the row or control it would land on
+    } rowDrag_;
+    bool noDefer_ = false;              // a press on a pick, chosen at its release
+    void dragOver(int x, int y, bool shift);
+    void endRowDrag();
+    void paintBox(Canvas& c, Rect r, const std::string& text);
+    const Font& boxFont() const;
+    // A label for rows: "{cell:n}" the first row's n-th cell, "{cell:n.k}" the k-th of the "|"-separated parts of the
+    // rows' n-th cells, each part once; "{picked:A|B}" A when picks (its # their number), else B; "{shift:A|B}" A with
+    // Shift held. emptied: a {cell:} came out empty.
+    std::string rowLabel(const std::string& tpl, const std::vector<std::vector<std::string>>& rows, int picks, bool shift,
+                         bool* emptied = nullptr) const;
     double anchorNorm_ = 0, wheelAcc_ = 0, zone_ = 0;   // zone_: a number drag's units per pixel from its zone, 0 = none
     using Time = std::chrono::steady_clock::time_point;
     Time nextRepeat_, tipStill_, statusUntil_, menuOpened_, blinkStart_, midiUntil_;

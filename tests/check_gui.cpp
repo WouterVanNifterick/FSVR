@@ -2195,6 +2195,85 @@ int main() {
                 }
                 u.click(L + "view_list");
                 CHECK(u.until([&] { return u.get("browse.view") == 0; }), "back to the list");
+
+                // Dragging patches: a press on a row and 4 px of movement drag it, or the picks when it is one of them; dropped
+                // on a colour of the Filters column it marks them, on a tag of the user's it tags them, on New Tag... it asks
+                // for a name first, on the right column's Star it stars them. A press on a pick let go where it was chooses that
+                // row; Escape in a drag drops nothing.
+                Rect F;
+                u.rect(L + "filters", F);
+                const auto [fpitch, fhigh] = u.rowsOf(L + "filters");
+                auto rowY = [&](int n) { return P.y + n * pitch + high / 2; };   // the list's row n, from 0
+                auto filterY = [&](const std::string& id) { return F.y + (u.lineOf("live.browse.filters", id) - 1) * fpitch + fhigh / 2; };
+                auto dragTo = [&](int x0, int y0, int x1, int y1, bool shift, const char* shot) {
+                    u.gui.mouseMove(x0, y0, false);
+                    u.gui.mouseDown(x0, y0, false, false, false);   // Shift comes after the press, which would pick with it
+                    for (int k = 1; k <= 8; ++k) u.gui.mouseMove(x0 + (x1 - x0) * k / 8, y0 + (y1 - y0) * k / 8, shift);
+                    if (shot) {
+                        u.settle();
+                        u.shot(shot);
+                    }
+                    u.gui.mouseUp(x1, y1, shift);
+                    u.run(2);
+                };
+                u.gui.wheel(P.x + 200, P.y + 100, 1e6, false);
+                u.run(2);
+                u.row(list, 0);
+                u.row(list, 2);
+                pickRow(3, true, false);   // the third and the fourth
+                CHECK(u.until([&] { return u.data("browse.picked") == "3\n4\n" && u.lineOf("live.browse.filters", "t:") > 0; }), "picked \"%s\", the Tags' New Tag... at %d",
+                      u.data("browse.picked").c_str(), u.lineOf("live.browse.filters", "t:"));
+                dragTo(P.x + 60, rowY(2), F.x + 60, filterY("s:5"), false, "library_drag");   // onto Green
+                CHECK(u.until([&] { return cellOf(3, 2) == "4" && cellOf(4, 2) == "4" && u.data("live.message") == "Marked 2 patches Green"; }) &&
+                          u.data("browse.picked") == "3\n4\n" && u.get("browse.row") == 3,
+                      "the drop on Green left colours %s %s (\"%s\"), picked \"%s\", row %g", cellOf(3, 2).c_str(), cellOf(4, 2).c_str(),
+                      u.data("live.message").c_str(), u.data("browse.picked").c_str(), u.get("browse.row"));
+                dragTo(P.x + 60, rowY(3), F.x + 60, filterY("t:"), false, nullptr);   // onto New Tag...: its dialog, then a name
+                CHECK(u.until([&] { return u.gui.modal() == "dialog_add_tag" && u.data("live.tag.what") == "2 patches"; }), "the drop on New Tag... opened \"%s\" for \"%s\"",
+                      u.gui.modal().c_str(), u.data("live.tag.what").c_str());
+                u.type("Pads");
+                CHECK(u.until([&] { return u.data("live.message") == "Tagged 2 patches \"Pads\"" && u.lineOf("live.browse.filters", "t:Pads") > 0; }),
+                      "New Tag... said \"%s\", the Tags list Pads at %d", u.data("live.message").c_str(), u.lineOf("live.browse.filters", "t:Pads"));
+                CHECK(u.until([&] { return u.data("live.browse.filters").find("t:Pads\t3\t\tPads\t2\t") != std::string::npos; }), "the Tags count Pads as %s",
+                      u.data("live.browse.filters").substr(u.data("live.browse.filters").find("t:Pads"), 30).c_str());
+                u.settle();
+                u.shot("library_tags");
+                u.filter("t:Pads");   // the tag as a filter: its two patches
+                CHECK(u.until([&] { return u.lines("live.browse.rows") == 2; }), "the Pads filter lists %d", u.lines("live.browse.rows"));
+                u.filter("t:Pads");
+                CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the Pads filter off lists %d", u.lines("live.browse.rows"));
+                // the row menu on a pick offers to remove the picks' tags
+                u.until([&] { return u.data("browse.picked") == "3\n4\n"; });
+                u.row(list, 2, true);
+                const auto labels = u.gui.menuLabels();
+                CHECK(std::count(labels.begin(), labels.end(), "Remove \"Pads\"") == 1 && std::count(labels.begin(), labels.end(), "Remove \"Keepers\"") == 1 &&
+                          labels[0] == "2 patches",
+                      "the menu on the picks offers no Remove for Pads and Keepers (%zu items)", labels.size());
+                u.choose("Remove \"Pads\"");
+                CHECK(u.until([&] { return u.lineOf("live.browse.filters", "t:Pads") == 0; }), "Remove \"Pads\" left the tag listed");
+                u.click("browse_info/mark_0");   // the picks' colour off again
+                CHECK(u.until([&] { return cellOf(3, 2) == "0" && cellOf(4, 2) == "0"; }), "No Colour left %s %s", cellOf(3, 2).c_str(), cellOf(4, 2).c_str());
+                // a press on a pick, let go: that row chosen, the picks gone
+                u.row(list, 3);
+                CHECK(u.until([&] { return u.get("browse.row") == 4 && u.lines("browse.picked") == 0; }), "a press on a pick chose row %g, %d picked", u.get("browse.row"),
+                      u.lines("browse.picked"));
+                // one row, unpicked, onto the column's Star: chosen by the press, starred by the drop
+                const std::string eighth = cellOf(8, 3);
+                Rect S;
+                u.rect("browse_info/star", S);
+                dragTo(P.x + 60, rowY(7), S.x + S.w / 2, S.y + S.h / 2, false, nullptr);
+                CHECK(u.until([&] { return cellOf(8, 1) == "1" && u.data("live.message") == "Starred \"" + eighth + "\""; }) && u.get("browse.row") == 8,
+                      "the drop on the column's Star left the star \"%s\" (\"%s\"), row %g", cellOf(8, 1).c_str(), u.data("live.message").c_str(), u.get("browse.row"));
+                u.click("browse_info/star");   // and off
+                CHECK(u.until([&] { return cellOf(8, 1) == "0"; }), "the column's Star left row 8 starred");
+                // Escape in a drag: nothing dropped
+                u.gui.mouseMove(P.x + 60, rowY(8), false);
+                u.gui.mouseDown(P.x + 60, rowY(8), false, false, false);
+                for (int k = 1; k <= 8; ++k) u.gui.mouseMove(P.x + 60 - k * (P.x - F.x) / 8, rowY(8) + k * (filterY("s:1") - rowY(8)) / 8, false);
+                CHECK(u.gui.keyDown(KeyEscape, false, false), "Escape in a drag was left to the host");
+                u.gui.mouseUp(F.x + 60, filterY("s:1"), false);
+                u.settle();
+                CHECK(cellOf(9, 1) == "0", "a drag let go with Escape starred row 9");
             }
 
             // Colours named: from a patch's menu, a name of the user's own for yellow is the Filters column's and the menus'

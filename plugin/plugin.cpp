@@ -2035,6 +2035,7 @@ private:
         std::string key;
         Target target;
         bool star = false, junk = false;
+        std::vector<std::string> tags;     // the user's own
     };
     std::vector<BrowseRow> rows[2];        // the full form's rows, then the quick form's
     // The full form's rows picked (browse.picked, the list's "picked": Ctrl, Shift, Ctrl+A), by key, so they follow
@@ -2049,7 +2050,10 @@ private:
     int pickedKind = -1;
     int stepBy = 0;                        // a step asked and not answered, -1 or 1; 0 none
     bool stepFellBack = false;             // and it was asked again of the item's bank
-    std::string starSeen, filterSeen, browseSeen;
+    std::string starSeen, filterSeen, browseSeen, dropSeen;
+    std::set<std::string> tagFilter;          // the Filters column's Tags switched on: an item must have each
+    std::map<std::string, int> userTagCount;  // the user's tags over the view, by tag
+    std::vector<std::string> tagWaiting;      // the patches dropped on New Tag..., which its dialog's Add tags
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
     int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
@@ -2194,6 +2198,7 @@ private:
         applyShow(q, (int)get(browseShow));
         for (int k = 0; k < 9; ++k)
             if (get(browseFilter[k]) > 0) q.tags.push_back(kBrowseFilters[k].tag);
+        q.userTags.assign(tagFilter.begin(), tagFilter.end());
         return q;
     }
 
@@ -2307,6 +2312,7 @@ private:
                 row.key = field(r, "key");
                 if (!targetOf(row.key, kind, row.target, &prefer)) continue;
                 row.star = flag(r, "star"), row.junk = flag(r, "junk");
+                row.tags = stringsOf(r, "userTags");
                 const std::string native = field(r, "categoryNative");
                 std::string cat;
                 for (int c = 1; c < 23; ++c)
@@ -2315,8 +2321,10 @@ private:
                 const std::string bank = ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R";
                 const int mark = flag(r, "junk") ? 8 : (int)number(r, "mark");
                 rows[list].push_back(row);
+                std::string mine;   // the user's tags, a "|" between, for the row menu's Remove items
+                for (auto& g : row.tags) mine += (mine.empty() ? "" : "|") + g;
                 text += std::to_string(rows[list].size()) + "\t" + (flag(r, "star") ? "1" : "0") + "\t" + std::to_string(mark) + "\t" +
-                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\n";
+                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + mine + "\n";
             }
         const char* key = list ? "live.quick.rows" : "live.browse.rows";
         if (st.data(key) != text) st.setData(key, text);
@@ -2497,6 +2505,13 @@ private:
                 st.setData(std::string("live.browse.n.") + (std::strchr(f.param, '.') + 3), n ? std::to_string(n) : "");
                 tagCount[&f - kBrowseFilters] = n;
             }
+            userTagCount.clear();
+            if (list)
+                for (auto& t : list->items)
+                    if (field(t, "source") == "user") {
+                        const std::string k = field(t, "key"), v = field(t, "value");
+                        userTagCount[k.empty() ? v : k + ":" + v] += (int)number(t, "count");
+                    }
             const synp::json::Value* names = tags.get("markNames");
             for (int m = 1; m <= 7; ++m) {
                 const synp::json::Value* name = names ? names->get(std::to_string(m)) : nullptr;
@@ -2584,15 +2599,26 @@ private:
             text += "h:" + std::to_string(s) + "\t" + (folded ? "5" : "6") + "\t\t" + name + "\t\th\n";
             return !folded;
         };
-        auto row = [&](const std::string& id, int lamp, int dot, const std::string& label, int count) {
+        // a row: its id, lamp, dot, label, count, font, and what patches dropped on it get ("" none: list.md's "drop")
+        auto row = [&](const std::string& id, int lamp, int dot, const std::string& label, int count, const std::string& drop = "") {
             text += id + "\t" + std::to_string(lamp) + "\t" + (dot ? std::to_string(dot) : "") + "\t" + label + "\t" +
-                    (count > 0 ? std::to_string(count) : "") + "\t" + (count > 0 || lamp == 2 || lamp == 4 ? "" : "dim") + "\n";
+                    (count > 0 ? std::to_string(count) : "") + "\t" + (count > 0 || lamp == 2 || lamp == 4 ? "" : "dim") + "\t" + drop + "\n";
         };
         if (open(0, "Marks")) {
             row("s:0", show == 0 ? 2 : 1, 0, "All", showCount[0]);
-            row("s:1", show == 1 ? 2 : 1, 9, "Starred", showCount[1]);
-            for (int m = 1; m <= 7; ++m) row("s:" + std::to_string(m + 1), show == m + 1 ? 2 : 1, m, markLabel(m), showCount[m + 1]);
-            row("s:9", show == 9 ? 2 : 1, 8, "Junk", showCount[9]);
+            row("s:1", show == 1 ? 2 : 1, 9, "Starred", showCount[1], "Star");
+            for (int m = 1; m <= 7; ++m) row("s:" + std::to_string(m + 1), show == m + 1 ? 2 : 1, m, markLabel(m), showCount[m + 1], "Mark " + markLabel(m));
+            row("s:9", show == 9 ? 2 : 1, 8, "Junk", showCount[9], "Junk");
+        }
+        if (open(4, "Tags")) {   // the user's own, every one they gave, counted over the view; and a row to drop on for a new one
+            std::set<std::string> all(tagFilter.begin(), tagFilter.end());
+            for (auto& m : state.items().members)
+                for (auto& g : state.tags(m.first)) all.insert(g);
+            for (auto& g : all) {
+                const auto n = userTagCount.find(g);
+                row("t:" + g, tagFilter.count(g) ? 4 : 3, 0, g, n == userTagCount.end() ? 0 : n->second, "Tag \"" + g + "\"");
+            }
+            text += "t:\t\t\tNew Tag...\t\tdim\t+New tag...\n";
         }
         if (open(2, "Character"))
             for (int k = 5; k < 9; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, filterLabel(k), tagCount[k]);
@@ -2606,9 +2632,15 @@ private:
     // A press on a row of the Filters column, by its id: a section's header folds it; Marks and Category choose one, and
     // the one chosen again none; Character and Feature switch, and a patch must have every one switched on.
     void filterClick(const std::string& id) {
-        if (id.size() < 3 || id[1] != ':') return;
+        if (id.size() < 2 || id[1] != ':') return;
+        if (id[0] == 't') {   // a tag of the user's switched; New Tag... is for dropping on
+            if (id.size() == 2) return message("Drag patches onto New Tag... to give them a tag of a new name");
+            if (!tagFilter.erase(id.substr(2))) tagFilter.insert(id.substr(2));
+            return;
+        }
+        if (id.size() < 3) return;
         const int n = std::atoi(id.c_str() + 2);
-        if (id[0] == 'h' && n >= 0 && n < 4) put(browseFold, (double)((int)get(browseFold) ^ 1 << n));
+        if (id[0] == 'h' && n >= 0 && n < 5) put(browseFold, (double)((int)get(browseFold) ^ 1 << n));
         else if (id[0] == 's' && n >= 0 && n <= 9) put(browseShow, n != 0 && (int)get(browseShow) == n ? 0 : n);
         else if (id[0] == 'c' && n >= 3 && n <= 24) put(browseCategory, (int)get(browseCategory) == n ? 0 : n);
         else if (id[0] == 'f' && n >= 0 && n < 9) put(browseFilter[n], get(browseFilter[n]) > 0 ? 0 : 1);
@@ -2972,6 +3004,53 @@ private:
         }
     }
 
+    // A tag as the user typed it, made one that lists and splits safely: trimmed, its tabs, line ends and "|" spaces.
+    static std::string tagName(std::string t) {
+        for (char& c : t)
+            if (c == '\t' || c == '\n' || c == '\r' || c == '|') c = ' ';
+        return trimmed(t);
+    }
+
+    // Patches dropped on the Filters column or the right column's keys (live.browse.drop, Hollow's "drop": "<target>\t
+    // <copy|move>\t<count>\t<rows>"): Starred stars them, a colour marks them, Junk junks them, a tag of the user's tags
+    // them, and New Tag... keeps them for its dialog.
+    void dropRows(const std::string& d) {
+        using synp::json::Value;
+        std::vector<std::string> f;
+        for (size_t a = 0; a <= d.size();) {
+            const size_t b = std::min(d.find('\t', a), d.size());
+            f.push_back(d.substr(a, b - a));
+            a = b + 1;
+        }
+        if (f.size() < 4) return;
+        std::vector<std::string> keys;
+        std::string name;
+        for (size_t a = 0; a < f[3].size();) {
+            const size_t b = std::min(f[3].find(',', a), f[3].size());
+            if (const int n = std::atoi(f[3].c_str() + a); n >= 1 && n <= (int)rows[0].size()) {
+                keys.push_back(rows[0][(size_t)n - 1].key);
+                if (const Item* it = itemOf(rows[0][(size_t)n - 1].target)) name = "\"" + trimmed(it->name) + "\"";
+            }
+            a = b + 1;
+        }
+        if (keys.empty()) return;
+        const std::string what = keys.size() == 1 ? name : std::to_string(keys.size()) + " patches";
+        const std::string& to = f[0];
+        if (to == "s:1") stateOp("star", keys, "on", Value::boolean(true)), message("Starred " + what);
+        else if (to == "s:9") stateOp("junk", keys, "on", Value::boolean(true)), message("Junked " + what);
+        else if (to.size() == 3 && to[0] == 's' && to[2] >= '2' && to[2] <= '8') {
+            stateOp("mark", keys, "color", Value::number(to[2] - '1'));
+            message("Marked " + what + " " + markLabel(to[2] - '1'));
+        } else if (to == "t:") {
+            tagWaiting = keys;
+            st.setData("tag.new", "");
+            st.setData("live.tag.what", what);
+        } else if (to.rfind("t:", 0) == 0) {
+            stateOp("tag", keys, "add", Value::strings({to.substr(2)}));
+            message("Tagged " + what + " \"" + to.substr(2) + "\"");
+        }
+    }
+
     // Star, Junk, Not Junk, a colour or Analyse on several patches at once, a write each. Star stars them all unless
     // all have it, when it takes it from them all; the column's Junk the same.
     void pickedRequest(const std::string& r, const std::vector<std::string>& keys) {
@@ -3080,6 +3159,7 @@ private:
             put(browseShow, 0);
             put(browseCategory, 0);
             for (int k = 0; k < 9; ++k) put(browseFilter[k], 0);
+            tagFilter.clear();
             return;
         }
         if (r.rfind("names.", 0) == 0) return markNamesRequest(r.substr(6));
@@ -3093,10 +3173,12 @@ private:
             infoRequest(r.substr(5));
             return;
         }
-        if (r == "tag.edit" || r == "tag.add") {   // Add Tag...: its dialog opening, then its Add; on the picks, else the row
-            std::vector<std::string> keys = picked;
-            std::string what = std::to_string(picked.size()) + " patches";
-            if (picked.size() < 2) {
+        if (r == "tag.edit" || r == "tag.add") {   // Add Tag...: its dialog opening, then its Add; on the patches dropped on
+            // New Tag..., else the picks, else the row
+            if (r == "tag.edit") tagWaiting.clear();
+            std::vector<std::string> keys = !tagWaiting.empty() ? tagWaiting : picked;
+            std::string what = std::to_string(keys.size()) + " patches";
+            if (keys.size() < 2) {
                 keys.clear();
                 if (row) keys.push_back(row->key);
                 const Item* it = row ? itemOf(row->target) : nullptr;
@@ -3107,7 +3189,9 @@ private:
                 st.setData("live.tag.what", what);
                 return;
             }
-            const std::string tag = trimmed(st.data("tag.new"));
+            if (!tagWaiting.empty() && keys.size() < 2) keys = tagWaiting, what = "the patch";
+            tagWaiting.clear();
+            const std::string tag = tagName(st.data("tag.new"));
             if (tag.empty() || keys.empty()) return;
             stateOp("tag", keys, "add", Value::strings({tag}));
             message("Tagged " + what + " \"" + tag + "\"");
@@ -3115,7 +3199,22 @@ private:
         }
         if (!row) return;
         const std::string key = row->key;
-        if (picked.size() >= 2 && std::find(picked.begin(), picked.end(), key) != picked.end() && r != "similar") return pickedRequest(r, picked);
+        const bool many = picked.size() >= 2 && std::find(picked.begin(), picked.end(), key) != picked.end();
+        if (r.rfind("untag.", 0) == 0) {   // Remove "x": the k-th of the user's tags of the row, then of the other picks, each once
+            std::vector<const BrowseRow*> them{row};
+            if (many)
+                for (const BrowseRow& b : rows[0])
+                    if (b.key != key && std::find(picked.begin(), picked.end(), b.key) != picked.end()) them.push_back(&b);
+            std::vector<std::string> tags;
+            for (auto* b : them)
+                for (auto& g : b->tags)
+                    if (std::find(tags.begin(), tags.end(), g) == tags.end()) tags.push_back(g);
+            const int k = std::atoi(r.c_str() + 6);
+            if (k < 1 || k > (int)tags.size()) return;
+            stateOp("tag", many ? picked : std::vector<std::string>{key}, "remove", Value::strings({tags[(size_t)k - 1]}));
+            return;
+        }
+        if (many && r != "similar") return pickedRequest(r, picked);
         if (r == "analyse" || r == "analyse_again") {
             if (analysing) return stopAnalysis();
             std::vector<AnalyseTask> tasks;
@@ -3152,6 +3251,7 @@ private:
         for (int i : {browseBank, browseAll, browseCategory, browseShow, browseQuick})
             inputs += "\t" + std::to_string(get(i));
         for (int i : browseFilter) inputs += "\t" + std::to_string(get(i));
+        for (auto& g : tagFilter) inputs += "\t#" + g;
         if (changed || inputs != browseInputs)
         for (int list = 0; list < 2; ++list) {
             if (list == 1 && get(browseQuick) == 0) continue;
@@ -3180,6 +3280,10 @@ private:
         if (std::string click = st.data("live.browse.star.click"); !click.empty() && click != starSeen) {
             starSeen = click;
             if (const BrowseRow* row = rowOf(click)) stateOp("star", row->key, "on", Value::boolean(!row->star));
+        }
+        if (std::string d = st.data("live.browse.drop"); !d.empty() && d != dropSeen) {   // patches dragged onto a filter or a key
+            dropSeen = d;
+            dropRows(d);
         }
         if (std::string click = st.data("live.browse.filter.click"); !click.empty() && click != filterSeen) {
             filterSeen = click;

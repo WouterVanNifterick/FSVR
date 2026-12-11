@@ -832,6 +832,10 @@ const std::vector<uint32_t>& Gui::pixels() {
             c.clip = saved;
         }
         if (!tipShown_.empty()) paintTip(c);
+        if (rowDrag_.on) {   // rows dragged: what they would land on outlined, and the ghost by the pointer
+            if (rowDrag_.takes && !rowDrag_.mark.empty()) outline(c, rowDrag_.mark, skin_->focusOutline, skin_->lw());
+            if (!rowDrag_.text.empty()) paintBox(c, rowDrag_.ghost, rowDrag_.text);
+        }
         for (auto& m : menus_) paintMenu(c, m);
     }
     return canvas_;
@@ -1522,6 +1526,29 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
         invalidate(r);
         return;
     }
+    if (!w.dragLabel.empty() && !ctrl && !shift && !dbl) {   // a press that may become a drag: of its row, or of the picks it is one of
+        const ListModel keep = listModel(*h.node, h.i);
+        const auto& model = *keep;
+        const int at = placeOf(model, row);
+        if (at >= 0 && !model[(size_t)at].cells.empty()) {
+            const std::string id = model[(size_t)at].cells[0];
+            const auto now = pickedOf(*h.node, h.i);
+            const bool many = now && now->size() >= 2 && now->count(id);
+            rowDrag_ = {};
+            rowDrag_.from = h, rowDrag_.x = x, rowDrag_.y = y;
+            if (many) {
+                for (auto& m : model)
+                    if (!m.cells.empty() && now->count(m.cells[0])) rowDrag_.ids.push_back(m.cells[0]);
+            } else {
+                rowDrag_.ids = {id};
+            }
+            rowDrag_.label = withData(*h.node, rowLabel(w.dragLabel, {model[(size_t)at].cells}, many ? (int)now->size() : 0, false));
+            if (many && !noDefer_) {   // chosen at the release, if no drag comes first: a drag keeps the picks
+                rowDrag_.deferred = true;
+                return;
+            }
+        }
+    }
     if (!w.picked.empty()) {
         if (ctrl || shift) {
             int total = 0;
@@ -1616,6 +1643,103 @@ void Gui::setPicked(const Hit& h, const std::set<std::string>& ids) {
     }
     const std::string ref = subst(*h.node, w.picked);
     if (state_.data(ref) != text) state_.setData(ref, text);
+}
+
+std::string Gui::rowLabel(const std::string& tpl, const std::vector<std::vector<std::string>>& rows, int picks, bool shift, bool* emptied) const {
+    std::string s = tpl;
+    for (size_t p = 0; (p = s.find("{cell:", p)) != std::string::npos;) {
+        const size_t e = s.find('}', p);
+        if (e == std::string::npos) break;
+        const int n = std::atoi(s.c_str() + p + 6);
+        const size_t dot = s.find('.', p);
+        std::string v;
+        if (dot < e) {   // the k-th part, over the rows, each part once
+            const int k = std::atoi(s.c_str() + dot + 1);
+            std::vector<std::string> parts;
+            for (auto& r : rows) {
+                if (n < 1 || n > (int)r.size()) continue;
+                const std::string& c = r[(size_t)n - 1];
+                for (size_t a = 0; a < c.size();) {
+                    const size_t b = std::min(c.find('|', a), c.size());
+                    if (b > a && std::find(parts.begin(), parts.end(), c.substr(a, b - a)) == parts.end()) parts.push_back(c.substr(a, b - a));
+                    a = b + 1;
+                }
+            }
+            if (k >= 1 && k <= (int)parts.size()) v = parts[(size_t)k - 1];
+        } else if (!rows.empty() && n >= 1 && n <= (int)rows[0].size()) {
+            v = rows[0][(size_t)n - 1];
+        }
+        if (v.empty() && emptied) *emptied = true;
+        s.replace(p, e - p + 1, v);
+        p += v.size();
+    }
+    for (const char* tag : {"{picked:", "{shift:"}) {
+        const size_t len = std::strlen(tag);
+        for (size_t p; (p = s.find(tag)) != std::string::npos;) {
+            const size_t e = s.find('}', p), bar = s.find('|', p);
+            if (e == std::string::npos) break;
+            std::string one = s.substr(p + len, (bar < e ? bar : e) - p - len), other = bar < e ? s.substr(bar + 1, e - bar - 1) : std::string();
+            const bool first = tag[1] == 'p' ? picks > 0 : shift;
+            if (tag[1] == 'p')
+                for (size_t q; (q = one.find('#')) != std::string::npos;) one.replace(q, 1, std::to_string(picks));
+            s.replace(p, e - p + 1, first ? one : other);
+        }
+    }
+    return s;
+}
+
+// Rows dragged over x, y: the "drop" under the pointer, if any, and what landing there does, in the ghost.
+void Gui::dragOver(int x, int y, bool shift) {
+    invalidate(rowDrag_.ghost);
+    invalidate(rowDrag_.mark);
+    rowDrag_.target = {};
+    rowDrag_.takes = rowDrag_.runs = false;
+    rowDrag_.id.clear();
+    rowDrag_.mark = {};
+    std::string over;
+    const Hit h = hit(x, y);
+    if (h && !wid(h).dropKey.empty()) {
+        const Widget& w = wid(h);
+        if (w.kind == Kind::List) {
+            Rect cell;
+            const int place = listPlaceAt(h, x, y, &cell);
+            const ListModel keep = listModel(*h.node, h.i);
+            if (place >= 0 && place < (int)keep->size()) {
+                const auto& cells = (*keep)[(size_t)place].cells;
+                const std::string say = w.dropCell >= 0 && w.dropCell < (int)cells.size() ? cells[(size_t)w.dropCell] : std::string();
+                if (!say.empty() && !cells.empty()) {   // the row's drop cell says what it does; "!" refuses, saying why
+                    rowDrag_.target = h;
+                    rowDrag_.id = cells[0];
+                    rowDrag_.row = (*keep)[(size_t)place].src;
+                    rowDrag_.mark = cell & rectOf(*h.node, h.i);
+                    rowDrag_.takes = say[0] != '!';
+                    rowDrag_.runs = say[0] == '+';
+                    over = rowLabel(say.substr(say[0] == '!' || say[0] == '+' ? 1 : 0), {cells}, 0, shift);
+                }
+            }
+        } else {
+            rowDrag_.target = h;
+            rowDrag_.row = -1;
+            rowDrag_.id = subst(*h.node, w.dropId);
+            rowDrag_.takes = true;
+            rowDrag_.mark = rectOf(*h.node, h.i);
+            over = withData(*h.node, rowLabel(subst(*h.node, w.dropLabel), {}, 0, shift));
+        }
+    }
+    rowDrag_.text = rowDrag_.label + (over.empty() ? std::string() : "\n" + over);
+    const TipStyle& t = skin_->tooltip;
+    int tw = 0, th = 0;
+    textSize(boxFont(), rowDrag_.text, tw, th);
+    const int b = skin_->lw(), gw = tw + t.pad[0] + t.pad[2] + 2 * b, gh = th + t.pad[1] + t.pad[3] + 2 * b;
+    rowDrag_.ghost = {std::clamp(x + skin_->dp(14), 0, std::max(0, w_ - gw)), std::clamp(y + skin_->dp(10), 0, std::max(0, h_ - gh)), gw, gh};
+    invalidate(rowDrag_.ghost);
+    invalidate(rowDrag_.mark);
+}
+
+void Gui::endRowDrag() {
+    invalidate(rowDrag_.ghost);
+    invalidate(rowDrag_.mark);
+    rowDrag_ = {};
 }
 
 // ---- input ----------------------------------------------------------------------------------------
@@ -2075,6 +2199,16 @@ void Gui::mouseMove(int x, int y, bool shift) {
         invalidate(edit_.r);
         return;
     }
+    if (live(rowDrag_.from)) {   // a press on a draggable row: a drag once it has moved 4 px
+        if (!rowDrag_.on && std::max(std::abs(x - rowDrag_.x), std::abs(y - rowDrag_.y)) >= skin_->dp(4)) {
+            rowDrag_.on = true;
+            hideTip(true);
+        }
+        if (rowDrag_.on) {
+            dragOver(x, y, shift);
+            return;
+        }
+    }
     if (live(press_)) {
         const Widget& w = wid(press_);
         if (w.kind == Kind::Dial || (w.kind == Kind::Number && !stepDir_)) {
@@ -2140,6 +2274,30 @@ void Gui::mouseUp(int x, int y, bool shift) {
         return;
     }
     editDrag_ = false;
+    if (rowDrag_.on) {   // the drop: "<target id>\t<copy|move>\t<count>\t<ids, a comma between>\t<target row>" to its key; Shift moves
+        dragOver(x, y, shift);
+        const RowDrag d = rowDrag_;
+        endRowDrag();
+        if (d.takes && live(d.target)) {
+            const Widget& tw = wid(d.target);
+            std::string ids;
+            for (auto& i : d.ids) ids += (ids.empty() ? "" : ",") + i;
+            state_.setData(subst(*d.target.node, tw.dropKey), d.id + "\t" + (shift ? "move" : "copy") + "\t" + std::to_string(++clickCount_) + "\t" + ids + "\t" + std::to_string(d.row));
+            if (d.runs) runAction(*d.target.node, d.target.i, tw.dropAction);
+        }
+        press_ = {};
+        return;
+    }
+    if (live(rowDrag_.from)) {   // released where it was pressed: a press on a pick chooses its row now
+        const RowDrag d = rowDrag_;
+        endRowDrag();
+        if (d.deferred) {
+            noDefer_ = true;
+            listDown(d.from, d.x, d.y, false);
+            noDefer_ = false;
+            rowDrag_ = {};
+        }
+    }
     if (!live(press_)) {
         press_ = {};
         return;
@@ -2190,12 +2348,17 @@ std::vector<Item> Gui::listRowItems(const Hit& h, int row) {
     if (row < 0 || at < 0) return {};
     const std::vector<std::string> cells = model[(size_t)at].cells;
     // A list with "picked": a right-click off its picks lets them go, as a click would; on one of two or more, the
-    // menu is for them all, and "{picked:A|B}" in a label reads A, its # the number of them, else B.
+    // menu is for them all, and its labels read their rows (rowLabel), the one right-clicked first.
     int picks = 0;
+    std::vector<std::vector<std::string>> rows{cells};
     if (!w.picked.empty() && !cells.empty()) {
         const auto now = pickedOf(*h.node, h.i);
         if (now && !now->count(cells[0])) setPicked(h, {});
-        else if (now && now->size() >= 2) picks = (int)now->size();
+        else if (now && now->size() >= 2) {
+            picks = (int)now->size();
+            for (auto& m : model)
+                if (!m.cells.empty() && m.cells[0] != cells[0] && now->count(m.cells[0])) rows.push_back(m.cells);
+        }
     }
     std::string v = std::to_string(row);
     for (auto& c : cells) v += "\t" + c;
@@ -2205,21 +2368,15 @@ std::vector<Item> Gui::listRowItems(const Hit& h, int row) {
     contextLit_ = true;
     invalidate(rectOf(*h.node, h.i));
     std::function<void(std::vector<Item>&)> fill = [&](std::vector<Item>& items) {
-        for (auto& it : items) {
-            for (size_t p; (p = it.label.find("{cell:")) != std::string::npos;) {
-                size_t e = it.label.find('}', p);
-                if (e == std::string::npos) break;
-                size_t n = (size_t)std::atoi(it.label.c_str() + p + 6);
-                it.label.replace(p, e - p + 1, n >= 1 && n <= cells.size() ? cells[n - 1] : std::string());
+        for (size_t k = 0; k < items.size();) {
+            bool emptied = false;
+            items[k].label = rowLabel(items[k].label, rows, picks, false, &emptied);
+            if (items[k].optional && emptied) {
+                items.erase(items.begin() + (long)k);
+                continue;
             }
-            for (size_t p; (p = it.label.find("{picked:")) != std::string::npos;) {
-                const size_t e = it.label.find('}', p), bar = it.label.find('|', p);
-                if (e == std::string::npos) break;
-                std::string one = it.label.substr(p + 8, (bar < e ? bar : e) - p - 8), other = bar < e ? it.label.substr(bar + 1, e - bar - 1) : std::string();
-                for (size_t q; (q = one.find('#')) != std::string::npos;) one.replace(q, 1, std::to_string(picks));
-                it.label.replace(p, e - p + 1, picks ? one : other);
-            }
-            fill(it.items);
+            fill(items[k].items);
+            ++k;
         }
     };
     std::vector<Item> items = w.context;
@@ -2792,6 +2949,10 @@ std::string Gui::tipText(const Hit& h) const {
 
 bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool fromHost) {
     charPending_ = false;   // set again below for a key whose character the text entry is still waiting for
+    if (rowDrag_.on && k == KeyEscape) {   // rows dragged: let go, dropped nowhere
+        endRowDrag();
+        return true;
+    }
     if (!menus_.empty()) {   // arrows move over the top menu's items (skipping separators, wrapping), Enter picks
         Menu& m = menus_.back();
         size_t level = menus_.size() - 1;
@@ -3586,14 +3747,22 @@ void Gui::hideTip(bool block) {
     invalidate(tipRect_);
 }
 
-void Gui::paintTip(Canvas& c) {
+void Gui::paintTip(Canvas& c) { paintBox(c, tipRect_, tipShown_); }
+
+// A box in the tooltip's style: the tip's, and a drag's ghost.
+void Gui::paintBox(Canvas& c, Rect r, const std::string& text) {
     const TipStyle& t = skin_->tooltip;
-    Rect r = tipRect_;
     int b = skin_->lw();
     fillRect(c, r, t.border);
     fillRect(c, {r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b}, t.fill);
-    drawText(c, skin_->fonts[t.font], tipShown_,
+    drawText(c, boxFont(), text,
              {r.x + b + t.pad[0], r.y + b + t.pad[1], r.w - 2 * b - t.pad[0] - t.pad[2], r.h - 2 * b - t.pad[1] - t.pad[3]}, 0, 0, true);
+}
+
+// Its font: the tooltip's, else (a skin of native tooltips, whose ghost still needs one) its menus', else its first.
+const Font& Gui::boxFont() const {
+    const int f = skin_->tooltip.font >= 0 ? skin_->tooltip.font : skin_->menu.font >= 0 ? skin_->menu.font : 0;
+    return skin_->fonts[(size_t)f];
 }
 
 // The param being dragged or edited, else the one under the pointer, else the last one for 1.5 s.

@@ -37676,9 +37676,9 @@
   "id": "browse.fold",
   "name": "Browse Folded Filters",
   "min": 0,
-  "max": 15,
+  "max": 31,
   "default": 0,
-  "steps": 15,
+  "steps": 31,
   "host": false
  },
  {

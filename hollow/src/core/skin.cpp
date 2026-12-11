@@ -803,6 +803,7 @@ struct Loader {
             item.label = it["label"].str();
             item.shortLabel = it["short"].str(item.label);
             item.disabled = it["disabled"].flag();
+            item.optional = it["optional"].flag();
             item.value = it["value"].num();
             item.check = it["check"].flag();
             item.columnBreak = it["columnBreak"].flag();
@@ -866,6 +867,13 @@ struct Loader {
         w.pressOffset[0] = px(j["pressOffset"][0].num());
         w.pressOffset[1] = px(j["pressOffset"][1].num());
         w.action = action(j["action"]);
+        if (const Json& d = j["drop"]; d.type == Json::Object) {
+            w.dropKey = d["key"].str();
+            w.dropCell = (int)d["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
+            w.dropId = d["id"].str();
+            w.dropLabel = d["label"].str();
+            w.dropAction = action(d["action"]);
+        }
         w.items = items(j["items"]);
         w.context = items(j["context"]);
         w.itemsData = j["itemsData"].str();
@@ -925,6 +933,7 @@ struct Loader {
         }
         w.listClick = j["click"].str();
         w.picked = j["picked"].str();
+        w.dragLabel = j["drag"].str();
         w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
         for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
         for (auto& c : j["columns"].items) {
