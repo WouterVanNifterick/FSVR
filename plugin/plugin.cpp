@@ -14,6 +14,8 @@
 #include "library_adapter.h"
 #include "library_browse.h"
 #include "library_catalog.h"
+#include "library_covers.h"
+#include "synp/zip.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -2522,8 +2524,57 @@ private:
     std::string infoKey, infoName, infoSeen;   // the patch the column shows, its name, and what it was made from
     bool infoDue = true;                       // the library or the user's state changed: made again
 
-    // A library bank's pack manifest: the pack whose folder it is, or is in (the nearest), else none.
-    const synp::json::Value* packOf(const Bank& b) const {
+    std::unique_ptr<Covers> covers;                     // made on first use: it has a thread of its own
+    std::string coverWaiting;                           // the picture the column waits to show, "" none
+    std::map<std::string, std::string> coverSources;    // by a .synpack's path, its cover's (coverSourceOf); "" none
+
+    // Where a pack's cover is: its manifest's "image", else its cover.jpg, .jpeg, .png, .webp or .svg; a file in its
+    // folder, or an entry of its .synpack after a '|'. "" when it has none. A folder's is looked for each time (a
+    // picture put in it shows the next time the bank is chosen); a .synpack's is kept until the library changes.
+    std::string coverSourceOf(const std::string& pack, const synp::json::Value& manifest) {
+        std::vector<std::string> names;
+        if (const std::string image = field(manifest, "image"); !image.empty()) names.push_back(image);
+        for (const char* n : {"cover.jpg", "cover.jpeg", "cover.png", "cover.webp", "cover.svg"}) names.push_back(n);
+        std::string src;
+        std::error_code ec;
+        const std::filesystem::path dir = std::filesystem::u8path(pack);
+        if (std::filesystem::is_directory(dir, ec)) {
+            for (auto& n : names)
+                if (std::filesystem::is_regular_file(dir / std::filesystem::u8path(n), ec)) {
+                    const auto s = (dir / std::filesystem::u8path(n)).u8string();
+                    src.assign(s.begin(), s.end());
+                    break;
+                }
+            return src;
+        }
+        if (auto f = coverSources.find(pack); f != coverSources.end()) return f->second;
+        {
+            std::vector<uint8_t> zip;
+            std::vector<synp::zip::Entry> entries;
+            if (readFile(pack, zip) && synp::zip::read(zip, entries))
+                for (auto& n : names) {
+                    for (auto& e : entries)   // the pack's own first, then one in a folder of it
+                        if (e.name == n) src = pack + "|" + e.name;
+                    for (auto& e : entries)
+                        if (src.empty() && e.name.size() > n.size() && e.name.compare(e.name.size() - n.size() - 1, n.size() + 1, "/" + n) == 0)
+                            src = pack + "|" + e.name;
+                    if (!src.empty()) break;
+                }
+        }
+        coverSources[pack] = src;
+        return src;
+    }
+
+    // live.info.cover: the PNG made of a picture, once it is (Covers); the card shows until then, and when it cannot be.
+    void showCover(const std::string& source) {
+        if (!covers && !source.empty()) covers = std::make_unique<Covers>();
+        const std::string png = source.empty() ? std::string() : covers->of(source);
+        st.setData("live.info.cover", png);
+        coverWaiting = png.empty() && !source.empty() && !covers->failed(source) ? source : std::string();
+    }
+
+    // A library bank's pack manifest: the pack whose folder it is, or is in (the nearest), else none; and its path.
+    const synp::json::Value* packOf(const Bank& b, std::string* where = nullptr) const {
         const synp::json::Value* best = nullptr;
         size_t len = 0;
         for (auto& [path, manifest] : lib.packs) {
@@ -2532,6 +2583,7 @@ private:
             if (in && !path.empty() && path.size() >= len) {
                 best = &manifest;
                 len = path.size();
+                if (where) *where = path;
             }
         }
         return best;
@@ -2582,7 +2634,7 @@ private:
         using synp::json::Value;
         const int kind = kindOfTab(browseTab());
         auto countOf = [&](const Bank& b) { return kind == 0 ? b.perfs.size() : kind == 1 ? b.voices.size() : b.fseqs.size(); };
-        std::string bank = "Yamaha FS1R", title = bank, by = "Yamaha", notes, accent;
+        std::string bank = "Yamaha FS1R", title = bank, by = "Yamaha", notes, accent, cover;
         size_t count = countOf(factory);
         if (get(browseAll) > 0) {
             bank = title = "Every bank";
@@ -2594,7 +2646,9 @@ private:
             by.clear();
             count = 0;
             for (const int u : lib.under(k)) count += countOf(lib.banks[(size_t)u]);
-            if (const Value* p = packOf(b)) {
+            std::string pack;
+            if (const Value* p = packOf(b, &pack)) {
+                cover = coverSourceOf(pack, *p);
                 if (const std::string t = field(*p, "title"); !t.empty()) title = t;
                 std::vector<std::string> who = stringsOf(*p, "creators");
                 if (who.empty() && !field(*p, "vendor").empty()) who.push_back(field(*p, "vendor"));
@@ -2611,6 +2665,7 @@ private:
         st.setData("live.info.bank_notes", notes);
         st.setData("live.info.card", cardColour(title, accent));
         st.setData("live.info.card_text", title);
+        showCover(cover);
 
         const Target t = playingTarget(kind);
         const Item* it = itemOf(t);
@@ -2767,7 +2822,10 @@ private:
         if (!library.isOpen()) return;
         using synp::json::Value;
         const bool changed = library.changed();
-        if (changed) infoDue = true;
+        if (changed) {
+            infoDue = true;
+            coverSources.clear();
+        }
         bool counts = changed;
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
         for (int i : {browseBank, browseAll, browseCategory, browseShow, browseQuick})
@@ -2819,6 +2877,14 @@ private:
             infoSeen = info;
             infoDue = false;
             publishInfo();
+        }
+        if (!coverWaiting.empty()) {   // a cover on its way: shown once made, the card left when it cannot be
+            if (const std::string png = covers->of(coverWaiting); !png.empty()) {
+                st.setData("live.info.cover", png);
+                coverWaiting.clear();
+            } else if (covers->failed(coverWaiting)) {
+                coverWaiting.clear();
+            }
         }
     }
 

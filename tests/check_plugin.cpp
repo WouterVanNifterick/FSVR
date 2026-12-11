@@ -6,7 +6,9 @@
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
 #include <hollow/hollow.h>
 #include "library_catalog.h"
+#include "library_covers.h"
 #include "patchfile.h"
+#include "synp/zip.h"
 #include <sqlite3.h>
 #include <algorithm>
 #include <chrono>
@@ -62,6 +64,48 @@ struct Rig {   // one instance, run a block at a time
     std::string data(const char* key) const { return st->data(key); }
     int lines(const char* key) const { std::string d = st->data(key); return (int)std::count(d.begin(), d.end(), '\n'); }
 };
+
+// A PNG of w x h pixels, a gradient, as the covers' check makes one: stored by zlib, its checksums whole.
+static std::vector<uint8_t> testPng(int w, int h) {
+    std::vector<uint8_t> raw;
+    for (int y = 0; y < h; ++y) {
+        raw.push_back(0);
+        for (int x = 0; x < w; ++x) raw.insert(raw.end(), {(uint8_t)(x * 255 / w), (uint8_t)(y * 255 / h), 128, 255});
+    }
+    auto be = [](std::vector<uint8_t>& v, uint32_t n) { v.insert(v.end(), {(uint8_t)(n >> 24), (uint8_t)(n >> 16), (uint8_t)(n >> 8), (uint8_t)n}); };
+    std::vector<uint8_t> png = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+    auto chunk = [&](const char* type, const std::vector<uint8_t>& data) {
+        be(png, (uint32_t)data.size());
+        std::vector<uint8_t> body(type, type + 4);
+        body.insert(body.end(), data.begin(), data.end());
+        png.insert(png.end(), body.begin(), body.end());
+        be(png, synp::zip::crc32(body));
+    };
+    std::vector<uint8_t> ihdr;
+    be(ihdr, (uint32_t)w);
+    be(ihdr, (uint32_t)h);
+    ihdr.insert(ihdr.end(), {8, 6, 0, 0, 0});
+    chunk("IHDR", ihdr);
+    std::vector<uint8_t> z = {0x78, 0x01};
+    const std::vector<uint8_t> d = synp::zip::deflate(raw);
+    z.insert(z.end(), d.begin(), d.end());
+    uint32_t a = 1, b = 0;
+    for (uint8_t c : raw) a = (a + c) % 65521, b = (b + a) % 65521;
+    be(z, b << 16 | a);
+    chunk("IDAT", z);
+    chunk("IEND", {});
+    return png;
+}
+
+// A PNG file's size, from its header.
+static bool pngSize(const std::string& path, int& w, int& h) {
+    std::ifstream in(fs::u8path(path), std::ios::binary);
+    uint8_t b[24] = {};
+    if (!in.read((char*)b, 24) || b[1] != 'P' || b[12] != 'I') return false;
+    w = b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19];
+    h = b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23];
+    return true;
+}
 
 static void writeBytes(const fs::path& p, const std::vector<uint8_t>& b) {
     std::ofstream f(p, std::ios::binary);
@@ -1286,6 +1330,18 @@ int main() {
                   "the folder does not hold a file a patch, and pack.json");
             CHECK(f.data("live.bank.kind").find("Unit2\t1\n") != npos, "the bank's row is not a folder's (%s)", f.data("live.bank.kind").c_str());
             CHECK(f.data("live.message").find("3 patch files") != npos, "the import said \"%s\"", f.data("live.message").c_str());
+            // Chosen in the browser, its cover is the right column's picture, made at most 480 px wide
+            writeBytes(bank / "cover.png", testPng(600, 400));
+            const double wasBank = f.get("browse.bank"), wasAll = f.get("browse.all");
+            f.set("browse.all", 0);
+            f.set("browse.bank", row("bank.list", "Unit2"));
+            int cw = 0, chh = 0;
+            CHECK(f.until([&] { return f.data("live.info.bank") == "Unit2" && pngSize(f.data("live.info.cover"), cw, chh); }, 4000) && cw == 480 && chh == 320,
+                  "the bank's cover is \"%s\" (%dx%d), the column on \"%s\"", f.data("live.info.cover").c_str(), cw, chh, f.data("live.info.bank").c_str());
+            f.set("browse.bank", 0);
+            CHECK(f.until([&] { return f.data("live.info.cover").empty(); }), "the factory bank kept the cover \"%s\"", f.data("live.info.cover").c_str());
+            f.set("browse.bank", wasBank);
+            f.set("browse.all", wasAll);
 
             // A performance's file holds the performance and its four voices, sent to the parts they play on:
             // nothing in it names another file.
@@ -1839,7 +1895,32 @@ int main() {
         library(tmp / "Library");
     }
 
+    // ---- covers: a picture made at most 480 px on its longer side, a PNG, once; none for what stb_image cannot read
+    {
+        const fs::path dir = tmp / "covers-made", src = tmp / "cover-source.png";
+        writeBytes(src, testPng(600, 400));
+        fsvr::Covers covers(dir.u8string());
+        std::string png;
+        for (int i = 0; i < 500 && png.empty(); ++i) {
+            png = covers.of(src.u8string());
+            if (png.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        int w = 0, h = 0;
+        CHECK(!png.empty() && pngSize(png, w, h) && w == 480 && h == 320, "the 600x400 picture became \"%s\", %dx%d", png.c_str(), w, h);
+        CHECK(covers.of(src.u8string()) == png && fs::u8path(png).parent_path() == dir, "a picture made once was not kept in its folder");
+        writeBytes(tmp / "cover-source.webp", {'R', 'I', 'F', 'F', 4, 0, 0, 0, 'W', 'E', 'B', 'P'});
+        const std::string webp = (tmp / "cover-source.webp").u8string();
+        covers.of(webp);
+        bool failed = false;
+        for (int i = 0; i < 500 && !failed; ++i) {
+            failed = covers.failed(webp);
+            if (!failed) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        CHECK(failed && covers.of(webp).empty(), "a WebP cover did not fail, so the card would wait for it");
+        CHECK(covers.failed((tmp / "no-such-cover.png").u8string()), "a picture that is not there did not fail");
+    }
+
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, a kept rating, the catalog, the browser on the library, and an unreadable library all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, a kept rating, covers, the catalog, the browser on the library, and an unreadable library all pass\n");
     return fails ? 1 : 0;
 }
