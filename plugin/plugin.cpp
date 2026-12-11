@@ -1289,17 +1289,17 @@ private:
         }
         // A bank's row is its name, set in under the folders it is in, and its kind picks the row's icon.
         enum { kBuiltIn, kFolder, kSyxFile };
-        std::string writable, kinds, bankRows, writableRows;
-        for (auto& b : lib.banks) {
+        std::string writable, kinds, bankRows;
+        for (auto& b : lib.banks) {   // the read-only banks lead, as rescan() puts them: a bank's row is its index
             const std::string row = std::string((size_t)b.depth * 2, ' ') + b.name;
-            (b.readonly() ? banks : writable) += row + "\n";
+            banks += row + "\n";
+            if (!b.readonly()) writable += row + "\n";
             // the bank list's rows: each with what patches dragged onto it get (Hollow's "drop"), a copy or with Shift
             // a move, a read-only bank none
-            (b.readonly() ? bankRows : writableRows) += row + "\t" + (b.readonly() ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\n";
+            bankRows += row + "\t" + (b.readonly() ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\n";
             kinds += row + "\t" + std::to_string(b.readonly() ? kBuiltIn : b.folder ? kFolder : kSyxFile) + "\n";
         }
-        banks += writable;   // the built-in banks lead, as rescan() puts them
-        st.setData("live.bank.rows", bankRows + writableRows);
+        st.setData("live.bank.rows", bankRows);
         st.setData("live.bank.factory.drop", "!Yamaha FS1R is read only");   // the skin's own row, the factory's
         st.setData("save.bank.list", writable);
         st.setData("live.bank.kind", kinds);
@@ -1595,9 +1595,9 @@ private:
         st.setData("save.bank_name", fresh);
     }
 
-    // The Save modal's row for a browser bank row: its list leaves out the built-in banks, so <New Bank> for one.
+    // The Save modal's row for a browser bank row: its list leaves out the read-only banks, so <New Bank> for one.
     int saveRow(int bank) const {
-        const int nb = (int)lib.builtin.size();
+        const int nb = lib.readOnlyBanks();
         return bank > nb && bank <= (int)lib.banks.size() ? bank - nb : 0;
     }
 
@@ -1609,7 +1609,7 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         setPerf(&name, -1);
         const std::vector<uint8_t> bytes = presetBytes(name);
-        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + (int)lib.builtin.size();
+        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.readOnlyBanks();
         if (k < 0 || k >= (int)lib.banks.size()) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
             k = lib.add(bankName.empty() ? name : bankName, bytes, err);
@@ -3060,15 +3060,8 @@ private:
         }
         if (f.size() < 5) return;
         const bool move = f[1] == "move";
-        // the factory's row first, then the banks as bank.list lists them: the read-only ones ahead of the rest
-        std::vector<int> listed;
-        for (int ro = 1; ro >= 0; --ro)
-            for (size_t i = 0; i < lib.banks.size(); ++i)
-                if (lib.banks[i].readonly() == (ro == 1)) listed.push_back((int)i);
-        const int row = std::atoi(f[4].c_str()) - 1;
-        if (row < 0 || row >= (int)listed.size()) return;
-        const int k = listed[(size_t)row];
-        if (trimmed(f[0]) != lib.banks[(size_t)k].name) return;
+        const int k = std::atoi(f[4].c_str()) - 1;   // the factory's row first, then the banks as bank.list lists them
+        if (k < 0 || k >= (int)lib.banks.size() || trimmed(f[0]) != lib.banks[(size_t)k].name) return;
         const std::string toName = lib.banks[(size_t)k].name, toPath = lib.banks[(size_t)k].path;
         if (lib.banks[(size_t)k].readonly()) return message(toName + " is read only");
         std::string slug, section;

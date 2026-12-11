@@ -1633,6 +1633,20 @@ int main() {
             ask("patch.import", (tmp / "Zipped.synpack").u8string());
             CHECK(f.until([&] { return row("bank.list", "Zipped Pack") > 0 && row("bank.list", "  Sub") > 0; }, 4000) && fs::exists(lib / "Zipped.synpack"),
                   "an imported .synpack is not a bank (%s)", f.data("live.message").c_str());
+            // Every row of the Banks column opens the bank it names: the pack file's banks, read only, listed after the
+            // built-in ones, are the library's there too, though Zipped.synpack sorts after the folders beside it.
+            {
+                const std::string list = f.data("bank.list");
+                int n = 1;
+                for (size_t p = 0; p < list.size(); ++n) {
+                    const size_t e = std::min(list.find('\n', p), list.size());
+                    const std::string line = list.substr(p, e - p), name = line.substr(std::min(line.find_first_not_of(' '), line.size()));   // set in by depth
+                    p = e + 1;
+                    f.set("browse.bank", n);
+                    CHECK(f.until([&] { return f.data("live.info.bank") == name; }), "the Banks column's row %d, \"%s\", opened \"%s\"", n, name.c_str(),
+                          f.data("live.info.bank").c_str());
+                }
+            }
             f.set("browse.bank", row("bank.list", "Zipped Pack"));
             CHECK(f.until([&] { return f.lines("browse.perf.list") == 3; }), "the .synpack's bank shows %d performances", f.lines("browse.perf.list"));
             const std::string zipped = f.data("browse.perf.list").substr(0, f.data("browse.perf.list").find('\t'));   // its first row's U number

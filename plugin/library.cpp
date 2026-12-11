@@ -404,13 +404,16 @@ bool Library::rescan(bool force) {
         const bool parent = k + 1 < banks.size() && banks[k + 1].depth > b.depth && banks[k + 1].folder;
         if (b.folder && b.files.empty() && b.depth > 0 && !parent && othersUnder(b.path)) banks.erase(banks.begin() + (long)k);
     }
+    // A pack file's banks, read only, after the built-in ones and ahead of the folders and .syx files, wherever the file
+    // sorts among them: the read-only banks lead, as bank.list shows them and Save leaves them out.
+    std::stable_partition(banks.begin() + (long)builtin.size(), banks.end(), [](const Bank& b) { return b.readonly(); });
     for (auto it = read_.begin(); it != read_.end();) it = it->second.seen ? std::next(it) : read_.erase(it);
     perfs.clear();
     voices.clear();
     fseqs.clear();
-    const int nb = (int)builtin.size();
+    const int nb = readOnlyBanks();
     for (int j = 0; j < (int)banks.size(); ++j) {
-        const int k = (j + nb) % (int)banks.size();   // the folder's banks, then the built-in ones
+        const int k = (j + nb) % (int)banks.size();   // the folder's banks, then the built-in ones and the pack files'
         for (int i = 0; i < (int)banks[(size_t)k].perfs.size(); ++i) perfs.push_back({k, i});
         for (int i = 0; i < (int)banks[(size_t)k].voices.size(); ++i) voices.push_back({k, i});
         for (int i = 0; i < (int)banks[(size_t)k].fseqs.size(); ++i) fseqs.push_back({k, i});

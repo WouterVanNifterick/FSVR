@@ -52,6 +52,12 @@ public:
     struct Ref { int bank, index; };
     struct Patch;   // one patch of a bank, on its way into a file
     std::vector<Ref> perfs, voices, fseqs;   // every item, the folder's banks first: U1, U2 ...
+    // How many read-only banks lead banks: the built-in ones, then the pack files' (rescan puts them there).
+    int readOnlyBanks() const {
+        int n = 0;
+        while (n < (int)banks.size() && banks[(size_t)n].readonly()) ++n;
+        return n;
+    }
     // Each pack's manifest as read (pack.json, else collection.json or the proof of concept's bank.json, as
     // schema 2), by its folder's or its .synpack's path.
     std::map<std::string, synp::json::Value> packs;
