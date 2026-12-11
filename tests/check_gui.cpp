@@ -471,10 +471,10 @@ int main() {
             u.set("perf.program", 4);
             CHECK(u.until([&] { return u.data("perf.name") == "Snow Decay"; }), "A005 did not load");
             u.click("pages/list/startup/init_set");
-            CHECK(u.until([&] { return fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
+            CHECK(u.until([&] { return fs::exists(dir / "Init.synp") && u.data("opt.init_name") == "Snow Decay"; }),
                   "Use Current did not make Snow Decay the Init Patch (\"%s\")", u.data("opt.init_name").c_str());
             u.click("pages/list/startup/init_clear");
-            CHECK(u.until([&] { return !fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
+            CHECK(u.until([&] { return !fs::exists(dir / "Init.synp") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
             // Init Current Patch asks first, then loads the Init Patch and leaves the system settings alone
             u.set("sys.pgm_mode", 1);
             u.set("perf.program", 2);

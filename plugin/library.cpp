@@ -137,8 +137,8 @@ static bool discard(const std::string& dir, const fs::path& from, std::string& e
 
 constexpr const char* kBankInfo = "bank.json";   // the proof of concept's manifest, read as a pack.json
 
-// A patch file's extension, and an exploded patch's folder's: .synp, and the proof of concept's .fsvr, read alike.
-static bool patchExt(const std::string& ext) { return ext == ".synp" || ext == ".fsvr"; }
+// A patch file's extension, and an exploded patch's folder's: .synp.
+static bool patchExt(const std::string& ext) { return ext == kPatchExt; }
 // A pack zipped: .synpack, and the FS1x editor's .fs1xpack.
 static bool packExt(const std::string& ext) { return ext == ".synpack" || ext == ".fs1xpack"; }
 
@@ -788,30 +788,20 @@ void Library::giveUid(PatchFile& f, const Bank& b, int file) {
             if (it.file == file && it.entry >= -1) rekeyed.push_back({itemKey(it), synp::uidKey(f.meta.uid, it.entry)});
 }
 
-// An .fsvr the library writes again becomes a .synp, which is what it holds from then on.
-std::string Library::synpPath(const std::string& was) const {
-    const fs::path p = fs::u8path(was);
-    if (lower(p.extension().u8string()) != ".fsvr") return was;
-    return (p.parent_path() / fs::u8path(uniqueName(p.stem().u8string(), p.parent_path().u8string(), kPatchExt) + kPatchExt)).u8string();
-}
-
 bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
     if (bank < 0 || bank >= (int)banks.size() || file < 0 || file >= (int)banks[(size_t)bank].files.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
-    const std::string path = banks[(size_t)bank].files[(size_t)file].path, to = synpPath(path);
+    const std::string path = banks[(size_t)bank].files[(size_t)file].path;
     PatchFile f = read_[path].file;
     f.meta = meta;
     f.meta.uid = read_[path].file.meta.uid;
     f.syx = read_[path].stream;
     giveUid(f, banks[(size_t)bank], file);
     // An edit that changes nothing writes nothing: the file is compared with meta.json's modified left as it was.
-    if (to == path && unchanged(path, patchOf(f))) return true;
+    if (unchanged(path, patchOf(f))) return true;
     f.modified = today();
     read_.erase(path);
-    read_.erase(to);
-    if (!writePatch(to, f, err)) return false;
-    std::error_code ec;
-    if (to != path) fs::remove(fs::u8path(path), ec);
+    if (!writePatch(path, f, err)) return false;
     rescan(true);
     return true;
 }
@@ -1217,7 +1207,7 @@ bool Library::spliceFolder(int bank, std::vector<Splice> edits, std::string& err
         f.modified = today();
         giveUid(f, b, (int)k);
         const bool exploded = fs::is_directory(path, ec);   // an exploded patch keeps its folder's name
-        std::string to = exploded ? was : synpPath(was);
+        std::string to = was;
         if (f.name != oldName && !exploded) {   // the file takes its patch's new name, after its number
             const std::string stem = path.stem().u8string(), head = stem.substr(0, numberLength(stem));
             std::string name = safeName(f.name);

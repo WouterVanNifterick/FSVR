@@ -11,8 +11,7 @@
 // and whatever another writer puts beside them, kept as it was. The name and the category are the sysex's own,
 // and meta.json repeats them so the file can be read without knowing the FS1R's bytes. Nothing in it points at
 // another file, so one file is one whole patch wherever it is copied. A save that would not change the file's
-// content (synp::holds) writes nothing. An .fsvr, the proof of concept's file, is read as the same thing, and
-// written as a .synp when FSVR edits it.
+// content (synp::holds) writes nothing.
 #pragma once
 #include "patchfiles/patchfiles.h"
 #include "synp/synp.h"
@@ -23,7 +22,7 @@
 namespace fsvr {
 
 constexpr const char* kPatchMeta = "meta.json";
-constexpr const char* kPatchExt = ".synp";   // what FSVR writes; an .fsvr reads the same
+constexpr const char* kPatchExt = ".synp";   // what FSVR writes, and the only patch file a library folder holds
 
 struct PatchFile {
     std::string kind;        // "performance", "voice" or "fseq"

@@ -102,9 +102,9 @@ Payloads: the payloads of one type are one load, sent in the order `meta.json`'s
 
 When FSVR writes a patch, the sysex it held before goes, wherever it was kept, and FSVR writes its own. The payload list is always written: FSVR's files take the place of the first sysex payload, and any other payload stays as listed.
 
-### The proof of concept's `.fsvr`
+### FSVR's older `.fsvr`
 
-An `.fsvr` reads as the format's version 0: version 2 a zip of `meta.json` and `patch.syx`, version 1 XML with the sysex in base64. Its `author` becomes `creators` and its category word `categoryNative`. When FSVR edits one in the library it writes a `.synp` in its place and removes the `.fsvr`, which then has a uid.
+An `.fsvr` from before the patch library is XML with the sysex in base64, `<fsvr version="1">`. Import still reads one: it plays, and Save writes it as a `.synp` into a bank; an `Init.fsvr` still plays as the Init Patch until Use Current writes an `Init.synp`. The proof of concept's zip `.fsvr` (a `meta.json` and a `patch.syx`, `"fsvr": 2`) was never released, and is not read: synp refuses it (synp's `format.md`, 3.4), and FSVR reads no zip but a `.synp`. A library folder holds `.synp` files only.
 
 ## The library
 
@@ -157,7 +157,7 @@ What the user keeps about a preset is not part of the patch: a star, a colour ma
 ```
 
 - A patch file keeps its state through a rename, new attributes and Save over it: its uid does not change. A `.syx` bank's item is known by its bytes, and its state moves to its new bytes when it is renamed or recategorized.
-- When FSVR writes a file that had no uid (an `.fsvr` of the proof of concept), it gives it one and moves what its items' `h:` keys held to their `u:` keys. Convert to Patch Files moves them from the `.syx` bank's items to the same data in the new files.
+- When FSVR writes a file that had no uid (a `.synp` another writer made without one), it gives it one and moves what its items' `h:` keys held to their `u:` keys. Convert to Patch Files moves them from the `.syx` bank's items to the same data in the new files.
 - `Ratings.json`, where FSVR kept ratings by a hash of the bytes before, is read once into `library-state.json` when there is none yet, and left where it is.
 - The Tags column shows the creator's tags, less those the user hid (`hidden`), then the user's own. `rating` and `tags` are read and kept; nothing in FSVR sets them.
 - A `library-state.json` FSVR cannot read is left as it is, and nothing is written over it.
@@ -246,7 +246,6 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 - **The factory set as files.** It stays compiled in.
 - **Show in Explorer.** The framework opens web links only.
 - **A voice inside a performance's file cannot be deleted on its own.** It is the performance's.
-- The Init Patch keeps its name, `Init.fsvr`, and holds a `.synp`.
 - `docs/plugin_guide.md` still describes banks as `.syx` files.
 
 `FSVR_LIBRARY_FORMAT=syx` in the environment keeps new banks as one `.syx` each, as on `main`. `tests/check_plugin.cpp` runs its older part that way, and has a part of its own for the patch files.
@@ -297,7 +296,7 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | File | What |
 |---|---|
 | `synp/cpp/include/synp/json.h`, `synp.h`, `zip.h` | synp's: JSON as JavaScript reads and writes it; the format (`meta.json`, a `.synp` read and written, its loads and its content; tags, ULIDs, keys, categories; `pack.json`; `library-state.json`); the zip reader and writer, inflate and deflate |
-| `src/patchfiles/container_fsvr.cpp` | a `.synp` or `.fsvr` read as the sysex it holds, anywhere a patch file is read |
+| `src/patchfiles/container_fsvr.cpp` | a `.synp`, or an older XML `.fsvr`, read as the sysex it holds, anywhere a patch file is read |
 | `plugin/patchfile.h`, `patchfile.cpp` | a patch file as the plug-in edits it: what its sysex says written over `meta.json` as read, the sysex split by what each file holds |
 | `plugin/library.h`, `library.cpp` | the folders as banks, packs and `.synpack` files; a bank split into patches that each load alone; edits, renames and deletes as files; items' keys |
 | `synp/cpp/include/synp/catalog.h`, `query.h` | synp's: the catalog's rows written into `catalog.sqlite` with synp's SQL, and its queries |

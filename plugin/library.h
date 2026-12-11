@@ -145,7 +145,6 @@ private:
     void readInto(Bank& b, size_t& end, const std::string& path, const std::string& stamp, const std::function<bool(PatchFile&)>& load);
     void readPack(const std::string& path, const std::string& stamp);   // a .synpack's folders as banks
     bool writePatch(const std::string& path, const PatchFile& f, std::string& err);   // a file, or a folder of its entries
-    std::string synpPath(const std::string& was) const;   // where a patch file read at was is written: an .fsvr as a .synp
     void giveUid(PatchFile& f, const Bank& b, int file);   // a file with no uid one, its items' keys in rekeyed
     std::string uniqueName(std::string stem, const std::string& in = "", const std::string& ext = ".syx") const;
     int addFolder(const std::string& name, const Bank& b, std::string& err, const std::string& source);

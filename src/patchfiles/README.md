@@ -11,7 +11,7 @@ One entry point, `readPatches(bytes, name, report, pending)`. A file is sniffed 
 | `read.cpp` | `readPatches`: the containers in order (SMF, `.synp`, MiniDexed, headerless, sysex), then the formats on each message; why a message nobody took was skipped |
 | `dx7.h`, `dx7.cpp` | DX7 voice data: VCED and ACED messages, the VMEM record packed and unpacked, clamping to the DX7's ranges, INIT VOICE, an AMEM slot as an ACED |
 | `container_sysex.cpp` | a sysex stream: a `.syx`, and an `.fs1`, which is the same messages; a stream whose bulks lost an F7 or a checksum, mended |
-| `container_fsvr.cpp` | a patch file, `.synp` (synp's `synp/synp.h`, from `synp/cpp`), whose sysex load is the stream; the proof of concept's `.fsvr` the same, its version 1 XML whose `<sysex>` is the stream in base64; a zip with somebody else's `meta.json` and a `patch.syx` read as before. A patch holding no sysex is named in the report |
+| `container_fsvr.cpp` | a patch file, `.synp` (synp's `synp/synp.h`, from `synp/cpp`), whose sysex load is the stream; FSVR's older `.fsvr`, XML whose `<sysex>` is the stream in base64. A zip synp does not read as a `.synp` is not read. A patch holding no sysex is named in the report |
 | `container_minidexed.cpp` | a MiniDexed `performance.ini`: its first four tone generators with voice data as one FS1R performance and their VCEDs; the rest reported |
 | `container_smf.cpp` | a Standard MIDI File's sysex events, in order |
 | `container_headerless.cpp` | a 4096-byte VMEM with no frame (or one within 256 bytes of header or tail, or several), and bare 155- or 156-byte VCEDs |

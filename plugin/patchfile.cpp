@@ -66,18 +66,7 @@ bool patchFileOf(synp::Patch p, PatchFile& out) {
 bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out) {
     synp::Patch p;
     std::string err;
-    if (!synp::read(file, p, err)) {
-        // Somebody else's meta.json beside a patch.syx: the sysex is read as the proof of concept read any zip with one.
-        std::vector<synp::zip::Entry> entries;
-        if (!synp::zip::is(file) || !synp::zip::read(file, entries)) return false;
-        if (std::none_of(entries.begin(), entries.end(), [](const synp::zip::Entry& e) { return e.name == kPatchSysex; })) return false;
-        p = synp::Patch{};
-        p.meta.set("format", Value::string(synp::kFormat));
-        p.meta.set("version", Value::number(0));
-        p.meta.set("name", Value::string(""));
-        for (auto& e : entries)
-            if (e.name != kPatchMeta) p.put(e.name, std::move(e.data));
-    }
+    if (!synp::read(file, p, err)) return false;   // somebody else's zip, a damaged one, or no zip
     if (!patchFileOf(std::move(p), out)) return false;
     synp::fileContent(file, out.content);
     return true;

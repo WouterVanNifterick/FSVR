@@ -122,6 +122,19 @@ static void writeBytes(const fs::path& p, const std::vector<uint8_t>& b) {
     f.write((const char*)b.data(), (std::streamsize)b.size());
 }
 
+static std::string base64(const std::vector<uint8_t>& d) {   // as an older .fsvr carries its sysex
+    static const char* t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string o;
+    for (size_t i = 0; i < d.size(); i += 3) {
+        const uint32_t v = (uint32_t)d[i] << 16 | (i + 1 < d.size() ? (uint32_t)d[i + 1] << 8 : 0) | (i + 2 < d.size() ? d[i + 2] : 0);
+        o += t[v >> 18 & 63];
+        o += t[v >> 12 & 63];
+        o += i + 1 < d.size() ? t[v >> 6 & 63] : '=';
+        o += i + 2 < d.size() ? t[v & 63] : '=';
+    }
+    return o;
+}
+
 // One native bulk at ah 00 al onto the end of an image shaped like an FS1R's dump.
 static void addBulk(std::vector<uint8_t>& unit, int ah, int al, const std::vector<uint8_t>& d) {
     std::vector<uint8_t> m = {0xF0, 0x43, 0x00, 0x5E, (uint8_t)(d.size() >> 7), (uint8_t)(d.size() & 0x7F), (uint8_t)ah, 0x00, (uint8_t)al};
@@ -777,7 +790,7 @@ int main() {
           a.data("live.message").c_str());
     a.st->setData("hollow.modal", "");
 
-    // The one Import takes anything, picked or dropped: several .synp, a mix (an .fsvr reads as a .synp), a folder walked through its
+    // The one Import takes anything, picked or dropped: several .synp, a mix, a folder walked through its
     // subfolders. Each becomes one bank named after its folder, its first performance plays, and no Save opens.
     // A file nothing can be read in is named on the status line with the reason.
     {
@@ -798,11 +811,11 @@ int main() {
         CHECK(imported("Presets", 2, 8), "two .synp made no bank \"Presets\" of 2 performances (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
         CHECK(a.data("hollow.modal").empty(), "two .synp opened %s", a.data("hollow.modal").c_str());
 
-        file(tmp / "Mixed" / "One.fsvr", presetBytes);
+        file(tmp / "Mixed" / "One.synp", presetBytes);
         file(tmp / "Mixed" / "Bank.syx", dx7Bank());
         file(tmp / "Mixed" / "Junk.txt", junk);
-        request("patch.import", (tmp / "Mixed" / "One.fsvr").u8string() + "\n" + (tmp / "Mixed" / "Bank.syx").u8string() + "\n" + (tmp / "Mixed" / "Junk.txt").u8string());
-        CHECK(imported("Mixed", 1, 36), "a .fsvr, a .syx and a .txt made no bank \"Mixed\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
+        request("patch.import", (tmp / "Mixed" / "One.synp").u8string() + "\n" + (tmp / "Mixed" / "Bank.syx").u8string() + "\n" + (tmp / "Mixed" / "Junk.txt").u8string());
+        CHECK(imported("Mixed", 1, 36), "a .synp, a .syx and a .txt made no bank \"Mixed\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
         CHECK(a.data("live.message").find("nothing FSVR can read in Junk.txt (not a patch file FSVR knows)") != std::string::npos, "the mixed import said \"%s\"",
               a.data("live.message").c_str());
         CHECK(a.data("hollow.modal").empty(), "a mixed import opened %s", a.data("hollow.modal").c_str());
@@ -1195,7 +1208,7 @@ int main() {
             s.set("perf.program", 4);
             CHECK(s.until([&] { return s.data("perf.name") == "Snow Decay"; }), "A005 did not load in the standalone");
             s.st->setData("opt.request", "init_set");
-            CHECK(s.until([&] { return fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }), "Use Current wrote no Init.fsvr");
+            CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && s.data("opt.init_name") == "Snow Decay"; }), "Use Current wrote no Init.synp");
             s.set("perf.program", 2);
             CHECK(s.until([&] { return s.data("perf.name") == "Nightmare"; }), "A003 did not load in the standalone");
             s.set("master.volume", 100);
@@ -1206,6 +1219,34 @@ int main() {
             Rig s;
             CHECK(s.until([&] { return s.data("perf.user.name") == "Snow Decay" && s.is("perf.bank", 1); }), "a new instance did not play the Init Patch (\"%s\")",
                   s.data("perf.user.name").c_str());
+        }
+        {   // an Init.fsvr as FSVR wrote it before the patch library, XML, is the Init Patch while there is no Init.synp; Use Current
+            // then writes an Init.synp and the older one goes, and Use Factory takes both away
+            std::vector<uint8_t> kept;
+            { std::ifstream f(tmp / "Init.synp", std::ios::binary); kept.assign(std::istreambuf_iterator<char>(f), {}); }
+            fsvr::PatchFile init;
+            CHECK(fsvr::readPatchFile(kept, init), "Init.synp does not read as a patch file");
+            const std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<fsvr version=\"1\" type=\"performance\">\n  <name>Old Init</name>\n"
+                                    "  <sysex encoding=\"base64\">" + base64(init.syx) + "</sysex>\n</fsvr>\n";
+            fs::remove(tmp / "Init.synp", ec);
+            writeBytes(tmp / "Init.fsvr", std::vector<uint8_t>(xml.begin(), xml.end()));
+            {
+                Rig s;
+                CHECK(s.until([&] { return s.data("perf.user.name") == "Old Init" && s.data("opt.init_name") == "Old Init"; }),
+                      "an XML Init.fsvr did not play as the Init Patch (\"%s\", \"%s\")", s.data("perf.user.name").c_str(), s.data("opt.init_name").c_str());
+                s.set("perf.bank", 0);   // the Init Patch plays in the user's bank
+                s.set("perf.program", 4);
+                CHECK(s.until([&] { return s.is("perf.bank", 0) && s.data("perf.name") == "Snow Decay"; }), "A005 did not load over the older Init Patch");
+                s.st->setData("opt.request", "init_set");
+                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }),
+                      "Use Current over an Init.fsvr left %s and %s, the Init Patch \"%s\"", fs::exists(tmp / "Init.synp") ? "Init.synp" : "no Init.synp",
+                      fs::exists(tmp / "Init.fsvr") ? "Init.fsvr" : "no Init.fsvr", s.data("opt.init_name").c_str());
+                writeBytes(tmp / "Init.fsvr", std::vector<uint8_t>(xml.begin(), xml.end()));
+                s.st->setData("opt.request", "init_clear");
+                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
+                      "Use Factory left an Init Patch (\"%s\")", s.data("opt.init_name").c_str());
+            }
+            writeBytes(tmp / "Init.synp", kept);   // the rest goes on with Snow Decay's
         }
         {
             Rig s;   // a host that picks a performance as the instance starts gets that one, not the Init Patch
@@ -1594,20 +1635,8 @@ int main() {
                   "Delete Bank did not move the folder to Deleted (%s)", f.data("live.message").c_str());
 
             // A version 1 .fsvr, XML with the sysex in base64, still plays and opens Save on its name.
-            auto b64 = [](const std::vector<uint8_t>& d) {
-                static const char* t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-                std::string o;
-                for (size_t i = 0; i < d.size(); i += 3) {
-                    const uint32_t v = (uint32_t)d[i] << 16 | (i + 1 < d.size() ? (uint32_t)d[i + 1] << 8 : 0) | (i + 2 < d.size() ? d[i + 2] : 0);
-                    o += t[v >> 18 & 63];
-                    o += t[v >> 12 & 63];
-                    o += i + 1 < d.size() ? t[v >> 6 & 63] : '=';
-                    o += i + 2 < d.size() ? t[v & 63] : '=';
-                }
-                return o;
-            };
             const std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<fsvr version=\"1\" type=\"performance\">\n  <name>Old Format</name>\n  <category>Bass</category>\n"
-                                    "  <sysex encoding=\"base64\">" + b64(saved.syx) + "</sysex>\n</fsvr>\n";
+                                    "  <sysex encoding=\"base64\">" + base64(saved.syx) + "</sysex>\n</fsvr>\n";
             writeBytes(tmp / "Old Format.fsvr", std::vector<uint8_t>(xml.begin(), xml.end()));
             f.st->setData("hollow.modal", "");
             ask("patch.import", (tmp / "Old Format.fsvr").u8string());
