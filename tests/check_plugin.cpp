@@ -9,6 +9,8 @@
 #include "library_covers.h"
 #include "analysis/store.h"
 #include "patchfile.h"
+#include "synp/json.h"
+#include "synp/library.h"
 #include "synp/zip.h"
 #include <sqlite3.h>
 #include <algorithm>
@@ -1913,8 +1915,8 @@ int main() {
             // meta.analysis's in a group the adapter gave none of. A .synp with no analysis has its feature: tags; one of
             // FS1x's packs, analysed by FS1x's renderer, shows FS1x's character: tags until FSVR's own analysis of it
             // exists, and FSVR's then, its feature: tags FSVR's from the first. Snow Decay, which nothing here has analysed
-            // yet: FSVR measures it Bright (3,942 Hz, 14 ms on 2026-12-11), and the pack says Dark and Slow. The pack is a
-            // folder, whose .synp the library reads; a .synpack's rows are its index.json's, generated tags and all.
+            // yet: FSVR measures it Bright (3,942 Hz, 14 ms on 2026-12-11), and the pack says Dark and Slow. First in a
+            // folder, whose .synp FSVR writes its analysis into, then in a .synpack, whose result goes to analysis.json.
             {
                 using synp::json::Value;
                 auto features = [&] { return count("f:3") + count("f:4"); };   // mono and poly: FSVR gives a patch one
@@ -1950,6 +1952,7 @@ int main() {
                 fs::create_directories(fs1x, ec);
                 writeBytes(fs1x / "pack.json", std::vector<uint8_t>(manifest.begin(), manifest.end()));
                 writeBytes(fs1x / "Snow Decay.synp", synp::write(patch));
+                synp::Patch fs1xPatch = patch;   // as FS1x wrote it, for the .synpack below
                 CHECK(b.until([&] { return rowOf(b, "bank.list", "FS1x Like") > 0; }, 8000), "the pack FS1x Like is no bank");
                 b.set("browse.bank", rowOf(b, "bank.list", "FS1x Like"));
                 CHECK(b.until([&] { return b.lines(kRows) == 1 && count("f:6") == 1 && count("f:8") == 1; }, 8000),
@@ -1970,11 +1973,76 @@ int main() {
                 const Value* renderer = synp::read(bytes, patch, err) && patch.meta.get("analysis") ? patch.meta.get("analysis")->get("renderer") : nullptr;
                 CHECK(renderer && renderer->str() == fsvr::analysis::kRenderer, "FS1x's pack's .synp after FSVR's analysis: its renderer is \"%s\"",
                       renderer ? renderer->str().c_str() : "");
+
+                // The same patch in a .synpack, as FS1x's packs come (synp c0b4b08): its rows are its index.json's, and the
+                // adapter reads its patches as it does a folder's, so its feature: tags are FSVR's from the first and its
+                // index's character: tags (FS1x's) show until FSVR has analysed it. A pack file is not written: FSVR's
+                // result goes into analysis.json, and its tags show then. synp's own export makes the pack, with its
+                // index, from a folder holding the patch as FS1x wrote it; that library has no adapter, as FS1x's has none.
+                auto analyses = [&] {   // analysis.json's results
+                    std::ifstream in(tmp / "analysis.json", std::ios::binary);
+                    const std::string s((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    int n = 0;
+                    for (size_t at = s.find("\"renderer\""); at != npos; at = s.find("\"renderer\"", at + 1)) ++n;
+                    return n;
+                };
+                const fs::path xsrc = tmp / "xlib" / "src", packed = tmp / "Library" / "FS1x Packed.synpack";
+                fs::create_directories(xsrc / "FS1x Packed", ec);
+                const std::string packedManifest = "{\n  \"schema\": 2,\n  \"id\": \"fs1x-packed\",\n  \"title\": \"FS1x Packed\"\n}\n";
+                writeBytes(xsrc / "FS1x Packed" / "pack.json", std::vector<uint8_t>(packedManifest.begin(), packedManifest.end()));
+                fs1xPatch.meta.set("uid", Value::string(synp::newUid()));
+                writeBytes(xsrc / "FS1x Packed" / "Snow Decay.synp", synp::write(fs1xPatch));
+                std::vector<uint8_t> zipped;
+                std::string xerr;
+                {
+                    synp::LibraryConfig xc;
+                    xc.userData = (tmp / "xlib" / "data").u8string();
+                    xc.watch = 0;
+                    synp::LibrarySource xs;
+                    xs.id = "x";
+                    xs.path = xsrc.u8string();
+                    xc.sources = {xs};
+                    if (const auto xl = synp::Library::open(xc, xerr)) {
+                        Value ask = Value::object();
+                        ask.set("op", Value::string("export"));
+                        ask.set("pack", Value::string("x/fs1x-packed"));
+                        ask.set("to", Value::string("synpack"));
+                        const Value got = xl->callNow(ask);
+                        const Value* ok = got.get("ok");
+                        if (ok && ok->get("bytes")) zipped = ok->get("bytes")->bytes;
+                        else xerr = synp::json::stringify(got, 0);
+                    }
+                }
+                CHECK(!zipped.empty(), "synp's export of FS1x Packed: %s", xerr.c_str());
+                const int analysedBefore = analyses();
+                writeBytes(packed, zipped);
+                CHECK(b.until([&] { return rowOf(b, "bank.list", "FS1x Packed") > 0; }, 8000), "the pack file FS1x Packed is no bank");
+                b.set("browse.bank", rowOf(b, "bank.list", "FS1x Packed"));
+                CHECK(b.until([&] { return b.lines(kRows) == 1 && count("f:6") == 1 && count("f:8") == 1; }, 8000),
+                      "FS1x's .synpack before FSVR's analysis: %d rows, %d Dark, %d Slow (its index's tags)", b.lines(kRows), count("f:6"), count("f:8"));
+                CHECK(count("f:5") == 0 && features() == 1, "FS1x's .synpack before FSVR's analysis: %d Bright, %d mono, %d poly (FSVR's features, not the index's two)",
+                      count("f:5"), count("f:3"), count("f:4"));
+                b.st->setData("live.message", "");
+                menu(1, "analyse");
+                CHECK(b.until([&] { return b.data("live.message").rfind("Analysed 1 sound of \"Snow Decay\": 1 Bright, 0 Dark", 0) == 0; }, 20000),
+                      "Analyse Sound on FS1x's .synpack said \"%s\"", b.data("live.message").c_str());
+                CHECK(b.until([&] { return count("f:5") == 1 && count("f:6") == 0 && count("f:8") == 0; }, 10000),
+                      "FS1x's .synpack after FSVR's analysis: %d Bright, %d Dark, %d Slow", count("f:5"), count("f:6"), count("f:8"));
+                CHECK(features() == 1, "FS1x's .synpack after FSVR's analysis: %d mono, %d poly", count("f:3"), count("f:4"));
+                {
+                    std::ifstream in(packed, std::ios::binary);
+                    bytes.assign(std::istreambuf_iterator<char>(in), {});
+                }
+                CHECK(bytes == zipped, "FSVR's analysis wrote into FS1x Packed.synpack");
+                CHECK(analyses() == analysedBefore + 1, "analysis.json holds %d results after the .synpack's analysis, %d before", analyses(), analysedBefore);
                 fs::remove_all(plain, ec);
                 fs::remove_all(fs1x, ec);
+                fs::remove(packed, ec);
+                fs::remove_all(tmp / "xlib", ec);
                 b.set("browse.bank", 0);
-                CHECK(b.until([&] { return rowOf(b, "bank.list", "Plain") == 0 && rowOf(b, "bank.list", "FS1x Like") == 0 && b.lines(kRows) == 384; }, 8000),
-                      "Plain and FS1x Like stay, %d rows", b.lines(kRows));
+                CHECK(b.until([&] { return rowOf(b, "bank.list", "Plain") == 0 && rowOf(b, "bank.list", "FS1x Like") == 0 && rowOf(b, "bank.list", "FS1x Packed") == 0 &&
+                                           b.lines(kRows) == 384; }, 8000),
+                      "Plain, FS1x Like and FS1x Packed stay, %d rows", b.lines(kRows));
             }
             // The measures alone: a 1 kHz sine's centroid among the bands around it; a step starts at once, a 100 ms
             // ramp (in amplitude) reaches 3 dB under its top at about 71 ms; and the tags at the thresholds' edges.
