@@ -37718,6 +37718,20 @@
   "host": false
  },
  {
+  "id": "info.kind",
+  "name": "Info Kind",
+  "min": 0,
+  "max": 2,
+  "default": 0,
+  "steps": 2,
+  "host": false,
+  "labels": [
+   "Performance",
+   "Voice",
+   "Fseq"
+  ]
+ },
+ {
   "id": "browse.can_prev",
   "name": "Browse Can Step Back",
   "min": 0,

@@ -685,6 +685,12 @@
     "text": "",
     "font": "library_row_white_12",
     "wrap": true
+   },
+   "showIf": {
+    "not": {
+     "param": "info.kind",
+     "equals": 0
+    }
    }
   },
   {
@@ -702,6 +708,248 @@
     "text": "",
     "font": "library_info_grey_10",
     "wrap": true
+   },
+   "showIf": {
+    "not": {
+     "param": "info.kind",
+     "equals": 0
+    }
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_n1",
+   "rect": [
+    18,
+    402,
+    12,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "text": {
+    "text": "1",
+    "font": "library_info_grey_10",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "part_1",
+   "rect": [
+    31,
+    402,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "key": "live.info.part.1",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "tip": "The voice part 1 plays, or off"
+  },
+  {
+   "type": "plate",
+   "name": "part_n2",
+   "rect": [
+    128,
+    402,
+    12,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "text": {
+    "text": "2",
+    "font": "library_info_grey_10",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "part_2",
+   "rect": [
+    141,
+    402,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "key": "live.info.part.2",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "tip": "The voice part 2 plays, or off"
+  },
+  {
+   "type": "plate",
+   "name": "part_n3",
+   "rect": [
+    18,
+    420,
+    12,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "text": {
+    "text": "3",
+    "font": "library_info_grey_10",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "part_3",
+   "rect": [
+    31,
+    420,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "key": "live.info.part.3",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "tip": "The voice part 3 plays, or off"
+  },
+  {
+   "type": "plate",
+   "name": "part_n4",
+   "rect": [
+    128,
+    420,
+    12,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "text": {
+    "text": "4",
+    "font": "library_info_grey_10",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "part_4",
+   "rect": [
+    141,
+    420,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "key": "live.info.part.4",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "tip": "The voice part 4 plays, or off"
+  },
+  {
+   "type": "textbox",
+   "name": "details",
+   "rect": [
+    18,
+    442,
+    219,
+    50
+   ],
+   "layer": 3,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   },
+   "key": "live.info.details",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "wrap": true
+   },
+   "tip": "The effects that are on (reverb, variation, insertion), and the Fseq when one plays"
+  },
+  {
+   "type": "textbox",
+   "name": "perf_tags",
+   "rect": [
+    18,
+    494,
+    219,
+    36
+   ],
+   "layer": 3,
+   "key": "live.info.tags",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "wrap": true
+   },
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "perf_notes",
+   "rect": [
+    18,
+    532,
+    219,
+    56
+   ],
+   "layer": 3,
+   "key": "live.info.notes",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "wrap": true
+   },
+   "showIf": {
+    "param": "info.kind",
+    "equals": 0
    }
   }
  ]

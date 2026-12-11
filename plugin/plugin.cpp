@@ -8,6 +8,7 @@
 #include "embedded_skin.h"
 #include "audio_fseq.h"
 #include "fsvr.h"
+#include "display/display.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
 #include "library.h"
@@ -464,7 +465,7 @@ private:
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
         browseShow = P("browse.show"); browseFold = P("browse.fold"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
-        infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark");
+        infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark"); infoKind = P("info.kind");
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
             const std::string s = "p" + std::to_string(p + 1);
@@ -1112,40 +1113,63 @@ private:
     // A part playing a library voice gets that voice's U number, so the part shows the voice it plays and an
     // edit of its bank or number starts from it, rather than from a U number left by an earlier load.
     void followPerf(const Item& perf, const Bank* bank) {
-        const uint8_t* d = perf.data();
-        const int k = bank && bank >= lib.banks.data() && bank < lib.banks.data() + lib.banks.size() ? (int)(bank - lib.banks.data()) : -1;
-        const Bank* numbered = bank && bank->folder ? nullptr : bank;   // a folder's files do not number each other's voices
         for (int p = 0; p < 4; ++p) {
             st.setData("part.bank_was.p" + std::to_string(p + 1), "");   // the lamp's record is of the voice this load replaces
-            const int vb = d[192 + 52 * p + 1], prog = d[192 + 52 * p + 2];
-            auto from = [&](const Item* v) {   // a voice of the performance's own bank
+            int user = -1;
+            if (const Item* v = partVoiceOf(perf, bank, p, &user)) {
                 loadVoiceItem(*v, p);
-                if (k >= 0) putUser(partUser[p], userVoice[p], lib.number(lib.voices, k, (int)(v - bank->voices.data())));
-            };
-            const int fv = factoryVoice(vb, prog);   // -1 for bank bytes past PrK, which a hand-made performance may carry
-            if (bank && perf.partVoice[p] >= 0) from(&bank->voices[(size_t)perf.partVoice[p]]);
-            else if (fv >= 0 && fv < (int)factory.voices.size()) loadVoiceItem(factory.voices[(size_t)fv], p);
-            else if (vb == 1) {
-                if (const Item* v = internal(numbered, &Bank::voices, prog)) from(v);
-                else if (const Item* u = lib.voice(prog + 1)) { loadVoiceItem(*u, p); putUser(partUser[p], userVoice[p], prog + 1); }
+                if (user >= 0) putUser(partUser[p], userVoice[p], user);
             }
         }
-        if (bank && perf.fseq >= 0) {
-            const Item& f = bank->fseqs[(size_t)perf.fseq];
-            dev.loadSyx(f.syx.data(), f.syx.size(), 0, 0);
+        int user = -1;
+        if (const Item* f = fseqOf(perf, bank, &user)) {
+            dev.loadSyx(f->syx.data(), f->syx.size(), 0, 0);
             // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). A saved preset's Fseq is the one the engine held when the performance was saved, so the performance's own part byte goes in again over it: with the part off, that Fseq's frame pitch was shifting every note on part 1 once the preset came back.
-            if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
-        } else if ((d[0x15] & 7) != 0) {
-            const int num = d[0x17];
-            if (d[0x16] & 1) {
-                if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
-            } else if (const Item* f = internal(numbered, &Bank::fseqs, num)) {
-                dev.loadSyx(f->syx.data(), f->syx.size(), 0, 0);
-            } else if (const Item* u = lib.fseq(num + 1)) {
-                dev.loadSyx(u->syx.data(), u->syx.size(), 0, 0);
-                putUser(fseqUser, userFseq, num + 1);
-            }
+            if (bank && perf.fseq >= 0 && fseqPart >= 0) send(fields[(size_t)fseqPart], perf.data());
+            if (user >= 0) putUser(fseqUser, userFseq, user);
         }
+    }
+
+    // The library bank a bank is, by its place among them; -1 for the factory's and any other.
+    int indexOf(const Bank* bank) const {
+        return bank && bank >= lib.banks.data() && bank < lib.banks.data() + lib.banks.size() ? (int)(bank - lib.banks.data()) : -1;
+    }
+
+    // The voice a performance's part p plays (bank: the performance's own, null for the factory's): a voice its file
+    // holds, a factory preset by its bank and number bytes, or an Int voice, its bank's internal one else the library's
+    // by number. user: the U number the part takes for it, -1 where it takes none (a preset; a bank not the library's).
+    const Item* partVoiceOf(const Item& perf, const Bank* bank, int p, int* user = nullptr) const {
+        const uint8_t* d = perf.data();
+        const int k = indexOf(bank);
+        const int vb = d[192 + 52 * p + 1], prog = d[192 + 52 * p + 2];
+        auto own = [&](const Item* v) {   // a voice of the performance's own bank
+            if (user) *user = k >= 0 ? lib.number(lib.voices, k, (int)(v - bank->voices.data())) : -1;
+            return v;
+        };
+        if (user) *user = -1;
+        if (bank && perf.partVoice[p] >= 0) return own(&bank->voices[(size_t)perf.partVoice[p]]);
+        const int fv = factoryVoice(vb, prog);   // -1 for bank bytes past PrK, which a hand-made performance may carry
+        if (fv >= 0 && fv < (int)factory.voices.size()) return &factory.voices[(size_t)fv];
+        if (vb != 1) return nullptr;
+        if (const Item* v = internal(bank && bank->folder ? nullptr : bank, &Bank::voices, prog)) return own(v);   // a folder's files do not number each other's voices
+        const Item* u = lib.voice(prog + 1);
+        if (u && user) *user = prog + 1;
+        return u;
+    }
+
+    // The Fseq a performance plays, found as its voices are: the one its file holds, else a preset or an Int one by its
+    // Fseq bank and number, when its Fseq part is set. user as partVoiceOf's.
+    const Item* fseqOf(const Item& perf, const Bank* bank, int* user = nullptr) const {
+        const uint8_t* d = perf.data();
+        if (user) *user = -1;
+        if (bank && perf.fseq >= 0) return &bank->fseqs[(size_t)perf.fseq];
+        if ((d[0x15] & 7) == 0) return nullptr;
+        const int num = d[0x17];
+        if (d[0x16] & 1) return num < (int)factory.fseqs.size() ? &factory.fseqs[(size_t)num] : nullptr;
+        if (const Item* f = internal(bank && bank->folder ? nullptr : bank, &Bank::fseqs, num)) return f;
+        const Item* u = lib.fseq(num + 1);
+        if (u && user) *user = num + 1;
+        return u;
     }
 
     // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th.
@@ -2006,7 +2030,7 @@ private:
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
     int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
-    int infoStar = -1, infoJunk = -1, infoMark = -1;
+    int infoStar = -1, infoJunk = -1, infoMark = -1, infoKind = -1;
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
     // params' labels give off, mono and the formant form.
@@ -2662,9 +2686,48 @@ private:
         return out;
     }
 
+    // A performance's parts, effects and Fseq for the right column: live.info.part.1 to .4 the voice each part plays, or
+    // "off" for a part that plays nothing (its bank off, or it takes no channel: features' rule); live.info.details its
+    // effects' types, reverb, variation and insertion, those that are on, on a line, and its Fseq on the next when
+    // one plays (feature:fseq: its part plays and that voice takes the Fseq). Empty for anything else.
+    void publishParts(const Item* it, const Bank* bank) {
+        const bool perf = it && (it->address == 0x10 || it->address == 0x11) && it->syx.size() >= 9 + 400 + 2;
+        std::string details;
+        for (int p = 0; p < 4; ++p) {
+            std::string part;
+            if (perf) {
+                const uint8_t* d = it->data();
+                const FeatureFields& f = features;
+                if (f.ready() && (f.partBank[p].read(d) == f.bankOff || f.partRcv[p].read(d) == f.rcvOff)) part = "off";
+                else if (const Item* v = partVoiceOf(*it, bank, p)) part = trimmed(v->name);
+                else {   // a voice nothing here holds: its code, as the performance's row has it
+                    const uint8_t* q = d + 192 + 52 * p;
+                    char code[16];
+                    std::snprintf(code, sizeof code, "%c%03d", q[1] >= 2 && q[1] <= 12 ? "  ABCDEFGHIJK"[q[1]] : 'U', q[2] + 1);
+                    part = code;
+                }
+            }
+            st.setData("live.info.part." + std::to_string(p + 1), part);
+        }
+        if (perf) {
+            const uint8_t* d = it->data();
+            // The types' bytes, as data/fs1r_sysex.json has fx.rev.type, fx.var.type and fx.ins.type (10 01 28, 2B, 2F)
+            const int rev = d[168], var = d[171], ins = d[175];
+            for (const char* name : {rev > 0 && rev < 17 ? display::REVERB[rev].name : nullptr, var > 0 && var < 29 ? display::VARIATION[var].name : nullptr,
+                                     ins > 0 && ins < 41 ? display::INSERTION[ins].name : nullptr})
+                if (name) details += (details.empty() ? "" : " \xC2\xB7 ") + std::string(name);
+            if (details.empty()) details = "No effects";
+            const std::vector<Item> none;
+            const std::vector<std::string> uses = featureTags(features, *it, bank ? bank->voices : none, factory.voices);
+            if (std::find(uses.begin(), uses.end(), "feature:fseq") != uses.end())
+                if (const Item* f = fseqOf(*it, bank)) details += "\nFseq " + trimmed(f->name);
+        }
+        st.setData("live.info.details", details);
+    }
+
     // live.info.*: the bank the browser has chosen (its card, title, count, creators, description) and the patch
-    // playing (name, where it is, creators, its tags, notes), with its star, junk and colour as info.star, info.junk
-    // and info.mark for the column's buttons to light by.
+    // playing (name, where it is, who made it, a performance's parts, effects and Fseq, its tags, notes), with its
+    // kind, star, junk and colour as info.kind, info.star, info.junk and info.mark for the column to show and light by.
     void publishInfo() {
         using synp::json::Value;
         const int kind = kindOfTab(browseTab());
@@ -2713,6 +2776,17 @@ private:
             place += (place.empty() ? "" : " \xC2\xB7 ") + (ref ? lib.banks[(size_t)ref->bank].name : std::string("Yamaha FS1R")) + " \xC2\xB7 " + codeOf(t);
         }
         const Meta* meta = it && it->meta ? it->meta.get() : nullptr;
+        const Library::Ref* own = it ? refOf(t) : nullptr;
+        const Bank* home = own ? &lib.banks[(size_t)own->bank] : nullptr;
+        publishParts(it, home);
+        // who made it: its file's creators, else its pack's, and Yamaha the factory's
+        std::vector<std::string> makers = meta ? meta->creators : std::vector<std::string>();
+        if (makers.empty() && home)
+            if (const Value* p = packOf(*home)) {
+                makers = stringsOf(*p, "creators");
+                if (makers.empty() && !field(*p, "vendor").empty()) makers.push_back(field(*p, "vendor"));
+            }
+        if (makers.empty() && it && !own) makers.push_back("Yamaha");
         // its tags: what the filters find in it (the library's, as the Filters column counts them), then its creator's
         std::vector<std::string> tags;
         if (!infoKey.empty() && library.isOpen()) {
@@ -2743,7 +2817,7 @@ private:
         for (auto& g : tags) tagText += (tagText.empty() ? "" : " \xC2\xB7 ") + g;
         st.setData("live.info.name", infoName);
         st.setData("live.info.place", place);
-        st.setData("live.info.by", meta && !meta->creators.empty() ? "by " + joinTags(meta->creators) : "");
+        st.setData("live.info.by", makers.empty() ? "" : "by " + joinTags(makers));
         st.setData("live.info.tags", tagText);
         st.setData("live.info.notes", meta ? meta->description : "");
         const Value* junk = infoKey.empty() ? nullptr : state.member(infoKey, "junk");
@@ -2751,6 +2825,7 @@ private:
         put(infoStar, !infoKey.empty() && state.star(infoKey) ? 1 : 0);
         put(infoJunk, junk && junk->type == Value::Bool && junk->b ? 1 : 0);
         put(infoMark, mark && mark->type == Value::Number && mark->n >= 1 && mark->n <= 7 ? mark->n : 0);
+        put(infoKind, kind);
     }
 
     // The column's buttons: Star, Junk, Similar and a colour, on the patch it shows.

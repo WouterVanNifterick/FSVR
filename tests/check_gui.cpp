@@ -1880,6 +1880,31 @@ int main() {
                   "the column shows \"%s\", \"%s\"", u.data("live.info.name").c_str(), u.data("live.info.place").c_str());
             CHECK(u.data("live.info.bank") == "Yamaha FS1R" && u.data("live.info.bank_facts").rfind("384 performances", 0) == 0,
                   "the bank is \"%s\", \"%s\"", u.data("live.info.bank").c_str(), u.data("live.info.bank_facts").c_str());
+            // A performance's four parts, its effects and its Fseq, and who made it: Nightmare plays its voice on two parts
+            // and no Fseq, Hollywood four voices and the Fseq 2BarBeat on part 2. A voice shows none of them.
+            auto parts = [&] {
+                std::string s;
+                for (int p = 1; p <= 4; ++p) s += (p > 1 ? "|" : "") + u.data("live.info.part." + std::to_string(p));
+                return s;
+            };
+            CHECK(u.get("info.kind") == 0 && parts() == "Nightmare|Nightmare|off|off" && u.data("live.info.details") == "Hall2 \xC2\xB7 Flanger \xC2\xB7 Symphonic" &&
+                      u.data("live.info.by") == "by Yamaha" && u.shows("browse_info/part_3") && u.shows("browse_info/perf_notes") && !u.shows("browse_info/notes"),
+                  "Nightmare's parts are \"%s\", its effects \"%s\", its author \"%s\"", parts().c_str(), u.data("live.info.details").c_str(),
+                  u.data("live.info.by").c_str());
+            u.row(list, 5);   // Hollywood
+            CHECK(u.until([&] { return u.data("live.info.name") == "Hollywood"; }) && parts() == "LFO Pad|FseqBase01|HitMatrial|HitMatrial" &&
+                      u.data("live.info.details") == "Room1 \xC2\xB7 Symphonic \xC2\xB7 A-Wah +Odrv\nFseq 2BarBeat",
+                  "Hollywood's parts are \"%s\", its effects and Fseq \"%s\"", parts().c_str(), u.data("live.info.details").c_str());
+            u.shot("library_info_parts");
+            u.click(L + "tab_voice");   // the voice the selected part plays: Hollywood's part 1
+            CHECK(u.until([&] { return u.get("info.kind") == 1 && u.data("live.info.name") == "LFO Pad"; }) && parts() == "|||" &&
+                      u.data("live.info.details").empty() && u.data("live.info.by") == "by Yamaha" && !u.shows("browse_info/part_1") && u.shows("browse_info/notes"),
+                  "the Voices tab's column shows \"%s\" (kind %g) with parts \"%s\"", u.data("live.info.name").c_str(), u.get("info.kind"), parts().c_str());
+            u.click(L + "tab_perf");
+            CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the Performances tab came back with %d rows", u.lines("live.browse.rows"));
+            u.row(list, 2);   // Nightmare again, for the buttons
+            CHECK(u.until([&] { return u.get("info.kind") == 0 && u.data("live.info.name") == "Nightmare"; }), "back on Nightmare the column shows \"%s\"",
+                  u.data("live.info.name").c_str());
             u.click("browse_info/star");
             CHECK(u.until([&] { return u.get("info.star") == 1 && starOf("Nightmare") == "1"; }), "the column's Star left Nightmare's star \"%s\"",
                   starOf("Nightmare").c_str());
