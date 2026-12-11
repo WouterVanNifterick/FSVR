@@ -125,6 +125,8 @@ add_library(fsvrLib STATIC
     src/patchfiles/format_dx7ii.cpp
     src/patchfiles/format_tx802.cpp
     src/patchfiles/performance.cpp
+    src/analysis/analysis.cpp
+    src/analysis/store.cpp
     src/selftest/selftest.cpp
     src/selftest/patchfiles.cpp)
 target_include_directories(fsvrLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -168,7 +170,7 @@ set_target_properties(perfbench PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${FSVR_
 enable_testing()
 
 if(WIN32)
-  add_executable(fsvr_console src/console/main.cpp)
+  add_executable(fsvr_console src/console/main.cpp src/console/analyse.cpp)
   target_link_libraries(fsvr_console PRIVATE fsvrLib winmm)
   set_target_properties(fsvr_console PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${FSVR_BIN}>")
   # The license and the notices beside it, for the console's release zip.

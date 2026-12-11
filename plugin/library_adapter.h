@@ -1,8 +1,10 @@
 // FSVR's adapter for the patch library (synp/library.h, spec/library.md 11.1): how the library reads the files FSVR
 // reads, .syx banks, .fs1 performances and a patch's SysEx, into items, each with its name, kind, category and the
-// generated feature: tags of what it uses (synp's format.md, section 5). It reads with readPatches, as the bank
+// generated feature: tags of what it uses (synp's format.md, section 5), and the character: tags FSVR's analyser
+// gave it (src/analysis, kept in analysis.json by the h: key of its sysex). It reads with readPatches, as the bank
 // manager does, so an item's h: key is that of the sysex FSVR keeps (itemKey) and the user's state is one.
 #pragma once
+#include "analysis/store.h"
 #include "synp/library.h"
 #include "patchfiles/patchfiles.h"
 #include <cstdint>
@@ -43,9 +45,11 @@ std::vector<std::string> featureTags(const FeatureFields& f, const Item& it, con
                                      const std::vector<Item>& presets);
 
 // The adapter. presets are the factory voices; categories the Data List category of each of them that has none of
-// its own (the DX banks, PrC..PrK), by the voice's index, 0 for none: a copy of one anywhere gets it too. It keeps
+// its own (the DX banks, PrC..PrK), by the voice's index, 0 for none: a copy of one anywhere gets it too. analysed
+// is the store of the analyser's results: an item it holds one of this version for takes its tags, and the adapter's
+// version follows the store's stamp, so the library reads its files again when an analysis changed it. It keeps
 // what it is given: a library several instances share outlives the instance that opened it.
 std::shared_ptr<synp::Adapter> makeAdapter(const FeatureFields& fields, std::shared_ptr<const std::vector<Item>> presets,
-                                           const std::vector<int>& categories);
+                                           const std::vector<int>& categories, std::shared_ptr<const analysis::Store> analysed = nullptr);
 
 } // namespace fsvr

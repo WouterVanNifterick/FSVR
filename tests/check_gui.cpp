@@ -13,6 +13,7 @@
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
 #include <hollow/hollow.h>
 #include "core/core.h"
+#include "synp/synp.h"
 #include <map>
 #include <cctype>
 #include <algorithm>
@@ -1523,7 +1524,7 @@ int main() {
         CHECK(u.lit("pages/library/programs", 1) && !u.lit("pages/library/programs", 0), "the right-clicked row is not the lit one");
         u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                  "Paste Attributes"}, "a factory preset's");
+                  "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a factory preset's");
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.get("item.readonly") == 1; }) && !u.shows(M + "delete"),
               "a factory preset's Delete offered to delete it");
@@ -1635,7 +1636,7 @@ int main() {
         u.row("pages/library/programs", 0, true);
         u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                  "Paste Attributes"}, "a user preset's");
+                  "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a user preset's");
         u.choose("Rename");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_rename" && u.data("item.new_name") == "Zap Edit"; }), "Rename opened on \"%s\"", u.data("item.new_name").c_str());
         u.settle();
@@ -1677,12 +1678,26 @@ int main() {
         CHECK(press(KeyEnter), "Enter in the Save dialog was left to the host");   // Save, into the offered new bank, "My Presets"
         CHECK(u.until([&] { return u.lineOf("bank.list", "My Presets") > 0; }), "Enter in the Save dialog did not make \"My Presets\"");
         u.row("pages/library/banks", 0, true);
-        u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "the factory bank's");
+        u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image...", "-", "Analyse Sounds", "Analyse Again"}, "the factory bank's");
+        // Analyse Sounds on the factory's 1,792 sounds: the status line counts them, the menu item reads Stop Analysing
+        // while it runs, and stops it
+        u.choose("Analyse Sounds");
+        CHECK(u.until([&] { return u.data("live.message").rfind("Analysing Yamaha FS1R: ", 0) == 0 && u.data("live.message") != "Analysing Yamaha FS1R: 0 of 1792"; }, 20000),
+              "Analyse Sounds on the factory's bank said \"%s\"", u.data("live.message").c_str());
+        u.row("pages/library/banks", 0, true);
+        u.menuIs({"Bank: Yamaha FS1R", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image...", "-", "Stop Analysing", "Analyse Again"},
+                 "the factory bank's, analysing");
+        u.shot("library_analysing");
+        u.choose("Stop Analysing");
+        CHECK(u.until([&] { return u.data("live.message").rfind("Stopped after analysing ", 0) == 0 && u.data("live.message").find(" of 1792 sounds of Yamaha FS1R: ") != std::string::npos; }, 20000),
+              "Stop Analysing said \"%s\"", u.data("live.message").c_str());
+        std::printf("check_gui: %s\n", u.data("live.message").c_str());
+        u.row("pages/library/banks", 0, true);
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.get("bank.readonly") == 1; }) && !u.shows(M + "delete"), "the factory bank offered deleting");
         u.click(M + "cancel");
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"), true);
-        u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "a user bank's");
+        u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image...", "-", "Analyse Sounds", "Analyse Again"}, "a user bank's");
         u.gui.keyDown(KeyEscape, false, false);
         // F2 on the selected row opens Rename with the name focused; the first key replaces it, Enter renames
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"));
@@ -1786,7 +1801,7 @@ int main() {
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
             u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
-                  "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes"}, "a browser row's");
+                  "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a browser row's");
             u.shot("library_row_menu");
             // A colour straight from the menu, and No Colour takes it off; a colour the library names shows its name.
             auto markOf = [&](const std::string& name) {   // the mark cell of the row of that name
@@ -1974,9 +1989,24 @@ int main() {
                 CHECK(u.gui.scrollOf("browse_info/bank_notes") > scrolled, "the wheel did not reach the details' end");
                 // Set Cover Image... is the pack's row's menu's; the file the dialog gives is the cover
                 u.row(L + "banks", packRow, true);
-                u.menuIs({"Bank: Wave Pack", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image..."}, "a pack's");
-                u.gui.keyDown(KeyEscape, false, false);
-                u.run(2);
+                u.menuIs({"Bank: Wave Pack", "-", "Rename", "Delete", "-", "Convert to Patch Files", "Set Cover Image...", "-", "Analyse Sounds", "Analyse Again"}, "a pack's");
+                // Analyse Sounds: Wave One played as the probe and measured, its analysis in its own file; the status line
+                // says what it found
+                u.choose("Analyse Sounds");
+                CHECK(u.until([&] { return u.data("live.message").rfind("Analysed ", 0) == 0 && u.data("live.message").find(" of Wave Pack: ") != std::string::npos; }, 30000),
+                      "Analyse Sounds on the pack said \"%s\"", u.data("live.message").c_str());
+                {
+                    std::ifstream in(pack / "Wave One.synp", std::ios::binary);
+                    const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    synp::Patch p;
+                    std::string err;
+                    const synp::json::Value* a = synp::read(bytes, p, err) ? p.meta.get("analysis") : nullptr;
+                    CHECK(a && a->get("renderer") && a->get("renderer")->str() == "fsvr probe C4", "Wave One.synp's meta.analysis is %s",
+                          a ? synp::json::stringify(*a).c_str() : "missing");
+                }
+                u.settle();
+                u.shot("library_analysed");
+                std::printf("check_gui: %s\n", u.data("live.message").c_str());
                 std::vector<uint8_t> px(300 * 200 * 4);
                 for (int y = 0; y < 200; ++y)
                     for (int x = 0; x < 300; ++x) {
@@ -2272,7 +2302,7 @@ int main() {
             CHECK(u.gui.menuLabels().size() > 2 && u.gui.menuLabels()[0] == nameAt(1), "Shift+F10 on %s's row opened no menu of its own", nameAt(1).c_str());
             {   // the menu names the keys that choose its items without it: Rename, Delete, and the attributes'
                 std::vector<std::string> want(17, "");   // the name, Star to Similar, the colours, No Colour, Name Colours...
-                for (const char* s : {"F2", "Delete", "", "Enter", "Ctrl+C", "Ctrl+V"}) want.push_back(s);
+                for (const char* s : {"F2", "Delete", "", "Enter", "Ctrl+C", "Ctrl+V", "", "", ""}) want.push_back(s);   // and Analyse
                 std::string got;
                 for (auto& s : u.gui.menuShortcuts()) got += "[" + s + "]";
                 CHECK(u.gui.menuShortcuts() == want, "the row's menu names its keys as %s", got.c_str());

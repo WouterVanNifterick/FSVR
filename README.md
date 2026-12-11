@@ -116,6 +116,8 @@ fsvr_console -r <eprom.bin> -p 128                  ROM voice, 0-255 native and 
 fsvr_console -r <eprom.bin> -P 0                    ROM performance 0-383 with its voices and Fseq
 fsvr_console -r <eprom.bin> -P 0 -f 29              override the Fseq with preset Fseq 1-90
 fsvr_console -v presets\native\128_BagPipe.syx -w test.wav -n 60 -d 3     offline render, no devices needed
+fsvr_console analyse -factory --dry                 how the factory's sounds measure, and their spread (docs/patch_store.md)
+fsvr_console analyse <file|folder>                  the same for patch files, kept as the plug-in keeps it
 ```
 
 Options. `-m` MIDI input, `-o` MIDI output for dump and parameter replies, `-c` force all parts onto one MIDI channel (the default is each part on its own receive channel), `-v` a sysex file holding FS1R voice, performance or Fseq bulk dumps or a DX7 VCED dump, with `-p` picking the n-th dump in the file, `-r` a 2 MB EPROM image with `-p` voice, `-P` performance and `-f` Fseq, `-g` output gain, `-w` offline render with `-n` note, `-n2` a second note a third of the way in, `-cc num=val` control changes sent before the note, `-d` seconds, `-mono` part 1 mono with full-time portamento, `-selftest` the engine self check. `FSVR_DEBUG=1` prints the computed register values at every note on.
@@ -166,6 +168,7 @@ Ours, with no hardware counterpart:
 - `src/display/` how the FS1R shows values (transcribed from K_Take's [FS1R Editor](https://synth-voice.sakura.ne.jp/fs1r_editor_english.html), checked against the Data List and the ROM) and the editor's EG plots
 - `src/patchfiles/` patch files of every kind FSVR imports, read into banks of performances, voices and Fseqs, with a report of what was skipped and why
 - `src/io/smf.h` Standard MIDI File reading and offline rendering; `src/selftest/` the engine self check
+- `src/analysis/` how a patch sounds, measured: Bright, Dark, Fast and Slow from one probe note, and where the results are kept
 - `src/console/main.cpp` the test console: WinMM MIDI in and out, waveOut, offline render
 
 **Plugin.** The plug-in layer, which never models synthesis; it moves parameter values in and out of the engine as sysex, exactly as a hardware editor would.

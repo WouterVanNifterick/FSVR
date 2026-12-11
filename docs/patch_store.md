@@ -216,6 +216,25 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 - Rename renames the file after its number. Delete moves the file, or the folder, to Deleted. Save to Bank writes one more file, or writes the same file again and keeps its tags.
 - Export Current Preset writes a `.synp`, the same file a library folder holds.
 
+## How patches sound: the analyser
+
+`src/analysis/` gives a performance or a voice its `character:` tags (synp's `format.md`, section 5) from how it sounds, on one scale for every bank.
+
+- **The probe.** A device in its init performance is loaded as the plug-in loads the patch: a performance, the voice each part plays (its file's, else the factory's preset by bank and number, else the bank's Int voice by number) sent to that part, and its Fseq when its Fseq part is set; a voice alone plays on part 1. Every part with a receive channel plays C4 at velocity 100, held 2 s, then 2 s of release, at 48 kHz, as `tools/fsvr_render.cpp` plays a note. Both channels' mean is measured.
+- **The measures** are the FS1x editor's for its clips (Montage `src/formats/packs/src/clipCharacter.ts`), ported: the centroid is the power-weighted mean of the third-octave bands' centres (50 Hz up, a 1024-point Hann window every 10 ms) over the frames within 30 dB of the loudest; the attack runs from the onset (the first millisecond within 40 dB of the loudest, or the start of a swell) to the first millisecond within 3 dB of the loudest of the half second after it. A probe that stays under -100 dBFS is silent and gets no tags: the factory's eight FseqBase voices, which sound only under their Fseq.
+- **The thresholds** are fixed, never relative to a bank: Bright at a centroid of 1000 Hz or more, Dark at 300 Hz or less, Fast at an attack of 1 ms or less, Slow at 50 ms or more. In between a patch gets no tag of the pair. They are round numbers set so that each end is about a fifth of the FS1R's factory set, as FS1x set its own from its clips' spread. `fsvr_console analyse -factory --dry` measured the 384 performances and 1,408 voices on 2026-12-11:
+
+| | 10% | 20% | 50% | 80% | 90% |
+|---|---|---|---|---|---|
+| centroid | 223 Hz | 292 Hz | 490 Hz | 956 Hz | 1493 Hz |
+| attack | 1 ms | 1 ms | 6 ms | 43 ms | 139 ms |
+
+  At FSVR's thresholds 19.0% are Bright, 21.3% Dark, 22.6% Fast and 19.2% Slow (of the 1,784 that sound). FS1x's (1500 Hz, 400 Hz, 5 ms, 150 ms; its clips spread 394, 726 and 1528 Hz, 3, 9 and 87 ms) would call 9.9% Bright, 36.6% Dark, 49.3% Fast and 9.6% Slow: one held C4 is darker and starts sooner than a pack's riff. The performances alone spread 272, 458 and 884 Hz and 2, 11 and 74 ms; the voices alone 297, 498 and 999 Hz and 1, 5 and 33 ms.
+- **Where a result goes.** A writable folder bank's `.synp` keeps it in its own `meta.analysis`: `{"version": 1, "renderer": "fsvr probe C4", "descriptors": {"centroidHz": 691, "attackMs": 2}, "tags": [...]}`, with `"silent": true` among the descriptors of a silent probe. Everything else (a `.syx` bank's items, the factory's, a `.synpack`'s, the part voices a performance's file holds) goes into `analysis.json` beside `library-state.json`, `{"schema": 1, "items": {"h:<16 hex digits>": <the same object>}}`, by the `h:` key of its sysex: so a copy of the same sysex anywhere has it too. An analysis of another version or renderer is made again.
+- **What reads it.** The library's rows take a `.synp`'s tags from its `meta.analysis` (synp's indexer) and a `.syx` item's from FSVR's adapter, which adds the store's to the `feature:` tags it reads from the sysex. The adapter's version carries the store's stamp, the first 16 hex digits of the SHA-256 of `analysis.json` as last read or written, so every bank is read again once a run ends and the Filters column counts the new tags.
+- **Analyse Sounds** (`docs/editor.md`) runs on one thread, about a fifth of a second a sound on the desktop: the factory's 1,792 in some six minutes. `fsvr_console analyse <file|folder|-factory> [--again] [--store analysis.json] [--dry]` does the same from a shell, a line a sound, then the spread.
+- **Not yet.** A read-only `.synp` (in a `.synpack`) and the part voices of any `.synp` get their row's tags from the file alone: synp's indexer does not ask the adapter about a `.synp`'s own sysex, so their results, kept in `analysis.json`, are not counted by the filters yet. Nor do those rows get `feature:` tags. Both wait on synp.
+
 ## What it does not do
 
 - **CLAP's preset discovery.** A host cannot list the library's patches yet. A provider would read the catalog, but the framework's CLAP entry (`hollow/`, changed only with Hollow's own copy) gives out the plug-in factory alone.
@@ -285,7 +304,10 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | `synp/cpp/test/conformance.cpp` | synp's conformance runner, on the format alone in `build.bat test`, with the catalog's tables and queries in a plug-in build |
 | `synp/`, `tools/sync_synp.py` | the copy of synp, and the script that copies it over and checks it against its stamp |
 | `synp/cpp/include/synp/library.h` | synp's: the library the browser asks, its search, steps, similar patches and the user's state |
-| `plugin/library_adapter.h`, `library_adapter.cpp` | FSVR's adapter: an FS1R or DX7 `.syx` read as the library's items, with their categories and the tags their sysex gives |
+| `plugin/library_adapter.h`, `library_adapter.cpp` | FSVR's adapter: an FS1R or DX7 `.syx` read as the library's items, with their categories, the tags their sysex gives and those the analyser kept |
+| `src/analysis/analysis.h`, `analysis.cpp` | the analyser: what a patch loads to be heard, the probe, the centroid and the attack, the tags |
+| `src/analysis/store.h`, `store.cpp` | where its results go: `meta.analysis`'s object, and `analysis.json` |
+| `src/console/analyse.cpp` | `fsvr_console analyse`, and the spread it prints |
 | `plugin/library_browse.h`, `library_browse.cpp` | the browser's link to the library, its query, its filters and views |
 | `plugin/plugin.cpp` | the browser's rows, ◀ ▶, the quick form, the user's state through the library, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
 | `plugin/skin/views/library_browser.json`, `quick_browser.json`, `dialog_attributes.json`, `topbar.json` | the browser, the quick form, the three fields, ◀ ▶; Import's and Export's file types |

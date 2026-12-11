@@ -84,15 +84,16 @@ namespace {
 
 class Adapter final : public synp::Adapter {
 public:
-    Adapter(const FeatureFields& fields, std::shared_ptr<const std::vector<fsvr::Item>> presets, const std::vector<int>& categories)
-        : fields_(fields), presets_(std::move(presets)) {
+    Adapter(const FeatureFields& fields, std::shared_ptr<const std::vector<fsvr::Item>> presets, const std::vector<int>& categories,
+            std::shared_ptr<const analysis::Store> analysed)
+        : fields_(fields), presets_(std::move(presets)), analysed_(std::move(analysed)) {
         if (presets)
             for (size_t i = 0; i < presets->size() && i < categories.size(); ++i)
                 if (categories[i] > 0 && categories[i] < 23 && !(*presets)[i].category)
                     listed_[synp::hashKey((*presets)[i].syx)] = categories[i];
     }
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "1"; }
+    std::string version() const override { return "2" + (analysed_ ? "/" + analysed_->stamp() : std::string()); }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -129,6 +130,11 @@ public:
             }
             one.program = ++n[k];
             one.generated = featureTags(fields_, it, b.voices, presets_ ? *presets_ : kNone);
+            if (analysed_) {
+                const synp::json::Value a = analysed_->get(synp::hashKey(it.syx));
+                if (analysis::current(&a))
+                    for (auto& t : analysis::tagsIn(&a)) one.generated.push_back(t);
+            }
             one.bytes = it.syx;
             out.push_back(std::move(one));
         }
@@ -138,6 +144,7 @@ public:
 private:
     FeatureFields fields_;
     std::shared_ptr<const std::vector<fsvr::Item>> presets_;
+    std::shared_ptr<const analysis::Store> analysed_;
     inline static const std::vector<fsvr::Item> kNone;
     std::map<std::string, int> listed_;   // a DX preset voice's category, by its key
 
@@ -157,8 +164,8 @@ private:
 } // namespace
 
 std::shared_ptr<synp::Adapter> makeAdapter(const FeatureFields& fields, std::shared_ptr<const std::vector<Item>> presets,
-                                           const std::vector<int>& categories) {
-    return std::make_shared<Adapter>(fields, std::move(presets), categories);
+                                           const std::vector<int>& categories, std::shared_ptr<const analysis::Store> analysed) {
+    return std::make_shared<Adapter>(fields, std::move(presets), categories, std::move(analysed));
 }
 
 } // namespace fsvr

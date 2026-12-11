@@ -2,6 +2,7 @@
 //
 //   fsvr_console.exe -l                                   list MIDI ports
 //   fsvr_console.exe -selftest                            run the engine self check
+//   fsvr_console.exe analyse <file|folder|-factory>...    how patches sound, measured and kept (console/analyse.cpp)
 //   fsvr_console.exe [-m N] [-o N] [-c ch] [-v voice.syx] [-r eprom.bin | -factory] [-p voice] [-P perf] [-f fseq]
 //                [-g gain] [-w test.wav [-n note] [-n2 note] [-cc num=val] [-d secs]]
 //
@@ -81,7 +82,10 @@ static std::string ini_path() { char p[MAX_PATH]; GetModuleFileNameA(nullptr, p,
 static int list_midi_out() { int n = midiOutGetNumDevs(); for (int i = 0; i < n; i++) { MIDIOUTCAPSA c; midiOutGetDevCapsA(i, &c, sizeof c); printf("  %d: %s\n", i, c.szPname); } return n; }
 static int list_midi() { int n = midiInGetNumDevs(); for (int i = 0; i < n; i++) { MIDIINCAPSA c; midiInGetDevCapsA(i, &c, sizeof c); printf("  %d: %s\n", i, c.szPname); } return n; }
 
+int analyseMain(int argc, char** argv, const char* argv0);
+
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "analyse") return analyseMain(argc - 2, argv + 2, argv[0]);
     fsvr::Device dev;
     dev.setSampleRate(SR);
     int midiPort = -1, midiOutPort = -1, pick = -1, perfIdx = -1, fseqIdx = -1, channel = -1;

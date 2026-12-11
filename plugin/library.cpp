@@ -813,6 +813,27 @@ bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
     return true;
 }
 
+bool Library::setAnalysis(const std::string& path, const synp::json::Value& analysis, std::string& err) {
+    for (int k = 0; k < (int)banks.size(); ++k) {
+        const Bank& b = banks[(size_t)k];
+        if (!b.folder || b.readonly()) continue;
+        for (int file = 0; file < (int)b.files.size(); ++file) {
+            if (b.files[(size_t)file].path != path) continue;
+            if (lower(fs::u8path(path).extension().u8string()) != kPatchExt) break;
+            const auto r = read_.find(path);
+            if (r == read_.end()) break;
+            PatchFile f = r->second.file;
+            f.syx = r->second.stream;
+            f.file.meta.set("analysis", analysis);
+            giveUid(f, b, file);
+            if (unchanged(path, patchOf(f))) return true;
+            return writePatch(path, f, err);
+        }
+    }
+    err = "\"" + path + "\" is no patch file FSVR can write";
+    return false;
+}
+
 int Library::bankOf(const std::string& path) const {
     std::error_code ec;
     for (int k = 0; k < (int)banks.size(); ++k)

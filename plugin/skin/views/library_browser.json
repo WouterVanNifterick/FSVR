@@ -451,6 +451,27 @@
       },
       "title": "Choose the pack's cover"
      }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "{data:live.analyse.menu|Analyse Sounds}",
+     "value": 5,
+     "action": {
+      "data": {
+       "bank.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "Analyse Again",
+     "value": 6,
+     "action": {
+      "data": {
+       "bank.request": "analyse_again"
+      }
+     }
     }
    ],
    "columns": [
@@ -1029,6 +1050,27 @@
        "item.request": "paste"
       }
      }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "{data:live.analyse.menu|Analyse Sound}",
+     "value": 30,
+     "action": {
+      "data": {
+       "browse.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "Analyse Again",
+     "value": 31,
+     "action": {
+      "data": {
+       "browse.request": "analyse_again"
+      }
+     }
     }
    ],
    "rowHeight": 20,
@@ -1354,6 +1396,27 @@
      "action": {
       "data": {
        "item.request": "paste"
+      }
+     }
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "{data:live.analyse.menu|Analyse Sound}",
+     "value": 30,
+     "action": {
+      "data": {
+       "browse.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "Analyse Again",
+     "value": 31,
+     "action": {
+      "data": {
+       "browse.request": "analyse_again"
       }
      }
     }

@@ -98,6 +98,10 @@ public:
     int convert(int bank, std::string& err);
     // What a folder bank's file says about its patch, written into it.
     bool setMeta(int bank, int file, const Meta& meta, std::string& err);
+    // The analyser's result (src/analysis/store.h's object) as a .synp's meta.analysis, the rest of the file as it
+    // was; its modified day too, since no one edited the patch. False (err says why) for a path that is not a .synp
+    // of a writable folder bank. The next rescan reads it.
+    bool setAnalysis(const std::string& path, const synp::json::Value& analysis, std::string& err);
     // A picture (PNG, JPEG or SVG) as the cover of the pack a folder bank is in, the library's folder it is in: copied
     // in as cover.<ext>, its pack.json's image naming it (a pack.json written from the manifest it had, when it had
     // none). False (err says why) for a bank not in such a folder, and a picture of another kind.

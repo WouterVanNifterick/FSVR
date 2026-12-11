@@ -7,6 +7,7 @@
 #include <hollow/hollow.h>
 #include "library_catalog.h"
 #include "library_covers.h"
+#include "analysis/store.h"
 #include "patchfile.h"
 #include "synp/zip.h"
 #include <sqlite3.h>
@@ -1410,6 +1411,28 @@ int main() {
                       json.find("\"vendor\": \"Wave Co\"") != npos && json.find("\"licence\": \"CC BY 4.0\"") != npos,
                       "Set Cover Image wrote %s", json.c_str());
                 CHECK(f.data("live.message").find("is the cover of \"Wave Pack\"") != npos, "Set Cover Image said \"%s\"", f.data("live.message").c_str());
+                // Analyse Sounds on the pack: Solo.synp's performance keeps its analysis in its own meta.analysis, and its part
+                // voices (entries of the file) theirs in analysis.json. Asked again, nothing is left to analyse.
+                ask("bank.request", "analyse");
+                CHECK(f.until([&] { return f.data("live.message").rfind("Analysed ", 0) == 0 && f.data("live.message").find(" sounds of Wave Pack: ") != npos; }, 30000),
+                      "Analyse Sounds said \"%s\"", f.data("live.message").c_str());
+                {
+                    synp::Patch solo;
+                    const std::vector<uint8_t> bytes = [&] {
+                        std::ifstream in(pack / "Solo.synp", std::ios::binary);
+                        return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    }();
+                    std::string err;
+                    const synp::json::Value* a = synp::read(bytes, solo, err) ? solo.meta.get("analysis") : nullptr;
+                    const synp::json::Value* d = a ? a->get("descriptors") : nullptr;
+                    CHECK(fsvr::analysis::current(a) && d && d->get("centroidHz") && d->get("centroidHz")->n > 0 && a->get("tags"),
+                          "Solo.synp's meta.analysis is %s", a ? synp::json::stringify(*a).c_str() : "missing");
+                    CHECK(solo.text("name") == "Solo Perf" && !solo.text("uid").empty(), "Solo.synp's meta.json lost its name or uid: %s",
+                          synp::json::stringify(solo.meta).c_str());
+                }
+                ask("bank.request", "analyse");
+                CHECK(f.until([&] { return f.data("live.message") == "Every sound in Wave Pack is analysed already (Analyse Again measures them again)"; }),
+                      "Analyse Sounds again said \"%s\"", f.data("live.message").c_str());
                 // the factory's bank takes none
                 f.st->setData("bank.context", "0\tYamaha FS1R");
                 pause();
@@ -1804,6 +1827,66 @@ int main() {
         b.until([] { return false; }, 300);
         b.st->setData("live.browse.step", "1");
         CHECK(b.until([&] { return b.data("perf.name") == "Acid King"; }), "Next outside its view stepped to \"%s\", not the bank's next", b.data("perf.name").c_str());
+
+        // Analyse Sound on a row: Acid King played as the probe and measured, its result kept in analysis.json beside the
+        // library by its sysex's key, and its tags the library's then (the adapter gives them to the factory's bank, read
+        // again as the store changed): Dark. Asked again, it is analysed already; Analyse Again measures it again.
+        {
+            auto count = [&](const std::string& id) {   // a Filters row's count, -1 for no such row
+                const std::string d = b.data("live.browse.filters");
+                for (size_t p = 0; p < d.size();) {
+                    const size_t e = std::min(d.find('\n', p), d.size());
+                    if (d.compare(p, id.size() + 1, id + "\t") == 0) {
+                        size_t a = p;
+                        for (int f = 0; f < 4; ++f) a = d.find('\t', a) + 1;
+                        return std::atoi(d.c_str() + a);
+                    }
+                    p = e + 1;
+                }
+                return -1;
+            };
+            CHECK(count("f:6") == 0, "the factory has %d Dark performances before any analysis", count("f:6"));
+            b.st->setData("live.message", "");
+            menu(coded("A004"), "analyse");
+            CHECK(b.until([&] { return b.data("live.message").rfind("Analysed 1 sound of \"Acid King\": 0 Bright, 1 Dark", 0) == 0; }, 20000),
+                  "Analyse Sound said \"%s\"", b.data("live.message").c_str());
+            const std::string kept = [&] {
+                std::ifstream in(tmp / "analysis.json", std::ios::binary);
+                return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            }();
+            CHECK(kept.find("\"renderer\": \"fsvr probe C4\"") != npos && kept.find("\"centroidHz\"") != npos && kept.find("\"character:Dark\"") != npos,
+                  "analysis.json holds %s", kept.c_str());
+            CHECK(b.until([&] { return count("f:6") == 1; }, 10000), "the Dark filter counts %d performances after the analysis", count("f:6"));
+            b.st->setData("live.message", "");
+            menu(coded("A004"), "analyse");
+            CHECK(b.until([&] { return b.data("live.message") == "Every sound in \"Acid King\" is analysed already (Analyse Again measures them again)"; }),
+                  "Analyse Sound again said \"%s\"", b.data("live.message").c_str());
+            b.st->setData("live.message", "");
+            menu(coded("A004"), "analyse_again");
+            CHECK(b.until([&] { return b.data("live.message").rfind("Analysed 1 sound of \"Acid King\"", 0) == 0; }, 20000), "Analyse Again said \"%s\"",
+                  b.data("live.message").c_str());
+            // The measures alone: a 1 kHz sine's centroid among the bands around it; a step starts at once, a 100 ms
+            // ramp (in amplitude) reaches 3 dB under its top at about 71 ms; and the tags at the thresholds' edges.
+            std::vector<float> sine(48000), step(48000, 0.f), ramp(48000);
+            for (size_t i = 0; i < sine.size(); ++i) sine[i] = 0.5f * (float)std::sin(2 * 3.14159265358979 * 1000 * (double)i / 48000);
+            for (size_t i = 4800; i < step.size(); ++i) step[i] = sine[i];
+            for (size_t i = 0; i < ramp.size(); ++i) ramp[i] = sine[i] * (float)std::min(1.0, (double)i / 4800);
+            const double centroid = fsvr::analysis::centroidOf(sine);
+            const int stepAttack = fsvr::analysis::attackOf(step), rampAttack = fsvr::analysis::attackOf(ramp);
+            CHECK(centroid > 800 && centroid < 1200 && stepAttack <= 1 && rampAttack >= 65 && rampAttack <= 75,
+                  "a 1 kHz sine's centroid is %.0f Hz; a step's attack %d ms, a 100 ms ramp's %d ms", centroid, stepAttack, rampAttack);
+            const auto tags = [](double hz, int ms) {
+                std::string s;
+                for (auto& t : fsvr::analysis::tagsOf(hz, ms)) s += (s.empty() ? "" : " ") + t;
+                return s;
+            };
+            CHECK(tags(1000, 1) == "character:Bright character:Fast" && tags(999, 2) == "" && tags(300, 50) == "character:Dark character:Slow" &&
+                      tags(301, 49) == "" && tags(0, 0) == "character:Fast",
+                  "the tags at the edges are \"%s\", \"%s\", \"%s\", \"%s\", \"%s\"", tags(1000, 1).c_str(), tags(999, 2).c_str(), tags(300, 50).c_str(),
+                  tags(301, 49).c_str(), tags(0, 0).c_str());
+            const fsvr::analysis::Character quiet = fsvr::analysis::measure(std::vector<float>(48000, 0.f));
+            CHECK(quiet.silent && quiet.tags.empty(), "silence is measured as %d Hz, %d ms", quiet.centroidHz, quiet.attackMs);
+        }
 
         // A star from the row's cell, kept by the library: the Starred view lists it.
         const int acid = coded("A004");

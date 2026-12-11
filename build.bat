@@ -70,7 +70,7 @@ goto :done
 rem The console.
 :console
 call :vop3host || exit /b 1
-cl %ENGINEFLAGS% %MATHDEF% /DFSVR_HAVE_SSE2=1 /DFSVR_HAVE_AVX2=1 /I src %ENGINE% src\device\device.cpp src\selftest\selftest.cpp src\selftest\patchfiles.cpp %VOP3OBJ% %TGOBJ% src\console\main.cpp winmm.lib /Fe:bin\fsvr_console.exe /Fobuild\
+cl %ENGINEFLAGS% %MATHDEF% /DFSVR_HAVE_SSE2=1 /DFSVR_HAVE_AVX2=1 /I src %ENGINE% src\device\device.cpp src\selftest\selftest.cpp src\selftest\patchfiles.cpp src\analysis\*.cpp %VOP3OBJ% %TGOBJ% src\console\main.cpp src\console\analyse.cpp winmm.lib /Fe:bin\fsvr_console.exe /Fobuild\
 exit /b %ERRORLEVEL%
 
 :vop3host
