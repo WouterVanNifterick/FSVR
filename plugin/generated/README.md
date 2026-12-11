@@ -2,7 +2,7 @@
 
 Every file in this folder but one is written by a tool. **Do not hand-edit them.** An edit here survives until the next time someone runs the generator, then disappears without warning, and the diff that removes it will look like the generator is broken.
 
-They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three factory banks and the contributors in the binary (`hollow_embed_files`); the parameter descriptions and the voice index are what the editor's params, their sysex table and the browser's lists in `plugin/skin` were made from.
+They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three factory banks and the contributors in the binary (`hollow_embed_files`); the parameter descriptions are what the editor's params and their sysex table in `plugin/skin` were made from, and the voice index what the browser's factory lists were, whose categories `plugin/skin/data/factory_categories.json` keeps (with the DX voices', which the index does not have).
 
 | File | Generator | Source |
 |---|---|---|

@@ -207,7 +207,8 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 
 - The Bank column is the Library: a tree with an icon for the built-in banks, folders and `.syx` files.
 - A folder's row shows everything in it and in the folders under it.
-- A Tags column. Import sets `DX7` and `Fseq` from what the patch holds. The Filter box searches the tags with the other columns.
+- Tags. Import sets `DX7` and `Fseq` from what the patch holds, and the search box finds them.
+- The list is the patch library's search (synp's `Library`, `synp/spec/library.md`), with stars, colour marks, junk, the filters read from the sysex (`feature:` tags) and Similar, as synp's `spec/browse.md` describes a browser; `docs/editor.md` has the rest.
 - A voice a performance's file holds is shown by its name in Parts, since no bank and number finds it. The same voice in several performances' files is listed once on the Voices tab.
 - Edit Attributes has Tags, Author and Notes for a patch file. They go into `meta.json`, Author as its `creators` (several split at commas).
 - Rename renames the file after its number. Delete moves the file, or the folder, to Deleted. Save to Bank writes one more file, or writes the same file again and keeps its tags.
@@ -215,9 +216,8 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 
 ## What it does not do
 
-- **A search of the catalog in the browser.** The Filter box still filters the lists it shows.
 - **CLAP's preset discovery.** A host cannot list the library's patches yet. A provider would read the catalog, but the framework's CLAP entry (`hollow/`, changed only with Hollow's own copy) gives out the plug-in factory alone.
-- **Setting the user's own tags and stars**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file.
+- **Setting the user's own tags**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file. Stars, marks, ratings and junk are set, in `library-state.json`.
 - **A pack's `items.json` and `index.json`.** Not read: a pack is read from its patch files.
 - **Parameters the FS1R does not have.** Nothing writes them. They would go in an entry of their own beside the sysex.
 - **MIDI bank and program by folder.** The Code column still shows U numbers, which are places in the list. They are in no file any more, but program change still goes by them.
@@ -282,7 +282,10 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | `plugin/library_catalog.h`, `library_catalog.cpp` | the library's banks as the catalog's packs and their rows |
 | `synp/cpp/test/conformance.cpp` | synp's conformance runner, on the format alone in `build.bat test`, with the catalog's tables and queries in a plug-in build |
 | `synp/`, `tools/sync_synp.py` | the copy of synp, and the script that copies it over and checks it against its stamp |
-| `plugin/plugin.cpp` | the lists the browser shows, ratings in `library-state.json`, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
-| `plugin/skin/views/library_browser.json`, `dialog_attributes.json`, `topbar.json` | the Library tree, the Tags column, the three fields; Import's and Export's file types |
+| `synp/cpp/include/synp/library.h` | synp's: the library the browser asks, its search, steps, similar patches and the user's state |
+| `plugin/library_adapter.h`, `library_adapter.cpp` | FSVR's adapter: an FS1R or DX7 `.syx` read as the library's items, with their categories and the tags their sysex gives |
+| `plugin/library_browse.h`, `library_browse.cpp` | the browser's link to the library, its query, its filters and views |
+| `plugin/plugin.cpp` | the browser's rows, ◀ ▶, the quick form, ratings and the user's state through the library, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
+| `plugin/skin/views/library_browser.json`, `quick_browser.json`, `dialog_attributes.json`, `topbar.json` | the browser, the quick form, the three fields, ◀ ▶; Import's and Export's file types |
 
 The framework in `hollow/` is not changed.
