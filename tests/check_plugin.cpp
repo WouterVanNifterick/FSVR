@@ -1908,6 +1908,74 @@ int main() {
             menu(coded("A004"), "analyse_again");
             CHECK(b.until([&] { return b.data("live.message").rfind("Analysed 1 sound of \"Acid King\"", 0) == 0; }, 20000), "Analyse Again said \"%s\"",
                   b.data("live.message").c_str());
+
+            // A patch file's generated tags (synp's library.md, section 4): what the adapter reads in its sysex, then its
+            // meta.analysis's in a group the adapter gave none of. A .synp with no analysis has its feature: tags; one of
+            // FS1x's packs, analysed by FS1x's renderer, shows FS1x's character: tags until FSVR's own analysis of it
+            // exists, and FSVR's then, its feature: tags FSVR's from the first. Snow Decay, which nothing here has analysed
+            // yet: FSVR measures it Bright (3,942 Hz, 14 ms on 2026-12-11), and the pack says Dark and Slow. The pack is a
+            // folder, whose .synp the library reads; a .synpack's rows are its index.json's, generated tags and all.
+            {
+                using synp::json::Value;
+                auto features = [&] { return count("f:3") + count("f:4"); };   // mono and poly: FSVR gives a patch one
+                b.set("perf.program", 4);
+                CHECK(b.until([&] { return b.data("perf.name") == "Snow Decay"; }), "A005 did not load");
+                const fs::path plain = tmp / "Library" / "Plain", exported = plain / "Snow Decay.synp", fs1x = tmp / "Library" / "FS1x Like";
+                fs::create_directories(plain, ec);
+                b.st->setData("live.message", "");
+                b.st->setData("fsvr.export", exported.u8string());
+                CHECK(b.until([&] { return b.data("live.message").rfind("Exported", 0) == 0 && fs::exists(exported); }), "Export Preset said \"%s\"",
+                      b.data("live.message").c_str());
+                CHECK(b.until([&] { return rowOf(b, "bank.list", "Plain") > 0; }, 8000), "the folder Plain is no bank");
+                b.set("browse.bank", rowOf(b, "bank.list", "Plain"));
+                CHECK(b.until([&] { return b.lines(kRows) == 1 && features() == 1; }, 8000), "a .synp with no analysis: %d rows, %d mono, %d poly", b.lines(kRows),
+                      count("f:3"), count("f:4"));
+                CHECK(count("f:5") + count("f:6") + count("f:7") + count("f:8") == 0, "a .synp with no analysis has character tags: %d Bright, %d Dark, %d Fast, %d Slow",
+                      count("f:5"), count("f:6"), count("f:7"), count("f:8"));
+                std::vector<uint8_t> bytes;
+                { std::ifstream in(exported, std::ios::binary); bytes.assign(std::istreambuf_iterator<char>(in), {}); }
+                synp::Patch patch;
+                std::string err;
+                CHECK(synp::read(bytes, patch, err), "the exported .synp does not read: %s", err.c_str());
+                Value an = Value::object(), d = Value::object();   // as FS1x's packs carry it: its render's measures, and tags it took from them
+                d.set("centroidHz", Value::number(250));
+                d.set("attackMs", Value::number(180));
+                an.set("version", Value::number(1));
+                an.set("renderer", Value::string("pack render"));
+                an.set("descriptors", d);
+                an.set("tags", Value::strings({"character:Dark", "character:Slow", "feature:mono", "feature:poly"}));
+                patch.meta.set("analysis", an);
+                patch.meta.set("uid", Value::string(synp::newUid()));
+                const std::string manifest = "{\n  \"schema\": 2,\n  \"id\": \"fs1x-like\",\n  \"title\": \"FS1x Like\"\n}\n";
+                fs::create_directories(fs1x, ec);
+                writeBytes(fs1x / "pack.json", std::vector<uint8_t>(manifest.begin(), manifest.end()));
+                writeBytes(fs1x / "Snow Decay.synp", synp::write(patch));
+                CHECK(b.until([&] { return rowOf(b, "bank.list", "FS1x Like") > 0; }, 8000), "the pack FS1x Like is no bank");
+                b.set("browse.bank", rowOf(b, "bank.list", "FS1x Like"));
+                CHECK(b.until([&] { return b.lines(kRows) == 1 && count("f:6") == 1 && count("f:8") == 1; }, 8000),
+                      "FS1x's pack before FSVR's analysis: %d rows, %d Dark, %d Slow (its own tags)", b.lines(kRows), count("f:6"), count("f:8"));
+                CHECK(count("f:5") == 0 && features() == 1, "FS1x's pack before FSVR's analysis: %d Bright, %d mono, %d poly (FSVR's features)", count("f:5"),
+                      count("f:3"), count("f:4"));
+                b.st->setData("live.message", "");
+                menu(1, "analyse");
+                CHECK(b.until([&] { return b.data("live.message").rfind("Analysed 1 sound of \"Snow Decay\": 1 Bright, 0 Dark", 0) == 0; }, 20000),
+                      "Analyse Sound on FS1x's pack said \"%s\"", b.data("live.message").c_str());
+                CHECK(b.until([&] { return count("f:5") == 1 && count("f:6") == 0 && count("f:8") == 0; }, 10000),
+                      "FS1x's pack after FSVR's analysis: %d Bright, %d Dark, %d Slow", count("f:5"), count("f:6"), count("f:8"));
+                CHECK(features() == 1, "FS1x's pack after FSVR's analysis: %d mono, %d poly", count("f:3"), count("f:4"));
+                {   // a writable folder's .synp keeps FSVR's analysis in its own meta.analysis, in FS1x's place
+                    std::ifstream in(fs1x / "Snow Decay.synp", std::ios::binary);
+                    bytes.assign(std::istreambuf_iterator<char>(in), {});
+                }
+                const Value* renderer = synp::read(bytes, patch, err) && patch.meta.get("analysis") ? patch.meta.get("analysis")->get("renderer") : nullptr;
+                CHECK(renderer && renderer->str() == fsvr::analysis::kRenderer, "FS1x's pack's .synp after FSVR's analysis: its renderer is \"%s\"",
+                      renderer ? renderer->str().c_str() : "");
+                fs::remove_all(plain, ec);
+                fs::remove_all(fs1x, ec);
+                b.set("browse.bank", 0);
+                CHECK(b.until([&] { return rowOf(b, "bank.list", "Plain") == 0 && rowOf(b, "bank.list", "FS1x Like") == 0 && b.lines(kRows) == 384; }, 8000),
+                      "Plain and FS1x Like stay, %d rows", b.lines(kRows));
+            }
             // The measures alone: a 1 kHz sine's centroid among the bands around it; a step starts at once, a 100 ms
             // ramp (in amplitude) reaches 3 dB under its top at about 71 ms; and the tags at the thresholds' edges.
             std::vector<float> sine(48000), step(48000, 0.f), ramp(48000);

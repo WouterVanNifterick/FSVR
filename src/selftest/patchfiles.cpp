@@ -667,14 +667,14 @@ int selftest_patchfiles() {
 
     // A .synp: meta.json as the patch library has it, and the zip written to the byte.
     { using synp::json::Value;
-      const std::string old = "{\"fsvr\":2,\"kind\":\"performance\",\"name\":\"Solid Bass\",\"category\":\"Bass\",\"author\":\"A B\","
+      const std::string old = "{\"format\":\"synp\",\"version\":1,\"kind\":\"performance\",\"name\":\"Solid Bass\",\"category\":\"Bass\",\"author\":\"A B\","
                               "\"tags\":[\"Live\",\"mood:dark\"],\"colour\":\"teal\",\"origin\":{\"file\":\"U.syx\"}}";
       Value meta;
       std::vector<std::string> problems;
       std::string err;
-      ck("an .fsvr's meta.json reads as version 0", synp::parseMeta(Bytes(old.begin(), old.end()), meta, problems, err) && problems.empty());
+      ck("a meta.json with older members reads", synp::parseMeta(Bytes(old.begin(), old.end()), meta, problems, err) && problems.empty());
       ck("its author is its creators and its category word the synth's own",
-         meta.get("version")->n == 0 && !meta.get("fsvr") && !meta.get("author") && meta.get("creators")->stringList() == std::vector<std::string>{"A B"} &&
+         meta.get("version")->n == 1 && !meta.get("author") && meta.get("creators")->stringList() == std::vector<std::string>{"A B"} &&
          !meta.get("category") && meta.get("categoryNative")->str() == "Bass");
       ck("meta.json is written in the spec's order, version 1, what it has no name for after the rest", synp::metaJson(meta) ==
          "{\n  \"format\": \"synp\",\n  \"version\": 1,\n  \"name\": \"Solid Bass\",\n  \"kind\": \"performance\",\n  \"categoryNative\": \"Bass\",\n"
@@ -683,8 +683,9 @@ int selftest_patchfiles() {
       const std::string bad = "{\"format\":\"synp\",\"version\":\"one\",\"name\":7,\"tags\":[\"a\",2],\"primary\":\"yes\",\"uid\":3}";
       ck("a member of the wrong type is dropped and named", synp::parseMeta(Bytes(bad.begin(), bad.end()), meta, problems, err) && problems.size() == 4 &&
          meta.get("version")->n == 0 && meta.get("name")->str() == "" && meta.get("tags")->stringList() == std::vector<std::string>{"a"} && !meta.get("primary") && !meta.get("uid"));
-      const std::string other = "{\"format\":\"other\"}";
+      const std::string other = "{\"format\":\"other\"}", poc = "{\"fsvr\":2,\"kind\":\"performance\",\"name\":\"Solid Bass\"}";
       ck("somebody else's meta.json is not a patch's", !synp::parseMeta(Bytes(other.begin(), other.end()), meta, problems, err));
+      ck("nor is the proof of concept's, \"fsvr\": 2", !synp::parseMeta(Bytes(poc.begin(), poc.end()), meta, problems, err));
 
       synp::Patch p;
       const std::string m = "{\"format\":\"synp\",\"version\":1,\"uid\":\"01ARZ3NDEKTSV4RRFFQ69G5FAV\",\"name\":\"Pad\"}";

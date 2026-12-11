@@ -28,6 +28,15 @@
   the top-level `markNames` (format.md, 8); the write `markName` (`color`, `name`; trimmed, at most 32 characters, an
   empty name clears it) is a journal entry that `undo` takes back; `tags` answers them as `markNames`. 1 library case
   more.
+- FSVR's proof-of-concept `.fsvr` zip (`"fsvr": 2` in `meta.json`) is no longer read: it never left its branch, and
+  its files became `.synp` (format.md, 3.4 and 4.1). `.fsvr` is FSVR's XML preset only. The vector `fsvr-2` is now
+  refused, and the meta case `older-members` keeps `author` and a category by name covered.
+- `export` of a folder pack as a `.synpack` carries its cover, its `README.md` and its `items.json`, as format.md 7.2
+  has a pack folder hold them; it left them out. 1 library case more.
+- A `.synp`'s generated tags take what an adapter reads in its payload: the patch's from the adapter's first item when
+  that is the only one or of the patch's kind, then `meta.analysis.tags` in a group the adapter gave none of; an entry
+  of its `contents` takes the adapter's item in its place when the counts and kinds agree (library.md, section 4). So
+  FSVR's FS1R adapter gives every `.synp` its `feature:` tags, and its own analysis wins over a file's clip tags.
 
 ## Revision 2, 2026-12-10
 
