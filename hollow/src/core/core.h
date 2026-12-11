@@ -283,6 +283,7 @@ struct Widget {
     int gridW = 0, gridH = 0, gridGap = 0;
     std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
     std::string picked;          // list "picked": the rows Ctrl, Shift and Ctrl+A pick, their first cells a line each, there
+    std::string chosen;          // list "chosen": a row the user chooses (a press, a key) writes "<the value it sets>\t<count>" there
     bool hasPickFill = false;    // list "pickFill": a picked row's fill
     uint32_t pickFill = 0;
     std::string dragLabel;       // list "drag": its rows drag (the picks, pressed on one), the ghost captioned so
@@ -293,6 +294,11 @@ struct Widget {
     int dropCell = -1;
     Action dropAction;           // run after the drop, on a row whose drop cell starts with "+"
     int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
+    // list "tree": {"cell", "spaces", "indent", "image", "tiles": [folded, open]}: rows nest by the spaces that lead their
+    // cell (from 0 here, {1} in the skin), "spaces" of them a level; a row with deeper rows after it holds them, folded
+    // until it is opened. The cell draws "indent" px a level in, the image's tile for a row that holds others, then its
+    // text without the spaces. A press on the tile, a double-click on the row, Right and Left open and fold it.
+    int treeCell = -1, treeSpaces = 2, treeIndent = 0, treeImage = -1, treeFolded = 0, treeOpen = 1;
     std::map<std::string, int> rowFonts;
     std::vector<Column> columns;
     std::vector<std::vector<std::string>> rows;
@@ -508,6 +514,7 @@ struct Inst {                    // one widget of one shown view
     std::string scrolled;         // scrolling textboxes: the text scrolled, so another starts from its top
     std::string filter;           // lists: the filter at the last look, to repaint and start from the top when it changes
     std::string looked;           // lists: their "lookup" columns' data at the last look, to repaint when it changes
+    std::set<std::string> open;   // tree lists: the rows opened, by their keys (ListRow::treeKey); every other is folded
     std::string least;            // lists: their "min" params at the last look, to repaint and start from the top
     mutable std::shared_ptr<ListCache> list;   // lists: their rows, kept until what they are made of changes
     std::string text;             // text.text with {vars} resolved
@@ -878,6 +885,9 @@ private:
         std::vector<std::string> cells;
         int cc = -1, param = -1, ccParam = -1;   // midi_map rows: its CC, the param it moves, the param its CC cell shows
         int src = -1;                            // its place among the list's rows before a filter hid any: the number the rest of the editor knows it by
+        int depth = 0;                           // tree lists: its level, and whether rows nest under it and are shown
+        bool parent = false, open = false;
+        std::string treeKey;                     // tree lists: its text and its parents', each ended by \x1f; a parent's is the start of its rows'
     };
     using ListModel = std::shared_ptr<const std::vector<ListRow>>;
     friend struct ListCache;
@@ -886,7 +896,10 @@ private:
     // so that scrolling a list of thousands of rows does not read them all again; shared, so a caller's copy stays
     // whole while the next call builds new ones.
     ListModel listModel(const Node& n, int i, int* total = nullptr) const;
-    std::vector<ListRow> buildListModel(const Node& n, int i, int* total) const;
+    std::vector<ListRow> buildListModel(const Node& n, int i, int* total, std::vector<std::string>* treeKeys = nullptr) const;
+    void toggleTree(const Hit& h, const std::string& key);   // a tree list's row opened or folded
+    void noteChosen(const Hit& h, int row);                  // a list's "chosen" key told of the row the user chose
+    bool openTreeTo(const Node& n, int i, int src);          // a tree list's folded rows over row src opened; whether any was
     std::string listFilter(const Node& n, int i) const;   // the list's "filter" with its {vars} and {data:} filled in
     static int placeOf(const std::vector<ListRow>& rows, int src);   // where the row numbered src stands among the rows shown, -1 when the filter hid it
     std::vector<std::pair<int, double>> listRowParams(const Hit& h, int row) const;

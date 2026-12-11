@@ -933,10 +933,19 @@ struct Loader {
         }
         w.listClick = j["click"].str();
         w.picked = j["picked"].str();
+        w.chosen = j["chosen"].str();
         w.dragLabel = j["drag"].str();
         w.dragFixedCell = (int)j["dragFixed"].integer(0) - 1;   // {1} is the first, as in dataRows
         w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
         for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
+        if (const Json& t = j["tree"]; t.has("cell")) {
+            w.treeCell = (int)t["cell"].integer(1) - 1;   // {1} is the first, as in dataRows
+            w.treeSpaces = std::max(1, (int)t["spaces"].integer(2));
+            w.treeIndent = px(t["indent"].num());
+            w.treeImage = image(t["image"].str());
+            w.treeFolded = (int)t["tiles"][0].integer(0);
+            w.treeOpen = (int)t["tiles"][1].integer(1);
+        }
         for (auto& c : j["columns"].items) {
             std::string a = c["align"].str();
             w.columns.push_back({px(c["width"].num()), a == "center" ? 1 : a == "right" ? 2 : 0, c["edit"].str() == "int", image(c["image"].str()), c["tileCell"].flag(),

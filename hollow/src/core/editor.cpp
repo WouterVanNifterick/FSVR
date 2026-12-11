@@ -1204,6 +1204,7 @@ struct ListCache {
     std::string sig;   // what the rows were made of (Gui::listModel)
     Gui::ListModel rows;
     int total = 0;
+    std::vector<std::string> treeKeys;   // a tree list's rows' keys by their src, the folded ones among them
 };
 
 // The rows as listModel last built them, while nothing they are made of has changed: the text data of the
@@ -1234,17 +1235,18 @@ Gui::ListModel Gui::listModel(const Node& n, int i, int* total) const {
         if (const int mp = c.min.empty() ? -1 : state_.indexOf(subst(n, c.min)); mp >= 0) sig += '\x1e' + std::to_string(state_.get((size_t)mp));
     }
     sig += '\x1d' + listFilter(n, i);
+    for (auto& k : s.open) sig += '\x1c' + k;
     if (!s.list || s.list->sig != sig || !s.list->rows) {
         auto made = std::make_shared<ListCache>();
         made->sig = std::move(sig);
-        made->rows = std::make_shared<const std::vector<ListRow>>(buildListModel(n, i, &made->total));
+        made->rows = std::make_shared<const std::vector<ListRow>>(buildListModel(n, i, &made->total, &made->treeKeys));
         s.list = std::move(made);
     }
     if (total) *total = s.list->total;
     return s.list->rows;
 }
 
-std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total) const {
+std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total, std::vector<std::string>* treeKeys) const {
     ++listBuilds_;
     const Widget& w = n.view->widgets[i];
     if (const Json& d = w.json["dataRows"]; d.has("key")) ++listBuildsOf_[subst(n, d["key"].str())];
@@ -1301,6 +1303,20 @@ std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total) 
     }
     for (size_t k = 0; k < rows.size(); ++k) rows[k].src = (int)k;
     if (total) *total = (int)rows.size();
+    if (w.treeCell >= 0) {   // "tree": each row's level, by the spaces leading its cell, and its key; a row holds the deeper ones after it
+        std::vector<std::string> path;
+        for (auto& r : rows) {
+            const std::string t = (size_t)w.treeCell < r.cells.size() ? r.cells[(size_t)w.treeCell] : std::string();
+            const size_t lead = std::min(t.find_first_not_of(' '), t.size());
+            r.depth = (int)(lead / (size_t)w.treeSpaces);
+            path.resize((size_t)r.depth);   // a row more than a level deeper than the one before: the levels between are ""
+            path.push_back(t.substr(lead));
+            for (auto& part : path) r.treeKey += part + '\x1f';
+        }
+        for (size_t k = 0; k + 1 < rows.size(); ++k) rows[k].parent = rows[k + 1].depth > rows[k].depth;
+        if (treeKeys)
+            for (auto& r : rows) treeKeys->push_back(r.treeKey);
+    }
     // "lookup" columns: each row's number off its data key by the row's first cell, then "min" leaves out the
     // rows under its param's value.
     std::vector<bool> looked(w.columns.size(), false);
@@ -1325,7 +1341,20 @@ std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total) 
             rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const ListRow& r) { return std::atof(r.cells[col].c_str()) < least; }), rows.end());
     }
     std::string filter = listFilter(n, i);
+    if (filter.empty() && w.treeCell >= 0) {   // a tree's rows under a folded row are not shown; a filter shows every row it keeps
+        std::vector<ListRow> shown;
+        int under = 1 << 30;   // the level of the folded row the rows are in, while they are deeper than it
+        for (auto& r : rows) {
+            if (r.depth > under) continue;
+            under = 1 << 30;
+            r.open = r.parent && n.w[i].open.count(r.treeKey);
+            if (r.parent && !r.open) under = r.depth;
+            shown.push_back(std::move(r));
+        }
+        return shown;
+    }
     if (filter.empty()) return rows;
+    for (auto& r : rows) r.parent = false;   // filtered, a tree's rows are shown whatever is folded, and nothing folds
     for (auto& c : filter) c = c >= 'A' && c <= 'Z' ? char(c + 32) : c;
     auto matches = [&](const ListRow& r) {
         for (size_t col = 0; col < r.cells.size(); ++col)
@@ -1421,6 +1450,10 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     Rect content = r;
     content.w -= bar(n, i).w;
     int total = 0;
+    if (w.treeCell >= 0 && s.param >= 0 && s.context < 0) {   // a selection that moved into a folded row: the rows over it open, once
+        listModel(n, i, &total);
+        if (const int want = listSelected(n, i, total); want >= 0 && want != s.revealed) openTreeTo(n, i, want);
+    }
     const ListModel keep = listModel(n, i, &total);
     const auto& model = *keep;
     const ListGeom g = listGeom(n, i);
@@ -1478,6 +1511,18 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
             }
             if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !selectFont)
                 if (auto f = w.rowFonts.find(cells[(size_t)w.rowFontCell]); f != w.rowFonts.end() && f->second >= 0) style.font = f->second;
+            if ((int)col == w.treeCell) {   // a tree's cell: in by its level, the fold's tile on a row that holds others, its text after
+                const ListRow& m = model[(size_t)k];
+                const int in = m.depth * w.treeIndent, tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
+                if (m.parent && w.treeImage >= 0) {
+                    const Image& img = skin_->images[w.treeImage];
+                    const Rect t = img.tile(0);
+                    drawImage(c, img, m.open ? w.treeOpen : w.treeFolded, {cr.x + in, cr.y + (cr.h - t.h) / 2, t.w, t.h});
+                }
+                const std::string& text = cells[col];
+                drawCaption(c, style, text.substr(std::min(text.find_first_not_of(' '), text.size())), {cr.x + in + tw, cr.y, std::max(0, cr.w - in - tw), cr.h}, w.pad, 0, 0, false);
+                continue;
+            }
             drawCaption(c, style, cells[col], cr, w.pad, 0, 0, false);
         }
     }
@@ -1498,6 +1543,22 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
     if (listPlaceAt(h, x, y, &cell) < 0) return;
     int row = listRowAt(h, x, y);
     if (row < 0) return;
+    if (w.treeCell >= 0) {   // a tree: a press on a fold's tile opens or folds its row, choosing nothing; so does a double-click on the row
+        const ListModel keep = listModel(*h.node, h.i);
+        const int at = placeOf(*keep, row);
+        if (at >= 0 && (*keep)[(size_t)at].parent) {
+            const ListRow& m = (*keep)[(size_t)at];
+            int tx = cell.x;   // the tree cell's left, as paintList places it
+            for (int col = 0; col < w.treeCell && col < (int)w.columns.size(); ++col)
+                if (w.columns[(size_t)col].width > 0) tx += w.columns[(size_t)col].width + w.colGap;
+            tx += m.depth * w.treeIndent;
+            const int tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
+            if (dbl || (tw > 0 && x >= tx && x < tx + tw)) {
+                toggleTree(h, m.treeKey);
+                return;
+            }
+        }
+    }
     // A "click" column's image (a star of five) answers the press itself, and the row stays as it was: a press
     // writes the step it lands on, a double-click 0.
     for (int cx = cell.x, col = 0; col < (int)w.columns.size(); ++col) {
@@ -1588,6 +1649,7 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
     }
     s.row = row;
     if (s.param >= 0) setParams(listRowParams(h, row));   // a bound list: the row's params
+    noteChosen(h, row);
     invalidate(r);
     if (!dbl) return;
     int cx = r.x;
@@ -2693,7 +2755,7 @@ bool Gui::itemKey(const Hit& h, Key k, unsigned ch, int mods, bool fromHost) {
 // The arrows step a number or a dial by one of its steps, ten with Shift or by Page Up and Page Down, and a
 // dropdown to the choice above or below. Home and End go to the ends: of the range, of a dropdown's choices.
 // Delete and Backspace (the delete key of a keyboard that has only one) set the default. In a list the up and
-// down arrows, Home, End and the Page keys move the selection. Enter opens what there is to open: a number for
+// down arrows, Home, End and the Page keys move the selection, and in a tree Left and Right fold and open. Enter opens what there is to open: a number for
 // typing, a dropdown's menu. A text box that has the focus but is not being typed into starts typing on an
 // arrow, Home, End, Delete, Backspace or Enter, and the key then does what it does in the text.
 bool Gui::focusKey(Key k, bool shift, bool fromHost) {
@@ -2711,7 +2773,7 @@ bool Gui::focusKey(Key k, bool shift, bool fromHost) {
     case Kind::Number: uses = uses || upDown || side || page || ends || reset || (k == KeyEnter && w.editable); break;
     case Kind::Dial: uses = uses || upDown || side || page || ends || reset; break;
     case Kind::Dropdown: uses = uses || upDown || ends || reset || k == KeyEnter; break;
-    case Kind::List: uses = uses || upDown || page || ends || (side && w.gridW > 0) || (k == KeyDelete && w.source == Widget::MidiMap); break;
+    case Kind::List: uses = uses || upDown || page || ends || (side && (w.gridW > 0 || w.treeCell >= 0)) || (k == KeyDelete && w.source == Widget::MidiMap); break;
     case Kind::Textbox: uses = uses || side || ends || reset || (k == KeyEnter && !defaultButton()); break;
     default: break;
     }
@@ -2779,6 +2841,35 @@ void Gui::stepDropdown(const Hit& h, int dir) {
 // keys a page of lines. A MIDI map's Delete drops the selected assignment. In a list with "picked", Shift moves a
 // cursor instead and picks the rows from where the range runs from to it, choosing none; a plain key lets the
 // picks go.
+// After the row's params are set: the value the row set its param to (its number when it sets none), and a count, so
+// that the same row chosen again is news too. The user's choice, where a param that moved may be a session's.
+void Gui::noteChosen(const Hit& h, int row) {
+    const Widget& w = wid(h);
+    if (w.chosen.empty()) return;
+    const auto pv = h.node->w[h.i].param >= 0 ? listRowParams(h, row) : std::vector<std::pair<int, double>>();
+    char v[32];
+    std::snprintf(v, sizeof v, "%g", pv.empty() ? (double)row : pv[0].second);
+    state_.setData(subst(*h.node, w.chosen), std::string(v) + "\t" + std::to_string(++clickCount_));
+}
+
+void Gui::toggleTree(const Hit& h, const std::string& key) {
+    Inst& s = inst(h);
+    if (!s.open.erase(key)) s.open.insert(key);
+    invalidate(rectOf(*h.node, h.i));
+}
+
+// The folded rows a tree list's row src is in, opened so that it shows (not the row itself): false when it shows
+// already, a filter shows every row, or there is no such row.
+bool Gui::openTreeTo(const Node& n, int i, int src) {
+    const ListModel keep = listModel(n, i);
+    if (!n.w[i].list || src < 0 || src >= (int)n.w[i].list->treeKeys.size() || placeOf(*keep, src) >= 0 || !listFilter(n, i).empty()) return false;
+    const std::string key = n.w[i].list->treeKeys[(size_t)src];
+    Inst& s = const_cast<Node&>(n).w[i];
+    bool opened = false;
+    for (size_t e = key.find('\x1f'); e != std::string::npos && e + 1 < key.size(); e = key.find('\x1f', e + 1)) opened |= s.open.insert(key.substr(0, e + 1)).second;
+    return opened;
+}
+
 void Gui::listKey(const Hit& h, Key k, bool shift) {
     const Widget& w = wid(h);
     if (k == KeyDelete) {
@@ -2798,9 +2889,22 @@ void Gui::listKey(const Hit& h, Key k, bool shift) {
     const bool picking = shift && !w.picked.empty();
     const int chosen = placeOf(model, listSelected(*h.node, h.i, total));
     int at = picking && placeOf(model, s.cursor) >= 0 ? placeOf(model, s.cursor) : chosen;
+    int to = -1;   // a tree's Right on a row open: its first row; Left on a row in another: that row
+    if (w.treeCell >= 0 && !picking && (k == KeyLeft || k == KeyRight)) {   // a tree: Right opens a row, Left folds it
+        if (chosen < 0) return;
+        const ListRow& m = model[(size_t)chosen];
+        if (m.parent && m.open == (k == KeyLeft)) {
+            toggleTree(h, m.treeKey);
+            return;
+        }
+        if (k == KeyRight ? !m.parent : m.depth == 0) return;
+        to = chosen + 1;
+        if (k == KeyLeft)
+            for (to = chosen; to > 0 && model[(size_t)to].depth >= m.depth;) --to;
+    }
     if (at < 0) at = up ? rows : -1;
     const int step = k == KeyUp ? -line : k == KeyDown ? line : k == KeyLeft ? -1 : k == KeyRight ? 1 : k == KeyPageUp ? -page : page;
-    at = k == KeyHome ? 0 : k == KeyEnd ? rows - 1 : at + step;
+    at = to >= 0 ? to : k == KeyHome ? 0 : k == KeyEnd ? rows - 1 : at + step;
     at = std::clamp(at, 0, rows - 1);
     const int row = model[(size_t)at].src, top = at / line * pitch;
     if (picking) {
@@ -2821,6 +2925,7 @@ void Gui::listKey(const Hit& h, Key k, bool shift) {
     }
     s.row = s.revealed = row;   // in sight by the scroll below, so the paint has no selection to centre
     if (s.param >= 0) setParams(listRowParams(h, row));
+    noteChosen(h, row);
     setScroll(*h.node, h.i, std::max(std::min(s.scroll, top), top + g.cellH - r.h));
     invalidate(r);
 }
