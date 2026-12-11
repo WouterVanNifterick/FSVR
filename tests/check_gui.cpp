@@ -1739,7 +1739,23 @@ int main() {
             CHECK(u.get("browse.quick") == 1 && u.shows("quick_browser"), "the LCD's name did not open the quick form");
             u.click("quick_browser/search");
             u.typeKeys("vox", "live.browse.filter");
-            CHECK(u.until([&] { return u.lines("live.quick.rows") > 3; }), "the quick form found %d rows for \"vox\"", u.lines("live.quick.rows"));
+            // the answer to "vox", not the rows the form had before it: every row holds it in its name or category
+            auto voxOnly = [&] {
+                const std::string d = u.data("live.quick.rows");
+                int n = 0;
+                for (size_t p = 0; p < d.size(); ++n) {
+                    const size_t e = std::min(d.find('\n', p), d.size());
+                    std::string line = d.substr(p, e - p);
+                    for (auto& c : line) c = (char)std::tolower((unsigned char)c);
+                    size_t c = 0;   // past n, star and mark: the name and the category
+                    for (int k = 0; k < 3 && c != std::string::npos; ++k) c = line.find('\t', c) == std::string::npos ? std::string::npos : line.find('\t', c) + 1;
+                    const size_t bank = c == std::string::npos ? std::string::npos : line.find('\t', line.find('\t', c) + 1);
+                    if (c == std::string::npos || line.substr(c, bank - c).find("vox") == std::string::npos) return false;
+                    p = e + 1;
+                }
+                return n > 3;
+            };
+            CHECK(u.until(voxOnly), "the quick form found %d rows for \"vox\", or rows without it", u.lines("live.quick.rows"));
             u.gui.keyDown(KeyEnter, false, false);
             u.run(4);
             u.shot("quick_browser");

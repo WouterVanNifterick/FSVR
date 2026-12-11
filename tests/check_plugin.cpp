@@ -1118,20 +1118,20 @@ int main() {
         a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on
         CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
               a.data("perf.name").c_str(), a.get("gui.edited"));
-        a.set("op.1.v.level.p1", 42);
-        a.run(4);
         auto voiceOf = [&](int bulk) {
             for (auto& b : engine())
                 if (b.first == bulk) return b.second;
             return std::vector<uint8_t>();
         };
-        const auto held = voiceOf(0x40);
-        CHECK(!held.empty(), "part 1 has no voice bulk");
+        const auto stock = voiceOf(0x40);
+        a.set("op.1.v.level.p1", 42);
+        std::vector<uint8_t> held;   // the voice with the edit in it, once the engine has it, however busy the machine
+        CHECK(a.until([&] { return !(held = voiceOf(0x40)).empty() && held != stock; }), "part 1's voice did not take the edit");
         a.set("part.on.p1", 0);
         CHECK(a.until([&] { return a.is("part.bank.p1", 0); }), "the lamp did not turn part 1 off");
         a.set("part.on.p1", 1);
         CHECK(a.until([&] { return !a.is("part.bank.p1", 0); }), "the lamp did not turn part 1 back on");
-        CHECK(voiceOf(0x40) == held, "part 1 came back with another voice than the one it held");
+        CHECK(a.until([&] { return voiceOf(0x40) == held; }), "part 1 came back with another voice than the one it held");
         CHECK(a.is("op.1.v.level.p1", 42), "part 1's edit did not come back (level %g)", a.get("op.1.v.level.p1"));
     }
 
