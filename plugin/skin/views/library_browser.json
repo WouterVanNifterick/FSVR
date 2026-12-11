@@ -236,22 +236,6 @@
    "tip": "Lists the patches marked as junk too; they are hidden otherwise"
   },
   {
-   "type": "custom",
-   "name": "min_rating",
-   "rect": [
-    1098,
-    8,
-    112,
-    29
-   ],
-   "layer": 3,
-   "kind": "rating",
-   "image": "library/stars_filter",
-   "param": "browse.min_rating",
-   "steps": 5,
-   "tip": "Shows only the presets rated at least this many stars. Click the lit star again to show them all"
-  },
-  {
    "type": "button",
    "name": "filter_fseq",
    "rect": [
@@ -735,8 +719,8 @@
      "browse.all": 0
     }
    },
-   "rowHeight": 23,
-   "rowGap": 2,
+   "rowHeight": 20,
+   "rowGap": 1,
    "wheelRows": 3,
    "rowFill": "#434f50ff",
    "gapFill": "#3a4546ff",
@@ -1077,8 +1061,8 @@
      "align": "right"
     }
    ],
-   "rowHeight": 23,
-   "rowGap": 2,
+   "rowHeight": 20,
+   "rowGap": 1,
    "wheelRows": 3,
    "rowFill": "#434f50ff",
    "gapFill": "#3a4546ff",
@@ -1151,7 +1135,7 @@
    "type": "plate",
    "name": "head_category",
    "rect": [
-    671,
+    731,
     74,
     100,
     25
@@ -1172,7 +1156,7 @@
    "type": "plate",
    "name": "head_bank",
    "rect": [
-    801,
+    881,
     74,
     100,
     25
@@ -1193,7 +1177,7 @@
    "type": "plate",
    "name": "head_code",
    "rect": [
-    1041,
+    1131,
     74,
     100,
     25
@@ -1201,27 +1185,6 @@
    "layer": 5,
    "text": {
     "text": "Code",
-    "font": "library_header_white_11"
-   },
-   "pad": [
-    0,
-    2,
-    0,
-    0
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "head_rating",
-   "rect": [
-    1103,
-    74,
-    100,
-    25
-   ],
-   "layer": 5,
-   "text": {
-    "text": "Rating",
     "font": "library_header_white_11"
    },
    "pad": [
@@ -1262,8 +1225,7 @@
      "{4}",
      "{5}",
      "{6}",
-     "{7}",
-     "{8}"
+     "{7}"
     ],
     "first": 1
    },
@@ -1285,23 +1247,16 @@
      "tileCell": true
     },
     {
-     "width": 220
+     "width": 280
     },
     {
-     "width": 130
+     "width": 150
     },
     {
-     "width": 240
+     "width": 250
     },
     {
-     "width": 62
-    },
-    {
-     "width": 92,
-     "image": "library/stars_row",
-     "tileCell": true,
-     "click": "live.browse.rate.click",
-     "steps": 5
+     "width": 66
     }
    ],
    "contextRow": "browse.context",
@@ -1475,22 +1430,10 @@
        "item.request": "paste"
       }
      }
-    },
-    {
-     "separator": true
-    },
-    {
-     "label": "Clear Rating",
-     "value": 6,
-     "action": {
-      "data": {
-       "item.request": "clear_rating"
-      }
-     }
     }
    ],
-   "rowHeight": 23,
-   "rowGap": 2,
+   "rowHeight": 20,
+   "rowGap": 1,
    "wheelRows": 3,
    "rowFill": "#434f50ff",
    "gapFill": "#3a4546ff",

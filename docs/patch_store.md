@@ -131,7 +131,7 @@ Documents/FSVR/Library/
 
 ## The user's state
 
-Ratings are not part of a patch: a factory or Bonus preset takes one without its read-only bank changing, and an update of a pack loses nothing. `Documents/FSVR/library-state.json` keeps them for every instance, by each item's key:
+What the user keeps about a preset is not part of the patch: a star, a colour mark, junk, their own tags, and the rating an earlier FSVR gave it (FSVR keeps ratings, but no longer shows or sets them). A factory or Bonus preset takes them without its read-only bank changing, and an update of a pack loses nothing. `Documents/FSVR/library-state.json` keeps them for every instance, by each item's key:
 
 | Key | For |
 |---|---|
@@ -154,10 +154,10 @@ Ratings are not part of a patch: a factory or Bonus preset takes one without its
 }
 ```
 
-- A patch file keeps its rating through a rename, new attributes and Save over it: its uid does not change. A `.syx` bank's item is known by its bytes, and its rating moves to its new bytes when it is renamed or recategorized.
+- A patch file keeps its state through a rename, new attributes and Save over it: its uid does not change. A `.syx` bank's item is known by its bytes, and its state moves to its new bytes when it is renamed or recategorized.
 - When FSVR writes a file that had no uid (an `.fsvr` of the proof of concept), it gives it one and moves what its items' `h:` keys held to their `u:` keys. Convert to Patch Files moves them from the `.syx` bank's items to the same data in the new files.
 - `Ratings.json`, where FSVR kept ratings by a hash of the bytes before, is read once into `library-state.json` when there is none yet, and left where it is.
-- The Tags column shows the creator's tags, less those the user hid (`hidden`), then the user's own. `star` and `tags` are read and kept; nothing in FSVR sets them yet.
+- The Tags column shows the creator's tags, less those the user hid (`hidden`), then the user's own. `rating` and `tags` are read and kept; nothing in FSVR sets them.
 - A `library-state.json` FSVR cannot read is left as it is, and nothing is written over it.
 
 ## The catalog
@@ -217,7 +217,7 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 ## What it does not do
 
 - **CLAP's preset discovery.** A host cannot list the library's patches yet. A provider would read the catalog, but the framework's CLAP entry (`hollow/`, changed only with Hollow's own copy) gives out the plug-in factory alone.
-- **Setting the user's own tags**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file. Stars, marks, ratings and junk are set, in `library-state.json`.
+- **Setting the user's own tags**, and hiding a creator's tag. They are read and shown, and kept when FSVR writes the file. Stars, marks and junk are set, in `library-state.json`; a rating is kept as it is.
 - **A pack's `items.json` and `index.json`.** Not read: a pack is read from its patch files.
 - **Parameters the FS1R does not have.** Nothing writes them. They would go in an entry of their own beside the sysex.
 - **MIDI bank and program by folder.** The Code column still shows U numbers, which are places in the list. They are in no file any more, but program change still goes by them.
@@ -285,7 +285,7 @@ The zip code was checked against Python's `zipfile` both ways: archives it wrote
 | `synp/cpp/include/synp/library.h` | synp's: the library the browser asks, its search, steps, similar patches and the user's state |
 | `plugin/library_adapter.h`, `library_adapter.cpp` | FSVR's adapter: an FS1R or DX7 `.syx` read as the library's items, with their categories and the tags their sysex gives |
 | `plugin/library_browse.h`, `library_browse.cpp` | the browser's link to the library, its query, its filters and views |
-| `plugin/plugin.cpp` | the browser's rows, ◀ ▶, the quick form, ratings and the user's state through the library, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
+| `plugin/plugin.cpp` | the browser's rows, ◀ ▶, the quick form, the user's state through the library, the catalog made again after a change, Import's report, Edit Attributes, Convert, Export Preset |
 | `plugin/skin/views/library_browser.json`, `quick_browser.json`, `dialog_attributes.json`, `topbar.json` | the browser, the quick form, the three fields, ◀ ▶; Import's and Export's file types |
 
 The framework in `hollow/` is not changed.

@@ -85,7 +85,6 @@ Value BrowseQuery::value() const {
         q.set("marks", std::move(marks));
     }
     q.set("junk", Value::string(junk));
-    if (rating > 0) q.set("rating", Value::number(rating));
     if (!tags.empty()) q.set("tags", Value::strings(tags));
     return q;
 }

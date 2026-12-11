@@ -37628,16 +37628,6 @@
   "steps": 128
  },
  {
-  "id": "browse.min_rating",
-  "name": "Minimum Rating",
-  "min": 0,
-  "max": 5,
-  "default": 0,
-  "steps": 5,
-  "host": false
- }
-,
- {
   "id": "browse.all",
   "name": "Browse All Banks",
   "min": 0,

@@ -1215,40 +1215,6 @@ int main() {
               "Master Volume 0 and 128 are %+.2f and %+.2f dB from 64, not -24 and +24", 20 * std::log10(down / unity), 20 * std::log10(up / unity));
     }
 
-    // Ratings (#41): a star clicked in the browser's Rating column ("code<TAB>stars<TAB>count") rates the row's preset, for
-    // every instance and the next one, a factory preset by its code and a library one by its U number; 0 takes it off,
-    // and the same star twice keeps it.
-    {
-        auto rated = [](Rig& s, const char* key, const std::string& line) {
-            const std::string d = s.data(key);
-            return ("\n" + d).find("\n" + line + "\n") != std::string::npos;
-        };
-        int count = 0;
-        auto click = [&](Rig& s, const char* kind, const std::string& code, int stars) {
-            s.st->setData(std::string("live.rating.click.") + kind, code + "\t" + std::to_string(stars) + "\t" + std::to_string(++count));
-        };
-        {
-            Rig s;
-            click(s, "perf", "A003", 3);
-            CHECK(s.until([&] { return rated(s, "live.rating.perf", "A003\t3"); }), "A003 was not rated 3 (\"%s\")", s.data("live.rating.perf").c_str());
-            CHECK(fs::exists(tmp / "library-state.json"), "a rating wrote no library-state.json");
-            click(s, "perf", "A003", 3);   // the same star again keeps it
-            s.until([] { return false; }, 300);
-            CHECK(rated(s, "live.rating.perf", "A003\t3"), "the same star twice left \"%s\"", s.data("live.rating.perf").c_str());
-            click(s, "voice", "U1", 5);
-            CHECK(s.until([&] { return rated(s, "live.rating.voice", "U1\t5"); }), "U1 was not rated 5 (\"%s\")", s.data("live.rating.voice").c_str());
-        }
-        {
-            Rig s;   // a new instance has them
-            CHECK(s.until([&] { return rated(s, "live.rating.perf", "A003\t3") && rated(s, "live.rating.voice", "U1\t5"); }),
-                  "a new instance came up with ratings \"%s\" and \"%s\"", s.data("live.rating.perf").c_str(), s.data("live.rating.voice").c_str());
-            click(s, "perf", "A003", 0);
-            CHECK(s.until([&] { return s.data("live.rating.perf").empty(); }), "0 left A003 at \"%s\"", s.data("live.rating.perf").c_str());
-            click(s, "voice", "U1", 0);
-            CHECK(s.until([&] { return s.data("live.rating.voice").empty(); }), "0 left U1 at \"%s\"", s.data("live.rating.voice").c_str());
-        }
-    }
-
     // ---- a library of patch files ----------------------------------------------------------------------
     // Everything above keeps a bank as one .syx (FSVR_LIBRARY_FORMAT=syx, set at the top). Without it a new bank
     // is a folder with one .synp a patch: a zip of meta.json and the sysex that loads it alone, and a pack.json.
@@ -1338,18 +1304,30 @@ int main() {
             CHECK(f.until([&] { return f.lines("browse.perf.list") == 2 && f.lines("browse.voice.list") == 5; }), "the bank lists %d performances and %d voices",
                   f.lines("browse.perf.list"), f.lines("browse.voice.list"));
 
-            // A rating on a patch file's patch is kept by the file's uid, so it stays with the patch through a rename.
-            int clicks = 0;
-            f.st->setData("live.rating.click.perf", "U" + std::to_string(row("perf.user.list", "Solo Perf")) + "\t4\t" + std::to_string(++clicks));
-            auto ratedAs = [&](const std::string& name, int stars) {
-                return ("\n" + f.data("live.rating.perf")).find("\nU" + std::to_string(row("perf.user.list", name)) + "\t" + std::to_string(stars) + "\n") != npos;
-            };
-            CHECK(f.until([&] { return ratedAs("Solo Perf", 4); }), "Solo Perf was not rated 4 (\"%s\")", f.data("live.rating.perf").c_str());
+            // A star on a patch file's patch is kept by the file's uid, so it stays with the patch through a rename.
             auto stateText = [&] {
                 std::ifstream in(tmp / "library-state.json", std::ios::binary);
                 return std::string((std::istreambuf_iterator<char>(in)), {});
             };
-            CHECK(stateText().find("\"u:" + solo.meta.uid + "\"") != npos, "the rating is not kept by the file's uid (%s)", stateText().c_str());
+            auto starOf = [&](int n) {   // the browser's row n's star cell
+                std::string line = f.data("live.browse.rows");
+                for (int k = 1; k < n && line.find('\n') != npos; ++k) line = line.substr(line.find('\n') + 1);
+                line = line.substr(0, line.find('\n'));
+                line = line.find('\t') == npos ? std::string() : line.substr(line.find('\t') + 1);
+                return line.substr(0, line.find('\t'));
+            };
+            auto starred = [&](const std::string& name) {   // the browser finds the name in every bank, its row starred
+                f.st->setData("live.browse.filter", name);
+                return f.until([&] { const int n = rowOf(f, "live.browse.rows", name, 3); return n > 0 && starOf(n) == "1"; });
+            };
+            f.set("browse.all", 1);
+            f.st->setData("live.browse.filter", "Solo Perf");
+            int soloRow = 0;
+            CHECK(f.until([&] { return (soloRow = rowOf(f, "live.browse.rows", "Solo Perf", 3)) > 0; }), "the browser does not find Solo Perf (%s)",
+                  f.data("live.browse.rows").c_str());
+            f.st->setData("live.browse.star.click", std::to_string(soloRow) + "\t1\t1");
+            CHECK(starred("Solo Perf"), "Solo Perf's star did not light (%s)", f.data("live.browse.rows").c_str());
+            CHECK(f.until([&] { return stateText().find("\"u:" + solo.meta.uid + "\"") != npos; }), "the star is not kept by the file's uid (%s)", stateText().c_str());
 
             // Rename: the file takes the new name after its number, and keeps what it said about the patch.
             context("Solo Perf");
@@ -1358,7 +1336,9 @@ int main() {
             ask("item.request", "rename");
             CHECK(f.until([&] { return row("perf.user.list", "Renamed") > 0; }) && fs::exists(bank / "001 Renamed.synp") && !fs::exists(bank / "001 Solo Perf.synp"),
                   "Rename did not rename the file (%s)", f.data("live.message").c_str());
-            CHECK(f.until([&] { return ratedAs("Renamed", 4); }), "the rename lost the rating (\"%s\")", f.data("live.rating.perf").c_str());
+            CHECK(starred("Renamed"), "the rename lost the star (%s)", f.data("live.browse.rows").c_str());
+            f.st->setData("live.browse.filter", "");
+            f.set("browse.all", 0);
 
             // Edit Attributes: tags, creators and description go into the file, and the row shows the tags.
             const std::vector<std::string> tags = {"Live", "Bass"};
@@ -1515,9 +1495,12 @@ int main() {
             Rig g;
             CHECK(rowOf(g, "bank.list", "Unit2") > 0 && rowOf(g, "bank.list", "Old") > 0 && g.lines("perf.user.list") == f.lines("perf.user.list"),
                   "a second instance lists %d performances, the first %d", g.lines("perf.user.list"), f.lines("perf.user.list"));
-            const std::string looseRating = "U" + std::to_string(rowOf(g, "voice.user.list", "Loose")) + "\t2";
-            CHECK(g.until([&] { return ("\n" + g.data("live.rating.voice")).find("\n" + looseRating + "\n") != npos; }) && stateText().find("\"u:" + loosePatch.meta.uid) != npos,
-                  "Ratings.json was not read into library-state.json (\"%s\", %s)", g.data("live.rating.voice").c_str(), stateText().c_str());
+            auto ratedInState = [&](const std::string& uid, int stars) {   // the item's rating in library-state.json
+                const std::string s = stateText();
+                const size_t at = s.find("\"u:" + uid);
+                return at != npos && s.find("\"rating\": " + std::to_string(stars), at) < s.find('}', at);
+            };
+            CHECK(g.until([&] { return ratedInState(loosePatch.meta.uid, 2); }), "Ratings.json was not read into library-state.json (%s)", stateText().c_str());
 
             // The catalog: every bank a pack of the patch library's tables, its items by the keys the ratings use, their
             // entries, tags and words.
@@ -1634,7 +1617,7 @@ int main() {
         Rig b;
         const auto npos = std::string::npos;
         const char* kRows = "live.browse.rows";
-        // A row's field: n, star, mark (8 junk), name, category, bank, code, rating.
+        // A row's field: n, star, mark (8 junk), name, category, bank, code.
         auto cell = [&](const char* key, int row, int field) {
             std::string line = b.data(key);
             for (int k = 1; k < row && line.find('\n') != npos; ++k) line = line.substr(line.find('\n') + 1);
@@ -1702,23 +1685,13 @@ int main() {
         CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "the Green view lists %d rows", b.lines(kRows));
         b.set("browse.category", 0);
         b.until([&] { return b.lines(kRows) == 384; });
-        // A rating in a category's view and in a library bank: the row shows it as soon as the library has it.
-        auto rated = [&](const char* where, int stars) {
-            const std::string code = cell(kRows, 1, 6);
-            b.st->setData("live.browse.rate.click", "1\t" + std::to_string(stars) + "\t" + std::to_string(100 + stars));
-            CHECK(b.until([&] { return cell(kRows, 1, 7) == std::to_string(stars); }), "%s: %s rated %d shows \"%s\" (%s)", where, code.c_str(), stars,
-                  cell(kRows, 1, 7).c_str(), b.data(kRows).substr(0, 300).c_str());
-        };
+        // A category's view, and a library bank's rows by their U numbers.
         b.set("browse.category", 3);   // Piano
         CHECK(b.until([&] { return b.lines(kRows) > 0 && b.lines(kRows) < 384 && cell(kRows, 1, 4) == "Piano"; }), "the Piano view lists %d rows", b.lines(kRows));
-        rated("the Piano view", 5);
-        rated("the Piano view", 0);
         b.set("browse.category", 0);
         b.set("browse.bank", 1);   // Yamaha FS1R (Bonus)
         CHECK(b.until([&] { return b.lines(kRows) > 3 && cell(kRows, 1, 5) == "Yamaha FS1R (Bonus)"; }), "the Bonus bank lists %d rows", b.lines(kRows));
-        rated("the Bonus bank", 3);
         CHECK(cell(kRows, 1, 6)[0] == 'U', "the Bonus bank's row is coded %s", cell(kRows, 1, 6).c_str());
-        rated("the Bonus bank", 0);
         b.set("browse.bank", 0);
         b.until([&] { return b.lines(kRows) == 384; });
         // Junk is hidden unless shown, and shows with its own mark.
@@ -1759,6 +1732,71 @@ int main() {
         b.until([] { return false; }, 300);
     }
 
+    // A rating (#41) is no longer shown or set, but one kept from before stays with its item: the library's next write
+    // to the item, a star, leaves it in library-state.json.
+    {
+        const char* kRows = "live.browse.rows";
+        auto stateNow = [&] {
+            std::ifstream in(tmp / "library-state.json", std::ios::binary);
+            return std::string((std::istreambuf_iterator<char>(in)), {});
+        };
+        auto read = [&](synp::State& s) {
+            const std::string t = stateNow();
+            std::string err;
+            return s.read(std::vector<uint8_t>(t.begin(), t.end()), err);
+        };
+        auto starOf = [&](Rig& r, int n) {
+            std::string line = r.data(kRows);
+            for (int k = 1; k < n && line.find('\n') != std::string::npos; ++k) line = line.substr(line.find('\n') + 1);
+            line = line.substr(0, line.find('\n'));
+            line = line.find('\t') == std::string::npos ? std::string() : line.substr(line.find('\t') + 1);
+            return line.substr(0, line.find('\t'));
+        };
+        auto factory = [&](Rig& r) {
+            r.set("browse.all", 0);
+            r.set("browse.bank", 0);
+            r.set("browse.category", 0);
+            return r.until([&] { return r.lines(kRows) == 384; }, 20000);
+        };
+        std::string key;   // A004's: the item whose star its click moves, whatever the checks above left it at
+        {
+            Rig s;
+            CHECK(factory(s), "the factory bank lists %d performances, not 384", s.lines(kRows));
+            synp::State before, after;
+            read(before);
+            const int acid = rowOf(s, kRows, "A004", 6);
+            const std::string was = starOf(s, acid);
+            s.st->setData("live.browse.star.click", std::to_string(acid) + "\t1\t1");
+            CHECK(s.until([&] { return starOf(s, acid) != was && read(after) && after.text() != before.text(); }), "A004's star did not move (%s)",
+                  stateNow().c_str());
+            for (const synp::State* in : {&before, &after})
+                for (auto& m : in->items().members)
+                    if (after.star(m.first) != before.star(m.first)) key = m.first;
+            if (was == "1") {   // it was starred, and the click took it off: once more
+                s.st->setData("live.browse.star.click", std::to_string(acid) + "\t1\t2");
+                CHECK(s.until([&] { return starOf(s, acid) == "1" && read(after) && after.star(key); }), "A004 is not starred again (%s)", stateNow().c_str());
+            }
+        }
+        synp::State kept;
+        CHECK(!key.empty(), "no key for A004 in library-state.json (%s)", stateNow().c_str());
+        CHECK(read(kept) && kept.star(key), "library-state.json has no star for A004 (%s)", stateNow().c_str());
+        kept.setRating(key, 3);   // as an earlier FSVR would have kept it
+        const std::string text = kept.text();
+        if (!key.empty() && kept.star(key)) writeBytes(tmp / "library-state.json", std::vector<uint8_t>(text.begin(), text.end()));
+        {
+            Rig s;
+            CHECK(factory(s), "the factory bank lists %d performances again, not 384", s.lines(kRows));
+            const int acid = rowOf(s, kRows, "A004", 6);
+            CHECK(s.until([&] { return starOf(s, acid) == "1"; }), "A004 came back unstarred");
+            s.st->setData("live.browse.star.click", std::to_string(acid) + "\t1\t2");
+            synp::State now;
+            CHECK(s.until([&] { return starOf(s, acid) == "0" && read(now) && !now.star(key); }), "A004's star did not go out (%s)", stateNow().c_str());
+            CHECK(read(now) && now.rating(key) == 3, "the library's write lost A004's rating (%s)", stateNow().c_str());
+            const std::string rows = s.data(kRows);
+            CHECK(std::count(rows.begin(), rows.end(), '\t') == 6 * std::count(rows.begin(), rows.end(), '\n'), "the browser's rows are not of seven cells");
+        }
+    }
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {
@@ -1780,6 +1818,6 @@ int main() {
     }
 
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the catalog, the browser on the library, and an unreadable library all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, a kept rating, the catalog, the browser on the library, and an unreadable library all pass\n");
     return fails ? 1 : 0;
 }

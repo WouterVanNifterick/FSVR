@@ -460,7 +460,7 @@ private:
         browseBank = P("browse.bank"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
-        browseJunk = P("browse.junk"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next"); minRating = P("browse.min_rating");
+        browseJunk = P("browse.junk"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
@@ -729,7 +729,6 @@ private:
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
-                ratingClicks();
                 browse();
             }
             if (n % 2 == 0) harmonics();
@@ -1303,7 +1302,7 @@ private:
         st.setData("browse.perf.list", rows[0]);
         st.setData("browse.voice.list", rows[1]);
         st.setData("browse.fseq.list", rows[2]);
-        publishRatings();
+        carryRekeyed();
         syncBrowse();
     }
 
@@ -1683,8 +1682,8 @@ private:
         writeFile(optionsFile("Settings.json"), std::vector<uint8_t>(j.begin(), j.end()));
     }
 
-    // ---- the user's state: 0 to 5 stars on any preset, and tags, kept for every instance ------------------
-    // What a user keeps about a preset is not part of its bank: a factory or Bonus preset takes a rating without its
+    // ---- the user's state: a star, a colour mark, junk and tags on any preset, kept for every instance ----
+    // What a user keeps about a preset is not part of its bank: a factory or Bonus preset takes a star without its
     // read-only bank changing. <Documents>/FSVR/library-state.json holds it (synp.h's State) by the item's key
     // (library.h's itemKey): a patch file's by its uid, so a moved, renamed or edited file keeps its own, and
     // anything else's by its bytes. Ratings.json, where FSVR kept ratings by the bytes alone, is read into it once.
@@ -1764,54 +1763,11 @@ private:
         writeFile(optionsFile("library-state.json"), std::vector<uint8_t>(s.begin(), s.end()));
     }
 
-    // Each kind's rated rows for the browser's Rating column, "code<TAB>stars" a line: the factory's by their codes
-    // and the library's by their U numbers. What an edit gave new keys moves to them first.
-    void publishRatings() {
+    // What an edit gave new keys (Library::rekeyed): the user's state on the old keys moves to them. A rating an
+    // earlier FSVR gave moves too; nothing shows or sets one now.
+    void carryRekeyed() {
         for (auto& m : lib.rekeyed) moveState(m.first, m.second);
         lib.rekeyed.clear();
-        static const char* keys[3] = {"live.rating.perf", "live.rating.voice", "live.rating.fseq"};
-        for (int kind = 0; kind < 3; ++kind) {
-            std::string out;
-            auto add = [&](const std::string& code, const Item& it) {
-                if (const int r = state.rating(itemKey(it))) out += code + "\t" + std::to_string(r) + "\n";
-            };
-            const std::vector<Item>& f = kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs;
-            char code[8];
-            for (size_t i = 0; i < f.size(); ++i) {
-                if (kind == 2) std::snprintf(code, sizeof code, "%02d", (int)i + 1);
-                else std::snprintf(code, sizeof code, "%c%03d", 'A' + (int)(i / 128), (int)(i % 128) + 1);
-                add(code, f[i]);
-            }
-            const std::vector<Library::Ref>& l = kind == 0 ? lib.perfs : kind == 1 ? lib.voices : lib.fseqs;
-            for (size_t n = 1; n <= l.size(); ++n) {
-                const Bank& b = lib.banks[(size_t)l[n - 1].bank];
-                const std::vector<Item>& items = kind == 0 ? b.perfs : kind == 1 ? b.voices : b.fseqs;
-                add("U" + std::to_string(n), items[(size_t)l[n - 1].index]);
-            }
-            if (st.data(keys[kind]) != out) st.setData(keys[kind], out);
-        }
-    }
-
-    // Worker: a star clicked in a Rating column ("code<TAB>stars<TAB>count"): the rating it lands on, 0 (a double-click)
-    // none. The count is new with each click, so a click is taken once by its value and the key is never cleared, which
-    // would race the editor writing the next one.
-    std::string clickSeen[3];
-    void ratingClicks() {
-        static const char* keys[3] = {"live.rating.click.perf", "live.rating.click.voice", "live.rating.click.fseq"};
-        bool changed = false;
-        for (int kind = 0; kind < 3; ++kind) {
-            const std::string click = st.data(keys[kind]);
-            if (click.empty() || click == clickSeen[kind]) continue;
-            clickSeen[kind] = click;
-            const size_t tab = click.find('\t');
-            const int stars = tab == std::string::npos ? 0 : std::atoi(click.c_str() + tab + 1);
-            const Item* it = itemOf(targetOf(kind, click.substr(0, tab)));
-            if (!it || stars < 0 || stars > 5) continue;
-            rateKey(itemKey(*it), stars);
-            changed = true;
-        }
-        if (!changed) return;
-        publishRatings();
     }
 
     std::string initName() {
@@ -2018,7 +1974,7 @@ private:
     //
     // The browser's lists are the library's (library_browse.h): the full form on the Library page and the quick form
     // under the LCD each show a search, their rows text data the processor writes, a line each,
-    // "n<TAB>star<TAB>mark<TAB>name<TAB>category<TAB>bank<TAB>code<TAB>rating". The row's key finds the item to load
+    // "n<TAB>star<TAB>mark<TAB>name<TAB>category<TAB>bank<TAB>code". The row's key finds the item to load
     // among the banks FSVR holds (byKey). The arrows step through the view the patch was picked from (spec/browse.md 1).
 
     LibraryLink library;
@@ -2039,9 +1995,9 @@ private:
     int pickedKind = -1;
     int stepBy = 0;                        // a step asked and not answered, -1 or 1; 0 none
     bool stepFellBack = false;             // and it was asked again of the item's bank
-    std::string starSeen, rateSeen, browseSeen;
+    std::string starSeen, browseSeen;
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
-    int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseJunk = -1, canPrev = -1, canNext = -1, minRating = -1, browseSimilar = -1;
+    int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseJunk = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
@@ -2182,7 +2138,6 @@ private:
         q.starred = v == kViewStarred;
         if (v >= kViewMark && v < kViewMark + 7) q.mark = v - kViewMark + 1;
         if (v == kViewJunk) q.junk = "only";
-        q.rating = (int)get(minRating);
         for (int k = 0; k < 9; ++k)
             if (get(browseFilter[k]) > 0) q.tags.push_back(kBrowseFilters[k].tag);
         return q;
@@ -2307,7 +2262,7 @@ private:
                 const int mark = flag(r, "junk") ? 8 : (int)number(r, "mark");
                 rows[list].push_back(row);
                 text += std::to_string(rows[list].size()) + "\t" + (flag(r, "star") ? "1" : "0") + "\t" + std::to_string(mark) + "\t" +
-                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + std::to_string((int)number(r, "rating")) + "\n";
+                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\n";
             }
         const char* key = list ? "live.quick.rows" : "live.browse.rows";
         if (st.data(key) != text) st.setData(key, text);
@@ -2555,7 +2510,7 @@ private:
         const bool changed = library.changed();
         bool counts = changed;
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
-        for (int i : {browseBank, browseAll, browseCategory, browseJunk, minRating, browseQuick})
+        for (int i : {browseBank, browseAll, browseCategory, browseJunk, browseQuick})
             inputs += "\t" + std::to_string(get(i));
         for (int i : browseFilter) inputs += "\t" + std::to_string(get(i));
         if (changed || inputs != browseInputs)
@@ -2584,12 +2539,6 @@ private:
         if (std::string click = st.data("live.browse.star.click"); !click.empty() && click != starSeen) {
             starSeen = click;
             if (const BrowseRow* row = rowOf(click)) stateOp("star", row->key, "on", Value::boolean(!row->star));
-        }
-        if (std::string click = st.data("live.browse.rate.click"); !click.empty() && click != rateSeen) {
-            rateSeen = click;
-            const size_t tab = click.find('\t');
-            const int stars = tab == std::string::npos ? 0 : std::atoi(click.c_str() + tab + 1);
-            if (const BrowseRow* row = rowOf(click); row && stars >= 0 && stars <= 5) rateKey(row->key, stars);
         }
         if (std::string r = take("browse.request"); !r.empty()) browseRequest(r);
         const std::string now = playingKey(kindOfTab(browseTab()));
@@ -2655,13 +2604,6 @@ private:
         const Item* it = itemOf(target);
         if (!it) return;
         const bool categorized = target.kind < 2 && it->address;
-        if (r == "clear_rating") {   // any preset, the read-only banks' too: a rating is not part of the bank
-            if (const std::string key = itemKey(*it); state.rating(key)) {
-                rateKey(key, 0);
-                publishRatings();
-            }
-            return;
-        }
         if (r == "copy") {
             if (!categorized) { message("An Fseq or a DX voice has no attributes to copy"); return; }
             clip = it->category;

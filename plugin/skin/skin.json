@@ -745,14 +745,6 @@
    ],
    "surface": false
   },
-  "library/stars_filter": {
-   "tiles": 6,
-   "surface": false
-  },
-  "library/stars_row": {
-   "tiles": 6,
-   "surface": false
-  },
   "library/star_cell": {
    "tiles": 2,
    "surface": false

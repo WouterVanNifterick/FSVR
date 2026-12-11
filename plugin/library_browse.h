@@ -40,8 +40,8 @@ private:
 };
 
 // What the browser shows, as the library's query (spec/library.md, section 7): a kind, the search box's text, a bank
-// (its items' keys) or every bank, a category, a view (starred, a colour mark, junk), the filters' tags and the least
-// rating. Entries are listed, since a bank's items are its entries; with them, the kind leaves the banks' rows out.
+// (its items' keys) or every bank, a category, a view (starred, a colour mark, junk) and the filters' tags. Entries
+// are listed, since a bank's items are its entries; with them, the kind leaves the banks' rows out.
 struct BrowseQuery {
     std::string kind = "performance";       // performance, voice or fseq
     std::string text;
@@ -51,7 +51,6 @@ struct BrowseQuery {
     bool starred = false;
     int mark = 0;                           // 1..7 one colour's items, 0 any
     std::string junk = "hide";              // hide, show or only
-    int rating = 0;
     std::vector<std::string> tags;          // the filters': feature:fseq, character:Bright
     synp::json::Value value() const;
 };

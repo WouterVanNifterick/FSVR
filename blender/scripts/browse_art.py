@@ -1,7 +1,7 @@
 # Draws the browser's flat art for FSVR's skin at every scale, then pngpack.py packs it:
 #   python blender/scripts/browse_art.py plugin/skin
 #   buttons/step_prev, buttons/step_next  32x32, tiles: at rest, pressed, disabled (dark_up's look, wider)
-#   library/star_cell   the star column: 0 off, 1 on (stars_row's own stars)
+#   library/star_cell   the star column: 0 off, 1 on
 #   library/mark_dots   the mark column and the views list: 0 none, 1..7 the colours, 8 junk, 9 starred
 #   library/none        1x1 transparent, the list's hidden id column
 import sys
@@ -64,7 +64,7 @@ def star_cell(s):
     for i, colour in enumerate(("#2e3b3e", "#f2c94c")):
         im = Image.new("RGBA", (w * big, h * big), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        if i == 0:   # off: stars_row's dark star with its light edge
+        if i == 0:   # off: a dark star with a light edge
             star(d, w * big / 2, h * big / 2 + big, w * big * 0.46, "#5f6a6c")
         star(d, w * big / 2, h * big / 2 + big, w * big * 0.40, colour)
         out.paste(im.resize((w, h), Image.LANCZOS), (0, i * h))

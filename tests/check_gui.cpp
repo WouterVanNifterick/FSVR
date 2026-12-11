@@ -119,11 +119,27 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         gui.rightUp(x, y, false);
         run(2);
     }
-    // A list's row n (browser lists: 23 px rows, 2 px apart), counted from the list's top as it is scrolled.
+    // A list's row pitch and row height, as its skin gives them.
+    std::pair<int, int> rowsOf(const std::string& list) {
+        for (const auto& p : gui.probes())
+            if (p.path == list && p.w) return {p.w->rowHeight + p.w->rowGap, p.w->rowHeight};
+        std::printf("check_gui: FAIL: no list %s\n", list.c_str());
+        ++fails;
+        return {25, 23};
+    }
+    // How many whole rows a list shows.
+    int fits(const std::string& list) {
+        Rect r;
+        if (!gui.widgetRect(list, r)) return -1;
+        const auto [pitch, high] = rowsOf(list);
+        return (r.h - high) / pitch + 1;
+    }
+    // A list's row n, counted from the list's top as it is scrolled.
     bool row(const std::string& list, int n, bool right = false) {
         Rect r;
         if (!rect(list, r)) return false;
-        const int x = r.x + 60, y = r.y + n * 25 + 11;
+        const auto [pitch, high] = rowsOf(list);
+        const int x = r.x + 60, y = r.y + n * pitch + high / 2;
         if (right) rclickAt(x, y);
         else clickAt(x, y);
         return true;
@@ -138,7 +154,8 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         Rect r;
         if (!gui.widgetRect(list, r)) return false;
         const auto& px = gui.pixels();
-        const int x = r.x + r.w - 20, y = r.y + n * 25 + 11;
+        const auto [pitch, high] = rowsOf(list);
+        const int x = r.x + r.w - 20, y = r.y + n * pitch + high / 2;
         return (px[(size_t)y * gui.width() + x] & 0xffffff) == 0x82ca9c;
     }
     void drag(int x, int y, int dx, int dy) {
@@ -177,9 +194,10 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         if (!gui.widgetRect(list, r)) return -1;
         const auto& px = gui.pixels();
         int n = 0;
-        for (int k = 0; k * 25 + 23 <= r.h; ++k) {
+        const auto [pitch, high] = rowsOf(list);
+        for (int k = 0; k * pitch + high <= r.h; ++k) {
             bool ink = false;
-            for (int y = r.y + k * 25; y < r.y + k * 25 + 23 && !ink; ++y)
+            for (int y = r.y + k * pitch; y < r.y + k * pitch + high && !ink; ++y)
                 for (int x = r.x; x < r.x + 252 && !ink; ++x) {
                     const uint32_t p = px[(size_t)y * gui.width() + x] & 0xffffff;
                     ink = p != 0x434f50 && p != 0x82ca9c && p != 0x3a4546;
@@ -1012,174 +1030,49 @@ int main() {
             u.click("pages/library/tab_perf");   // back to the performances, where the browser's checks start
         }
 
-        // ---- ratings (#41) on the browser's list: a star in a row's Rating cell rates the row up to it, kept by the
-        // patch library and drawn when it answers, without loading it; a double-click or Clear Rating takes it off; the
-        // stars in the header set the least rating listed. ----
+        // ---- the browser's lists: a bank's performances, voices and Fseqs, a search, a category's view and a library
+        // bank, each the list asked for and not the one before it still showing ----
         {
-            Rect L, f;
-            const bool have = u.rect("pages/library/programs", L) && u.rect("pages/library/min_rating", f);
-            auto starX = [&](int star) { return L.x + 712 + 16 * (star - 1); };   // the Rating cell at 698, its art 6 in, 16 a star
-            // The first whole row's top: a list opened on its selected row can stand part way into the row above it.
-            auto top = [&] {
-                const auto& px = u.gui.pixels();
-                auto at = [&](int y) { return px[(size_t)y * u.gui.width() + L.x + 2] & 0xffffff; };
-                for (int y = L.y; y < L.y + 26; ++y)
-                    if (at(y) != 0x3a4546 && (y == L.y ? at(y + 23) == 0x3a4546 : at(y - 1) == 0x3a4546)) return y;
-                return L.y;
-            };
-            auto rowY = [&](int place) { return top() + place * 25 + 11; };
-            auto lit = [&](int place) { return (u.gui.pixels()[(size_t)rowY(place) * u.gui.width() + L.x + L.w - 20] & 0xffffff) == 0x82ca9c; };
-            auto drawn = [&](int place) {   // the lit stars the row shows: a lit star's middle is the row text's near white
-                const auto& px = u.gui.pixels();
-                int n = 0;
-                for (int s = 1; s <= 5; ++s) {
-                    const uint32_t p = px[(size_t)rowY(place) * u.gui.width() + starX(s)];
-                    if ((77 * (p >> 16 & 255) + 150 * (p >> 8 & 255) + 29 * (p & 255)) >> 8 > 200) ++n;
-                }
-                return n;
-            };
-            // The rated rows the list holds, by code: its lines are n, star, mark, name, category, bank, code, rating.
-            auto ratings = [&] {
-                std::map<std::string, std::string> m;
+            Rect L;
+            auto listed = [&](int rows) { return u.until([&] { return u.lines("live.browse.rows") == rows; }); };
+            // Every row's field (4 category, 5 bank, 6 code) passes ok, and there are rows.
+            auto all = [&](int field, const std::function<bool(const std::string&)>& ok) {
                 const std::string d = u.data("live.browse.rows");
                 for (size_t p = 0; p < d.size();) {
                     const size_t e = std::min(d.find('\n', p), d.size());
-                    std::vector<std::string> c;
-                    for (size_t a = p; a <= e;) {
-                        const size_t t = std::min(d.find('\t', a), e);
-                        c.push_back(d.substr(a, t - a));
-                        a = t + 1;
-                    }
-                    if (c.size() >= 8 && c[7] != "0") m[c[6]] = c[7];
-                    p = e + 1;
-                }
-                return m;
-            };
-            // The one code whose rating moved since `was`, and what it moved to ("" for none, "0" for taken off).
-            auto moved = [&](const std::map<std::string, std::string>& was, std::string& code) {
-                auto now = ratings();
-                std::string to;
-                int n = 0;
-                for (auto& e : now) if (!was.count(e.first) || was.at(e.first) != e.second) code = e.first, to = e.second, ++n;
-                for (auto& e : was) if (!now.count(e.first)) code = e.first, to = "0", ++n;
-                return n == 1 ? to : std::string();
-            };
-            // A star clicked (dbl: double-clicked) on the row at place: the row's rating becomes want, and draws so.
-            auto rate = [&](int place, int star, int want, bool dbl, const char* where) {
-                const auto was = ratings();
-                const double program = u.get("perf.program"), voice = u.get("part.program.p1"), fseq = u.get("fseq.number");
-                u.clickAt(starX(star), rowY(place));
-                if (dbl) u.clickAt(starX(star), rowY(place), true);
-                std::string code, to;
-                const bool got = u.until([&] { to = moved(was, code); return to == std::to_string(want); });
-                CHECK(got, "%s: star %d%s on row %d moved %s to \"%s\", not %d", where, star, dbl ? " (double-click)" : "", place, code.c_str(), to.c_str(), want);
-                CHECK(u.until([&] { return drawn(place) == want; }, 2000), "%s: row %d draws %d stars after the click, not %d", where, place, drawn(place), want);
-                CHECK(u.get("perf.program") == program && u.get("part.program.p1") == voice && u.get("fseq.number") == fseq, "%s: a star loaded a preset", where);
-                return code;
-            };
-            auto listed = [&](int rows) { return u.until([&] { return u.lines("live.browse.rows") == rows; }); };
-            // Every row has this in its field (4 category, 5 bank): the list asked for, not the one before it still showing.
-            auto all = [&](int field, const std::string& want) {
-                const std::string d = u.data("live.browse.rows");
-                int n = 0;
-                for (size_t p = 0; p < d.size(); ++n) {
-                    const size_t e = std::min(d.find('\n', p), d.size());
                     std::string line = d.substr(p, e - p);
                     for (int k = 0; k < field; ++k) line = line.substr(std::min(line.find('\t'), line.size() - 1) + 1);
-                    if (line.substr(0, line.find('\t')) != want) return false;
+                    if (!ok(line.substr(0, line.find('\t')))) return false;
                     p = e + 1;
                 }
-                return n > 0;
+                return !d.empty();
             };
-            if (have) {
+            auto is = [](const std::string& want) { return [want](const std::string& s) { return s == want; }; };
+            if (u.rect("pages/library/programs", L)) {
                 u.row("pages/library/banks", 0);
                 u.row("pages/library/views", 0);
                 CHECK(listed(384), "the factory bank lists %d performances, not 384", u.lines("live.browse.rows"));
-                u.run(4);
-                // the factory's performances: set, raise, lower, a double-click takes it off
-                const std::string c1 = rate(1, 3, 3, false, "factory performances");
-                rate(1, 5, 5, false, "factory performances, raised");
-                rate(1, 2, 2, false, "factory performances, lowered");
-                rate(1, 2, 0, true, "factory performances, double-clicked");
-                // Clear Rating from the row's right-click menu
-                rate(2, 4, 4, false, "factory performances, row 2");
-                u.rclickAt(L.x + 60, rowY(2));
-                u.choose("Clear Rating");
-                CHECK(u.until([&] { return ratings().empty(); }, 3000), "Clear Rating left \"%s\"", u.data("live.browse.rows").substr(0, 200).c_str());
-                CHECK(u.until([&] { return drawn(2) == 0; }, 2000), "Clear Rating left row 2 drawing %d stars", drawn(2));
-                // the selected row
-                int sel = -1;
-                for (int p = 0; p < 16 && sel < 0; ++p) if (lit(p)) sel = p;
-                if (sel >= 0) {
-                    rate(sel, 3, 3, false, "the selected performance");
-                    CHECK(lit(sel), "a star on the selected row unlit it");
-                    rate(sel, 3, 0, true, "the selected performance, double-clicked");
-                }
-                // a scrolled list: the row under the pointer, not the one that was there before the scroll
-                u.gui.wheel(L.x + 200, L.y + 100, -8, false);
-                u.run(2);
-                const std::string c2 = rate(0, 4, 4, false, "a scrolled list");
-                CHECK(c2 != c1, "the scrolled list rated %s, the row from before the scroll", c2.c_str());
-                rate(0, 4, 0, true, "a scrolled list, double-clicked");
-                // the search: its first row is the one it finds
+                // the search: its one row is the one it finds
                 u.st->setData("live.browse.filter", "Nightmare");
-                CHECK(listed(1), "\"Nightmare\" listed %d rows", u.lines("live.browse.rows"));
-                u.run(4);
-                CHECK(rate(0, 2, 2, false, "found by the search") == "A003", "the search's first row was not A003 Nightmare");
-                rate(0, 2, 0, true, "found by the search, double-clicked");
+                CHECK(listed(1) && all(6, is("A003")), "\"Nightmare\" listed %d rows, not A003 alone", u.lines("live.browse.rows"));
                 u.st->setData("live.browse.filter", "");
                 // a category's view (Piano)
                 u.row("pages/library/views", 10);
-                CHECK(u.until([&] { return u.get("browse.category") == 3 && all(4, "Piano"); }),
-                      "the Piano view lists %d rows", u.lines("live.browse.rows"));
-                u.run(4);
-                rate(0, 5, 5, false, "the Piano view");
-                rate(0, 5, 0, true, "the Piano view, double-clicked");
+                CHECK(u.until([&] { return u.get("browse.category") == 3 && all(4, is("Piano")); }), "the Piano view lists %d rows", u.lines("live.browse.rows"));
                 u.row("pages/library/views", 0);
-                // the factory's voices and Fseqs
+                // the factory's voices, and its Fseqs by their two digits
                 u.click("pages/library/tab_voice");
                 CHECK(listed(1408), "the factory bank lists %d voices, not 1408", u.lines("live.browse.rows"));
-                u.run(4);
-                rate(3, 4, 4, false, "factory voices");
-                rate(3, 4, 0, true, "factory voices, double-clicked");
                 u.click("pages/library/tab_fseq");
-                CHECK(listed(90), "the factory bank lists %d Fseqs, not 90", u.lines("live.browse.rows"));
-                u.run(4);
-                { const std::string fc = rate(0, 1, 1, false, "factory Fseqs"); CHECK(fc.size() == 2 && std::isdigit((unsigned char)fc[0]) && std::isdigit((unsigned char)fc[1]), "a factory Fseq rated as \"%s\", not its two digits", fc.c_str()); }
-                rate(0, 1, 0, true, "factory Fseqs, double-clicked");
-                // a library bank: Yamaha FS1R (Bonus)
+                CHECK(listed(90) && all(6, [](const std::string& c) { return c.size() == 2 && std::isdigit((unsigned char)c[0]) && std::isdigit((unsigned char)c[1]); }),
+                      "the factory bank lists %d Fseqs, not 90 by their two digits", u.lines("live.browse.rows"));
+                // a library bank, Yamaha FS1R (Bonus): its rows by their U numbers
                 u.click("pages/library/tab_perf");
                 u.row("pages/library/banks", 1);
-                CHECK(u.until([&] { return u.lines("live.browse.rows") > 3 && all(5, "Yamaha FS1R (Bonus)"); }), "the Bonus bank listed %d performances",
-                      u.lines("live.browse.rows"));
-                u.run(6);
-                CHECK(rate(2, 3, 3, false, "the Bonus bank")[0] == 'U', "the Bonus bank's row did not rate by its U number");
-                rate(2, 3, 0, true, "the Bonus bank, double-clicked");
-                // the header's stars: rows under the least go, a double-click brings them back
+                CHECK(u.until([&] { return u.lines("live.browse.rows") > 3 && all(5, is("Yamaha FS1R (Bonus)")) && all(6, [](const std::string& c) { return !c.empty() && c[0] == 'U'; }); }),
+                      "the Bonus bank listed %d performances", u.lines("live.browse.rows"));
                 u.row("pages/library/banks", 0);
                 CHECK(listed(384), "back on the factory bank: %d rows", u.lines("live.browse.rows"));
-                u.gui.wheel(L.x + 200, L.y + 100, 40, false);   // the top of the list
-                u.run(2);
-                rate(0, 4, 4, false, "for the filter, a 4");
-                rate(1, 2, 2, false, "for the filter, a 2");
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2);   // the third star
-                CHECK(u.get("browse.min_rating") == 3, "the header's third star set %g", u.get("browse.min_rating"));
-                CHECK(u.until([&] { return drawn(0) == 4 && drawn(1) == 0 && u.lines("live.browse.rows") == 1; }),
-                      "at 3 and up the list draws %d and %d stars on its first two rows, not 4 and none", drawn(0), drawn(1));
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2);   // the same star again keeps it
-                CHECK(u.get("browse.min_rating") == 3, "the header's lit star changed the least to %g", u.get("browse.min_rating"));
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2, true);   // a double-click: every rating
-                CHECK(u.get("browse.min_rating") == 0, "a double-click left the least at %g", u.get("browse.min_rating"));
-                u.clickAt(f.x + 6 + 10 + 4 * 20, f.y + f.h / 2);   // the fifth star, then a right-click anywhere on them: every rating
-                CHECK(u.get("browse.min_rating") == 5, "the header's fifth star set %g", u.get("browse.min_rating"));
-                u.rclickAt(f.x + 6 + 10 + 1 * 20, f.y + f.h / 2);
-                CHECK(u.get("browse.min_rating") == 0, "a right-click left the least at %g", u.get("browse.min_rating"));
-                CHECK(u.gui.menuLabels().empty(), "a right-click on the header's stars opened a menu");
-                CHECK(listed(384), "the whole list back has %d rows", u.lines("live.browse.rows"));
-                u.gui.wheel(L.x + 200, L.y + 100, 40, false);
-                CHECK(u.until([&] { return drawn(0) == 4 && drawn(1) == 2; }), "the whole list back draws %d and %d stars, not 4 and 2", drawn(0), drawn(1));
-                rate(0, 4, 0, true, "for the filter, cleared");
-                rate(1, 2, 0, true, "for the filter, cleared");
             }
         }
 
@@ -1373,7 +1266,7 @@ int main() {
         u.row("pages/library/programs", 1, true);   // A002 Shaman
         CHECK(u.lit("pages/library/programs", 1) && !u.lit("pages/library/programs", 0), "the right-clicked row is not the lit one");
         u.menuIs({"Shaman", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                  "Paste Attributes", "-", "Clear Rating"}, "a factory preset's");
+                  "Paste Attributes"}, "a factory preset's");
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.get("item.readonly") == 1; }) && !u.shows(M + "delete"),
               "a factory preset's Delete offered to delete it");
@@ -1394,7 +1287,7 @@ int main() {
         {
             const std::string L = "pages/library/", list = L + "programs", box = L + "search", kFilter = "live.browse.filter";
             auto low = [](std::string s) { for (auto& c : s) c = (char)std::tolower((unsigned char)c); return s; };
-            // The list's rows as the processor wrote them: n, star, mark, name, category, bank, code, rating.
+            // The list's rows as the processor wrote them: n, star, mark, name, category, bank, code.
             auto rows = [&] {
                 std::vector<std::vector<std::string>> out;
                 const std::string d = u.data("live.browse.rows");
@@ -1406,7 +1299,7 @@ int main() {
                         c.push_back(d.substr(a, t - a));
                         a = t + 1;
                     }
-                    if (c.size() >= 8) out.push_back(c);
+                    if (c.size() >= 7) out.push_back(c);
                     p = e + 1;
                 }
                 return out;
@@ -1427,7 +1320,7 @@ int main() {
             Rect fr;
             CHECK(u.rect(box, fr), "the browser has no search box");
             if (u.rect(box, fr)) {
-                CHECK(u.until([&] { return u.shownRows(list) == 18; }), "the browser shows %d rows with nothing typed", u.shownRows(list));
+                CHECK(u.until([&] { return u.shownRows(list) == u.fits(list); }), "the browser shows %d rows with nothing typed", u.shownRows(list));
                 // Nightmare is the one loaded and lit: a search that leaves it out lights nothing, and the row left loads what it names
                 search("shaman");
                 CHECK(rows().size() == 1 && placeOf("Shaman") == 0 && u.shownRows(list) == 1, "\"shaman\" shows %d rows", u.shownRows(list));
@@ -1442,9 +1335,9 @@ int main() {
                     bool every = true;
                     for (auto& c : r) every = every && (low(c[3]).find(low(text)) != std::string::npos || low(c[4]).find(low(text)) != std::string::npos);
                     CHECK(every, "\"%s\" found a row that holds it in neither its name nor its category", text);
-                    CHECK(u.shownRows(list) == std::min((int)r.size(), 18), "\"%s\" shows %d rows, %d found", text, u.shownRows(list), (int)r.size());
+                    CHECK(u.shownRows(list) == std::min((int)r.size(), u.fits(list)), "\"%s\" shows %d rows, %d found", text, u.shownRows(list), (int)r.size());
                     const int place = placeOf("Shaman");
-                    if (place >= 0 && place < 18) CHECK(u.until([&] { return u.lit(list, place); }, 2000), "\"%s\" does not light Shaman, row %d", text, place);
+                    if (place >= 0 && place < u.fits(list)) CHECK(u.until([&] { return u.lit(list, place); }, 2000), "\"%s\" does not light Shaman, row %d", text, place);
                     else CHECK(!u.lit(list, 0) && !u.lit(list, 1), "\"%s\" lights a row though Shaman is not among them", text);
                     if (std::string(text) == "VOCAL") u.shot("library_search");
                 }
@@ -1463,7 +1356,7 @@ int main() {
                 // the cross at the box's right end empties it and leaves the box open for typing; the lit row is still Shaman's
                 u.clickAt(fr.x + fr.w - fr.h / 2, fr.y + fr.h / 2);
                 CHECK(u.data(kFilter).empty() && u.gui.wantsKeys(), "the cross left \"%s\", keys wanted %d", u.data(kFilter).c_str(), u.gui.wantsKeys());
-                CHECK(u.until([&] { return u.shownRows(list) == 18 && u.lit(list, 1) && !u.lit(list, 2); }), "after the cross %d rows show, Shaman's not lit",
+                CHECK(u.until([&] { return u.shownRows(list) == u.fits(list) && u.lit(list, 1) && !u.lit(list, 2); }), "after the cross %d rows show, Shaman's not lit",
                       u.shownRows(list));
                 u.typeKeys("nightmare", kFilter.c_str());
                 CHECK(u.until([&] { return rows().size() == 1 && u.shownRows(list) == 1; }) && !u.lit(list, 0), "\"nightmare\" shows %d rows", u.shownRows(list));
@@ -1484,7 +1377,7 @@ int main() {
         u.settle();
         u.row("pages/library/programs", 0, true);
         u.menuIs({"Zap Edit", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                  "Paste Attributes", "-", "Clear Rating"}, "a user preset's");
+                  "Paste Attributes"}, "a user preset's");
         u.choose("Rename");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_rename" && u.data("item.new_name") == "Zap Edit"; }), "Rename opened on \"%s\"", u.data("item.new_name").c_str());
         u.settle();
@@ -1609,7 +1502,7 @@ int main() {
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
             u.menuIs({"Shaman", "-", "Star", "Mark", "Junk", "Not Junk", "Similar", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
-                      "Paste Attributes", "-", "Clear Rating"}, "a browser row's");
+                      "Paste Attributes"}, "a browser row's");
             u.choose("Junk");
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 383; }), "junk is listed (%d rows)", u.lines("live.browse.rows"));
             u.click(L + "show_junk");
