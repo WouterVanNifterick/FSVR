@@ -2045,6 +2045,33 @@ int main() {
                         u.settle();
                         u.shot(("library_pack_" + name).c_str());
                         std::printf("check_gui: %s: \"%s\", \"%s\"\n", name.c_str(), u.data("live.info.bank_facts").c_str(), u.data("live.info.bank_notes").substr(0, 400).c_str());
+                        // FSVR_GUI_FEATURES: and each Feature switch's rows, their names, to set beside what the pack says of them (the
+                        // rows are folded, a group one row; every patch is mono or poly, so those two lists are all of them)
+                        if (std::getenv("FSVR_GUI_FEATURES")) {
+                            u.filter("h:0");   // Marks folded, so Feature's rows are in view
+                            u.until([&] { return u.lineOf("live.browse.filters", "s:1") == 0; });
+                            static const char* const params[5] = {"browse.f.fseq", "browse.f.formant", "browse.f.unvoiced", "browse.f.mono", "browse.f.poly"};
+                            for (int k = 0; k < 5; ++k) {
+                                const std::string was = u.data("live.browse.rows");
+                                u.filter("f:" + std::to_string(k));
+                                u.until([&] { return u.get(params[k]) == 1 && u.data("live.browse.rows") != was; }, 3000);
+                                u.settle();
+                                std::string names;
+                                const std::string d = u.data("live.browse.rows");
+                                for (size_t p = 0; p < d.size();) {
+                                    const size_t e = std::min(d.find('\n', p), d.size());
+                                    std::string line = d.substr(p, e - p);
+                                    for (int c = 0; c < 3; ++c) line.erase(0, std::min(line.find('\t'), line.size() - 1) + 1);
+                                    names += line.substr(0, line.find('\t')) + "|";
+                                    p = e + 1;
+                                }
+                                std::printf("check_gui: %s %s %d: %s\n", name.c_str(), params[k], u.lines("live.browse.rows"), names.c_str());
+                                u.filter("f:" + std::to_string(k));
+                                u.until([&] { return u.get(params[k]) == 0 && u.data("live.browse.rows") == was; }, 3000);
+                            }
+                            u.filter("h:0");
+                            u.until([&] { return u.lineOf("live.browse.filters", "s:1") > 0; });
+                        }
                         fs::remove_all(to, ec);
                         u.until([&] { return u.lineOf("bank.list", name) == 0; }, 8000);
                     }
