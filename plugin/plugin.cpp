@@ -2475,6 +2475,41 @@ private:
     }
 
     // A colour mark's name: the user's, when the library keeps one, else its own (spec/browse.md 6).
+    // The colour names dialog: its boxes hold the names as they are when it opens, and Save keeps what they hold, by the
+    // library's markName (library-state.json's markNames): a name of more than 32 characters cut to them, one left as
+    // the colour's own or empty taking the name away.
+    void markNamesRequest(const std::string& r) {
+        using synp::json::Value;
+        if (r == "edit") {
+            for (int m = 1; m <= 7; ++m) st.setData("mark.new_name." + std::to_string(m), markLabel(m));
+            return;
+        }
+        if (r != "save") return;
+        if (!library.isOpen()) return message("The colours' names are kept by the library, which is not open");
+        for (int m = 1; m <= 7; ++m) {
+            std::string name = trimmed(st.data("mark.new_name." + std::to_string(m)));
+            for (size_t at = 0, n = 0; at < name.size(); ++at)   // 32 code points: a UTF-8 lead byte begins each
+                if (((unsigned char)name[at] & 0xC0) != 0x80 && ++n > 32) {
+                    name = trimmed(name.substr(0, at));
+                    break;
+                }
+            if (name == kMarkNames[m]) name.clear();
+            if (name == markNames[m]) continue;
+            Value q = Value::object();
+            q.set("op", Value::string("markName"));
+            q.set("color", Value::number(m));
+            q.set("name", Value::string(name));
+            const Value a = library.now(std::move(q));
+            if (const Value* e = a.get("error")) {
+                message("The library did not keep the name: " + field(*e, "message"));
+                continue;
+            }
+            markNames[m] = name;
+            st.setData("live.mark.name." + std::to_string(m), name);
+        }
+        readStateFile();
+        infoDue = true;
+    }
     std::string markLabel(int m) const { return m >= 1 && m <= 7 ? (markNames[m].empty() ? kMarkNames[m] : markNames[m]) : ""; }
 
     // The Filters column's rows (live.browse.filters), a line each: id, lamp (library/filter_lamps: 1 and 2 a choice off
@@ -2793,6 +2828,7 @@ private:
             for (int k = 0; k < 9; ++k) put(browseFilter[k], 0);
             return;
         }
+        if (r.rfind("names.", 0) == 0) return markNamesRequest(r.substr(6));
         if (r == "similar_off") {
             similarKey.clear();
             st.setData("live.browse.similar", "");

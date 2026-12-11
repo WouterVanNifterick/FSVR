@@ -601,7 +601,20 @@
      "width": 0
     }
    ],
-   "tip": "Marks and Category list one at a time, Character and Feature what has them all; a header folds its section"
+   "tip": "Marks and Category list one at a time, Character and Feature what has them all; a header folds its section",
+   "contextRow": "live.browse.filter.context",
+   "context": [
+    {
+     "label": "Name Colours...",
+     "value": 1,
+     "action": {
+      "modal": "dialog_mark_names",
+      "data": {
+       "browse.request": "names.edit"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -938,6 +951,16 @@
      }
     },
     {
+     "label": "Name Colours...",
+     "value": 28,
+     "action": {
+      "modal": "dialog_mark_names",
+      "data": {
+       "browse.request": "names.edit"
+      }
+     }
+    },
+    {
      "separator": true
     },
     {
@@ -1243,6 +1266,16 @@
      "action": {
       "data": {
        "browse.request": "mark.0"
+      }
+     }
+    },
+    {
+     "label": "Name Colours...",
+     "value": 28,
+     "action": {
+      "modal": "dialog_mark_names",
+      "data": {
+       "browse.request": "names.edit"
       }
      }
     },

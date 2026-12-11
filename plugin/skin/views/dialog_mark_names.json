@@ -1,0 +1,659 @@
+{
+ "size": [
+  360,
+  326
+ ],
+ "fill": {
+  "image": "backgrounds/page"
+ },
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bar",
+   "rect": [
+    0,
+    0,
+    360,
+    30
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "#232a2bff"
+   },
+   "text": {
+    "text": "Name the Colours",
+    "font": "caption_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    12,
+    1,
+    40,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "title_line",
+   "rect": [
+    0,
+    30,
+    360,
+    1
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "#5d6d6eff"
+   }
+  },
+  {
+   "type": "button",
+   "name": "close_x",
+   "rect": [
+    330,
+    2,
+    26,
+    26
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_part"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "X",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "action": {
+    "modal": ""
+   },
+   "tip": "Close"
+  },
+  {
+   "type": "plate",
+   "name": "body",
+   "rect": [
+    12,
+    40,
+    336,
+    244
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "backgrounds/library_stripes"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_top",
+   "rect": [
+    0,
+    0,
+    360,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "#1b2425ff"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_bottom",
+   "rect": [
+    0,
+    325,
+    360,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "#1b2425ff"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_left",
+   "rect": [
+    0,
+    0,
+    1,
+    326
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "#1b2425ff"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_right",
+   "rect": [
+    359,
+    0,
+    1,
+    326
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "#1b2425ff"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "intro",
+   "rect": [
+    28,
+    46,
+    304,
+    18
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Each colour named is a category",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "swatch_1",
+   "rect": [
+    28,
+    73,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark1"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_1",
+   "rect": [
+    57,
+    69,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_1",
+   "rect": [
+    58,
+    70,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.1",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for red: empty gives it back its own, Red; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_2",
+   "rect": [
+    28,
+    103,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark2"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_2",
+   "rect": [
+    57,
+    99,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_2",
+   "rect": [
+    58,
+    100,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.2",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for orange: empty gives it back its own, Orange; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_3",
+   "rect": [
+    28,
+    133,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark3"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_3",
+   "rect": [
+    57,
+    129,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_3",
+   "rect": [
+    58,
+    130,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.3",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for yellow: empty gives it back its own, Yellow; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_4",
+   "rect": [
+    28,
+    163,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark4"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_4",
+   "rect": [
+    57,
+    159,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_4",
+   "rect": [
+    58,
+    160,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.4",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for green: empty gives it back its own, Green; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_5",
+   "rect": [
+    28,
+    193,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark5"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_5",
+   "rect": [
+    57,
+    189,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_5",
+   "rect": [
+    58,
+    190,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.5",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for cyan: empty gives it back its own, Cyan; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_6",
+   "rect": [
+    28,
+    223,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark6"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_6",
+   "rect": [
+    57,
+    219,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_6",
+   "rect": [
+    58,
+    220,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.6",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for blue: empty gives it back its own, Blue; at most 32 characters"
+  },
+  {
+   "type": "plate",
+   "name": "swatch_7",
+   "rect": [
+    28,
+    253,
+    20,
+    20
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@mark7"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_7",
+   "rect": [
+    57,
+    249,
+    275,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#6f8081ff"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name_7",
+   "rect": [
+    58,
+    250,
+    273,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "mark.new_name.7",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "The name for purple: empty gives it back its own, Purple; at most 32 characters"
+  },
+  {
+   "type": "button",
+   "name": "save",
+   "rect": [
+    116,
+    292,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Save",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": "",
+    "data": {
+     "browse.request": "names.save"
+    }
+   }
+  },
+  {
+   "type": "button",
+   "name": "cancel",
+   "rect": [
+    236,
+    292,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Cancel",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": ""
+   }
+  }
+ ]
+}

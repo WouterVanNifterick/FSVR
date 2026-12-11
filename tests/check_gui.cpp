@@ -1278,7 +1278,7 @@ int main() {
         CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.rows"));
         u.row("pages/library/programs", 1, true);   // A002 Shaman
         CHECK(u.lit("pages/library/programs", 1) && !u.lit("pages/library/programs", 0), "the right-clicked row is not the lit one");
-        u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+        u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes"}, "a factory preset's");
         u.choose("Delete");
@@ -1390,7 +1390,7 @@ int main() {
         u.row("pages/library/banks", bankRow);
         u.settle();
         u.row("pages/library/programs", 0, true);
-        u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+        u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes"}, "a user preset's");
         u.choose("Rename");
@@ -1516,7 +1516,7 @@ int main() {
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 384 && u.get("browse.show") == 0; }), "All lists %d rows", u.lines("live.browse.rows"));
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
-            u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "-",
+            u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes"}, "a browser row's");
             u.shot("library_row_menu");
             // A colour straight from the menu, and No Colour takes it off; a colour the library names shows its name.
@@ -1678,6 +1678,46 @@ int main() {
             }
             u.click(L + "view_list");
             CHECK(u.until([&] { return u.get("browse.view") == 0; }) && u.shows(list) && !u.shows(L + "programs_grid"), "the List switch did not show the list");
+
+            // Colours named: from a patch's menu, a name of the user's own for yellow is the Filters column's and the menus'
+            // and library-state.json's; emptied from the Filters column's menu, yellow is Yellow again
+            auto filterLabel = [&](const std::string& id) {   // the Filters column's label of the row of that id
+                const std::string d = u.data("live.browse.filters");
+                for (size_t p = 0; p < d.size();) {
+                    const size_t e = std::min(d.find('\n', p), d.size());
+                    const std::string line = d.substr(p, e - p);
+                    if (line.rfind(id + "\t", 0) == 0) {
+                        size_t f = 0;
+                        for (int k = 0; k < 3 && f != std::string::npos; ++k) f = line.find('\t', f) + 1;
+                        return line.substr(f, line.find('\t', f) - f);
+                    }
+                    p = e + 1;
+                }
+                return std::string();
+            };
+            u.row(list, 2, true);
+            u.choose("Name Colours...");
+            CHECK(u.until([&] { return u.gui.modal() == "dialog_mark_names" && u.data("mark.new_name.3") == "Yellow"; }), "Name Colours opened \"%s\" with \"%s\"",
+                  u.gui.modal().c_str(), u.data("mark.new_name.3").c_str());
+            u.settle();
+            u.click(M + "name_3");
+            u.type("  Leads ");
+            u.click(M + "save");
+            CHECK(u.until([&] { return u.data("live.mark.name.3") == "Leads" && filterLabel("s:4") == "Leads"; }), "yellow's name is \"%s\", its filter \"%s\"",
+                  u.data("live.mark.name.3").c_str(), filterLabel("s:4").c_str());
+            {
+                std::ifstream in(tmp / "library-state.json", std::ios::binary);
+                const std::string kept((std::istreambuf_iterator<char>(in)), {});
+                CHECK(kept.find("\"markNames\"") != std::string::npos && kept.find("\"Leads\"") != std::string::npos, "library-state.json does not keep the name");
+            }
+            u.row(L + "filters", u.lineOf("live.browse.filters", "s:4") - 1, true);
+            u.choose("Name Colours...");
+            CHECK(u.until([&] { return u.gui.modal() == "dialog_mark_names" && u.data("mark.new_name.3") == "Leads"; }), "Name Colours from the Filters opened with \"%s\"",
+                  u.data("mark.new_name.3").c_str());
+            u.st->setData("mark.new_name.3", "");
+            u.click(M + "save");
+            CHECK(u.until([&] { return u.data("live.mark.name.3").empty() && filterLabel("s:4") == "Yellow"; }), "an empty name left yellow \"%s\", its filter \"%s\"",
+                  u.data("live.mark.name.3").c_str(), filterLabel("s:4").c_str());
 
             u.click("tab_parts");
             CHECK(u.shows("opcol") && !u.shows("browse_info"), "the Parts page shows the bank and patch, not the operator column");
