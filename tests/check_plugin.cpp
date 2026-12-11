@@ -1541,7 +1541,7 @@ int main() {
                 CHECK(g.until([&] { return one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 6000), "no catalog.sqlite of the library as it is (%s)",
                       g.data("live.message").c_str());
                 std::string got;
-                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "2" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
+                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "3" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
                       "the catalog's meta says schema %s, builder %s", one("SELECT value FROM meta WHERE key = 'schema'").c_str(), one("SELECT value FROM meta WHERE key = 'builder'").c_str());
                 CHECK((got = one("SELECT id || ' ' || root || ' ' || owner || ' ' || flags || ' ' || writable || ' ' || items FROM packs WHERE slug = 'yamaha-fs1r'")) == "1 packs yamaha 1 0 1883",
                       "the factory set's pack: %s", got.c_str());
@@ -1564,6 +1564,12 @@ int main() {
                 CHECK(!parts.empty() && (got = one("SELECT group_concat(e.program, ',' ORDER BY e.id) FROM items e JOIN items p ON p.id = e.parent WHERE p.key = '" + renamed +
                                                    "' AND e.kind = 'voice' AND e.key = '" + renamed + "/' || e.entry")) == parts,
                       "the voices its parts play: %s, where its file lists parts %s", got.c_str(), parts.c_str());
+                // The part each plays too (catalog schema 3), which makes the file one sound: none of its voices is a
+                // program of its own.
+                CHECK((got = one("SELECT group_concat(e.part, ',' ORDER BY e.id) FROM items e JOIN items p ON p.id = e.parent WHERE p.key = '" + renamed +
+                                 "' AND e.kind = 'voice' AND e.key = '" + renamed + "/' || e.entry")) == parts,
+                      "the parts its voices play: %s, where its file lists parts %s", got.c_str(), parts.c_str());
+                CHECK((got = one("SELECT count(*) FROM items WHERE part IS NOT NULL AND pack = 1")) == "0", "%s entries of the factory set carry a part", got.c_str());
                 CHECK((got = one("SELECT group_concat(t.key || '=' || t.value, ',') FROM tags t JOIN items i ON i.id = t.item WHERE i.key = '" + renamed + "' AND t.source = 'creator'")) == "=Live,=Bass",
                       "its creator's tags: %s", got.c_str());
                 // Each patch's content hash: a file's as it is, a .synp in a .synpack's and a patch exploded in it alike.

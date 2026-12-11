@@ -189,7 +189,9 @@ void addPatchFile(Pack& p, const Library::FileRead& r, const FileRow& file) {
         e.kind = c.kind;
         if (c.item) describe(e, *c.item);
         else e.synth = row.synth;
-        if (c.part > 0) e.program = c.part;
+        // The part of the performance's sound it plays (catalog schema 3), which makes the patch one sound; still its
+        // program too, as synp's library gives one.
+        if (c.part > 0) e.part = e.program = c.part;
         p.items.push_back(std::move(e));
     }
 }
