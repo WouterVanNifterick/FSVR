@@ -504,6 +504,22 @@
     ]
    },
    "fit": true
+  },
+  {
+   "type": "embed",
+   "name": "quick_browser",
+   "rect": [
+    125,
+    104,
+    640,
+    440
+   ],
+   "view": "quick_browser",
+   "layer": 6,
+   "showIf": {
+    "param": "browse.quick",
+    "equals": 1
+   }
   }
  ]
 }

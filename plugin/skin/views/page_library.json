@@ -8,10 +8,10 @@
    "type": "embed",
    "name": "library",
    "rect": [
-    12,
-    16,
-    1215,
-    502
+    6,
+    5,
+    1223,
+    556
    ],
    "view": "library_browser"
   }

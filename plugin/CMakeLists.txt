@@ -22,7 +22,7 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
 hollow_add_plugin(fsvr
   NAME "FSVR"
   SKIN "${CMAKE_CURRENT_SOURCE_DIR}/skin"
-  SOURCES plugin.cpp library.cpp patchfile.cpp library_catalog.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
+  SOURCES plugin.cpp library.cpp patchfile.cpp library_catalog.cpp library_adapter.cpp library_browse.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
   BUNDLE_ID studio.musica.fsvr
   VERSION ${PROJECT_VERSION}
   VENDOR musica.studio
@@ -52,7 +52,7 @@ foreach(pair "clap|CLAP" "vst3|VST3" "auv2|AU" "standalone|Standalone" "vst2|${f
   endif()
 endforeach()
 
-target_link_libraries(fsvr_lib PRIVATE fsvrLib synp_catalog)
+target_link_libraries(fsvr_lib PRIVATE fsvrLib synp_catalog synp_library)
 target_compile_definitions(fsvr_lib PRIVATE FSVR_VERSION="${PROJECT_VERSION}")
 target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}")
 if(WIN32)
@@ -63,7 +63,7 @@ endif()
 
 # The processor's own check: banks, the sysex round trip, morph, Import Audio (tests/check_plugin.cpp).
 add_executable(check_plugin "${PROJECT_SOURCE_DIR}/tests/check_plugin.cpp")
-target_link_libraries(check_plugin PRIVATE fsvr_lib synp_catalog)
+target_link_libraries(check_plugin PRIVATE fsvr_lib synp_catalog synp_library)
 target_include_directories(check_plugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_plugin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME plugin COMMAND check_plugin)

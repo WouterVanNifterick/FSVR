@@ -36965,8 +36965,8 @@
   "id": "browse.category",
   "name": "Browse Category",
   "min": 0,
-  "max": 24,
-  "steps": 24,
+  "max": 38,
+  "steps": 38,
   "host": false
  },
  {
@@ -37634,6 +37634,160 @@
   "max": 5,
   "default": 0,
   "steps": 5,
+  "host": false
+ }
+,
+ {
+  "id": "browse.all",
+  "name": "Browse All Banks",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.row",
+  "name": "Browse Row",
+  "min": 0,
+  "max": 1048576,
+  "default": 0,
+  "steps": 1048576,
+  "host": false
+ },
+ {
+  "id": "quick.row",
+  "name": "Quick Browser Row",
+  "min": 0,
+  "max": 1048576,
+  "default": 0,
+  "steps": 1048576,
+  "host": false
+ },
+ {
+  "id": "browse.quick",
+  "name": "Quick Browser",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.junk",
+  "name": "Show Junk",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.can_prev",
+  "name": "Browse Can Step Back",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.can_next",
+  "name": "Browse Can Step On",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.fseq",
+  "name": "Browse Filter Fseq",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.formant",
+  "name": "Browse Filter Formant",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.unvoiced",
+  "name": "Browse Filter Unvoiced",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.mono",
+  "name": "Browse Filter Mono",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.poly",
+  "name": "Browse Filter Poly",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.bright",
+  "name": "Browse Filter Bright",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.dark",
+  "name": "Browse Filter Dark",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.fast",
+  "name": "Browse Filter Fast",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.f.slow",
+  "name": "Browse Filter Slow",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.similar",
+  "name": "Browse Similar",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
   "host": false
  }
 ]

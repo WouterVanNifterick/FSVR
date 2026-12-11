@@ -512,6 +512,14 @@
    "tiles": 4,
    "surface": false
   },
+  "buttons/step_prev": {
+   "tiles": 3,
+   "surface": false
+  },
+  "buttons/step_next": {
+   "tiles": 3,
+   "surface": false
+  },
   "buttons/toggle_row": {
    "tiles": 2,
    "slice": [
@@ -743,6 +751,17 @@
   },
   "library/stars_row": {
    "tiles": 6,
+   "surface": false
+  },
+  "library/star_cell": {
+   "tiles": 2,
+   "surface": false
+  },
+  "library/mark_dots": {
+   "tiles": 10,
+   "surface": false
+  },
+  "library/none": {
    "surface": false
   },
   "library/toolbar_bar": {
@@ -1072,6 +1091,18 @@
      "v",
      "u"
     ]
+   }
+  },
+  {
+   "chord": "alt+left",
+   "data": {
+    "live.browse.step": "-1"
+   }
+  },
+  {
+   "chord": "alt+right",
+   "data": {
+    "live.browse.step": "1"
    }
   },
   {

@@ -1621,6 +1621,138 @@ int main() {
         env("FSVR_LIBRARY", (tmp / "Library").u8string());
     }
 
+    // ---- the browser on the patch library (synp's spec/browse.md): the library's search over the bank and view chosen,
+    // the arrows through the view a patch was picked from and else its bank, stars, marks, junk, the filters, Similar, and the
+    // quick list under the LCD.
+    {
+        Rig b;
+        const auto npos = std::string::npos;
+        const char* kRows = "live.browse.rows";
+        // A row's field: n, star, mark (8 junk), name, category, bank, code, rating.
+        auto cell = [&](const char* key, int row, int field) {
+            std::string line = b.data(key);
+            for (int k = 1; k < row && line.find('\n') != npos; ++k) line = line.substr(line.find('\n') + 1);
+            line = line.substr(0, line.find('\n'));
+            for (int k = 0; k < field; ++k) line = line.find('\t') == npos ? std::string() : line.substr(line.find('\t') + 1);
+            return line.substr(0, line.find('\t'));
+        };
+        auto named = [&](const char* key, const std::string& name) { return rowOf(b, key, name, 3); };
+        auto coded = [&](const std::string& code) { return rowOf(b, kRows, code, 6); };   // A004 and C042 are both Acid King
+        auto search = [&](const std::string& text) { b.st->setData("live.browse.filter", text); };
+        auto menu = [&](int row, const char* request) {   // the row's right-click menu: the list's index, then its cells
+            b.st->setData("browse.context", std::to_string(row - 1) + "\t" + std::to_string(row) + "\t" + cell(kRows, row, 1));
+            b.st->setData("browse.request", request);
+        };
+        b.set("browse.all", 0);
+        b.set("browse.bank", 0);
+        b.set("browse.category", 0);
+        CHECK(b.until([&] { return b.lines(kRows) == 384; }, 20000), "the factory bank lists %d performances, not 384 (%s)", b.lines(kRows),
+              b.data("live.browse.status").c_str());
+        CHECK(b.data("live.browse.status") == "384 performances", "the status reads \"%s\"", b.data("live.browse.status").c_str());
+        // The search is the library's: words, in any case; a row picked loads, and the arrows then walk that view.
+        search("shaman");
+        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Shaman") == 1; }), "\"shaman\" listed %d rows (%s)", b.lines(kRows), b.data(kRows).c_str());
+        b.set("browse.row", 1);
+        CHECK(b.until([&] { return b.data("perf.name") == "Shaman" && b.data("live.lcd.place") == "1 of 1"; }), "the row loaded \"%s\", placed \"%s\"",
+              b.data("perf.name").c_str(), b.data("live.lcd.place").c_str());
+        CHECK(b.is("browse.can_prev", 0) && b.is("browse.can_next", 0), "the arrows are live at either end of a one-row view");
+        search("");
+        CHECK(b.until([&] { return b.lines(kRows) == 384 && b.is("browse.row", 2); }), "Shaman is not lit as row 2 of 384 (row %g)", b.get("browse.row"));
+        b.set("browse.row", 3);
+        CHECK(b.until([&] { return b.data("perf.name") == "Nightmare" && b.data("live.lcd.place") == "3 of 384"; }), "row 3 loaded \"%s\", placed \"%s\"",
+              b.data("perf.name").c_str(), b.data("live.lcd.place").c_str());
+        b.st->setData("live.browse.step", "1");
+        CHECK(b.until([&] { return b.data("perf.name") == "Acid King" && b.data("live.lcd.place") == "4 of 384" && b.is("browse.row", 4); }),
+              "Next loaded \"%s\", placed \"%s\"", b.data("perf.name").c_str(), b.data("live.lcd.place").c_str());
+        b.st->setData("live.browse.step", "-1");
+        CHECK(b.until([&] { return b.data("perf.name") == "Nightmare"; }), "Previous loaded \"%s\"", b.data("perf.name").c_str());
+        // Picked from a search that no longer holds it, the patch steps through its bank.
+        search("nightmare");
+        CHECK(b.until([&] { return b.lines(kRows) >= 1 && named(kRows, "Nightmare") >= 1; }), "\"nightmare\" did not list Nightmare");
+        b.set("browse.row", named(kRows, "Nightmare"));
+        b.until([] { return false; }, 300);
+        search("shaman");
+        b.until([&] { return named(kRows, "Shaman") == 1; });
+        b.st->setData("live.browse.step", "1");
+        CHECK(b.until([&] { return b.data("perf.name") != "Nightmare"; }), "Next out of a one-row view did nothing");
+        search("");
+        b.until([&] { return b.lines(kRows) == 384; });
+        b.until([] { return false; }, 300);
+        b.st->setData("live.browse.step", "1");
+        CHECK(b.until([&] { return b.data("perf.name") == "Acid King"; }), "Next outside its view stepped to \"%s\", not the bank's next", b.data("perf.name").c_str());
+
+        // A star from the row's cell, kept by the library: the Starred view lists it.
+        const int acid = coded("A004");
+        b.st->setData("live.browse.star.click", std::to_string(acid) + "\t1\t1");
+        CHECK(b.until([&] { return cell(kRows, acid, 1) == "1"; }), "the star did not light (\"%s\")", cell(kRows, acid, 1).c_str());
+        b.set("browse.category", 30);
+        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "the Starred view lists %d rows", b.lines(kRows));
+        b.set("browse.category", 0);
+        b.until([&] { return b.lines(kRows) == 384; });
+        // A mark from the menu, and its view.
+        menu(acid, "mark.4");
+        CHECK(b.until([&] { return cell(kRows, acid, 2) == "4"; }), "Mark Green left the mark \"%s\"", cell(kRows, acid, 2).c_str());
+        b.set("browse.category", 34);
+        CHECK(b.until([&] { return b.lines(kRows) == 1 && named(kRows, "Acid King") == 1; }), "the Green view lists %d rows", b.lines(kRows));
+        b.set("browse.category", 0);
+        b.until([&] { return b.lines(kRows) == 384; });
+        // A rating in a category's view and in a library bank: the row shows it as soon as the library has it.
+        auto rated = [&](const char* where, int stars) {
+            const std::string code = cell(kRows, 1, 6);
+            b.st->setData("live.browse.rate.click", "1\t" + std::to_string(stars) + "\t" + std::to_string(100 + stars));
+            CHECK(b.until([&] { return cell(kRows, 1, 7) == std::to_string(stars); }), "%s: %s rated %d shows \"%s\" (%s)", where, code.c_str(), stars,
+                  cell(kRows, 1, 7).c_str(), b.data(kRows).substr(0, 300).c_str());
+        };
+        b.set("browse.category", 3);   // Piano
+        CHECK(b.until([&] { return b.lines(kRows) > 0 && b.lines(kRows) < 384 && cell(kRows, 1, 4) == "Piano"; }), "the Piano view lists %d rows", b.lines(kRows));
+        rated("the Piano view", 5);
+        rated("the Piano view", 0);
+        b.set("browse.category", 0);
+        b.set("browse.bank", 1);   // Yamaha FS1R (Bonus)
+        CHECK(b.until([&] { return b.lines(kRows) > 3 && cell(kRows, 1, 5) == "Yamaha FS1R (Bonus)"; }), "the Bonus bank lists %d rows", b.lines(kRows));
+        rated("the Bonus bank", 3);
+        CHECK(cell(kRows, 1, 6)[0] == 'U', "the Bonus bank's row is coded %s", cell(kRows, 1, 6).c_str());
+        rated("the Bonus bank", 0);
+        b.set("browse.bank", 0);
+        b.until([&] { return b.lines(kRows) == 384; });
+        // Junk is hidden unless shown, and shows with its own mark.
+        menu(acid, "junk");
+        CHECK(b.until([&] { return b.lines(kRows) == 383 && coded("A004") == 0; }), "junk left %d rows, A004 at row %d", b.lines(kRows), coded("A004"));
+        b.set("browse.junk", 1);
+        CHECK(b.until([&] { return b.lines(kRows) == 384 && cell(kRows, coded("A004"), 2) == "8"; }), "Show Junk did not show it as junk");
+        menu(coded("A004"), "unjunk");
+        b.set("browse.junk", 0);
+        CHECK(b.until([&] { return b.lines(kRows) == 384 && cell(kRows, coded("A004"), 2) == "4"; }), "Not Junk did not bring it back marked");
+
+        // The filters: what the patches hold, read from their sysex, with how many of the view do.
+        b.set("browse.f.fseq", 1);
+        CHECK(b.until([&] { return b.lines(kRows) > 0 && b.lines(kRows) < 384 && b.data("live.browse.n.fseq") == std::to_string(b.lines(kRows)); }),
+              "Has FSEQ listed %d rows, its count \"%s\"", b.lines(kRows), b.data("live.browse.n.fseq").c_str());
+        b.set("browse.f.fseq", 0);
+        b.set("browse.f.formant", 1);
+        CHECK(b.until([&] { return b.lines(kRows) > 0 && b.lines(kRows) < 384; }), "Has Formant listed %d rows", b.lines(kRows));
+        b.set("browse.f.formant", 0);
+        b.until([&] { return b.lines(kRows) == 384; });
+        // Similar: the patches most like one, it first; then the view again.
+        menu(coded("A004"), "similar");
+        CHECK(b.until([&] { return b.is("browse.similar", 1) && b.data("live.browse.similar") == "Acid King" && b.lines(kRows) >= 1 &&
+                                   b.data("live.browse.status").find("like Acid King") != npos; }),
+              "Similar to Acid King: %d rows, \"%s\"", b.lines(kRows), b.data("live.browse.status").c_str());
+        b.st->setData("browse.request", "similar_off");
+        CHECK(b.until([&] { return b.is("browse.similar", 0) && b.lines(kRows) == 384; }), "Similar did not let go");
+        // The quick list: every bank, and a pick closes it.
+        b.set("browse.quick", 1);
+        search("nightmare");
+        CHECK(b.until([&] { return named("live.quick.rows", "Nightmare") >= 1; }), "the quick list has no Nightmare (%s)", b.data("live.quick.rows").c_str());
+        b.set("quick.row", named("live.quick.rows", "Nightmare"));
+        CHECK(b.until([&] { return b.data("perf.name") == "Nightmare" && b.is("browse.quick", 0); }), "the quick pick loaded \"%s\", the form %g",
+              b.data("perf.name").c_str(), b.get("browse.quick"));
+        search("");
+        menu(coded("A004"), "mark.0");
+        menu(coded("A004"), "star");
+        b.until([] { return false; }, 300);
+    }
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {
@@ -1642,6 +1774,6 @@ int main() {
     }
 
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the catalog, and an unreadable library all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .synp presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the catalog, the browser on the library, and an unreadable library all pass\n");
     return fails ? 1 : 0;
 }

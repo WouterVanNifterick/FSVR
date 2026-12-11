@@ -1,0 +1,354 @@
+{
+ "size": [
+  640,
+  440
+ ],
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "frame",
+   "rect": [
+    0,
+    0,
+    640,
+    440
+   ],
+   "layer": 0,
+   "fill": {
+    "colour": "#2b3536f6"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "title",
+   "rect": [
+    2,
+    2,
+    636,
+    436
+   ],
+   "layer": 2,
+   "fill": {
+    "image": "library/column_frame"
+   },
+   "pad": [
+    5,
+    0,
+    0,
+    2
+   ],
+   "text": {
+    "text": "Browse",
+    "font": "library_header_white_11"
+   }
+  },
+  {
+   "type": "button",
+   "name": "tab_perf",
+   "rect": [
+    8,
+    28,
+    112,
+    27
+   ],
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Performances",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "A performance loads all four parts",
+   "action": {
+    "set": {
+     "browse": "perf"
+    }
+   },
+   "layer": 4
+  },
+  {
+   "type": "button",
+   "name": "tab_voice",
+   "rect": [
+    122,
+    28,
+    80,
+    27
+   ],
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Voices",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "A voice loads into the selected part",
+   "action": {
+    "set": {
+     "browse": "voice"
+    }
+   },
+   "layer": 4
+  },
+  {
+   "type": "button",
+   "name": "tab_fseq",
+   "rect": [
+    204,
+    28,
+    80,
+    27
+   ],
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Fseqs",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Formant Sequences load into the Performance's Formant Sequence part",
+   "action": {
+    "set": {
+     "browse": "fseq"
+    }
+   },
+   "layer": 4
+  },
+  {
+   "type": "textbox",
+   "name": "search",
+   "rect": [
+    294,
+    29,
+    178,
+    25
+   ],
+   "layer": 4,
+   "fill": {
+    "colour": "#1e2728ff"
+   },
+   "key": "live.browse.filter",
+   "editable": true,
+   "editOn": "click",
+   "commit": "typing",
+   "clear": true,
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    0,
+    7,
+    2
+   ],
+   "tip": "Finds the patches whose name, category, bank or tags hold these words, in the banks and view chosen"
+  },
+  {
+   "type": "button",
+   "name": "expand",
+   "rect": [
+    484,
+    28,
+    78,
+    27
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "param": "browse.quick",
+   "action": {
+    "value": 0,
+    "goto": "page_library",
+    "stack": "pages"
+   },
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "More",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Opens the Browser page, with its banks, views and filters"
+  },
+  {
+   "type": "button",
+   "name": "close",
+   "rect": [
+    566,
+    28,
+    66,
+    27
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "param": "browse.quick",
+   "action": {
+    "value": 0
+   },
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Close",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Closes the quick browser; a pick closes it too"
+  },
+  {
+   "type": "plate",
+   "name": "list_bed",
+   "rect": [
+    8,
+    62,
+    624,
+    370
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "#3a4546ff"
+   }
+  },
+  {
+   "type": "list",
+   "name": "programs",
+   "rect": [
+    8,
+    62,
+    624,
+    370
+   ],
+   "layer": 4,
+   "param": "quick.row",
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 14
+   },
+   "pad": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "dataRows": {
+    "key": "live.quick.rows",
+    "row": [
+     "{1}",
+     "{2}",
+     "{3}",
+     "{4}",
+     "{5}",
+     "{6}",
+     "{7}"
+    ],
+    "first": 1
+   },
+   "columns": [
+    {
+     "width": 2,
+     "image": "library/none"
+    },
+    {
+     "width": 22,
+     "image": "library/star_cell",
+     "tileCell": true
+    },
+    {
+     "width": 20,
+     "image": "library/mark_dots",
+     "tileCell": true
+    },
+    {
+     "width": 190
+    },
+    {
+     "width": 118
+    },
+    {
+     "width": 196
+    },
+    {
+     "width": 62
+    }
+   ],
+   "rowHeight": 23,
+   "rowGap": 2,
+   "rowFill": "#434f50ff",
+   "gapFill": "#3a4546ff",
+   "selectFill": "#82ca9cff",
+   "row": {
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "selectRow": {
+    "font": "library_row_black_12",
+    "valign": "middle"
+   }
+  }
+ ]
+}
