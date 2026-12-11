@@ -37682,6 +37682,33 @@
   "host": false
  },
  {
+  "id": "info.star",
+  "name": "Info Starred",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "info.junk",
+  "name": "Info Junk",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "info.mark",
+  "name": "Info Colour",
+  "min": 0,
+  "max": 7,
+  "default": 0,
+  "steps": 7,
+  "host": false
+ },
+ {
   "id": "browse.can_prev",
   "name": "Browse Can Step Back",
   "min": 0,

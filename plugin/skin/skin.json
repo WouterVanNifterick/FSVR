@@ -11,6 +11,13 @@
   "alg_grid": "3"
  },
  "colours": {
+  "mark1": "#e5484dff",
+  "mark2": "#f76b15ff",
+  "mark3": "#ffc53dff",
+  "mark4": "#46a758ff",
+  "mark5": "#00a2c7ff",
+  "mark6": "#3e63ddff",
+  "mark7": "#8e4ec6ff",
   "op1": "#5e8fe0ff",
   "op2": "#52904cff",
   "op3": "#7c9236ff",
@@ -197,6 +204,24 @@
    "size": 14.0,
    "colour": "#1e2627e6",
    "tracking": 1.77
+  },
+  "library_info_grey_10": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#9ca7a8f2",
+   "tracking": 0.6
+  },
+  "swatch_dot_off": {
+   "file": "SairaSemiCondensed-Bold.ttf",
+   "size": 40.0,
+   "colour": "#00000000",
+   "tracking": 0
+  },
+  "swatch_dot_on": {
+   "file": "SairaSemiCondensed-Bold.ttf",
+   "size": 40.0,
+   "colour": "#1e2627f0",
+   "tracking": 0
   },
   "library_section_12": {
    "file": "SairaSemiCondensed-Medium.ttf",

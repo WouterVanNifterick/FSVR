@@ -1133,6 +1133,7 @@ int main() {
         {
             Rect r;
             auto menu = [&](const std::string& path) { if (u.rect(path, r)) u.rclickAt(r.x + r.w / 2, r.y + r.h / 2); };
+            u.click("tab_parts");   // the operator column shows on every page but the Browser
             u.click("opcol/layer_v");
             u.set("op.1.v.coarse.p1", 5), u.set("op.1.v.eg_l1.p1", 40), u.set("op.2.v.coarse.p1", 1), u.set("op.2.v.eg_l1.p1", 99);
             u.settle();
@@ -1588,6 +1589,53 @@ int main() {
             u.shot("library_similar");
             u.click(L + "similar");
             CHECK(u.until([&] { return !u.shows(L + "similar") && u.lines("live.browse.rows") == 384; }), "the Similar chip did not let go");
+
+            // The right column on the Browser: the bank chosen and the patch playing, in place of the operator; its
+            // buttons star, colour, junk and find patches like the one playing
+            auto starOf = [&](const std::string& name) {   // the star cell of the row of that name
+                const std::string d = u.data("live.browse.rows");
+                for (size_t p = 0; p < d.size();) {
+                    const size_t e = std::min(d.find('\n', p), d.size());
+                    const std::string line = d.substr(p, e - p);
+                    const size_t a = line.find('\t'), b = line.find('\t', a + 1), c = line.find('\t', b + 1), n = line.find('\t', c + 1);
+                    if (n != std::string::npos && line.substr(c + 1, n - c - 1) == name) return line.substr(a + 1, b - a - 1);
+                    p = e + 1;
+                }
+                return std::string();
+            };
+            CHECK(u.shows("browse_info") && !u.shows("opcol"), "the Browser shows the operator column, not the bank and patch");
+            u.gui.wheel(R.x + 200, R.y + 100, 1e6, false);   // the list's top
+            u.run(2);
+            u.row(list, 2);   // Nightmare
+            CHECK(u.until([&] { return u.data("live.info.name") == "Nightmare" && u.data("live.info.place").find("A003") != std::string::npos; }),
+                  "the column shows \"%s\", \"%s\"", u.data("live.info.name").c_str(), u.data("live.info.place").c_str());
+            CHECK(u.data("live.info.bank") == "Yamaha FS1R" && u.data("live.info.bank_facts").rfind("384 performances", 0) == 0,
+                  "the bank is \"%s\", \"%s\"", u.data("live.info.bank").c_str(), u.data("live.info.bank_facts").c_str());
+            u.click("browse_info/star");
+            CHECK(u.until([&] { return u.get("info.star") == 1 && starOf("Nightmare") == "1"; }), "the column's Star left Nightmare's star \"%s\"",
+                  starOf("Nightmare").c_str());
+            u.click("browse_info/mark_4");
+            CHECK(u.until([&] { return u.get("info.mark") == 4 && markOf("Nightmare") == "4"; }), "the column's green left Nightmare's mark \"%s\"",
+                  markOf("Nightmare").c_str());
+            u.shot("library_info");
+            u.click("browse_info/mark_0");
+            CHECK(u.until([&] { return u.get("info.mark") == 0 && markOf("Nightmare") == "0"; }), "No colour left Nightmare's mark \"%s\"",
+                  markOf("Nightmare").c_str());
+            u.click("browse_info/star");
+            CHECK(u.until([&] { return u.get("info.star") == 0 && starOf("Nightmare") == "0"; }), "Star again left Nightmare starred");
+            u.click("browse_info/junk");
+            CHECK(u.until([&] { return u.get("info.junk") == 1 && u.lines("live.browse.rows") == 383; }), "the column's Junk left %d rows",
+                  u.lines("live.browse.rows"));
+            u.click("browse_info/junk");
+            CHECK(u.until([&] { return u.get("info.junk") == 0 && u.lines("live.browse.rows") == 384; }), "Junk again left %d rows", u.lines("live.browse.rows"));
+            u.click("browse_info/similar");
+            CHECK(u.until([&] { return u.shows(L + "similar") && u.data("live.browse.status").find("like Nightmare") != std::string::npos; }),
+                  "the column's Similar did not list the patches like Nightmare (\"%s\")", u.data("live.browse.status").c_str());
+            u.click(L + "similar");
+            CHECK(u.until([&] { return !u.shows(L + "similar") && u.lines("live.browse.rows") == 384; }), "the Similar chip did not let go");
+            u.click("tab_parts");
+            CHECK(u.shows("opcol") && !u.shows("browse_info"), "the Parts page shows the bank and patch, not the operator column");
+            u.click("tab_browser");
         }
 
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window

@@ -1,0 +1,708 @@
+{
+ "size": [
+  255,
+  600
+ ],
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bank",
+   "rect": [
+    12,
+    10,
+    231,
+    22
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Bank",
+    "font": "title_dark_bold_12",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "bank_screen",
+   "rect": [
+    12,
+    36,
+    231,
+    234
+   ],
+   "layer": 2,
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "surface": false
+  },
+  {
+   "type": "custom",
+   "name": "cover",
+   "rect": [
+    16,
+    40,
+    223,
+    126
+   ],
+   "layer": 3,
+   "kind": "picture",
+   "key": "live.info.cover",
+   "fit": "cover",
+   "card": {
+    "colour": "{data:live.info.card|#3a4546ff}",
+    "text": "{data:live.info.card_text|}",
+    "pad": 12
+   },
+   "text": {
+    "text": "",
+    "font": "library_header_white_11"
+   },
+   "tip": "The bank's cover, or its own colour and title"
+  },
+  {
+   "type": "textbox",
+   "name": "bank",
+   "rect": [
+    18,
+    170,
+    219,
+    22
+   ],
+   "layer": 3,
+   "key": "live.info.bank",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "bank_facts",
+   "rect": [
+    18,
+    192,
+    219,
+    18
+   ],
+   "layer": 3,
+   "key": "live.info.bank_facts",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "bank_notes",
+   "rect": [
+    18,
+    212,
+    219,
+    54
+   ],
+   "layer": 3,
+   "key": "live.info.bank_notes",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "wrap": true
+   }
+  },
+  {
+   "type": "plate",
+   "name": "title_patch",
+   "rect": [
+    12,
+    276,
+    80,
+    22
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Patch",
+    "font": "title_dark_bold_12",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "button",
+   "name": "star",
+   "rect": [
+    96,
+    276,
+    46,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Star",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.star",
+    "equals": 1
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.star"
+    }
+   },
+   "tip": "Stars the patch playing, or takes its star off"
+  },
+  {
+   "type": "button",
+   "name": "junk",
+   "rect": [
+    145,
+    276,
+    46,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Junk",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.junk",
+    "equals": 1
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.junk"
+    }
+   },
+   "tip": "Marks the patch playing as junk, hidden but under Junk in the Filters, or takes it off"
+  },
+  {
+   "type": "button",
+   "name": "similar",
+   "rect": [
+    194,
+    276,
+    49,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Similar",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "action": {
+    "data": {
+     "browse.request": "info.similar"
+    }
+   },
+   "tip": "Lists the patches most like the one playing"
+  },
+  {
+   "type": "button",
+   "name": "mark_0",
+   "rect": [
+    12,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key"
+   },
+   "text": {
+    "text": "-",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 0
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.0"
+    }
+   },
+   "tip": "No colour"
+  },
+  {
+   "type": "button",
+   "name": "mark_1",
+   "rect": [
+    41,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark1"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 1
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.1"
+    }
+   },
+   "tip": "{data:live.mark.name.1|Red}"
+  },
+  {
+   "type": "button",
+   "name": "mark_2",
+   "rect": [
+    70,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark2"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 2
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.2"
+    }
+   },
+   "tip": "{data:live.mark.name.2|Orange}"
+  },
+  {
+   "type": "button",
+   "name": "mark_3",
+   "rect": [
+    99,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark3"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 3
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.3"
+    }
+   },
+   "tip": "{data:live.mark.name.3|Yellow}"
+  },
+  {
+   "type": "button",
+   "name": "mark_4",
+   "rect": [
+    128,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark4"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 4
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.4"
+    }
+   },
+   "tip": "{data:live.mark.name.4|Green}"
+  },
+  {
+   "type": "button",
+   "name": "mark_5",
+   "rect": [
+    157,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark5"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 5
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.5"
+    }
+   },
+   "tip": "{data:live.mark.name.5|Cyan}"
+  },
+  {
+   "type": "button",
+   "name": "mark_6",
+   "rect": [
+    186,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark6"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 6
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.6"
+    }
+   },
+   "tip": "{data:live.mark.name.6|Blue}"
+  },
+  {
+   "type": "button",
+   "name": "mark_7",
+   "rect": [
+    215,
+    302,
+    28,
+    24
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/op_key",
+    "tint": "@mark7"
+   },
+   "text": {
+    "text": "·",
+    "font": "swatch_dot_off",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "swatch_dot_on"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.mark",
+    "equals": 7
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.mark.7"
+    }
+   },
+   "tip": "{data:live.mark.name.7|Purple}"
+  },
+  {
+   "type": "plate",
+   "name": "patch_screen",
+   "rect": [
+    12,
+    332,
+    231,
+    262
+   ],
+   "layer": 2,
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "surface": false
+  },
+  {
+   "type": "textbox",
+   "name": "name",
+   "rect": [
+    18,
+    338,
+    219,
+    24
+   ],
+   "layer": 3,
+   "key": "live.info.name",
+   "text": {
+    "text": "",
+    "font": "library_header_white_11",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "place",
+   "rect": [
+    18,
+    362,
+    219,
+    18
+   ],
+   "layer": 3,
+   "key": "live.info.place",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "by",
+   "rect": [
+    18,
+    380,
+    219,
+    18
+   ],
+   "layer": 3,
+   "key": "live.info.by",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "tags",
+   "rect": [
+    18,
+    402,
+    219,
+    36
+   ],
+   "layer": 3,
+   "key": "live.info.tags",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "wrap": true
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "notes",
+   "rect": [
+    18,
+    442,
+    219,
+    146
+   ],
+   "layer": 3,
+   "key": "live.info.notes",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "wrap": true
+   }
+  }
+ ]
+}

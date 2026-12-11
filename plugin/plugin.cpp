@@ -462,6 +462,7 @@ private:
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
         browseShow = P("browse.show"); browseFold = P("browse.fold"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
+        infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark");
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
             const std::string s = "p" + std::to_string(p + 1);
@@ -2003,6 +2004,7 @@ private:
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
     int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
+    int infoStar = -1, infoJunk = -1, infoMark = -1;
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
     // params' labels give off, mono and the formant form.
@@ -2464,6 +2466,12 @@ private:
     int showCount[10] = {}, catCount[25] = {}, tagCount[9] = {};
     std::string markNames[8];
 
+    // A filter's name in the Filters column, by its place in kBrowseFilters.
+    static const char* filterLabel(int k) {
+        static const char* const labels[9] = {"FSEQ", "Formant", "Unvoiced", "Mono", "Poly", "Bright", "Dark", "Fast", "Slow"};
+        return labels[k];
+    }
+
     // A colour mark's name: the user's, when the library keeps one, else its own (spec/browse.md 6).
     std::string markLabel(int m) const { return m >= 1 && m <= 7 ? (markNames[m].empty() ? kMarkNames[m] : markNames[m]) : ""; }
 
@@ -2489,11 +2497,10 @@ private:
             for (int m = 1; m <= 7; ++m) row("s:" + std::to_string(m + 1), show == m + 1 ? 2 : 1, m, markLabel(m), showCount[m + 1]);
             row("s:9", show == 9 ? 2 : 1, 8, "Junk", showCount[9]);
         }
-        static const char* const kFilterLabels[9] = {"FSEQ", "Formant", "Unvoiced", "Mono", "Poly", "Bright", "Dark", "Fast", "Slow"};
         if (open(2, "Character"))
-            for (int k = 5; k < 9; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, kFilterLabels[k], tagCount[k]);
+            for (int k = 5; k < 9; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, filterLabel(k), tagCount[k]);
         if (open(3, "Feature"))
-            for (int k = 0; k < 5; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, kFilterLabels[k], tagCount[k]);
+            for (int k = 0; k < 5; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, filterLabel(k), tagCount[k]);
         if (open(1, "Category"))
             for (int v = 3; v <= 24; ++v) row("c:" + std::to_string(v), cat == v ? 2 : 1, 0, kCategories[v - 2], catCount[v]);
         if (st.data("live.browse.filters") != text) st.setData("live.browse.filters", text);
@@ -2510,6 +2517,167 @@ private:
         else if (id[0] == 'f' && n >= 0 && n < 9) put(browseFilter[n], get(browseFilter[n]) > 0 ? 0 : 1);
     }
 
+    // ---- the right column while browsing: the bank chosen and the patch playing ------------------------------
+
+    std::string infoKey, infoName, infoSeen;   // the patch the column shows, its name, and what it was made from
+    bool infoDue = true;                       // the library or the user's state changed: made again
+
+    // A library bank's pack manifest: the pack whose folder it is, or is in (the nearest), else none.
+    const synp::json::Value* packOf(const Bank& b) const {
+        const synp::json::Value* best = nullptr;
+        size_t len = 0;
+        for (auto& [path, manifest] : lib.packs) {
+            const bool in = b.path == path || (b.path.size() > path.size() && b.path.compare(0, path.size(), path) == 0 &&
+                                               (b.path[path.size()] == '/' || b.path[path.size()] == '\\'));
+            if (in && !path.empty() && path.size() >= len) {
+                best = &manifest;
+                len = path.size();
+            }
+        }
+        return best;
+    }
+
+    // The code point at i as JavaScript's charCodeAt gives its first unit (a high surrogate past the BMP); i past it.
+    static uint32_t firstUnit(const std::string& s, size_t& i) {
+        const unsigned char c = (unsigned char)s[i++];
+        int more = c < 0x80 ? 0 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3;
+        uint32_t cp = more == 0 ? c : more == 1 ? c & 0x1Fu : more == 2 ? c & 0x0Fu : c & 0x07u;
+        for (; more > 0 && i < s.size(); --more) cp = cp << 6 | ((unsigned char)s[i++] & 0x3Fu);
+        return cp > 0xFFFF ? 0xD800 + ((cp - 0x10000) >> 10) : cp;
+    }
+
+    // A bank's card where it has no cover: its pack's accent darkened, else a dark hue from its title, as FS1x's
+    // browser has it (BankStrip.tsx, cardColour), so that a bank looks its own and the same each time.
+    static std::string cardColour(const std::string& title, const std::string& accent) {
+        double r, g, b;
+        unsigned rgb = 0;
+        if (accent.size() == 7 && accent[0] == '#' && std::sscanf(accent.c_str() + 1, "%6x", &rgb) == 1) {
+            r = (rgb >> 16 & 255) * 0.55 / 255, g = (rgb >> 8 & 255) * 0.55 / 255, b = (rgb & 255) * 0.55 / 255;
+        } else {
+            uint32_t hash = 0;
+            for (size_t i = 0; i < title.size();) hash = hash * 31 + firstUnit(title, i);
+            const double h = (hash % 360) / 60.0, l = 0.30, c = (1 - std::fabs(2 * l - 1)) * 0.32;
+            const double x = c * (1 - std::fabs(std::fmod(h, 2.0) - 1)), m = l - c / 2;
+            const int k = std::min(5, (int)h);
+            const double rs[6] = {c, x, 0, 0, x, c}, gs[6] = {x, c, c, x, 0, 0}, bs[6] = {0, 0, x, c, c, x};
+            r = rs[k] + m, g = gs[k] + m, b = bs[k] + m;
+        }
+        char out[16];
+        std::snprintf(out, sizeof out, "#%02x%02x%02xff", (int)std::lround(r * 255), (int)std::lround(g * 255), (int)std::lround(b * 255));
+        return out;
+    }
+
+    static std::vector<std::string> stringsOf(const synp::json::Value& v, const char* name) {
+        std::vector<std::string> out;
+        if (const synp::json::Value* a = v.get(name))
+            for (auto& s : a->items)
+                if (s.type == synp::json::Value::String && !s.s.empty()) out.push_back(s.s);
+        return out;
+    }
+
+    // live.info.*: the bank the browser has chosen (its card, title, count, creators, description) and the patch
+    // playing (name, where it is, creators, its tags, notes), with its star, junk and colour as info.star, info.junk
+    // and info.mark for the column's buttons to light by.
+    void publishInfo() {
+        using synp::json::Value;
+        const int kind = kindOfTab(browseTab());
+        auto countOf = [&](const Bank& b) { return kind == 0 ? b.perfs.size() : kind == 1 ? b.voices.size() : b.fseqs.size(); };
+        std::string bank = "Yamaha FS1R", title = bank, by = "Yamaha", notes, accent;
+        size_t count = countOf(factory);
+        if (get(browseAll) > 0) {
+            bank = title = "Every bank";
+            by.clear();
+            for (auto& b : lib.banks) count += countOf(b);
+        } else if (const int k = (int)get(browseBank) - 1; k >= 0 && k < (int)lib.banks.size()) {
+            const Bank& b = lib.banks[(size_t)k];
+            bank = title = b.name;
+            by.clear();
+            count = 0;
+            for (const int u : lib.under(k)) count += countOf(lib.banks[(size_t)u]);
+            if (const Value* p = packOf(b)) {
+                if (const std::string t = field(*p, "title"); !t.empty()) title = t;
+                std::vector<std::string> who = stringsOf(*p, "creators");
+                if (who.empty() && !field(*p, "vendor").empty()) who.push_back(field(*p, "vendor"));
+                by = joinTags(who);
+                notes = field(*p, "description");
+                accent = field(*p, "accent");
+            }
+        }
+        static const char* const kinds[3][2] = {{"performance", "performances"}, {"voice", "voices"}, {"Fseq", "Fseqs"}};
+        std::string facts = std::to_string(count) + " " + kinds[kind][count == 1 ? 0 : 1];
+        if (!by.empty()) facts += " \xC2\xB7 by " + by;
+        st.setData("live.info.bank", bank);
+        st.setData("live.info.bank_facts", facts);
+        st.setData("live.info.bank_notes", notes);
+        st.setData("live.info.card", cardColour(title, accent));
+        st.setData("live.info.card_text", title);
+
+        const Target t = playingTarget(kind);
+        const Item* it = itemOf(t);
+        infoKey = it ? itemKey(*it) : std::string();
+        infoName = it ? trimmed(it->name) : std::string();
+        std::string place;
+        if (it) {
+            if (it->address && it->category >= 1 && it->category <= 22) place = kCategories[it->category];
+            const Library::Ref* ref = refOf(t);
+            place += (place.empty() ? "" : " \xC2\xB7 ") + (ref ? lib.banks[(size_t)ref->bank].name : std::string("Yamaha FS1R")) + " \xC2\xB7 " + codeOf(t);
+        }
+        const Meta* meta = it && it->meta ? it->meta.get() : nullptr;
+        // its tags: what the filters find in it (the library's, as the Filters column counts them), then its creator's
+        std::vector<std::string> tags;
+        if (!infoKey.empty() && library.isOpen()) {
+            BrowseQuery one;
+            one.kind = kindName(kind);
+            one.junk = "show";
+            one.scoped = true;
+            one.keys = {infoKey};
+            Value r = Value::object();
+            r.set("op", Value::string("tags"));
+            r.set("query", one.value());
+            r.set("limit", Value::number(100));
+            const Value a = library.now(std::move(r));
+            if (const Value* ok = okOf(a))
+                if (const Value* list = ok->get("tags"))
+                    for (int k = 0; k < 9; ++k)
+                        for (auto& g : list->items) {
+                            const std::string key = field(g, "key"), v = field(g, "value");
+                            if ((key.empty() ? v : key + ":" + v) == kBrowseFilters[k].tag || key + ":" + v == kBrowseFilters[k].tag) {
+                                tags.push_back(filterLabel(k));
+                                break;
+                            }
+                        }
+        }
+        if (meta)
+            for (auto& g : meta->tags) tags.push_back(g);
+        std::string tagText;
+        for (auto& g : tags) tagText += (tagText.empty() ? "" : " \xC2\xB7 ") + g;
+        st.setData("live.info.name", infoName);
+        st.setData("live.info.place", place);
+        st.setData("live.info.by", meta && !meta->creators.empty() ? "by " + joinTags(meta->creators) : "");
+        st.setData("live.info.tags", tagText);
+        st.setData("live.info.notes", meta ? meta->description : "");
+        const Value* junk = infoKey.empty() ? nullptr : state.member(infoKey, "junk");
+        const Value* mark = infoKey.empty() ? nullptr : state.member(infoKey, "mark");
+        put(infoStar, !infoKey.empty() && state.star(infoKey) ? 1 : 0);
+        put(infoJunk, junk && junk->type == Value::Bool && junk->b ? 1 : 0);
+        put(infoMark, mark && mark->type == Value::Number && mark->n >= 1 && mark->n <= 7 ? mark->n : 0);
+    }
+
+    // The column's buttons: Star, Junk, Similar and a colour, on the patch it shows.
+    void infoRequest(const std::string& r) {
+        using synp::json::Value;
+        if (infoKey.empty()) return;
+        if (r == "star") stateOp("star", infoKey, "on", Value::boolean(!state.star(infoKey)));
+        else if (r == "junk") stateOp("junk", infoKey, "on", Value::boolean(get(infoJunk) == 0));
+        else if (r.rfind("mark.", 0) == 0) stateOp("mark", infoKey, "color", Value::number(std::clamp(std::atoi(r.c_str() + 5), 0, 7)));
+        else if (r == "similar") {
+            similarKey = infoKey;
+            st.setData("live.browse.similar", infoName);
+            put(browseSimilar, 1);
+        }
+        infoDue = true;
+    }
+
     // A change to the user's state through the library, one op on one key, waited for: library-state.json holds it
     // when this returns, as it did when FSVR wrote the file itself, and the copy the old lists read follows it.
     void stateOp(const char* op, const std::string& key, const char* member, synp::json::Value v) {
@@ -2521,6 +2689,7 @@ private:
         const Value a = library.now(std::move(r));
         if (const Value* e = a.get("error")) message("The library did not keep it: " + field(*e, "message"));
         readStateFile();
+        infoDue = true;
     }
 
     // The user's rating of an item: through the library when it is open, which writes library-state.json, else here.
@@ -2575,6 +2744,10 @@ private:
             put(browseSimilar, 0);
             return;
         }
+        if (r.rfind("info.", 0) == 0) {   // the right column's, on the patch playing
+            infoRequest(r.substr(5));
+            return;
+        }
         if (!row) return;
         const std::string key = row->key;
         if (r == "star") stateOp("star", key, "on", Value::boolean(!row->star));
@@ -2594,6 +2767,7 @@ private:
         if (!library.isOpen()) return;
         using synp::json::Value;
         const bool changed = library.changed();
+        if (changed) infoDue = true;
         bool counts = changed;
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
         for (int i : {browseBank, browseAll, browseCategory, browseShow, browseQuick})
@@ -2639,6 +2813,12 @@ private:
             browseSeen = now;
             lightRows();
             askPlace();
+        }
+        const std::string info = browseTab() + "\t" + now + "\t" + std::to_string(get(browseBank)) + "\t" + std::to_string(get(browseAll));
+        if (infoDue || info != infoSeen) {   // the right column follows the bank chosen and the patch playing
+            infoSeen = info;
+            infoDue = false;
+            publishInfo();
         }
     }
 
