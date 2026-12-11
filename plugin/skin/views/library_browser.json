@@ -841,7 +841,8 @@
      "{5}",
      "{6}",
      "{7}",
-     "{8}"
+     "{8}",
+     "{9}"
     ],
     "first": 1
    },
@@ -873,6 +874,9 @@
     },
     {
      "width": 54
+    },
+    {
+     "width": 0
     },
     {
      "width": 0
@@ -1208,7 +1212,8 @@
    },
    "picked": "browse.picked",
    "pickFill": "#5c7766ff",
-   "drag": "{picked:# patches|{cell:4}}"
+   "drag": "{picked:# patches|{cell:4}}",
+   "dragFixed": 9
   },
   {
    "type": "list",
@@ -1242,7 +1247,8 @@
      "{5}",
      "{6}",
      "{7}",
-     "{8}"
+     "{8}",
+     "{9}"
     ],
     "first": 1
    },
@@ -1318,6 +1324,15 @@
      ],
      "font": "library_text_grey_10",
      "align": "right"
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      0,
+      0
+     ]
     },
     {
      "width": 0,
@@ -1666,7 +1681,8 @@
    },
    "picked": "browse.picked",
    "pickFill": "#5c7766ff",
-   "drag": "{picked:# patches|{cell:4}}"
+   "drag": "{picked:# patches|{cell:4}}",
+   "dragFixed": 9
   },
   {
    "type": "button",

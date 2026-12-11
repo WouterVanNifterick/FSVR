@@ -934,6 +934,7 @@ struct Loader {
         w.listClick = j["click"].str();
         w.picked = j["picked"].str();
         w.dragLabel = j["drag"].str();
+        w.dragFixedCell = (int)j["dragFixed"].integer(0) - 1;   // {1} is the first, as in dataRows
         w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
         for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
         for (auto& c : j["columns"].items) {

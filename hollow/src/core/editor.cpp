@@ -1536,11 +1536,19 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
             const bool many = now && now->size() >= 2 && now->count(id);
             rowDrag_ = {};
             rowDrag_.from = h, rowDrag_.x = x, rowDrag_.y = y;
+            auto fixed = [&](const ListRow& m) {
+                return w.dragFixedCell >= 0 && w.dragFixedCell < (int)m.cells.size() && !m.cells[(size_t)w.dragFixedCell].empty();
+            };
+            rowDrag_.fixed = w.dragFixedCell >= 0;
             if (many) {
                 for (auto& m : model)
-                    if (!m.cells.empty() && now->count(m.cells[0])) rowDrag_.ids.push_back(m.cells[0]);
+                    if (!m.cells.empty() && now->count(m.cells[0])) {
+                        rowDrag_.ids.push_back(m.cells[0]);
+                        rowDrag_.fixed = rowDrag_.fixed && fixed(m);
+                    }
             } else {
                 rowDrag_.ids = {id};
+                rowDrag_.fixed = rowDrag_.fixed && fixed(model[(size_t)at]);
             }
             rowDrag_.label = withData(*h.node, rowLabel(w.dragLabel, {model[(size_t)at].cells}, many ? (int)now->size() : 0, false));
             if (many && !noDefer_) {   // chosen at the release, if no drag comes first: a drag keeps the picks
@@ -1690,6 +1698,7 @@ std::string Gui::rowLabel(const std::string& tpl, const std::vector<std::vector<
 
 // Rows dragged over x, y: the "drop" under the pointer, if any, and what landing there does, in the ghost.
 void Gui::dragOver(int x, int y, bool shift) {
+    shift = shift && !rowDrag_.fixed;   // rows that cannot move are copied, Shift or not
     invalidate(rowDrag_.ghost);
     invalidate(rowDrag_.mark);
     rowDrag_.target = {};
@@ -2274,7 +2283,7 @@ void Gui::mouseUp(int x, int y, bool shift) {
         return;
     }
     editDrag_ = false;
-    if (rowDrag_.on) {   // the drop: "<target id>\t<copy|move>\t<count>\t<ids, a comma between>\t<target row>" to its key; Shift moves
+    if (rowDrag_.on) {   // the drop: "<target id>\t<copy|move>\t<count>\t<ids, a comma between>\t<target row>" to its key; Shift moves (but rows that cannot)
         dragOver(x, y, shift);
         const RowDrag d = rowDrag_;
         endRowDrag();
@@ -2282,7 +2291,7 @@ void Gui::mouseUp(int x, int y, bool shift) {
             const Widget& tw = wid(d.target);
             std::string ids;
             for (auto& i : d.ids) ids += (ids.empty() ? "" : ",") + i;
-            state_.setData(subst(*d.target.node, tw.dropKey), d.id + "\t" + (shift ? "move" : "copy") + "\t" + std::to_string(++clickCount_) + "\t" + ids + "\t" + std::to_string(d.row));
+            state_.setData(subst(*d.target.node, tw.dropKey), d.id + "\t" + (shift && !d.fixed ? "move" : "copy") + "\t" + std::to_string(++clickCount_) + "\t" + ids + "\t" + std::to_string(d.row));
             if (d.runs) runAction(*d.target.node, d.target.i, tw.dropAction);
         }
         press_ = {};

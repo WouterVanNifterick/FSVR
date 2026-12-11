@@ -2232,10 +2232,12 @@ int main() {
                 const auto [fpitch, fhigh] = u.rowsOf(L + "filters");
                 auto rowY = [&](int n) { return P.y + n * pitch + high / 2; };   // the list's row n, from 0
                 auto filterY = [&](const std::string& id) { return F.y + (u.lineOf("live.browse.filters", id) - 1) * fpitch + fhigh / 2; };
+                std::string ghost;   // the last drag's ghost, as it was at the drop
                 auto dragTo = [&](int x0, int y0, int x1, int y1, bool shift, const char* shot) {
                     u.gui.mouseMove(x0, y0, false);
                     u.gui.mouseDown(x0, y0, false, false, false);   // Shift comes after the press, which would pick with it
                     for (int k = 1; k <= 8; ++k) u.gui.mouseMove(x0 + (x1 - x0) * k / 8, y0 + (y1 - y0) * k / 8, shift);
+                    ghost = u.gui.rowDragText();
                     if (shot) {
                         u.settle();
                         u.shot(shot);
@@ -2345,9 +2347,9 @@ int main() {
                     dragTo(P.x + 60, rowY(2), B.x + 60, bankY("Drop One"), false, nullptr);   // the third performance copied in
                     CHECK(u.until([&] { return u.data("live.message") == "Copied \"" + third + "\" to Drop One" && synps(one) == 2; }, 8000),
                           "the drop on Drop One said \"%s\", %d files", u.data("live.message").c_str(), synps(one));
-                    dragTo(P.x + 60, rowY(3), B.x + 60, bankY("Drop One"), true, "library_drag_copy");   // Shift on the factory's: still a copy
-                    CHECK(u.until([&] { return u.data("live.message") == "Copied \"" + fourth + "\" to Drop One (Yamaha FS1R is read only, so nothing left it)" &&
-                                               synps(one) == 3; }, 8000),
+                    dragTo(P.x + 60, rowY(3), B.x + 60, bankY("Drop One"), true, "library_drag_copy");   // Shift on the factory's: still a copy, and says so
+                    CHECK(ghost == fourth + "\nCopy to Drop One", "Shift on the factory's: the ghost said \"%s\"", ghost.c_str());
+                    CHECK(u.until([&] { return u.data("live.message") == "Copied \"" + fourth + "\" to Drop One" && synps(one) == 3; }, 8000),
                           "Shift on the factory's said \"%s\", %d files", u.data("live.message").c_str(), synps(one));
                     // Drop One's own patch file (Zap Edit.synp), moved whole with Shift
                     u.row(L + "banks", u.lineOf("bank.list", "Drop One"));
@@ -2358,6 +2360,7 @@ int main() {
                     CHECK(at > 0, "Drop One holds no patch of its own");
                     const std::string own = cellOf(at, 3);
                     dragTo(P.x + 60, rowY(at - 1), B.x + 60, bankY("Drop Two"), true, "library_drag_move");
+                    CHECK(ghost == own + "\nMove to Drop Two", "Shift on Drop One's own: the ghost said \"%s\"", ghost.c_str());
                     CHECK(u.until([&] { return u.data("live.message") == "Moved \"" + own + "\" to Drop Two" && synps(one) == 2 && synps(two) == 2; }, 8000),
                           "the move said \"%s\", %d and %d files", u.data("live.message").c_str(), synps(one), synps(two));
                     auto bytesOf = [&](const fs::path& f) {

@@ -2338,8 +2338,10 @@ private:
                 rows[list].push_back(row);
                 std::string mine;   // the user's tags, a "|" between, for the row menu's Remove items
                 for (auto& g : row.tags) mine += (mine.empty() ? "" : "|") + g;
+                // a patch of a read-only bank (the factory's, a .synpack's) is copied even with Shift: the drag's "dragFixed"
+                const bool fixed = !ref || lib.banks[(size_t)ref->bank].readonly();
                 text += std::to_string(rows[list].size()) + "\t" + (flag(r, "star") ? "1" : "0") + "\t" + std::to_string(mark) + "\t" +
-                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + mine + "\n";
+                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + mine + "\t" + (fixed ? "1" : "") + "\n";
             }
         const char* key = list ? "live.quick.rows" : "live.browse.rows";
         if (st.data(key) != text) st.setData(key, text);

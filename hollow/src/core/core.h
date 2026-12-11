@@ -286,6 +286,7 @@ struct Widget {
     bool hasPickFill = false;    // list "pickFill": a picked row's fill
     uint32_t pickFill = 0;
     std::string dragLabel;       // list "drag": its rows drag (the picks, pressed on one), the ghost captioned so
+    int dragFixedCell = -1;      // list "dragFixed": the cell (from 0) that holds text on a row that cannot move
     // "drop": {"key", "cell", "id", "label", "action"}: a drag of rows lands here and writes to key. A list's row takes
     // it when its cell (from 0) holds text, which says what the drop does; any other widget always, as id and label
     std::string dropKey, dropId, dropLabel;
@@ -612,6 +613,7 @@ public:
     struct Probe { std::string path; const Widget* w; Rect r; int param; };
     std::vector<Probe> probes();                          // every visible, enabled widget, embeds' contents too
     int listBuilds() const { return listBuilds_; }        // how many times a list's rows were read from their data
+    const std::string& rowDragText() const { return rowDrag_.text; }   // the ghost's text, while rows are dragged
     int listBuilds(const std::string& key) const {        // and those of the lists whose rows are the text data under key
         auto f = listBuildsOf_.find(key);
         return f == listBuildsOf_.end() ? 0 : f->second;
@@ -690,6 +692,7 @@ private:
         Hit from, target;
         int x = 0, y = 0, row = -1;     // where the press was; the target row's number, -1 a widget
         bool on = false, deferred = false, takes = false, runs = false;
+        bool fixed = false;             // every row dragged is one that cannot move ("dragFixed"): Shift does not count
         std::vector<std::string> ids;   // the rows dragged, by their first cells
         std::string label, text, id;    // the ghost's caption; it with what a drop there does; the target's id
         Rect ghost, mark;               // the ghost, and the row or control it would land on
