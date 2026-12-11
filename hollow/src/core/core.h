@@ -184,6 +184,8 @@ struct Column {                  // list columns
     int steps = 0;
     std::string min;             // "min": a param; rows whose cell is under its value are left out
     int font = -1;               // "font": its cells' font, unless the row's "rowFont" names one; a width of 0 draws nothing
+    bool hasAt = false;          // "at": [x, y, w, h], where its cell goes in a grid's cell (its width then unused)
+    Rect at;
 };
 
 class Gui;
@@ -272,7 +274,10 @@ struct Widget {
     uint32_t line = 0xffffffff, line2 = 0xffffffff;
     int drawMode = 0;            // plot: 0 trace, 1 bars, 2 bars and trace, 3 centre bars and trace
     int rowHeight = 0, rowGap = 0, colGap = 0;
-    int wheelRows = 1;           // list: rows a wheel notch scrolls
+    int wheelRows = 1;           // list: rows a wheel notch scrolls (lines of cells in a grid)
+    // list "grid": {"cell": [w, h], "gap": g}: the rows as cells of w x h, g apart, left to right and then down,
+    // as many to a line as fit beside the scroll bar's width; 0 for one row to a line
+    int gridW = 0, gridH = 0, gridGap = 0;
     std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
     int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
     std::map<std::string, int> rowFonts;
@@ -826,7 +831,15 @@ private:
     bool readDevices();
     bool settingsShown(const Node& n) const;
     void syncDevices();
-    int listRowAt(const Hit& h, int y) const;
+    // Where a list's rows go: each cellW x cellH, pitchX and pitchY apart, across to a line, from x, y (the widget's
+    // corner); one to a line, the widget's width, for a list that is no grid.
+    struct ListGeom {
+        int x = 0, y = 0, cellW = 0, cellH = 0, pitchX = 1, pitchY = 1, across = 1;
+        int lines(int rows) const { return (rows + across - 1) / across; }
+    };
+    ListGeom listGeom(const Node& n, int i) const;
+    int listPlaceAt(const Hit& h, int x, int y, Rect* cell = nullptr) const;   // the place in the model under x, y; -1 none
+    int listRowAt(const Hit& h, int x, int y) const;
     void unlight(Node& n);                       // clears every list's right-clicked row    // the row of a list under y, -1 if none
     std::vector<Item> itemsOf(const Node& n, int i) const;   // a dropdown's items, or its "itemsData" lines
 };

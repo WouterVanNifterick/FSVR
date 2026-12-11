@@ -905,6 +905,11 @@ struct Loader {
         w.rowGap = px(j["rowGap"].num());
         w.colGap = px(j["colGap"].num());
         w.wheelRows = std::max(1, (int)j["wheelRows"].integer(1));
+        if (const Json& g = j["grid"]; g["cell"].items.size() == 2) {
+            w.gridW = std::max(1, px(g["cell"].items[0].num()));
+            w.gridH = std::max(1, px(g["cell"].items[1].num()));
+            w.gridGap = px(g["gap"].num());
+        }
         w.listClick = j["click"].str();
         w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
         for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
@@ -913,6 +918,10 @@ struct Loader {
             w.columns.push_back({px(c["width"].num()), a == "center" ? 1 : a == "right" ? 2 : 0, c["edit"].str() == "int", image(c["image"].str()), c["tileCell"].flag(),
                                  c["lookup"].str(), c["click"].str(), (int)c["steps"].integer(1), c["min"].str()});
             w.columns.back().font = font(c["font"].str());
+            if (const Json& at = c["at"]; at.items.size() == 4) {
+                w.columns.back().hasAt = true;
+                w.columns.back().at = {px(at.items[0].num()), px(at.items[1].num()), px(at.items[2].num()), px(at.items[3].num())};
+            }
         }
         for (auto& f : j["fixed"].items) w.fixed.push_back({f["param"].str(), f["label"].str(), f["ccParam"].str()});
         for (auto& row : j["rows"].items) {

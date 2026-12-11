@@ -470,8 +470,34 @@ void Gui::placeChild(Node& n, int i) {
 int Gui::contentHeight(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (n.w[i].child) return n.w[i].child->h;
-    if (w.kind == Kind::List) return listRows(n, i) * std::max(1, w.rowHeight + w.rowGap);
+    if (w.kind == Kind::List) {
+        const ListGeom g = listGeom(n, i);
+        return g.lines(listRows(n, i)) * g.pitchY;
+    }
     return 0;
+}
+
+// A grid's line holds as many cells as fit in its width less the scroll bar's, shown or not, so that how many fit
+// never turns on whether the bar shows (which turns on the height, which turns on how many fit).
+Gui::ListGeom Gui::listGeom(const Node& n, int i) const {
+    const Widget& w = n.view->widgets[i];
+    const Rect r = rectOf(n, i);
+    ListGeom g;
+    g.x = r.x;
+    g.y = r.y;
+    if (w.gridW > 0) {
+        g.cellW = w.gridW;
+        g.cellH = w.gridH;
+        g.pitchX = w.gridW + w.gridGap;
+        g.pitchY = w.gridH + w.gridGap;
+        const int room = r.w - (w.scroll.width > 0 ? std::min(w.scroll.width, r.w) : 0);
+        g.across = std::max(1, (room + w.gridGap) / g.pitchX);
+    } else {
+        g.cellW = g.pitchX = std::max(1, r.w);
+        g.cellH = w.rowHeight;
+        g.pitchY = std::max(1, w.rowHeight + w.rowGap);
+    }
+    return g;
 }
 
 Rect Gui::bar(const Node& n, int i) const {
@@ -1346,6 +1372,7 @@ int Gui::placeOf(const std::vector<ListRow>& rows, int src) {
 
 // Rows from the top, each rowHeight tall and rowGap apart over gapFill, down to the bottom even
 // past the data; cells from the left, colGap apart, in the row text style inset by the widget's pad.
+// A grid's rows are its cells, a line of them at a time (listGeom); a column with "at" goes where it says in one.
 // The rows are those the filter keeps, but the selected row is still the one it was, shown or not.
 void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     const Widget& w = n.view->widgets[i];
@@ -1355,51 +1382,60 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     int total = 0;
     const ListModel keep = listModel(n, i, &total);
     const auto& model = *keep;
-    int pitch = std::max(1, w.rowHeight + w.rowGap), rows = (int)model.size(), sel = s.context >= 0 ? s.context : s.row;
-    n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, rows * pitch - r.h));   // fewer rows than it was scrolled for
+    const ListGeom g = listGeom(n, i);
+    const int pitch = g.pitchY, rows = (int)model.size(), height = g.lines(rows) * pitch, cellW = w.gridW > 0 ? g.cellW : content.w;
+    int sel = s.context >= 0 ? s.context : s.row;
+    n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, height - r.h));   // fewer rows than it was scrolled for
     if (s.param >= 0 && s.context < 0) {   // a bound list shows the first row whose params all hold what it sets
         sel = litRow(Hit{&n, i, gen_}, total);
         if (sel != s.revealed) {   // a selection that moved (a load, the host, another list) scrolls into view, once
             Inst& m = n.w[i];
             m.revealed = sel;
-            int at = placeOf(model, sel), top = at * pitch;   // no place while the filter hides it: nothing to scroll to
-            if (at >= 0 && (top < m.scroll || top + w.rowHeight > m.scroll + content.h))
-                m.scroll = std::clamp(top - (content.h - w.rowHeight) / 2, 0, std::max(0, rows * pitch - r.h));
+            int at = placeOf(model, sel), top = at / g.across * pitch;   // no place while the filter hides it: nothing to scroll to
+            if (at >= 0 && (top < m.scroll || top + g.cellH > m.scroll + content.h))
+                m.scroll = std::clamp(top - (content.h - g.cellH) / 2, 0, std::max(0, height - r.h));
         }
     }
     Rect saved = c.clip;
     c.clip = c.clip & content;
     if (w.hasGapFill) fillRect(c, content, w.gapFill);
-    for (int k = s.scroll / pitch;; ++k) {
-        int y = content.y + k * pitch - s.scroll;
+    for (int k = s.scroll / pitch * g.across;; ++k) {   // a place at a time, a line of g.across of them at a time
+        int y = content.y + k / g.across * pitch - s.scroll, x0 = content.x + k % g.across * g.pitchX;
         if (y >= content.y + content.h) break;
-        Rect row{content.x, y, content.w, w.rowHeight};
+        Rect row{x0, y, cellW, g.cellH};
         const bool lit = k < rows && model[(size_t)k].src == sel;
         if (lit && w.hasSelectFill) fillRect(c, row, w.selectFill);
-        else if (w.hasRowFill) fillRect(c, row, w.rowFill);
+        else if (w.hasRowFill && (k < rows || w.gridW == 0)) fillRect(c, row, w.rowFill);   // a grid's empty cells are not drawn
         if (k >= rows || w.row.font < 0) continue;
         const auto& cells = model[(size_t)k].cells;
-        int x = content.x;
+        int x = x0;
         for (size_t col = 0; col < cells.size(); ++col) {
-            int cw = col < w.columns.size() ? w.columns[col].width : content.x + content.w - x;
-            if (col < w.columns.size() && cw <= 0) continue;   // a cell kept for its text (a rowFont's), not shown
-            if (col < w.columns.size() && w.columns[col].image >= 0) {   // an icon: tile 1 on the selected row when there is one
-                const Image& img = skin_->images[w.columns[col].image];
+            const Column* cd = col < w.columns.size() ? &w.columns[col] : nullptr;
+            Rect cr;
+            if (cd && cd->hasAt) {
+                cr = {x0 + cd->at.x, y + cd->at.y, cd->at.w, cd->at.h};
+                if (cr.w <= 0) continue;
+            } else {
+                cr = {x, y, cd ? cd->width : x0 + cellW - x, g.cellH};
+                if (cd && cr.w <= 0) continue;   // a cell kept for its text (a rowFont's), not shown
+                x += cr.w + w.colGap;
+            }
+            if (cd && cd->image >= 0) {   // an icon: tile 1 on the selected row when there is one
+                const Image& img = skin_->images[cd->image];
                 Rect t = img.tile(0);
-                int tile = w.columns[col].tileCell ? std::atoi(cells[col].c_str()) : lit && img.tiles > 1 ? 1 : 0;
-                if (!cells[col].empty()) drawImage(c, img, tile, {x + (cw - t.w) / 2, y + (w.rowHeight - t.h) / 2, t.w, t.h});
-                x += cw + w.colGap;
+                int tile = cd->tileCell ? std::atoi(cells[col].c_str()) : lit && img.tiles > 1 ? 1 : 0;
+                if (!cells[col].empty()) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 continue;
             }
-            Text style = lit && w.selectRow.font >= 0 ? w.selectRow : w.row;
-            if (col < w.columns.size()) {
-                style.align = w.columns[col].align;
-                if (w.columns[col].font >= 0) style.font = w.columns[col].font;
+            const bool selectFont = lit && w.selectRow.font >= 0;   // the selected row reads in its own font, every cell
+            Text style = selectFont ? w.selectRow : w.row;
+            if (cd) {
+                style.align = cd->align;
+                if (cd->font >= 0 && !selectFont) style.font = cd->font;
             }
-            if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !(lit && w.selectRow.font >= 0))
+            if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !selectFont)
                 if (auto f = w.rowFonts.find(cells[(size_t)w.rowFontCell]); f != w.rowFonts.end() && f->second >= 0) style.font = f->second;
-            drawCaption(c, style, cells[col], {x, y, cw, w.rowHeight}, w.pad, 0, 0, false);
-            x += cw + w.colGap;
+            drawCaption(c, style, cells[col], cr, w.pad, 0, 0, false);
         }
     }
     c.clip = saved;
@@ -1413,15 +1449,19 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl) {
     const Widget& w = wid(h);
     Inst& s = inst(h);
     Rect r = rectOf(*h.node, h.i);
-    int row = listRowAt(h, y);
+    Rect cell;
+    if (listPlaceAt(h, x, y, &cell) < 0) return;
+    int row = listRowAt(h, x, y);
     if (row < 0) return;
     // A "click" column's image (a star of five) answers the press itself, and the row stays as it was: a press
     // writes the step it lands on, a double-click 0.
-    for (int cx = r.x, col = 0; col < (int)w.columns.size(); cx += w.columns[(size_t)col].width + w.colGap, ++col) {
+    for (int cx = cell.x, col = 0; col < (int)w.columns.size(); ++col) {
         const Column& cdef = w.columns[(size_t)col];
-        if (cdef.click.empty() || cdef.image < 0 || x < cx || x >= cx + cdef.width) continue;
+        const Rect cr = cdef.hasAt ? Rect{cell.x + cdef.at.x, cell.y + cdef.at.y, cdef.at.w, cdef.at.h} : Rect{cx, cell.y, cdef.width, cell.h};
+        if (!cdef.hasAt) cx += cdef.width + w.colGap;
+        if (cdef.click.empty() || cdef.image < 0 || x < cr.x || x >= cr.x + cr.w || y < cr.y || y >= cr.y + cr.h) continue;
         const Rect t = skin_->images[cdef.image].tile(0);
-        const int ix = cx + (cdef.width - t.w) / 2;
+        const int ix = cr.x + (cr.w - t.w) / 2;
         if (x < ix || x >= ix + t.w) return;
         const ListModel keep = listModel(*h.node, h.i);
         const auto& model = *keep;
@@ -2018,7 +2058,7 @@ void Gui::rightUp(int x, int y, bool shift) {
     const Widget& w = wid(h);
     if (w.kind == Kind::Custom && w.ops && w.ops->right) w.ops->right(*this, h, rectOf(*h.node, h.i), x, y, shift, true);
     else if (w.kind == Kind::List && w.json.has("contextRow")) {   // the row it is for, as text data, then its menu
-        int row = listRowAt(h, y);   // its number before any filter hid rows, which is how the processor counts them
+        int row = listRowAt(h, x, y);   // its number before any filter hid rows, which is how the processor counts them
         // The model is built again here, and the processor may have shortened the list since the rows were counted.
         const ListModel keep = listModel(*h.node, h.i);
         const auto& model = *keep;
@@ -2057,11 +2097,21 @@ void Gui::unlight(Node& n) {
     }
 }
 
-// The number of the row under y (see ListRow::src), -1 between rows and past the last.
-int Gui::listRowAt(const Hit& h, int y) const {
-    const Widget& w = wid(h);
-    int pitch = std::max(1, w.rowHeight + w.rowGap), at = y - rectOf(*h.node, h.i).y + inst(h).scroll, place = at / pitch;
-    if (at < 0 || at % pitch >= w.rowHeight) return -1;
+// The place under x, y in the rows shown, as the lines and cells lie (listGeom), and that row's or cell's rect; -1
+// between them. It may be past the last row.
+int Gui::listPlaceAt(const Hit& h, int x, int y, Rect* cell) const {
+    const ListGeom g = listGeom(*h.node, h.i);
+    const int at = y - g.y + inst(h).scroll, ax = x - g.x, a = g.across > 1 ? ax / g.pitchX : 0;
+    if (at < 0 || at % g.pitchY >= g.cellH) return -1;
+    if (g.across > 1 && (ax < 0 || a >= g.across || ax % g.pitchX >= g.cellW)) return -1;
+    if (cell) *cell = {g.x + a * g.pitchX, g.y + at / g.pitchY * g.pitchY - inst(h).scroll, g.cellW, g.cellH};
+    return at / g.pitchY * g.across + a;
+}
+
+// The number of the row under x, y (see ListRow::src), -1 between rows and past the last.
+int Gui::listRowAt(const Hit& h, int x, int y) const {
+    const int place = listPlaceAt(h, x, y);
+    if (place < 0) return -1;
     const ListModel model = listModel(*h.node, h.i);
     return place < (int)model->size() ? (*model)[(size_t)place].src : -1;
 }
@@ -2104,7 +2154,7 @@ void Gui::wheel(int x, int y, double notches, bool shift) {
     // Shortcut: 30 px per notch in embeds (a fixed step, not measured), a row in lists.
     if (Hit e = scroller(root_, x, y)) {
         const Widget& w = wid(e);
-        int step = w.kind == Kind::List ? std::max(1, w.rowHeight + w.rowGap) * w.wheelRows : skin_->dp(30);
+        int step = w.kind == Kind::List ? listGeom(*e.node, e.i).pitchY * w.wheelRows : skin_->dp(30);
         setScroll(*e.node, e.i, inst(e).scroll - (int)std::lround(notches * step));
     }
 }
