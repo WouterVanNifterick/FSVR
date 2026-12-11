@@ -856,7 +856,7 @@
    "contextRow": "browse.context",
    "context": [
     {
-     "label": "{cell:4}",
+     "label": "{picked:# patches|{cell:4}}",
      "value": 0,
      "disabled": true
     },
@@ -887,6 +887,16 @@
      "action": {
       "data": {
        "browse.request": "unjunk"
+      }
+     }
+    },
+    {
+     "label": "Add Tag...",
+     "value": 29,
+     "action": {
+      "modal": "dialog_add_tag",
+      "data": {
+       "browse.request": "tag.edit"
       }
      }
     },
@@ -1055,7 +1065,7 @@
      "separator": true
     },
     {
-     "label": "{data:live.analyse.menu|Analyse Sound}",
+     "label": "{data:live.analyse.menu|{picked:Analyse # Sounds|Analyse Sound}}",
      "value": 30,
      "action": {
       "data": {
@@ -1090,7 +1100,9 @@
    "showIf": {
     "param": "browse.view",
     "equals": 0
-   }
+   },
+   "picked": "browse.picked",
+   "pickFill": "#5c7766ff"
   },
   {
    "type": "list",
@@ -1204,7 +1216,7 @@
    "contextRow": "browse.context",
    "context": [
     {
-     "label": "{cell:4}",
+     "label": "{picked:# patches|{cell:4}}",
      "value": 0,
      "disabled": true
     },
@@ -1235,6 +1247,16 @@
      "action": {
       "data": {
        "browse.request": "unjunk"
+      }
+     }
+    },
+    {
+     "label": "Add Tag...",
+     "value": 29,
+     "action": {
+      "modal": "dialog_add_tag",
+      "data": {
+       "browse.request": "tag.edit"
       }
      }
     },
@@ -1403,7 +1425,7 @@
      "separator": true
     },
     {
-     "label": "{data:live.analyse.menu|Analyse Sound}",
+     "label": "{data:live.analyse.menu|{picked:Analyse # Sounds|Analyse Sound}}",
      "value": 30,
      "action": {
       "data": {
@@ -1445,7 +1467,9 @@
      44
     ],
     "gap": 3
-   }
+   },
+   "picked": "browse.picked",
+   "pickFill": "#5c7766ff"
   },
   {
    "type": "button",

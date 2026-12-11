@@ -2037,6 +2037,10 @@ private:
         bool star = false, junk = false;
     };
     std::vector<BrowseRow> rows[2];        // the full form's rows, then the quick form's
+    // The full form's rows picked (browse.picked, the list's "picked": Ctrl, Shift, Ctrl+A), by key, so they follow
+    // their rows as the list is asked again. Two or more, and the column and the row menu act on them all.
+    std::vector<std::string> picked;
+    std::string pickedSeen;
     std::string askedText[2];              // the request each list last asked, as text
     synp::json::Value askedQuery[2];       // and its query, which a row picked from it steps through
     std::string similarKey;                // the item Similar lists rows like, "" none
@@ -2316,6 +2320,18 @@ private:
             }
         const char* key = list ? "live.quick.rows" : "live.browse.rows";
         if (st.data(key) != text) st.setData(key, text);
+        if (list == 0 && !picked.empty() && st.data("browse.picked") == pickedSeen) {   // the picks where their rows are now (unless
+            // the list has picked anew since they were read); one no longer listed goes
+            std::string ids;
+            std::vector<std::string> kept;
+            for (size_t i = 0; i < rows[0].size(); ++i)
+                if (std::find(picked.begin(), picked.end(), rows[0][i].key) != picked.end()) ids += std::to_string(i + 1) + "\n", kept.push_back(rows[0][i].key);
+            if (kept.size() < 2) kept.clear(), ids.clear();
+            picked = kept;
+            pickedSeen = ids;
+            if (st.data("browse.picked") != ids) st.setData("browse.picked", ids);
+            infoDue = true;
+        }
         if (list == 0) {
             const synp::json::Value* total = answer.get("total");
             const size_t all = total && total->type == synp::json::Value::Number ? (size_t)total->n : rows[0].size();
@@ -2914,6 +2930,9 @@ private:
         }
         if (meta)
             for (auto& g : meta->tags) tags.push_back(g);
+        if (!infoKey.empty())   // and the user's own
+            for (auto& g : state.tags(infoKey))
+                if (std::find(tags.begin(), tags.end(), g) == tags.end()) tags.push_back(g);
         std::string tagText;
         for (auto& g : tags) tagText += (tagText.empty() ? "" : " \xC2\xB7 ") + g;
         st.setData("live.info.name", infoName);
@@ -2927,11 +2946,65 @@ private:
         put(infoJunk, junk && junk->type == Value::Bool && junk->b ? 1 : 0);
         put(infoMark, mark && mark->type == Value::Number && mark->n >= 1 && mark->n <= 7 ? mark->n : 0);
         put(infoKind, kind);
+        if (picked.size() >= 2) {   // several picked: the column is for them all, and lists their names
+            std::string names;
+            bool stars = true, junks = true;
+            int colour = -1;
+            for (const BrowseRow& row : rows[0])
+                if (std::find(picked.begin(), picked.end(), row.key) != picked.end())
+                    if (const Item* p = itemOf(row.target)) names += (names.empty() ? "" : "\n") + trimmed(p->name);
+            for (const std::string& k : picked) {
+                const Value* j = state.member(k, "junk");
+                const Value* m = state.member(k, "mark");
+                const int c = m && m->type == Value::Number ? (int)m->n : 0;
+                stars = stars && state.star(k);
+                junks = junks && j && j->type == Value::Bool && j->b;
+                colour = colour < 0 || colour == c ? c : 0;
+            }
+            st.setData("live.info.name", std::to_string(picked.size()) + " patches");
+            st.setData("live.info.place", "Ctrl and Shift pick, Esc lets go");
+            st.setData("live.info.by", "");
+            st.setData("live.info.picks", names);
+            put(infoStar, stars ? 1 : 0);
+            put(infoJunk, junks ? 1 : 0);
+            put(infoMark, colour > 0 ? colour : 0);
+            put(infoKind, 3);
+        }
+    }
+
+    // Star, Junk, Not Junk, a colour or Analyse on several patches at once, a write each. Star stars them all unless
+    // all have it, when it takes it from them all; the column's Junk the same.
+    void pickedRequest(const std::string& r, const std::vector<std::string>& keys) {
+        using synp::json::Value;
+        const auto all = [&](auto has) { return std::all_of(keys.begin(), keys.end(), has); };
+        const auto junked = [&](const std::string& k) {
+            const Value* j = state.member(k, "junk");
+            return j && j->type == Value::Bool && j->b;
+        };
+        if (r == "star") stateOp("star", keys, "on", Value::boolean(!all([&](const std::string& k) { return state.star(k); })));
+        else if (r == "junk") stateOp("junk", keys, "on", Value::boolean(true));
+        else if (r == "unjunk") stateOp("junk", keys, "on", Value::boolean(false));
+        else if (r == "junk.toggle") stateOp("junk", keys, "on", Value::boolean(!all(junked)));
+        else if (r.rfind("mark.", 0) == 0) stateOp("mark", keys, "color", Value::number(std::clamp(std::atoi(r.c_str() + 5), 0, 7)));
+        else if (r == "analyse" || r == "analyse_again") {
+            if (analysing) return stopAnalysis();
+            std::vector<AnalyseTask> tasks;
+            std::set<std::string> seen;
+            for (const BrowseRow& row : rows[0])
+                if (std::find(keys.begin(), keys.end(), row.key) != keys.end())
+                    if (const Item* it = itemOf(row.target)) {
+                        const Library::Ref* ref = refOf(row.target);
+                        addAnalyseTask(tasks, seen, *it, ref ? &lib.banks[(size_t)ref->bank] : &factory, r == "analyse_again");
+                    }
+            return startAnalysis(std::move(tasks), std::to_string(keys.size()) + " patches", r == "analyse_again");
+        }
+        infoDue = true;
     }
 
     // The column's buttons: Star, Junk, Similar and a colour, on the patch it shows.
     void infoRequest(const std::string& r) {
         using synp::json::Value;
+        if (picked.size() >= 2) return pickedRequest(r == "junk" ? "junk.toggle" : r, picked);
         if (infoKey.empty()) return;
         if (r == "star") stateOp("star", infoKey, "on", Value::boolean(!state.star(infoKey)));
         else if (r == "junk") stateOp("junk", infoKey, "on", Value::boolean(get(infoJunk) == 0));
@@ -2947,10 +3020,15 @@ private:
     // A change to the user's state through the library, one op on one key, waited for: library-state.json holds it
     // when this returns, as it did when FSVR wrote the file itself, and the copy the old lists read follows it.
     void stateOp(const char* op, const std::string& key, const char* member, synp::json::Value v) {
+        stateOp(op, std::vector<std::string>{key}, member, std::move(v));
+    }
+    // The same on several keys: one write, which one undo takes back.
+    void stateOp(const char* op, const std::vector<std::string>& keys, const char* member, synp::json::Value v) {
         using synp::json::Value;
+        if (keys.empty()) return;
         Value r = Value::object();
         r.set("op", Value::string(op));
-        r.set("keys", Value::strings({key}));
+        r.set("keys", Value::strings(keys));
         r.set(member, std::move(v));
         const Value a = library.now(std::move(r));
         if (const Value* e = a.get("error")) message("The library did not keep it: " + field(*e, "message"));
@@ -3015,8 +3093,29 @@ private:
             infoRequest(r.substr(5));
             return;
         }
+        if (r == "tag.edit" || r == "tag.add") {   // Add Tag...: its dialog opening, then its Add; on the picks, else the row
+            std::vector<std::string> keys = picked;
+            std::string what = std::to_string(picked.size()) + " patches";
+            if (picked.size() < 2) {
+                keys.clear();
+                if (row) keys.push_back(row->key);
+                const Item* it = row ? itemOf(row->target) : nullptr;
+                what = it ? "\"" + trimmed(it->name) + "\"" : std::string("the patch");
+            }
+            if (r == "tag.edit") {
+                st.setData("tag.new", "");
+                st.setData("live.tag.what", what);
+                return;
+            }
+            const std::string tag = trimmed(st.data("tag.new"));
+            if (tag.empty() || keys.empty()) return;
+            stateOp("tag", keys, "add", Value::strings({tag}));
+            message("Tagged " + what + " \"" + tag + "\"");
+            return;
+        }
         if (!row) return;
         const std::string key = row->key;
+        if (picked.size() >= 2 && std::find(picked.begin(), picked.end(), key) != picked.end() && r != "similar") return pickedRequest(r, picked);
         if (r == "analyse" || r == "analyse_again") {
             if (analysing) return stopAnalysis();
             std::vector<AnalyseTask> tasks;
@@ -3085,6 +3184,16 @@ private:
         if (std::string click = st.data("live.browse.filter.click"); !click.empty() && click != filterSeen) {
             filterSeen = click;
             filterClick(click.substr(0, click.find('\t')));
+        }
+        if (std::string p = st.data("browse.picked"); p != pickedSeen) {   // the list's picks (row numbers), as their keys
+            pickedSeen = p;
+            picked.clear();
+            for (size_t a = 0; a < p.size();) {
+                const size_t e = std::min(p.find('\n', a), p.size());
+                if (const int n = std::atoi(p.c_str() + a); n >= 1 && n <= (int)rows[0].size()) picked.push_back(rows[0][(size_t)n - 1].key);
+                a = e + 1;
+            }
+            infoDue = true;
         }
         if (std::string r = take("browse.request"); !r.empty()) browseRequest(r);
         publishFilters();

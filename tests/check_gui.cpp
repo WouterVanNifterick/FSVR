@@ -115,6 +115,13 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         clickAt(r.x + r.w / 2, r.y + r.h / 2);
         return true;
     }
+    // A press with Shift or Ctrl (Cmd on a Mac) held: a list's picks.
+    void clickWith(int x, int y, bool shift, bool ctrl) {
+        gui.mouseMove(x, y, false);
+        gui.mouseDown(x, y, false, false, shift, ctrl);
+        gui.mouseUp(x, y, false);
+        run(2);
+    }
     void rclickAt(int x, int y) {
         gui.mouseMove(x, y, false);
         gui.mouseDown(x, y, true, false, false);
@@ -1522,7 +1529,7 @@ int main() {
         CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.rows"));
         u.row("pages/library/programs", 1, true);   // A002 Shaman
         CHECK(u.lit("pages/library/programs", 1) && !u.lit("pages/library/programs", 0), "the right-clicked row is not the lit one");
-        u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
+        u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Add Tag...", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a factory preset's");
         u.choose("Delete");
@@ -1634,7 +1641,7 @@ int main() {
         u.row("pages/library/banks", bankRow);
         u.settle();
         u.row("pages/library/programs", 0, true);
-        u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
+        u.menuIs({"Zap Edit", "-", "Star", "Junk", "Not Junk", "Add Tag...", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes",
                   "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a user preset's");
         u.choose("Rename");
@@ -1800,7 +1807,7 @@ int main() {
             CHECK(u.until([&] { return u.lines("live.browse.rows") == 384 && u.get("browse.show") == 0; }), "All lists %d rows", u.lines("live.browse.rows"));
             // The row's menu: what the browser does with it, then what the old lists did
             u.row(list, 1, true);
-            u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
+            u.menuIs({"Shaman", "-", "Star", "Junk", "Not Junk", "Add Tag...", "Similar", "-", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "No Colour", "Name Colours...", "-",
                   "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes", "-", "Analyse Sound", "Analyse Again"}, "a browser row's");
             u.shot("library_row_menu");
             // A colour straight from the menu, and No Colour takes it off; a colour the library names shows its name.
@@ -2090,6 +2097,106 @@ int main() {
             u.click(L + "view_list");
             CHECK(u.until([&] { return u.get("browse.view") == 0; }) && u.shows(list) && !u.shows(L + "programs_grid"), "the List switch did not show the list");
 
+            // Picking several: Ctrl picks a row or lets it go, Shift picks the rows from the one last pressed, and neither
+            // loads; Shift+Down picks on, Ctrl+A picks every row, Esc lets them go. With two or more the column is theirs,
+            // its Star and colours act on them all, as the row menu does on one of them, and Add Tag... tags them all.
+            {
+                Rect P;
+                u.rect(list, P);
+                const auto [pitch, high] = u.rowsOf(list);
+                auto pickRow = [&](int n, bool shift, bool ctrl) { u.clickWith(P.x + 60, P.y + n * pitch + high / 2, shift, ctrl); };
+                auto cellOf = [&](int n, int k) {   // row n's (from 1) k-th cell (from 0)
+                    const std::string d = u.data("live.browse.rows");
+                    size_t p = 0;
+                    for (int r = 1; r < n && p != std::string::npos; ++r) p = d.find('\n', p) + 1;
+                    std::string line = d.substr(p, d.find('\n', p) - p);
+                    for (int c = 0; c < k; ++c) line.erase(0, std::min(line.find('\t'), line.size() - 1) + 1);
+                    return line.substr(0, line.find('\t'));
+                };
+                auto picks = [&] { return u.lines("browse.picked"); };
+                u.gui.wheel(P.x + 200, P.y + 100, 1e6, false);
+                u.run(2);
+                u.row(list, 0);
+                CHECK(u.until([&] { return u.get("browse.row") == 1 && picks() == 0; }), "a press on the first row chose row %g, %d picked", u.get("browse.row"), picks());
+                const std::string first = cellOf(1, 3);
+                pickRow(2, false, true);   // Ctrl: the third row, with the first
+                CHECK(u.until([&] { return picks() == 2 && u.data("live.info.name") == "2 patches" && u.get("info.kind") == 3; }) && u.get("browse.row") == 1,
+                      "Ctrl on the third row: %d picked, the column \"%s\", row %g chosen", picks(), u.data("live.info.name").c_str(), u.get("browse.row"));
+                CHECK(u.data("browse.picked") == "1\n3\n", "the picks are \"%s\"", u.data("browse.picked").c_str());
+                pickRow(5, true, false);   // Shift: the third to the sixth, the first let go
+                CHECK(u.until([&] { return u.data("browse.picked") == "3\n4\n5\n6\n" && u.data("live.info.name") == "4 patches"; }) && u.get("browse.row") == 1 &&
+                          u.data("live.info.picks").find(cellOf(4, 3)) != std::string::npos && u.shows("browse_info/add_tag") && !u.shows("browse_info/similar"),
+                      "Shift on the sixth row picked \"%s\", the column \"%s\", row %g chosen", u.data("browse.picked").c_str(), u.data("live.info.name").c_str(),
+                      u.get("browse.row"));
+                u.settle();
+                u.shot("library_picked");
+                u.row(list, 3, true);   // a right-click on one of them: the menu is for the four
+                CHECK(!u.gui.menuLabels().empty() && u.gui.menuLabels()[0] == "4 patches", "the menu on a pick is headed \"%s\"",
+                      u.gui.menuLabels().empty() ? "" : u.gui.menuLabels()[0].c_str());
+                u.choose("Star");
+                CHECK(u.until([&] { return cellOf(3, 1) == "1" && cellOf(4, 1) == "1" && cellOf(5, 1) == "1" && cellOf(6, 1) == "1"; }) && cellOf(1, 1) == "0" && picks() == 4,
+                      "Star on the four starred %s%s%s%s, the first %s, %d picked", cellOf(3, 1).c_str(), cellOf(4, 1).c_str(), cellOf(5, 1).c_str(), cellOf(6, 1).c_str(),
+                      cellOf(1, 1).c_str(), picks());
+                u.click("browse_info/mark_4");   // the column's Green, on the four
+                CHECK(u.until([&] { return cellOf(3, 2) == "4" && cellOf(6, 2) == "4" && u.get("info.mark") == 4; }) && cellOf(1, 2) == "0",
+                      "the column's Green left the picks' colours %s and %s", cellOf(3, 2).c_str(), cellOf(6, 2).c_str());
+                u.click("browse_info/add_tag");   // Add Tag..., on the four
+                CHECK(u.until([&] { return u.gui.modal() == "dialog_add_tag" && u.data("live.tag.what") == "4 patches"; }), "Add Tag... opened \"%s\" for \"%s\"",
+                      u.gui.modal().c_str(), u.data("live.tag.what").c_str());
+                u.settle();
+                u.shot("library_add_tag");
+                u.type("Keepers");
+                CHECK(u.until([&] { return u.gui.modal().empty() && u.data("live.message") == "Tagged 4 patches \"Keepers\""; }), "Add Tag said \"%s\"",
+                      u.data("live.message").c_str());
+                // Esc lets them go, the list keeping the keyboard; the fourth chosen holds the tag
+                CHECK(u.gui.keyDown(KeyEscape, false, false) && u.until([&] { return picks() == 0 && u.get("info.kind") != 3; }) && u.gui.wantsKeys(),
+                      "Escape left %d picked, the column on kind %g", picks(), u.get("info.kind"));
+                u.row(list, 3);
+                CHECK(u.until([&] { return u.get("browse.row") == 4 && u.data("live.info.tags").find("Keepers") != std::string::npos; }), "the fourth row's tags are \"%s\"",
+                      u.data("live.info.tags").c_str());
+                // Shift+Down picks from the chosen row on, choosing none; Ctrl+A picks them all
+                u.gui.keyDown(KeyDown, true, false);
+                u.gui.keyDown(KeyDown, true, false);
+                CHECK(u.until([&] { return u.data("browse.picked") == "4\n5\n6\n"; }) && u.get("browse.row") == 4, "Shift+Down twice picked \"%s\", row %g chosen",
+                      u.data("browse.picked").c_str(), u.get("browse.row"));
+                CHECK(u.gui.keyDown(KeySelectAll, false, true) && u.until([&] { return picks() == 384 && u.data("live.info.name") == "384 patches"; }),
+                      "Ctrl+A picked %d, the column \"%s\"", picks(), u.data("live.info.name").c_str());
+                u.gui.keyDown(KeyEscape, false, false);
+                CHECK(u.until([&] { return picks() == 0; }), "Escape after Ctrl+A left %d picked", picks());
+                // the four again, their star and colour taken off through the row menu and the column
+                u.row(list, 2);
+                pickRow(5, true, false);
+                CHECK(u.until([&] { return picks() == 4; }), "the four again: %d picked", picks());
+                u.row(list, 4, true);
+                u.choose("Star");   // all four have it: it goes from them all
+                CHECK(u.until([&] { return cellOf(3, 1) == "0" && cellOf(4, 1) == "0" && cellOf(5, 1) == "0" && cellOf(6, 1) == "0"; }),
+                      "Star again on the four left %s%s%s%s", cellOf(3, 1).c_str(), cellOf(4, 1).c_str(), cellOf(5, 1).c_str(), cellOf(6, 1).c_str());
+                u.click("browse_info/mark_0");
+                CHECK(u.until([&] { return cellOf(3, 2) == "0" && cellOf(6, 2) == "0"; }), "No Colour on the four left %s and %s", cellOf(3, 2).c_str(),
+                      cellOf(6, 2).c_str());
+                // a plain press lets them go and chooses the row
+                u.row(list, 0);
+                CHECK(u.until([&] { return picks() == 0 && u.get("browse.row") == 1 && u.data("live.info.name") == first; }), "a plain press left %d picked, row %g",
+                      picks(), u.get("browse.row"));
+                // in the grid: Ctrl on a cell picks it with the chosen one
+                u.click(L + "view_grid");
+                Rect G;
+                if (u.until([&] { return u.get("browse.view") == 1; }) && u.rect(L + "programs_grid", G)) {
+                    u.gui.wheel(G.x + 200, G.y + 100, 1e6, false);
+                    u.run(2);
+                    u.clickWith(G.x + 2 * 153 + 60, G.y + 10, false, true);   // the third cell
+                    u.clickWith(G.x + 60, G.y + 47 + 10, false, true);         // the sixth
+                    CHECK(u.until([&] { return u.data("browse.picked") == "1\n3\n6\n"; }) && u.get("browse.row") == 1, "Ctrl in the grid picked \"%s\"",
+                          u.data("browse.picked").c_str());
+                    u.settle();
+                    u.shot("library_grid_picked");
+                    u.gui.keyDown(KeyEscape, false, false);
+                    CHECK(u.until([&] { return picks() == 0; }), "Escape in the grid left %d picked", picks());
+                }
+                u.click(L + "view_list");
+                CHECK(u.until([&] { return u.get("browse.view") == 0; }), "back to the list");
+            }
+
             // Colours named: from a patch's menu, a name of the user's own for yellow is the Filters column's and the menus'
             // and library-state.json's; emptied from the Filters column's menu, yellow is Yellow again
             auto filterLabel = [&](const std::string& id) {   // the Filters column's label of the row of that id
@@ -2301,7 +2408,7 @@ int main() {
                   "Shift+F10 on %s's row named \"%s\"", nameAt(1).c_str(), u.data("browse.context").c_str());
             CHECK(u.gui.menuLabels().size() > 2 && u.gui.menuLabels()[0] == nameAt(1), "Shift+F10 on %s's row opened no menu of its own", nameAt(1).c_str());
             {   // the menu names the keys that choose its items without it: Rename, Delete, and the attributes'
-                std::vector<std::string> want(17, "");   // the name, Star to Similar, the colours, No Colour, Name Colours...
+                std::vector<std::string> want(18, "");   // the name, Star to Similar, the colours, No Colour, Name Colours...
                 for (const char* s : {"F2", "Delete", "", "Enter", "Ctrl+C", "Ctrl+V", "", "", ""}) want.push_back(s);   // and Analyse
                 std::string got;
                 for (auto& s : u.gui.menuShortcuts()) got += "[" + s + "]";

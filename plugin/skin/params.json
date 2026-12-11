@@ -37721,14 +37721,15 @@
   "id": "info.kind",
   "name": "Info Kind",
   "min": 0,
-  "max": 2,
+  "max": 3,
   "default": 0,
-  "steps": 2,
+  "steps": 3,
   "host": false,
   "labels": [
    "Performance",
    "Voice",
-   "Fseq"
+   "Fseq",
+   "Several"
   ]
  },
  {

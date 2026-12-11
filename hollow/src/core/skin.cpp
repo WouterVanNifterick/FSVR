@@ -924,6 +924,7 @@ struct Loader {
             w.gridGap = px(g["gap"].num());
         }
         w.listClick = j["click"].str();
+        w.picked = j["picked"].str();
         w.rowFontCell = (int)j["rowFont"]["cell"].integer(0) - 1;   // {1} is the first, as in dataRows
         for (auto& m : j["rowFont"]["fonts"].members) w.rowFonts[m.first] = font(m.second.str());
         for (auto& c : j["columns"].items) {
@@ -948,6 +949,7 @@ struct Loader {
         optColour("gapFill", w.hasGapFill, w.gapFill);
         optColour("rowFill", w.hasRowFill, w.rowFill);
         optColour("selectFill", w.hasSelectFill, w.selectFill);
+        optColour("pickFill", w.hasPickFill, w.pickFill);
         if (w.row.valign == 0 && j["valign"].str() == "middle") w.row.valign = 1;
         w.view = j["view"].str();
         w.vars = vars(j["vars"]);

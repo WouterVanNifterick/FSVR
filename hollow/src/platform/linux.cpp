@@ -264,7 +264,7 @@ static void event(PlatformWindow* w, XEvent& e) {
         break;
     case ButtonPress: {
         const int x = floorDiv(e.xbutton.x, s), y = floorDiv(e.xbutton.y, s);
-        const bool shift = (e.xbutton.state & ShiftMask) != 0;
+        const bool shift = (e.xbutton.state & ShiftMask) != 0, ctrl = (e.xbutton.state & ControlMask) != 0;
         if (!g.skin().keys.empty()) platformFocus(w, true);   // a click takes the keyboard back after the host has had it
         if (e.xbutton.button == 4 || e.xbutton.button == 5) {   // the wheel arrives as buttons
             g.wheel(x, y, e.xbutton.button == 4 ? 1.0 : -1.0, shift);
@@ -273,7 +273,7 @@ static void event(PlatformWindow* w, XEvent& e) {
             w->lastClick = dbl ? 0 : e.xbutton.time;
             w->clickX = e.xbutton.x;
             w->clickY = e.xbutton.y;
-            g.mouseDown(x, y, false, dbl, shift);
+            g.mouseDown(x, y, false, dbl, shift, ctrl);
         } else if (e.xbutton.button == 3) {
             g.mouseDown(x, y, true, false, shift);
         }

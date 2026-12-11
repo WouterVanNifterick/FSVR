@@ -258,7 +258,13 @@
      "browse.request": "info.similar"
     }
    },
-   "tip": "Lists the patches most like the one playing"
+   "tip": "Lists the patches most like the one playing",
+   "showIf": {
+    "not": {
+     "param": "info.kind",
+     "equals": 3
+    }
+   }
   },
   {
    "type": "button",
@@ -694,10 +700,20 @@
     "wrap": true
    },
    "showIf": {
-    "not": {
-     "param": "info.kind",
-     "equals": 0
-    }
+    "all": [
+     {
+      "not": {
+       "param": "info.kind",
+       "equals": 0
+      }
+     },
+     {
+      "not": {
+       "param": "info.kind",
+       "equals": 3
+      }
+     }
+    ]
    }
   },
   {
@@ -717,10 +733,135 @@
     "wrap": true
    },
    "showIf": {
-    "not": {
-     "param": "info.kind",
-     "equals": 0
+    "all": [
+     {
+      "not": {
+       "param": "info.kind",
+       "equals": 0
+      }
+     },
+     {
+      "not": {
+       "param": "info.kind",
+       "equals": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "picks",
+   "rect": [
+    18,
+    402,
+    219,
+    152
+   ],
+   "layer": 3,
+   "key": "live.info.picks",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "wrap": true
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "wheelRows": 1,
+   "showIf": {
+    "param": "info.kind",
+    "equals": 3
+   },
+   "tip": "The patches picked in the list"
+  },
+  {
+   "type": "button",
+   "name": "add_tag",
+   "rect": [
+    18,
+    562,
+    106,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Add Tag...",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "action": {
+    "data": {
+     "browse.request": "tag.edit"
+    },
+    "modal": "dialog_add_tag"
+   },
+   "tip": "Gives the patches picked a tag of yours",
+   "showIf": {
+    "param": "info.kind",
+    "equals": 3
+   }
+  },
+  {
+   "type": "button",
+   "name": "analyse",
+   "rect": [
+    131,
+    562,
+    106,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "{data:live.analyse.menu|Analyse}",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "action": {
+    "data": {
+     "browse.request": "info.analyse"
     }
+   },
+   "tip": "Measures how bright and how fast the patches picked are",
+   "showIf": {
+    "param": "info.kind",
+    "equals": 3
    }
   },
   {

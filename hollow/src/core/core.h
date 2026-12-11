@@ -7,6 +7,7 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <utility>
@@ -280,6 +281,9 @@ struct Widget {
     // as many to a line as fit beside the scroll bar's width; 0 for one row to a line
     int gridW = 0, gridH = 0, gridGap = 0;
     std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
+    std::string picked;          // list "picked": the rows Ctrl, Shift and Ctrl+A pick, their first cells a line each, there
+    bool hasPickFill = false;    // list "pickFill": a picked row's fill
+    uint32_t pickFill = 0;
     int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
     std::map<std::string, int> rowFonts;
     std::vector<Column> columns;
@@ -489,6 +493,9 @@ struct Inst {                    // one widget of one shown view
     int revealed = -2;            // bound lists: the selected row when it was last scrolled into view
     int lit = -1;                 // widgets with onIf: whether it held at the last look, to repaint when it turns
     int context = -1;             // lists: the row a right-click is for, lit while its menu or modal is open
+    int anchor = -1, cursor = -1; // lists with "picked": the row a Shift range runs from, and where Shift+arrows have taken it
+    mutable uint64_t pickedRev = ~0ull;   // and their picked rows as last read, by the key's revision
+    mutable std::shared_ptr<const std::set<std::string>> pickedSet;
     std::string caption;          // a caption's "{data:}" text at the last look, to repaint when it changes
     std::string scrolled;         // scrolling textboxes: the text scrolled, so another starts from its top
     std::string filter;           // lists: the filter at the last look, to repaint and start from the top when it changes
@@ -540,7 +547,8 @@ public:
     void invalidate(Rect r);
     void invalidateAll() { invalidate({0, 0, w_, h_}); }
 
-    void mouseDown(int x, int y, bool right, bool dbl, bool shift);
+    // ctrl: Ctrl held (Cmd on a Mac), which a list with "picked" takes to pick a row more or less
+    void mouseDown(int x, int y, bool right, bool dbl, bool shift, bool ctrl = false);
     void mouseMove(int x, int y, bool shift);
     void mouseUp(int x, int y, bool shift);
     void rightUp(int x, int y, bool shift);
@@ -715,7 +723,7 @@ private:
     bool focusKey(Key k, bool shift, bool fromHost);
     bool secondCopy(Key k, unsigned ch, int mods, bool fromHost);
     void stepDropdown(const Hit& h, int dir);
-    void listKey(const Hit& h, Key k);
+    void listKey(const Hit& h, Key k, bool shift = false);
     int listSelected(const Node& n, int i, int total) const;   // the row a list shows lit, by its number before any filter
     unsigned clickCount_ = 0;                    // a "click" column's presses, counted into what each writes
     Hit learnTarget_;                            // MIDI learn: the widget whose param learns
@@ -833,7 +841,10 @@ private:
     size_t editIndexAt(int x, int y) const;
     void paintEdit(Canvas& c);
     void restartBlink();
-    void listDown(const Hit& h, int x, int y, bool dbl);
+    void listDown(const Hit& h, int x, int y, bool dbl, bool shift = false, bool ctrl = false);
+    // A list's picked rows ("picked"): their first cells, as its key's text data holds them, and set, in the list's order
+    std::shared_ptr<const std::set<std::string>> pickedOf(const Node& n, int i) const;
+    void setPicked(const Hit& h, const std::set<std::string>& ids);
     struct ListRow {                             // one data row of a list
         std::vector<std::string> cells;
         int cc = -1, param = -1, ccParam = -1;   // midi_map rows: its CC, the param it moves, the param its CC cell shows

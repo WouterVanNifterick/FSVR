@@ -237,7 +237,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     Gui& g = *w->gui;
     int s = g.scale();
     int x = floorDiv(GET_X_LPARAM(lp), s), y = floorDiv(GET_Y_LPARAM(lp), s);
-    bool shift = (wp & MK_SHIFT) != 0;
+    bool shift = (wp & MK_SHIFT) != 0, ctrl = (wp & MK_CONTROL) != 0;
     switch (msg) {
     case WM_PAINT: {
         PAINTSTRUCT ps;
@@ -264,7 +264,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             platformFocus(w, true);
             if (keyLogOn()) keyLog("click focus-now=%p ours=%p active=%p", (void*)GetFocus(), (void*)hwnd, (void*)GetActiveWindow());
         }
-        g.mouseDown(x, y, false, msg == WM_LBUTTONDBLCLK, shift);
+        g.mouseDown(x, y, false, msg == WM_LBUTTONDBLCLK, shift, ctrl);
         return 0;
     case WM_RBUTTONDOWN:
         g.mouseDown(x, y, true, false, shift);
