@@ -401,6 +401,17 @@
     0,
     0
    ],
+   "tree": {
+    "cell": 2,
+    "spaces": 2,
+    "indent": 14,
+    "image": "library/filter_lamps",
+    "tiles": [
+     5,
+     6
+    ]
+   },
+   "chosen": "live.bank.chosen",
    "contextRow": "bank.context",
    "context": [
     {

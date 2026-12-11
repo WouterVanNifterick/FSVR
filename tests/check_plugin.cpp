@@ -1718,6 +1718,33 @@ int main() {
             const std::string zipped = f.data("browse.perf.list").substr(0, f.data("browse.perf.list").find('\t'));   // its first row's U number
             f.st->setData("item.context", "0\t" + zipped + "\tFresh");
             CHECK(f.until([&] { return f.data("item.name") == "Fresh" && f.is("item.readonly", 1); }), "the .synpack's patch is not read only");
+            // A bank chosen in the Banks column (a press or a key, which the list writes to live.bank.chosen) plays its
+            // first patch once its rows come: a bank of one sound is heard at once. A bank opened otherwise (a session,
+            // the processor, the param alone as here) loads nothing.
+            {
+                f.set("perf.bank", 0);
+                f.set("perf.program", 0);
+                CHECK(f.until([&] { return f.data("perf.name") == "Zap !"; }), "A001 did not load (\"%s\")", f.data("perf.name").c_str());
+                const int unit = row("bank.list", "Unit2");
+                f.set("browse.bank", unit);
+                std::string first;   // the name of the bank's first row
+                CHECK(f.until([&] {
+                          const std::string rows = f.data("live.browse.rows");
+                          std::vector<std::string> cells;
+                          for (size_t c = 0, e = std::min(rows.find('\n'), rows.size()); c <= e && !rows.empty();) {
+                              const size_t t = std::min(rows.find('\t', c), e);
+                              cells.push_back(rows.substr(c, t - c));
+                              c = t + 1;
+                          }
+                          first = cells.size() > 5 && cells[5] == "Unit2" ? cells[3] : "";
+                          return !first.empty();
+                      }), "Unit2's rows did not come");
+                f.until([] { return false; }, 500);
+                CHECK(f.data("perf.name") == "Zap !", "opening Unit2 by its param alone loaded \"%s\"", f.data("perf.name").c_str());
+                f.st->setData("live.bank.chosen", std::to_string(unit) + "\t1");
+                CHECK(f.until([&] { return f.data("perf.user.name") == first && f.is("browse.row", 1); }), "choosing Unit2 played \"%s\" (row %g), not its first, \"%s\"",
+                      f.data("perf.name").c_str(), f.get("browse.row"), first.c_str());
+            }
             // A bank's view lists all it holds: a group's two variants are two rows, where synp folds them into the group's
             // row unless asked not to, and the browser has no way to open a group. A search of every bank still folds them.
             {

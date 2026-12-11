@@ -369,6 +369,7 @@ private:
     Library lib;
     std::mutex ctl;
     unsigned loadsSeen = 0;
+    unsigned adopted = 0;               // adopt()s so far: a load of any kind (the browser's first-row load waits on none)
     double hostRate = fsvr::ENGINE_RATE;
     bool hostClock = false, playing = false;   // transportClock
 
@@ -877,6 +878,7 @@ private:
     // bulk from the host, a controller that writes a part byte). A changed voice goes into the morph
     // corners the part edits (all four with Edit All) and the part plays the blend again.
     void adopt(bool fromHost = false) {
+        ++adopted;
         std::vector<uint8_t> dump, fseq;
         dev.getState(dump);
         Model now;
@@ -1235,6 +1237,7 @@ private:
     // A row of the browsed user bank: list 0 performances, 1 voices (into part p), 2 Fseqs.
     void pick(int list, int row, int p) {
         if (row < 1 || row > (int)browsed[list].size()) return;
+        ++picks;
         const int n = browsed[list][(size_t)row - 1];
         if (list == 0) {
             putUser(perfUser, userPerf, n);
@@ -2062,6 +2065,12 @@ private:
     std::string askedText[2];              // the request each list last asked, as text
     synp::json::Value askedQuery[2];       // and its query, which a row picked from it steps through
     std::string similarKey;                // the item Similar lists rows like, "" none
+    std::string chosenSeen;                // live.bank.chosen as last read
+    bool firstDue = false;                 // a bank the user chose: its list's first row loads when the list comes, unless
+    unsigned firstAt = 0, firstPicks = 0;  // something loaded or was picked since (adopted, picks moved on), the view changed
+    std::string firstInputs;               // from the bank as chosen (browseInputs), or a few seconds went by first
+    std::chrono::steady_clock::time_point firstUntil;
+    unsigned picks = 0;                    // rows picked, by the user or the arrows
     std::string pickedKey;                 // the item the arrows step from, and the query it was picked from
     synp::json::Value pickedQuery;
     int pickedKind = -1;
@@ -2378,6 +2387,20 @@ private:
             st.setData("live.browse.status", status);
         }
         lightRows();
+        if (list == 0 && firstDue) {   // the bank the user opened: its first patch plays, as a press on it would (a bank of one is heard at once)
+            // A pick the GUI made that the worker has not read yet (a press on a row as the list came) wins too. An empty
+            // answer waits for the next: a bank chosen as it appears is listed before the library has read it.
+            auto pending = [&](int i) { return i >= 0 && st.get((size_t)i) != sel[(size_t)i]; };
+            if (adopted != firstAt || picks != firstPicks || pending(browseRow) || pending(browsePerf) || browseInputs != firstInputs ||
+                get(browseAll) != 0 || !similarKey.empty() || std::chrono::steady_clock::now() > firstUntil)
+                firstDue = false;
+            else if (!rows[0].empty()) {
+                firstDue = false;
+                if (rows[0][0].key != playingKey(kind)) pickRow(0, 1);
+                else pickedKey = rows[0][0].key, pickedKind = kind, pickedQuery = askedQuery[0].get("query") ? *askedQuery[0].get("query") : synp::json::Value();
+                if (browseRow >= 0) put(browseRow, 1);
+            }
+        }
     }
 
     // Each list lights the row of what plays: a load from anywhere (the host, a program change) moves it.
@@ -2417,6 +2440,7 @@ private:
     // A row picked: it loads, and the arrows step through the list it was picked from from then on.
     void pickRow(int list, int row) {
         if (row < 1 || row > (int)rows[list].size()) return;
+        ++picks;
         const BrowseRow r = rows[list][(size_t)row - 1];
         loadTarget(r.target);
         pickedKey = r.key;
@@ -3395,11 +3419,24 @@ private:
             readmes.clear();
         }
         bool counts = changed;
+        // A bank the user chose in the Banks column (a press or a key, which the list writes here; not a session, nor
+        // the processor's own move): its first patch plays once its rows come, asked for again even for the same bank.
+        if (const std::string c = st.data("live.bank.chosen"); c != chosenSeen) {
+            chosenSeen = c;
+            if (!c.empty()) {
+                firstDue = true, firstAt = adopted, firstPicks = picks;
+                firstInputs.clear();
+                firstUntil = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+                askedText[0].clear();
+                browseInputs.clear();
+            }
+        }
         std::string inputs = browseTab() + "\t" + st.data("live.browse.filter") + "\t" + similarKey;
         for (int i : {browseBank, browseAll, browseCategory, browseShow, browseQuick})
             inputs += "\t" + std::to_string(get(i));
         for (int i : browseFilter) inputs += "\t" + std::to_string(get(i));
         for (auto& g : tagFilter) inputs += "\t#" + g;
+        if (firstDue && firstInputs.empty()) firstInputs = inputs;
         if (changed || inputs != browseInputs)
         for (int list = 0; list < 2; ++list) {
             if (list == 1 && get(browseQuick) == 0) continue;

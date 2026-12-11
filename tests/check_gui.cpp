@@ -2079,6 +2079,63 @@ int main() {
                 CHECK(u.until([&] { return u.get("browse.bank") == 0 && u.lines("live.browse.rows") == 384; }), "back on the factory's bank: %d rows", u.lines("live.browse.rows"));
             }
 
+            // The Banks column is a tree: a folder of folders starts folded under its arrow. A press on the arrow opens it
+            // and chooses nothing, Left goes from a bank to the one it is in and folds that, Right opens it, and a bank
+            // chosen inside a folded one (by its param, as a load does) opens it to show the bank. A bank chosen with a
+            // press plays its first patch.
+            {
+                const fs::path tree = tmp / "Library" / "Tree Pack", two = tmp / "Library" / "Tree Two";
+                std::vector<fs::path> files;
+                for (auto& e : fs::directory_iterator(tmp / "Library" / "Deleted" / "Renamed Bank", ec))
+                    if (e.path().extension() == ".synp") files.push_back(e.path());
+                CHECK(!files.empty(), "Renamed Bank holds no patch file");
+                for (const fs::path& d : {tree / "Sub A", tree / "Sub B", two}) {
+                    fs::create_directories(d, ec);
+                    if (!files.empty()) fs::copy_file(files[0], d / "One.synp", ec);
+                }
+                CHECK(u.until([&] { return u.lineOf("bank.list", "Tree Two") > 0 && u.lineOf("bank.list", "  Sub B") > 0; }, 8000), "the tree's folders are no banks");
+                const int top = u.lineOf("bank.list", "Tree Pack");
+                CHECK(u.lineOf("bank.list", "  Sub A") == top + 1 && u.lineOf("bank.list", "  Sub B") == top + 2 && u.lineOf("bank.list", "Tree Two") == top + 3,
+                      "the tree's banks are not in order under Tree Pack (row %d)", top);
+                const std::string banks = L + "banks";
+                Rect R;
+                u.rect(banks, R);
+                const auto [pitch, high] = u.rowsOf(banks);
+                u.row(banks, top + 1);   // folded: the row under Tree Pack is Tree Two
+                CHECK(u.until([&] { return u.get("browse.bank") == top + 3; }), "the row under a folded Tree Pack chose bank %g, not Tree Two (%d)", u.get("browse.bank"), top + 3);
+                // Tree Two chosen with a press: its first patch plays
+                CHECK(u.until([&] { return u.data("live.info.bank") == "Tree Two" && u.lines("live.browse.rows") == 1 && u.get("browse.row") == 1 && u.get("perf.bank") == 1; }),
+                      "choosing Tree Two left row %g lit, perf bank %g (\"%s\")", u.get("browse.row"), u.get("perf.bank"), u.data("perf.name").c_str());
+                u.clickAt(R.x + 27, R.y + top * pitch + high / 2);   // Tree Pack's arrow
+                u.settle();
+                CHECK(u.get("browse.bank") == top + 3, "the arrow chose bank %g", u.get("browse.bank"));
+                u.shot("library_tree");
+                u.row(banks, top + 2);
+                CHECK(u.until([&] { return u.get("browse.bank") == top + 2 && u.data("live.info.bank") == "Sub B"; }), "the opened tree's third row chose bank %g (\"%s\")",
+                      u.get("browse.bank"), u.data("live.info.bank").c_str());
+                u.gui.keyDown(KeyLeft, false, false);   // to Tree Pack
+                CHECK(u.until([&] { return u.get("browse.bank") == top; }), "Left on Sub B went to bank %g, not Tree Pack", u.get("browse.bank"));
+                u.gui.keyDown(KeyLeft, false, false);   // folded
+                u.settle();
+                u.row(banks, top + 1);
+                CHECK(u.until([&] { return u.get("browse.bank") == top + 3; }), "Left did not fold Tree Pack: its next row chose bank %g", u.get("browse.bank"));
+                u.row(banks, top);
+                u.gui.keyDown(KeyRight, false, false);   // open again
+                u.settle();
+                u.row(banks, top + 1);
+                CHECK(u.until([&] { return u.get("browse.bank") == top + 1; }), "Right did not open Tree Pack: its next row chose bank %g", u.get("browse.bank"));
+                u.gui.keyDown(KeyLeft, false, false);
+                u.gui.keyDown(KeyLeft, false, false);   // Tree Pack folded, chosen
+                u.settle();
+                u.set("browse.bank", top + 2);   // Sub B, as a load opens its bank
+                u.settle();
+                CHECK(u.lit(banks, top + 2), "choosing Sub B by its param did not open Tree Pack to show it lit");
+                fs::remove_all(tree, ec);
+                fs::remove_all(two, ec);
+                u.row(banks, 0);
+                CHECK(u.until([&] { return u.lineOf("bank.list", "Tree Pack") == 0 && u.lineOf("bank.list", "Tree Two") == 0; }, 8000), "the tree's banks stayed");
+            }
+
             // The grid: the same rows as cells, five to a line. A press on a cell picks its row, its star stars it, a
             // right-click opens its row's menu, and a wheel notch moves a line of cells.
             u.click(L + "view_grid");
