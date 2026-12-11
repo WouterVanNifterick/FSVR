@@ -68,6 +68,7 @@ Value rowJson(const CatalogItem& r) {
     row.items.push_back(Value::number(r.flags));
     row.items.push_back(Value::number(r.preview ? 1 : 0));
     row.items.push_back(Value::strings(r.generated));
+    row.items.push_back(r.part < 1 ? Value() : Value::number(r.part));
     return row;
 }
 
@@ -455,12 +456,22 @@ Value Library::Core::manage(const std::string& op, const Value& r, Tx& tx) {
                 ok.set("bytes", Value::binary(std::move(bytes)));
                 return ok;
             }
-            if (whole->kind == PackInfo::Index && whole->files.empty()) {
-                Value extra = Value::object();
-                extra.set("pack", Value::string(whole->slug));
-                fail("not-found", "the files of " + whole->slug + " are not where the library can read them", extra);
+            if (whole->kind == PackInfo::Index) {
+                // An index's pack has no folder to list: its files are the ones its index lists (format.md 7.4), each
+                // read through the source's read by the path the index gives it, as get reads them (section 2).
+                if (!config.sources[(size_t)whole->source].read) {
+                    Value extra = Value::object();
+                    extra.set("pack", Value::string(whole->slug));
+                    fail("not-found", "the files of " + whole->slug + " are not where the library can read them", extra);
+                }
+                const Value* listed = indexDocs[(size_t)whole->source][(size_t)whole->indexDoc].get("files");
+                if (listed && listed->type == Value::Array)
+                    for (auto& f : listed->items)
+                        if (f.type == Value::Array && !f.items.empty() && f.items[0].type == Value::String)
+                            files.push_back({whole->slug, f.items[0].str(), -1, 0});
+            } else {
+                for (auto& f : whole->files) files.push_back({whole->slug, f.path, -1, 0});
             }
-            for (auto& f : whole->files) files.push_back({whole->slug, f.path, -1, 0});
         } else {
             for (auto& f : named(false)) {
                 if (f.entry >= 0) fail("bad-request", "an entry alone cannot be exported");
@@ -504,6 +515,7 @@ Value Library::Core::manage(const std::string& op, const Value& r, Tx& tx) {
         const std::string id = whole ? whole->id : "export";
         if (!manifest.get("id")) manifest.set("id", Value::string(id));
         if (!manifest.get("title")) manifest.set("title", Value::string(whole ? whole->title : "Export"));
+        if (whole && whole->kind == PackInfo::Index) manifest.erase("items");   // the index's count, not pack.json's (format.md 7.1, 7.4)
         std::vector<zip::Entry> entries;
         CatalogPack rows;
         {
@@ -546,41 +558,47 @@ Value Library::Core::manage(const std::string& op, const Value& r, Tx& tx) {
                 fi.kind = extOf(path) == "synp" ? FileInfo::Synp : extOf(path) == "fsvr" ? FileInfo::Fsvr : FileInfo::Raw;
                 shape.files.push_back(fi);
             }
-            // Read through a pack whose files come from these entries.
-            std::map<std::string, std::vector<uint8_t>> byPath;
-            for (auto& e : entries) byPath[e.name] = e.data;
             std::map<std::string, std::string> claimed;
             Value record = Value::object();
-            PackInfo reading = shape;
-            reading.kind = PackInfo::Named;
-            reading.indexDoc = -1;
-            // rowsOf reads Named packs through the source's read; give it these bytes for the time it runs.
-            LibrarySource& s = config.sources[(size_t)reading.source];
-            auto keepRead = s.read;
-            const std::string prefix = id + "/";
-            s.read = [&](const std::string& name, std::vector<uint8_t>& out) {
-                const std::string path = reading.inSource.empty() ? name : name.substr(reading.inSource.size() + 1);
-                if (auto it = byPath.find(prefix + path); it != byPath.end()) {
-                    out = it->second;
+            if (whole && whole->kind == PackInfo::Index) {
+                // An index's pack is listed by its index (section 4): its rows go in as the library lists them, which
+                // its files alone may not give (no adapter may read them).
+                rows = rowsOf(*whole, claimed, record);
+            } else {
+                // Read through a pack whose files come from these entries.
+                std::map<std::string, std::vector<uint8_t>> byPath;
+                for (auto& e : entries) byPath[e.name] = e.data;
+                PackInfo reading = shape;
+                reading.kind = PackInfo::Named;
+                reading.indexDoc = -1;
+                // rowsOf reads Named packs through the source's read; give it these bytes for the time it runs.
+                LibrarySource& s = config.sources[(size_t)reading.source];
+                auto keepRead = s.read;
+                const std::string prefix = id + "/";
+                s.read = [&](const std::string& name, std::vector<uint8_t>& out) {
+                    const std::string path = reading.inSource.empty() ? name : name.substr(reading.inSource.size() + 1);
+                    if (auto it = byPath.find(prefix + path); it != byPath.end()) {
+                        out = it->second;
+                        return true;
+                    }
+                    std::vector<zip::Entry> under;
+                    for (auto& [n, d] : byPath)
+                        if (n.rfind(prefix + path + "/", 0) == 0) under.push_back({n.substr(prefix.size() + path.size() + 1), d});
+                    if (under.empty()) return false;
+                    Patch patch;
+                    std::string err;
+                    if (!fromEntries(std::move(under), patch, err)) return false;
+                    out = writeStored(patch);
                     return true;
+                };
+                try {
+                    rows = rowsOf(reading, claimed, record);
+                } catch (...) {
+                    s.read = keepRead;
+                    throw;
                 }
-                std::vector<zip::Entry> under;
-                for (auto& [n, d] : byPath)
-                    if (n.rfind(prefix + path + "/", 0) == 0) under.push_back({n.substr(prefix.size() + path.size() + 1), d});
-                if (under.empty()) return false;
-                Patch patch;
-                std::string err;
-                if (!fromEntries(std::move(under), patch, err)) return false;
-                out = writeStored(patch);
-                return true;
-            };
-            try {
-                rows = rowsOf(reading, claimed, record);
-            } catch (...) {
                 s.read = keepRead;
-                throw;
             }
-            s.read = keepRead;
         }
         Value index = Value::object();
         index.set("format", Value::string("synpack-index"));
@@ -613,7 +631,8 @@ Value Library::Core::manage(const std::string& op, const Value& r, Tx& tx) {
             items.items.push_back(row);
         }
         Value columns = Value::strings({"key", "file", "entry", "parent", "section", "name", "kind", "synth", "category", "categoryNative",
-                                        "creators", "tags", "group", "variant", "primary", "program", "flags", "preview", "generated"});
+                                        "creators", "tags", "group", "variant", "primary", "program", "flags", "preview", "generated",
+                                        "part"});
         const std::string listed = json::stringify(filesJson, 0) + json::stringify(items, 0);
         index.set("stamp", Value::string(sha256((const uint8_t*)listed.data(), listed.size()).substr(0, 16)));
         index.set("pack", packInfo);
