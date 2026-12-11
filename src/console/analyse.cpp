@@ -42,16 +42,24 @@ bool writeAll(const fs::path& p, const std::vector<uint8_t>& bytes) {
     return !ec;
 }
 
+// An environment variable, "" when it is not set (MSVC's _dupenv_s, which getenv's C4996 asks for).
+std::string envOf(const char* name) {
+#if defined(_MSC_VER)
+    char* v = nullptr;
+    size_t n = 0;
+    const std::string s = _dupenv_s(&v, &n, name) == 0 && v ? v : "";
+    std::free(v);
+    return s;
+#else
+    const char* v = std::getenv(name);
+    return v ? v : "";
+#endif
+}
+
 std::string storePath() {
-#if defined(_MSC_VER)
-#pragma warning(suppress : 4996)
-#endif
-    if (const char* lib = std::getenv("FSVR_LIBRARY"); lib && *lib) return (fs::u8path(lib).parent_path() / "analysis.json").u8string();
-#if defined(_MSC_VER)
-#pragma warning(suppress : 4996)
-#endif
-    const char* home = std::getenv("USERPROFILE");
-    return (fs::u8path(home ? home : ".") / "Documents" / "FSVR" / "analysis.json").u8string();
+    if (const std::string lib = envOf("FSVR_LIBRARY"); !lib.empty()) return (fs::u8path(lib).parent_path() / "analysis.json").u8string();
+    const std::string home = envOf("USERPROFILE");
+    return (fs::u8path(home.empty() ? "." : home) / "Documents" / "FSVR" / "analysis.json").u8string();
 }
 
 struct Measured {
