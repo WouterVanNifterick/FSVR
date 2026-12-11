@@ -119,7 +119,7 @@ A widget with no `param` keeps a local value (starting at `value`, default 0), s
 
 `align` is `left` (default), `center` or `right`; `valign` is `top` (default), `middle` or `bottom`. The literal two characters `\n` in `text` break the line. Text is laid out inside the widget rect shrunk by `pad` `[left, top, right, bottom]` (default 0s).
 
-`"onFont": "<font>"` is the font a button or dropdown draws its text in while it draws lit (any value tile above the first: a radio button's choice, a toggle that is on, a navigation button on its page), so a lit tile darker than the rest can carry white text. A plate uses it while its `onIf` holds.
+`"wrap": true` breaks the text into lines at its spaces where the next word would run past the rect (a longer word keeps a line of its own), drawn as a multi-line text is; the rect's bottom still clips it. `"onFont": "<font>"` is the font a button or dropdown draws its text in while it draws lit (any value tile above the first: a radio button's choice, a toggle that is on, a navigation button on its page), so a lit tile darker than the rest can carry white text. A plate uses it while its `onIf` holds.
 
 ### Types
 
@@ -218,7 +218,7 @@ These fields extend the tables above. A runtime that predates them ignores them.
 
 ### Compound conditions and mirrored params
 
-- Conditions combine: `{ "all": [ <condition>, ... ] }` and `{ "any": [ <condition>, ... ] }`, nestable, anywhere a condition is allowed.
+- Conditions combine: `{ "all": [ <condition>, ... ] }` and `{ "any": [ <condition>, ... ] }`, nestable, anywhere a condition is allowed; `{ "not": <condition> }` holds where its condition does not, so two widgets can share a place by one condition and its opposite.
 - `"mirror": ["<param id>", ...]` on any bound widget: every edit also writes the same normalized value to those params (with `{var}` placeholders resolved), inside the same gesture.
 
 ### Number drag details

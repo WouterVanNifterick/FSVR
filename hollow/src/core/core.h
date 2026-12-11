@@ -113,6 +113,7 @@ struct Text {
     int font = -1;               // index in Skin::fonts
     int onFont = -1;             // "onFont": the font while a button draws lit (a plate: while its onIf holds)
     int align = 0, valign = 0;   // 0 left/top, 1 center/middle, 2 right/bottom
+    bool wrap = false;           // "wrap": lines broken at spaces to fit the rect's width
 };
 struct Action {
     enum Type { None, Goto, Set, Cycle, Toggle, Url, Step, MidiMap, Presets, Sequence, Data, File, Value, Standalone, Scale, Modal } type = None;
@@ -152,13 +153,13 @@ struct Item {                    // dropdown and context menu entries
     std::vector<Item> items;     // a submenu
 };
 struct Cond {                    // showIf / enableIf
-    enum Op { None, Set, Equals, NotEquals, AtLeast, AtMost, Shows, All, Any } op = None;   // Set: the param is above its minimum
+    enum Op { None, Set, Equals, NotEquals, AtLeast, AtMost, Shows, All, Any, Not } op = None;   // Set: the param is above its minimum
     std::string param, var;      // one of them; param may hold {vars}
     std::string text;            // Equals / NotEquals on a var
     double value = 0;            // the value compared: a param's plain value, or a var read as a number
     std::string stack, view;     // Shows: the embed `stack` shows `view` (and vars)
     Vars vars;
-    std::vector<Cond> parts;     // All, Any
+    std::vector<Cond> parts;     // All, Any; Not: the one it negates
 };
 struct Scroll {
     int track = -1, thumb = -1;  // images
@@ -393,7 +394,7 @@ void drawImage(Canvas& c, const Image& img, int tile, Rect dst, bool stretch = f
 // that place: the pixels the runtime shows there, now in the artwork (tools/bake.cpp).
 void bakeSurface(Image& img, int x, int y, const Surface& sf);
 // Text layout: lines stacked from valign, each aligned in r and clipped to r's right/bottom.
-void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline);
+void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline, bool wrap = false);
 // Where the first line's glyph box goes in a rect of height h so that the text reads as vertically
 // centred: it is the cap band that is centred, not the glyph box, whose blank rows above the caps and
 // below the descenders differ from font to font. Callers that place rows themselves (menus, lists)

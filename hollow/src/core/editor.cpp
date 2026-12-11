@@ -266,6 +266,10 @@ Node* Gui::shownIn(const std::string& stack, const std::string& view, const Vars
 bool Gui::test(const Node& n, const Cond& c, int p) const {
     if (c.op == Cond::None) return true;
     if (c.op == Cond::Shows) return shownIn(c.stack, c.view, c.vars) != nullptr;
+    if (c.op == Cond::Not) {
+        const Cond& part = c.parts.front();
+        return !test(n, part, part.param.empty() ? -1 : state_.indexOf(subst(n, part.param)));
+    }
     if (c.op == Cond::All || c.op == Cond::Any) {   // nested parts resolve their params here
         for (auto& part : c.parts)
             if (test(n, part, part.param.empty() ? -1 : state_.indexOf(subst(n, part.param))) != (c.op == Cond::All)) return c.op == Cond::Any;
@@ -800,7 +804,7 @@ void Gui::drawCaption(Canvas& c, const Text& t, const std::string& s, Rect r, co
     if (font < 0) font = t.font;
     if (s.empty() || font < 0) return;
     Rect tr{r.x + pad[0] + dx, r.y + pad[1] + dy, r.w - pad[0] - pad[2], r.h - pad[1] - pad[3]};
-    drawText(c, skin_->fonts[font], s, tr, t.align, t.valign, multiline);
+    drawText(c, skin_->fonts[font], s, tr, t.align, t.valign, multiline || t.wrap, t.wrap);
 }
 
 // A colour a kind reads where it draws: "#rrggbbaa", or "@name" from skin.json's "colours" with the

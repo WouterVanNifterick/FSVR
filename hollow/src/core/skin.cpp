@@ -639,6 +639,7 @@ struct Loader {
         std::string a = j["align"].str(), v = j["valign"].str();
         t.align = a == "center" ? 1 : a == "right" ? 2 : 0;
         t.valign = v == "middle" ? 1 : v == "bottom" ? 2 : 0;
+        t.wrap = j["wrap"].flag();
         return t;
     }
 
@@ -651,7 +652,7 @@ struct Loader {
     }
 
     // "param.id" (true while above its minimum), { "param" | "var", "equals" | "notEquals" |
-    // "atLeast" | "atMost": value }, or { "stack", "view", "vars" }.
+    // "atLeast" | "atMost": value }, { "stack", "view", "vars" }, { "all" | "any": [...] } or { "not": cond }.
     static Cond cond(const Json& j) {
         Cond c;
         if (j.type == Json::String) { c.op = Cond::Set; c.param = j.s; return c; }
@@ -659,6 +660,11 @@ struct Loader {
         if (j.has("all") || j.has("any")) {
             c.op = j.has("all") ? Cond::All : Cond::Any;
             for (auto& part : j[j.has("all") ? "all" : "any"].items) c.parts.push_back(cond(part));
+            return c;
+        }
+        if (j.has("not")) {
+            c.op = Cond::Not;
+            c.parts.push_back(cond(j["not"]));
             return c;
         }
         if (j.has("stack")) {
