@@ -144,6 +144,15 @@ struct Binding {
     bool shift = false, ctrl = false, alt = false;
     Action action;
 };
+struct Cond {                    // showIf / enableIf
+    enum Op { None, Set, Equals, NotEquals, AtLeast, AtMost, Shows, All, Any, Not } op = None;   // Set: the param is above its minimum
+    std::string param, var;      // one of them; param may hold {vars}
+    std::string text;            // Equals / NotEquals on a var
+    double value = 0;            // the value compared: a param's plain value, or a var read as a number
+    std::string stack, view;     // Shows: the embed `stack` shows `view` (and vars)
+    Vars vars;
+    std::vector<Cond> parts;     // All, Any; Not: the one it negates
+};
 struct Item {                    // dropdown and context menu entries
     std::string label, shortLabel;
     double value = 0;
@@ -153,16 +162,8 @@ struct Item {                    // dropdown and context menu entries
     std::vector<Binding> keys;   // "key": chords that choose it while its widget has the focus (their action unused)
     Action action;               // run when chosen, instead of setting the value
     int icon = -1, tile = 0;     // menus: an image's tile drawn where a check mark goes
+    Cond show;                   // "showIf": left out of the menu while it does not hold
     std::vector<Item> items;     // a submenu
-};
-struct Cond {                    // showIf / enableIf
-    enum Op { None, Set, Equals, NotEquals, AtLeast, AtMost, Shows, All, Any, Not } op = None;   // Set: the param is above its minimum
-    std::string param, var;      // one of them; param may hold {vars}
-    std::string text;            // Equals / NotEquals on a var
-    double value = 0;            // the value compared: a param's plain value, or a var read as a number
-    std::string stack, view;     // Shows: the embed `stack` shows `view` (and vars)
-    Vars vars;
-    std::vector<Cond> parts;     // All, Any; Not: the one it negates
 };
 struct Scroll {
     int track = -1, thumb = -1;  // images
@@ -226,6 +227,7 @@ void drawPolyline(Canvas& c, const std::vector<std::pair<double, double>>& pts, 
 struct Widget {
     Kind kind = Kind::Plate;
     std::string name, param, customKind, view, format, tip;
+    std::string rowTip;          // a list's: the tooltip over a row, its {cell:n} that row's (the tip elsewhere)
     Rect rect;
     int layer = 3;
     bool hidden = false, disabled = false;
@@ -728,6 +730,7 @@ private:
     std::function<void(int)> pick_;
     bool menuPressed_ = false;                   // a press on the open menu cancels the release guard
     Hit tipHit_;                                 // skinned tooltips: the widget under the pointer
+    int tipRow_ = -1;                            // and the row under it, for a list with a rowTip
     bool tipBlocked_ = false;                    // a press hid it until the pointer leaves the widget
     std::string tipShown_, status_;
     Rect tipRect_;
@@ -788,6 +791,7 @@ private:
     void show(Node& p, int k, const std::string& view, const Vars& vars);
     void resolve(Node& n);
     bool test(const Node& n, const Cond& c, int param) const;
+    int condParam(const Node& n, const Cond& c) const;   // the param a condition reads, its {vars} filled in; -1 none
     bool conds(Node& n, bool animate);           // re-evaluates showIf/enableIf; true if a visibility changed
     void update();                               // after values or vars change
     void relayout();                             // flow, fit, then every node's origin and clip

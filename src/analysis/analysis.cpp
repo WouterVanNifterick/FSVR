@@ -39,13 +39,18 @@ const Item* internal(const Bank* b, const std::vector<Item> Bank::*list, int n) 
 
 } // namespace
 
+bool analysable(const Item& it) {
+    if (it.address == 0 || (it.address >= 0x40 && it.address <= 0x51)) return true;
+    return (it.address == 0x10 || it.address == 0x11) && !it.ofVoice && it.syx.size() >= 9 + 400 + 2;
+}
+
 std::vector<Dump> dumpsOf(const Item& it, const Bank* bank, const Bank& factory) {
     std::vector<Dump> out;
     if (it.address == 0 || (it.address >= 0x40 && it.address <= 0x51)) {   // a voice: a DX one as it is, an FS1R one to part 1
         out.push_back({it.address ? toPart(it.syx, 0) : it.syx, 0});
         return out;
     }
-    if ((it.address != 0x10 && it.address != 0x11) || it.ofVoice || it.syx.size() < 9 + 400 + 2) return out;
+    if (!analysable(it)) return out;
     const uint8_t* d = it.data();
     out.push_back({it.syx, 0});
     for (int p = 0; p < 4; ++p) {

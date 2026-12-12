@@ -4,6 +4,8 @@
 #   library/star_cell   the star column: 0 off, 1 on
 #   library/mark_dots   the mark column and the views list: 0 none, 1..7 the colours, 8 junk, 9 starred
 #   library/filter_lamps the Filters column's lamps: 0 none, 1 2 a choice off and on, 3 4 a switch, 5 6 a section folded and open
+#   library/bank_kinds   the Banks column's icons: 0 built in (a ROM chip), 1 a folder of patch files, 2 a .syx file,
+#                        3 a .synpack pack (a box); 4 to 7 the same, read only (a lock over it)
 #   library/none        1x1 transparent, the list's hidden id column
 import sys
 from PIL import Image, ImageDraw
@@ -119,8 +121,50 @@ def filter_lamps(s):   # 0 none; 1 2 a choice off, on; 3 4 a switch off, on; 5 a
     return out
 
 
+def bank_kinds(s):   # 16x16 tiles, drawn 4 times larger and brought down
+    n = lround(16 * s)
+    big = 4
+    k = n * big / 16   # a 1x pixel at the big size
+    out = Image.new("RGBA", (n, n * 8), (0, 0, 0, 0))
+    light, dark, gold = rgba("#e8f3ef"), rgba("#2c3536"), rgba("#e5b84d")
+    w = max(2, round(k))
+    for i in range(8):
+        im = Image.new("RGBA", (n * big, n * big), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        P = lambda x, y: (x * k, y * k)
+        def box(x0, y0, x1, y1, r=0.0, fill=light):
+            d.rounded_rectangle([*P(x0, y0), *P(x1, y1)], r * k, fill=fill, outline=dark, width=w)
+        kind = i % 4
+        if kind == 0:   # a ROM chip: three pins a side, the mark of pin 1
+            for y in (4.5, 7.5, 10.5):
+                box(1, y, 4, y + 2)
+                box(12, y, 15, y + 2)
+            box(3.5, 2.5, 12.5, 13.5, 1)
+            d.ellipse([*P(5, 4), *P(7, 6)], fill=dark)
+        elif kind == 1:   # a folder
+            box(1.5, 3, 7, 6, 0.8)
+            box(1.5, 4.5, 14.5, 13.5, 0.8)
+        elif kind == 2:   # a page, its corner turned, two lines
+            d.polygon([P(3.5, 1.5), P(10, 1.5), P(12.5, 4), P(12.5, 14.5), P(3.5, 14.5)], fill=light, outline=dark, width=w)
+            d.line([P(10, 1.5), P(10, 4), P(12.5, 4)], fill=dark, width=w)
+            for y in (8.5, 11):
+                d.line([P(5.5, y), P(10.5, y)], fill=dark, width=w)
+        else:   # a box, its lid and its tape
+            box(2, 6, 14, 14.5, 0.6)
+            box(1, 3.5, 15, 6.5, 0.6)
+            d.line([P(8, 3.5), P(8, 14.5)], fill=dark, width=w)
+        if i >= 4:   # a lock in the bottom right corner, edged in the dark so it reads over the icon
+            d.arc([*P(9.2, 6.6), *P(14.2, 12.4)], 180, 360, fill=dark, width=round(w * 2.6))
+            d.arc([*P(9.2, 6.6), *P(14.2, 12.4)], 180, 360, fill=gold, width=w)
+            d.rounded_rectangle([*P(7.8, 9.2), *P(15.6, 15.6)], 1.2 * k, fill=gold, outline=dark, width=round(w * 1.4))
+            d.rectangle([*P(11.2, 11.4), *P(12.2, 13.4)], fill=dark)
+        out.paste(im.resize((n, n), Image.LANCZOS), (0, i * n))
+    return out
+
+
 for s, folder in SCALES.items():
     base = f"{SKIN}/{folder}"
+    bank_kinds(s).save(f"{base}/library/bank_kinds.png")
     step_button(s, True).save(f"{base}/buttons/step_prev.png")
     step_button(s, False).save(f"{base}/buttons/step_next.png")
     star_cell(s).save(f"{base}/library/star_cell.png")
@@ -129,5 +173,5 @@ for s, folder in SCALES.items():
 Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(f"{SKIN}/images/library/none.png")
 import os, subprocess
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "pngpack.py")] +
-               [f"{SKIN}/{folder}/{f}.png" for folder in SCALES.values() for f in ("buttons/step_prev", "buttons/step_next", "library/star_cell", "library/mark_dots", "library/filter_lamps")] +
+               [f"{SKIN}/{folder}/{f}.png" for folder in SCALES.values() for f in ("buttons/step_prev", "buttons/step_next", "library/star_cell", "library/mark_dots", "library/filter_lamps", "library/bank_kinds")] +
                [f"{SKIN}/images/library/none.png"], check=True)

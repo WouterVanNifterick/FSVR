@@ -764,7 +764,7 @@
    "surface": false
   },
   "library/bank_kinds": {
-   "tiles": 3,
+   "tiles": 8,
    "surface": false
   },
   "library/column_frame": {

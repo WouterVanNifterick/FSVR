@@ -380,6 +380,7 @@ private:
     int browseBank = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
     int perfCategory = -1, edited = -1, saveBank = -1, itemCategory = -1, itemReadonly = -1, itemKind = -1, itemFile = -1, bankReadonly = -1;
+    int analyseOn = -1;   // an analysis runs: the menus offer Stop Analysing in place of their Analyse items
     // The user performance, each part's user voice and the user Fseq loaded, by U number: what the browser lights.
     // The params hold the same numbers up to their 16,384, a host's range; the library has no such limit.
     int userPerf = 0, userVoice[4] = {0, 0, 0, 0}, userFseq = 0;
@@ -478,6 +479,7 @@ private:
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
         loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); itemFile = P("item.file"); bankReadonly = P("bank.readonly");
+        analyseOn = P("analyse.on");
         browseBank = P("browse.bank"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
@@ -1293,8 +1295,9 @@ private:
             const Item& f = lib.banks[(size_t)r.bank].fseqs[(size_t)r.index];
             fseqs += f.name + "\t" + std::to_string(f.frames) + " frames\n";
         }
-        // A bank's row is its name, set in under the folders it is in, and its kind picks the row's icon.
-        enum { kBuiltIn, kFolder, kSyxFile };
+        // A bank's row is its name, set in under the folders it is in, and its kind picks the row's icon (library/bank_kinds'
+        // tiles), a read-only bank's with a lock.
+        enum { kBuiltIn, kFolder, kSyxFile, kPack, kLocked };
         std::string writable, kinds, bankRows;
         // The Save modal's tip names the banks it leaves out and why: each read-only bank not inside another.
         std::map<std::string, std::string> left;
@@ -1318,10 +1321,18 @@ private:
             banks += row + "\n";
             if (!b.readonly()) writable += row + "\n";
             // the bank list's rows: each with what patches dragged onto it get (Hollow's "drop"), a copy or with Shift
-            // a move, a read-only bank none
-            bankRows += row + "\t" + (b.readonly() ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\n";
-            kinds += row + "\t" + std::to_string(b.readonly() ? kBuiltIn : b.folder ? kFolder : kSyxFile) + "\n";
+            // a move, a read-only bank none; its tooltip; the labels of the menu items that apply to it (none: the item is
+            // left out); and how many of its sounds, with the banks under it, Analyse would measure
+            const bool ro = b.readonly();
+            std::vector<const Bank*> its;
+            for (const int j : lib.under((int)(&b - lib.banks.data()))) its.push_back(&lib.banks[(size_t)j]);
+            bankRows += row + "\t" + (ro ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\t" + bankTip(b) + "\t" +
+                        (ro || b.folder ? "" : "Convert to Patch Files") + "\t" + (ro ? "" : "Rename") + "\t" + (ro ? "" : "Delete") + "\t" +
+                        std::to_string(newSounds(its)) + "\t" + (ro ? "" : "Set Cover Image...") + "\n";
+            kinds += row + "\t" + std::to_string((b.path.empty() ? kBuiltIn : b.packed ? kPack : b.folder ? kFolder : kSyxFile) + (ro ? kLocked : 0)) + "\n";
         }
+        kinds += "Yamaha FS1R\t" + std::to_string(kBuiltIn + kLocked) + "\n";   // the skin's own row, the factory's
+        st.setData("live.bank.factory.new", std::to_string(newSounds({&factory})));
         st.setData("live.bank.rows", bankRows);
         st.setData("live.bank.factory.drop", "!Yamaha FS1R is read only");   // the skin's own row, the factory's
         st.setData("save.bank.list", writable);
@@ -1643,6 +1654,17 @@ private:
     // Why a bank is read only, as the status line and the Save modal say it.
     static std::string readOnlyWhy(const Bank& b) {
         return b.path.empty() ? "the factory's" : b.packed ? "a .synpack pack file, which FSVR reads and does not write" : "read only";
+    }
+
+    // What a bank is, for its row's tooltip: built in, a pack file or a folder in one, a folder of patch files or a .syx
+    // file; where it is, or why FSVR does not write it.
+    static std::string bankTip(const Bank& b) {
+        if (b.path.empty()) return b.name + ": built into FSVR, the factory's; read only";
+        std::string ext = std::filesystem::u8path(b.path).extension().u8string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+        const std::string what = b.packed ? (ext == ".synpack" ? "a .synpack pack file" : "a folder in a .synpack pack file")
+                                 : b.folder ? "a folder of patch files" : "a .syx file";
+        return b.name + ": " + what + (b.readonly() ? "; read only, FSVR reads pack files and does not write them" : ", " + b.path);
     }
 
     // Ctrl+S: the loaded performance written over itself in its own bank, with its voices and Fseq, under the name it has
@@ -2423,8 +2445,13 @@ private:
                 for (auto& g : row.tags) mine += (mine.empty() ? "" : "|") + g;
                 // a patch of a read-only bank (the factory's, a .synpack's) is copied even with Shift: the drag's "dragFixed"
                 const bool fixed = !ref || lib.banks[(size_t)ref->bank].readonly();
+                // and 1 when Analyse would measure it, which the row menu adds up: "Analyse 3 New Sounds"
+                const Item* it = itemOf(row.target);
+                const Bank* in = ref ? &lib.banks[(size_t)ref->bank] : &factory;
+                const bool fresh = it && fsvr::analysis::analysable(*it) && !analysedNow(*it, in);
                 text += std::to_string(rows[list].size()) + "\t" + (flag(r, "star") ? "1" : "0") + "\t" + std::to_string(mark) + "\t" +
-                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + mine + "\t" + (fixed ? "1" : "") + "\n";
+                        field(r, "name") + "\t" + cat + "\t" + bank + "\t" + codeOf(row.target) + "\t" + mine + "\t" + (fixed ? "1" : "") + "\t" +
+                        (fresh ? "1" : "0") + "\n";
             }
         const char* key = list ? "live.quick.rows" : "live.browse.rows";
         if (st.data(key) != text) st.setData(key, text);
@@ -3456,7 +3483,7 @@ private:
             const Item* it = itemOf(row->target);
             const Library::Ref* ref = refOf(row->target);
             if (it) addAnalyseTask(tasks, seen, *it, ref ? &lib.banks[(size_t)ref->bank] : &factory, r == "analyse_again");
-            return startAnalysis(std::move(tasks), it ? "\"" + trimmed(it->name) + "\"" : std::string("the sound"), r == "analyse_again");
+            return startAnalysis(std::move(tasks), it ? "\"" + trimmed(it->name) + "\"" : std::string("the sound"), r == "analyse_again", "Analyse Again");
         }
         if (r == "star") stateOp("star", key, "on", Value::boolean(!row->star));
         else if (r == "junk") stateOp("junk", key, "on", Value::boolean(true));
@@ -3788,14 +3815,15 @@ private:
         describeBank(bankSeen);
     }
 
-    // ---- Analyse Sounds: how they sound, measured (src/analysis) -------------------------------------------
+    // ---- Analyse: how they sound, measured (src/analysis) --------------------------------------------------
     //
-    // The bank menu's Analyse Sounds and the row menu's take the performances and voices of a bank (and the banks under
-    // it) or a row with no analysis of this version (Analyse Again: all of them), and one thread plays each as the
-    // probe and measures it. The worker takes the results as they come: a writable folder bank's .synp keeps its own
-    // as its meta.analysis, the rest go to analysis.json by the h: key of their sysex, saved once the run ends (the
-    // adapter's version follows it, so the library reads its files again then, and the Character filters count them).
-    // The status line says how far it is; the menu item reads Stop Analysing while it runs.
+    // The bank menu's "Analyse N New Sounds" and the row menu's take the performances and voices of a bank (and the banks
+    // under it) or of the rows with no analysis of this version, N counted in their rows (newSounds; left out at 0);
+    // "Analyse All Again" takes them all. One thread plays each as the probe and measures it. The worker takes the
+    // results as they come: a writable folder bank's .synp keeps its own as its meta.analysis, the rest go to
+    // analysis.json by the h: key of their sysex, saved once the run ends (the adapter's version follows it, so the
+    // library reads its files again then, and the Character filters count them). The status line says how far it is;
+    // while it runs (analyse.on) the menus offer Stop Analysing in place of both.
 
     struct AnalyseTask {
         std::vector<fsvr::analysis::Dump> dumps;
@@ -3815,31 +3843,55 @@ private:
     int analyseTotal = 0, analyseKept = 0, analyseSilent = 0, analyseTags[4] = {};
 
     // An item to analyse, once a sysex, unless again is false and it has this version's analysis already.
-    void addAnalyseTask(std::vector<AnalyseTask>& out, std::set<std::string>& seen, const Item& it, const Bank* bank, bool again) {
-        std::vector<fsvr::analysis::Dump> dumps = fsvr::analysis::dumpsOf(it, bank, factory);
-        if (dumps.empty()) return;   // an Fseq, a voice's own performance
-        const std::string key = synp::hashKey(it.syx);
-        if (!seen.insert(key).second) return;
-        std::string file;
-        if (bank && bank->folder && !bank->readonly() && it.entry == -1 && it.file >= 0 && it.file < (int)bank->files.size()) {
-            const std::string& path = bank->files[(size_t)it.file].path;
-            std::string ext = std::filesystem::u8path(path).extension().u8string();
-            std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
-            if (ext == kPatchExt) file = path;
-        }
-        if (!again) {
-            const PatchFile* f = file.empty() ? nullptr : lib.fileRead(file).file;
-            if (f ? fsvr::analysis::current(f->file.meta.get("analysis")) : analysed && analysed->has(key)) return;
-        }
-        out.push_back({std::move(dumps), key, file});
+    // The h: key of an item's sysex, worked out once: the analysis store's key for it.
+    static const std::string& hashOf(const Item& it) {
+        if (it.hash.empty()) it.hash = synp::hashKey(it.syx);
+        return it.hash;
     }
 
-    void startAnalysis(std::vector<AnalyseTask> tasks, const std::string& what, bool again) {
+    // The patch file of a writable folder bank that is the item itself, which keeps its analysis in its meta; else empty.
+    static std::string ownFile(const Item& it, const Bank* bank) {
+        if (!bank || !bank->folder || bank->readonly() || it.entry != -1 || it.file < 0 || it.file >= (int)bank->files.size()) return {};
+        const std::string& path = bank->files[(size_t)it.file].path;
+        std::string ext = std::filesystem::u8path(path).extension().u8string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+        return ext == kPatchExt ? path : std::string();
+    }
+
+    // Whether it has an analysis of this version: its own file's, else the store's.
+    bool analysedNow(const Item& it, const Bank* bank) const {
+        const std::string file = ownFile(it, bank);
+        const PatchFile* f = file.empty() ? nullptr : lib.fileRead(file).file;
+        return f ? fsvr::analysis::current(f->file.meta.get("analysis")) : analysed && analysed->has(hashOf(it));
+    }
+
+    // The sounds of these banks Analyse would measure: the performances and voices with no analysis of this version,
+    // each sysex once. The bank menu's "Analyse N New Sounds".
+    int newSounds(const std::vector<const Bank*>& banks) const {
+        std::set<std::string> seen;
+        int n = 0;
+        for (const Bank* b : banks)
+            for (auto* list : {&b->perfs, &b->voices})
+                for (const Item& it : *list)
+                    if (fsvr::analysis::analysable(it) && seen.insert(hashOf(it)).second && !analysedNow(it, b)) ++n;
+        return n;
+    }
+
+    void addAnalyseTask(std::vector<AnalyseTask>& out, std::set<std::string>& seen, const Item& it, const Bank* bank, bool again) {
+        if (!fsvr::analysis::analysable(it)) return;   // an Fseq, a voice's own performance
+        const std::string& key = hashOf(it);
+        if (!seen.insert(key).second) return;
+        if (!again && analysedNow(it, bank)) return;
+        out.push_back({fsvr::analysis::dumpsOf(it, bank, factory), key, ownFile(it, bank)});
+    }
+
+    // again: every sound, measured or not; againItem, the menu item that does that, which the message names.
+    void startAnalysis(std::vector<AnalyseTask> tasks, const std::string& what, bool again, const char* againItem = "Analyse All Again") {
         if (!analysed) return;
         if (analyseThread.joinable()) analyseThread.join();
         if (tasks.empty()) {
             message(again ? "Nothing in " + what + " to analyse: it holds no performance or voice"
-                          : "Every sound in " + what + " is analysed already (Analyse Again measures them again)");
+                          : "Every sound in " + what + " is analysed already (" + againItem + " measures them again)");
             return;
         }
         analyseWhat = what;
@@ -3849,6 +3901,7 @@ private:
         analyseStop = false;
         analyseEnded = false;
         analysing = true;
+        put(analyseOn, 1);
         st.setData("live.analyse.menu", "Stop Analysing");
         message("Analysing " + what + ": 0 of " + std::to_string(analyseTotal));
         analyseThread = std::thread([this, tasks = std::move(tasks)] {
@@ -3869,6 +3922,7 @@ private:
 
     // Worker: what the thread measured, kept; the status line; the end of a run.
     void analyseTick() {
+        if (get(analyseOn) != (analysing ? 1 : 0)) put(analyseOn, analysing ? 1 : 0);   // a session may have brought it back on
         if (!analysing) return;
         const bool ended = analyseEnded;
         std::vector<AnalyseResult> got;
@@ -3892,8 +3946,15 @@ private:
         if (!ended) return;
         analyseThread.join();
         analysing = false;
+        put(analyseOn, 0);
         analysed->save();
         st.setData("live.analyse.menu", "");
+        {   // the menus' counts of new sounds: the banks' and the rows' again
+            std::lock_guard<std::mutex> g(ctl);
+            writeLists();
+            askedText[0].clear(), askedText[1].clear();
+            browseInputs.clear();
+        }
         std::string say = (analyseKept < analyseTotal ? "Stopped after analysing " + std::to_string(analyseKept) + " of " + std::to_string(analyseTotal) + " sounds of "
                                                       : "Analysed " + std::to_string(analyseKept) + (analyseKept == 1 ? " sound of " : " sounds of ")) +
                           analyseWhat + ": ";

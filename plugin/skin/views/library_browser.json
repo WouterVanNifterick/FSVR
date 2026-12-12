@@ -361,7 +361,13 @@
     [
      "Yamaha FS1R",
      "Yamaha FS1R",
-     "{data:live.bank.factory.drop|}"
+     "{data:live.bank.factory.drop|}",
+     "{data:live.bank.factory.tip|Yamaha FS1R: the FS1R's factory performances, voices and Fseqs, built into FSVR; read only}",
+     "{data:live.bank.factory.none|}",
+     "{data:live.bank.factory.none|}",
+     "{data:live.bank.factory.none|}",
+     "{data:live.bank.factory.new|0}",
+     "{data:live.bank.factory.none|}"
     ]
    ],
    "scroll": {
@@ -374,13 +380,20 @@
     "row": [
      "{1}",
      "{1}",
-     "{2}"
+     "{2}",
+     "{3}",
+     "{4}",
+     "{5}",
+     "{6}",
+     "{7}",
+     "{8}"
     ],
     "first": 1,
     "set": {
      "browse.all": 0
     }
    },
+   "rowTip": "{cell:4}",
    "rowHeight": 20,
    "rowGap": 1,
    "wheelRows": 3,
@@ -423,15 +436,16 @@
      "separator": true
     },
     {
-     "label": "Rename",
+     "label": "{cell:6}",
      "value": 1,
      "key": "f2",
      "action": {
       "modal": "dialog_bank_rename"
-     }
+     },
+     "optional": true
     },
     {
-     "label": "Delete",
+     "label": "{cell:7}",
      "value": 2,
      "key": [
       "delete",
@@ -439,22 +453,24 @@
      ],
      "action": {
       "modal": "dialog_bank_delete"
-     }
+     },
+     "optional": true
     },
     {
      "separator": true
     },
     {
-     "label": "Convert to Patch Files",
+     "label": "{cell:5}",
      "value": 3,
      "action": {
       "data": {
        "bank.request": "convert"
       }
-     }
+     },
+     "optional": true
     },
     {
-     "label": "Set Cover Image...",
+     "label": "{cell:9}",
      "value": 4,
      "action": {
       "file": "open",
@@ -463,14 +479,16 @@
        "Pictures": "png;jpg;jpeg;svg"
       },
       "title": "Choose the pack's cover"
-     }
+     },
+     "optional": true
     },
     {
      "separator": true
     },
     {
-     "label": "{data:live.analyse.menu|Analyse Sounds}",
-     "value": 5,
+     "label": "Stop Analysing",
+     "value": 7,
+     "showIf": "analyse.on",
      "action": {
       "data": {
        "bank.request": "analyse"
@@ -478,8 +496,26 @@
      }
     },
     {
-     "label": "Analyse Again",
+     "label": "{sum:8|Analyse 1 New Sound|Analyse # New Sounds}",
+     "value": 5,
+     "optional": true,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
+     "action": {
+      "data": {
+       "bank.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "Analyse All Again",
      "value": 6,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
      "action": {
       "data": {
        "bank.request": "analyse_again"
@@ -496,6 +532,24 @@
     },
     {
      "width": 164
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
     },
     {
      "width": 0
@@ -853,7 +907,8 @@
      "{6}",
      "{7}",
      "{8}",
-     "{9}"
+     "{9}",
+     "{10}"
     ],
     "first": 1
    },
@@ -885,6 +940,9 @@
     },
     {
      "width": 54
+    },
+    {
+     "width": 0
     },
     {
      "width": 0
@@ -1185,8 +1243,9 @@
      "separator": true
     },
     {
-     "label": "{data:live.analyse.menu|{picked:Analyse # Sounds|Analyse Sound}}",
-     "value": 30,
+     "label": "Stop Analysing",
+     "value": 32,
+     "showIf": "analyse.on",
      "action": {
       "data": {
        "browse.request": "analyse"
@@ -1194,8 +1253,26 @@
      }
     },
     {
-     "label": "Analyse Again",
+     "label": "{sum:10|Analyse 1 New Sound|Analyse # New Sounds}",
+     "value": 30,
+     "optional": true,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
+     "action": {
+      "data": {
+       "browse.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "{picked:Analyse All Again|Analyse Again}",
      "value": 31,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
      "action": {
       "data": {
        "browse.request": "analyse_again"
@@ -1259,7 +1336,8 @@
      "{6}",
      "{7}",
      "{8}",
-     "{9}"
+     "{9}",
+     "{10}"
     ],
     "first": 1
    },
@@ -1353,6 +1431,15 @@
       0,
       0
      ]
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      0,
+      0
+     ]
     }
    ],
    "contextRow": "browse.context",
@@ -1647,8 +1734,9 @@
      "separator": true
     },
     {
-     "label": "{data:live.analyse.menu|{picked:Analyse # Sounds|Analyse Sound}}",
-     "value": 30,
+     "label": "Stop Analysing",
+     "value": 32,
+     "showIf": "analyse.on",
      "action": {
       "data": {
        "browse.request": "analyse"
@@ -1656,8 +1744,26 @@
      }
     },
     {
-     "label": "Analyse Again",
+     "label": "{sum:10|Analyse 1 New Sound|Analyse # New Sounds}",
+     "value": 30,
+     "optional": true,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
+     "action": {
+      "data": {
+       "browse.request": "analyse"
+      }
+     }
+    },
+    {
+     "label": "{picked:Analyse All Again|Analyse Again}",
      "value": 31,
+     "showIf": {
+      "param": "analyse.on",
+      "equals": 0
+     },
      "action": {
       "data": {
        "browse.request": "analyse_again"

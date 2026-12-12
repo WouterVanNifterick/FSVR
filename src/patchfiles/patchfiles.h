@@ -46,6 +46,7 @@ struct Item {
     std::string uid;               // that file's uid, for every item in it; empty for a file with none
     int entry = -2;                // its place in that file's meta.json contents, from 0; -1 the patch itself; -2 neither
     mutable std::string key;       // its key in the user's state once something asked (synp.h), empty before
+    mutable std::string hash;      // and the h: key of its syx, which the analysis store goes by, once something asked
     const uint8_t* data() const { return syx.data() + 9; }   // a native bulk's data, after its address
 };
 

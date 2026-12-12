@@ -263,6 +263,8 @@ Node* Gui::shownIn(const std::string& stack, const std::string& view, const Vars
 
 // ---- conditions, flow, fit, animation and scrolling ---------------------------------------------
 
+int Gui::condParam(const Node& n, const Cond& c) const { return c.param.empty() ? -1 : state_.indexOf(subst(n, c.param)); }
+
 // Params compare plain values; a var compares as text for equals / notEquals and as a number for
 // atLeast / atMost. An unknown param satisfies only notEquals, a var that is not a number neither
 // atLeast nor atMost.
@@ -1289,10 +1291,13 @@ std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total, 
             for (auto& tpl : d["row"].items) {
                 std::string c = tpl.str(), out;
                 for (size_t q = 0; q < c.size(); ++q) {
-                    if (c[q] == '{' && q + 2 < c.size() && c[q + 2] == '}' && (c[q + 1] == 'n' || (c[q + 1] >= '1' && c[q + 1] <= '9'))) {
-                        size_t f = (size_t)(c[q + 1] - '1');
-                        out += c[q + 1] == 'n' ? std::to_string(k) : f < fields.size() ? fields[f] : std::string();
-                        q += 2;
+                    size_t z = q + 1;   // {n}, or a field's number from 1: {1} ... {10} ...
+                    while (z < c.size() && c[z] >= '0' && c[z] <= '9') ++z;
+                    const bool num = z > q + 1 && c[q + 1] != '0' && z < c.size() && c[z] == '}';
+                    if (c[q] == '{' && (num || (q + 2 < c.size() && c[q + 1] == 'n' && c[q + 2] == '}'))) {
+                        const size_t f = num ? (size_t)std::atoi(c.c_str() + q + 1) - 1 : 0;
+                        out += !num ? std::to_string(k) : f < fields.size() ? fields[f] : std::string();
+                        q = num ? z : q + 2;
                     } else out += c[q];
                 }
                 cells.push_back(out);
@@ -1743,6 +1748,23 @@ std::string Gui::rowLabel(const std::string& tpl, const std::vector<std::vector<
         s.replace(p, e - p + 1, v);
         p += v.size();
     }
+    // {sum:n|one|many}: cell n added up over the rows, "one" when it comes to 1, "many" otherwise, a # in it the sum;
+    // nothing when it comes to 0, which leaves an optional item out
+    for (size_t p; (p = s.find("{sum:")) != std::string::npos;) {
+        const size_t e = s.find('}', p);
+        if (e == std::string::npos) break;
+        const int n = std::atoi(s.c_str() + p + 5);
+        long long sum = 0;
+        for (auto& r : rows)
+            if (n >= 1 && n <= (int)r.size()) sum += std::atoll(r[(size_t)n - 1].c_str());
+        const size_t bar = s.find('|', p), bar2 = bar < e ? s.find('|', bar + 1) : std::string::npos;
+        std::string one = bar < e ? s.substr(bar + 1, (bar2 < e ? bar2 : e) - bar - 1) : std::string("#");
+        std::string many = bar2 < e ? s.substr(bar2 + 1, e - bar2 - 1) : one;
+        std::string v = sum == 0 ? std::string() : sum == 1 ? one : many;
+        for (size_t q; (q = v.find('#')) != std::string::npos;) v.replace(q, 1, std::to_string(sum));
+        if (v.empty() && emptied) *emptied = true;
+        s.replace(p, e - p + 1, v);
+    }
     for (const char* tag : {"{picked:", "{shift:"}) {
         const size_t len = std::strlen(tag);
         for (size_t p; (p = s.find(tag)) != std::string::npos;) {
@@ -1849,7 +1871,7 @@ Hit Gui::tipAt(Node& n, int x, int y) {
         if (w.kind == Kind::Veil) return {};   // nor shows its tip
         if (s.child) {
             if (Hit h = tipAt(*s.child, x, y)) return h;
-        } else if (!w.tip.empty() || bindingFor(w.action)) {
+        } else if (!w.tip.empty() || !w.rowTip.empty() || bindingFor(w.action)) {
             return {&n, *it, gen_};
         }
     }
@@ -2296,11 +2318,13 @@ void Gui::mouseMove(int x, int y, bool shift) {
         return;
     }
     Hit tip = tipAt(root_, x, y);
-    if (skin_->tooltip.on) {   // shown after the pointer rests on one widget; moving to another hides it
-        if (!(tip == tipHit_ && tip.gen == tipHit_.gen)) {
+    const int tipRow = live(tip) && !wid(tip).rowTip.empty() ? listPlaceAt(tip, x, y) : -1;
+    if (skin_->tooltip.on) {   // shown after the pointer rests on one widget (one row of a list with a rowTip); moving on hides it
+        if (!(tip == tipHit_ && tip.gen == tipHit_.gen && tipRow == tipRow_)) {
             hideTip(false);
             tipBlocked_ = false;
             tipHit_ = tip;
+            tipRow_ = tipRow;
         }
         if (tipShown_.empty()) tipStill_ = Clock::now();
     } else {
@@ -2442,7 +2466,7 @@ std::vector<Item> Gui::listRowItems(const Hit& h, int row) {
         for (size_t k = 0; k < items.size();) {
             bool emptied = false;
             items[k].label = rowLabel(items[k].label, rows, picks, false, &emptied);
-            if (items[k].optional && emptied) {
+            if ((items[k].optional && emptied) || !test(*h.node, items[k].show, condParam(*h.node, items[k].show))) {
                 items.erase(items.begin() + (long)k);
                 continue;
             }
@@ -2734,12 +2758,14 @@ bool Gui::itemKey(const Hit& h, Key k, unsigned ch, int mods, bool fromHost) {
     const Item* hit = find(wid(owner).context);
     if (!hit) return false;
     if (secondCopy(k, ch, mods, fromHost)) return true;
-    const Item it = *hit;   // a copy: what it runs may change the tree under it
+    std::vector<Item> rowItems;   // a list's menu as its selected row has it: an item left out for that row takes no key
     if (w.kind == Kind::List && w.json.has("contextRow")) {
         int total = 0;
         listModel(*h.node, h.i, &total);   // the count only; the rows stay cached
-        if (listRowItems(h, listSelected(*h.node, h.i, total)).empty()) return true;   // no row selected: nothing to act on
+        rowItems = listRowItems(h, listSelected(*h.node, h.i, total));
+        if (rowItems.empty() || !(hit = find(rowItems))) return true;   // no row selected, or not this row's: nothing to act on
     }
+    const Item it = *hit;   // a copy: what it runs may change the tree under it
     if (it.action.type != Action::None) {
         runAction(*owner.node, owner.i, it.action);
         return true;
@@ -3055,7 +3081,15 @@ const Binding* Gui::bindingFor(const Action& a) const {
 std::string Gui::tipText(const Hit& h) const {
     if (!live(h)) return {};
     const Widget& w = wid(h);
-    const std::string tip = w.tip.empty() ? w.tip : withData(*h.node, subst(*h.node, w.tip));
+    std::string tip = w.tip.empty() ? w.tip : withData(*h.node, subst(*h.node, w.tip));
+    if (!w.rowTip.empty()) {   // over a row, the row's own
+        const int place = listPlaceAt(h, mouseX_, mouseY_);
+        const ListModel model = place >= 0 ? listModel(*h.node, h.i) : ListModel();
+        if (model && place < (int)model->size()) {
+            const std::string row = withData(*h.node, rowLabel(subst(*h.node, w.rowTip), {(*model)[(size_t)place].cells}, 0, false));
+            if (!row.empty()) tip = row;
+        }
+    }
     const Binding* b = bindingFor(w.action);
     if (!b) return tip;
     std::string chord = chordName(*b);
@@ -3479,6 +3513,7 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
         std::vector<MenuEntry> out;
         for (auto& it : its) {
             if (it.action.type == Action::Standalone && !standalone()) continue;   // only the app has its settings
+            if (!test(*h.node, it.show, condParam(*h.node, it.show))) continue;
             MenuEntry e;
             e.label = withData(*h.node, subst(*h.node, it.label));
             e.icon = it.icon;
@@ -3497,8 +3532,10 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
                 flat->push_back(&it);
             }
             e.items = build(it.items);
+            if (e.separator && (out.empty() || out.back().separator)) continue;   // items left out leave no two lines together
             out.push_back(std::move(e));
         }
+        while (!out.empty() && out.back().separator) out.pop_back();
         return out;
     };
     openMenu(build(*copy), at, style, [this, h, copy, flat](int id) {

@@ -149,6 +149,17 @@ static void addBulk(std::vector<uint8_t>& unit, int ah, int al, const std::vecto
 }
 
 // 1 + the line of a list whose tab-separated field is text, 0 if none.
+// Field n (from 1) of line `line` (from 1) of a text data key; "" when it has none.
+static std::string fieldOf(const Rig& a, const char* key, int line, int n) {
+    const std::string d = a.data(key);
+    size_t p = 0;
+    for (int k = 1; k < line && p < d.size(); ++k) p = std::min(d.find('\n', p), d.size()) + 1;
+    const std::string l = p < d.size() ? d.substr(p, std::min(d.find('\n', p), d.size()) - p) : std::string();
+    size_t at = 0;
+    for (int k = 1; k < n && at <= l.size(); ++k) at = std::min(l.find('\t', at), l.size()) + 1;
+    return at <= l.size() ? l.substr(at, std::min(l.find('\t', at), l.size()) - at) : std::string();
+}
+
 static int rowOf(const Rig& a, const char* key, const std::string& text, int field = 0) {
     std::string d = a.data(key);
     int n = 1;
@@ -1531,9 +1542,13 @@ int main() {
                 CHECK(f.data("live.message").find("is the cover of \"Wave Pack\"") != npos, "Set Cover Image said \"%s\"", f.data("live.message").c_str());
                 // Analyse Sounds on the pack: Solo.synp's performance keeps its analysis in its own meta.analysis, and its part
                 // voices (entries of the file) theirs in analysis.json. Asked again, nothing is left to analyse.
+                // The bank's row counts the sounds Analyse would measure (its menu's "Analyse N New Sounds"), none after it ran
+                const auto waveNew = [&] { return fieldOf(f, "live.bank.rows", row("bank.list", "Wave Pack"), 7); };
+                CHECK(std::atoi(waveNew().c_str()) >= 1, "Wave Pack's row counts \"%s\" new sounds", waveNew().c_str());
                 ask("bank.request", "analyse");
                 CHECK(f.until([&] { return f.data("live.message").rfind("Analysed ", 0) == 0 && f.data("live.message").find(" sounds of Wave Pack: ") != npos; }, 30000),
                       "Analyse Sounds said \"%s\"", f.data("live.message").c_str());
+                CHECK(f.until([&] { return waveNew() == "0"; }), "Wave Pack's row counts \"%s\" new sounds after its run", waveNew().c_str());
                 {
                     synp::Patch solo;
                     const std::vector<uint8_t> bytes = [&] {
@@ -1549,7 +1564,7 @@ int main() {
                           synp::json::stringify(solo.meta).c_str());
                 }
                 ask("bank.request", "analyse");
-                CHECK(f.until([&] { return f.data("live.message") == "Every sound in Wave Pack is analysed already (Analyse Again measures them again)"; }),
+                CHECK(f.until([&] { return f.data("live.message") == "Every sound in Wave Pack is analysed already (Analyse All Again measures them again)"; }),
                       "Analyse Sounds again said \"%s\"", f.data("live.message").c_str());
                 // the factory's bank takes none
                 f.st->setData("bank.context", "0\tYamaha FS1R");
@@ -1670,12 +1685,14 @@ int main() {
                 fsvr::PatchFile before;
                 patchFile(bank / "Fresh.synp", before);
                 f.set("perf.volume", 66);
+                f.run(8);   // the edit reaches the engine, whose dump the save writes, before the save is asked for
                 ask("save.quick", "1");
                 CHECK(f.until([&] { return f.data("live.message") == "Saved \"Fresh\" to Unit2"; }), "Ctrl+S on Fresh said \"%s\"", f.data("live.message").c_str());
                 fsvr::PatchFile now;
-                CHECK(bytesOf(bank / "Fresh.synp") != was && f.lines("browse.perf.list") == 3 && patchFile(bank / "Fresh.synp", now) && now.meta.uid == before.meta.uid &&
-                          now.syx != before.syx,
-                      "Ctrl+S did not write Fresh.synp over itself (%d performances)", f.lines("browse.perf.list"));
+                CHECK(f.until([&] { return bytesOf(bank / "Fresh.synp") != was && patchFile(bank / "Fresh.synp", now) && now.meta.uid == before.meta.uid && now.syx != before.syx; }),
+                      "Ctrl+S did not write Fresh.synp over itself (%s, uid %s, sysex %s)", bytesOf(bank / "Fresh.synp") != was ? "written" : "not written",
+                      now.meta.uid == before.meta.uid ? "kept" : "changed", now.syx != before.syx ? "changed" : "the same");
+                CHECK(f.lines("browse.perf.list") == 3, "Ctrl+S on Fresh left %d performances", f.lines("browse.perf.list"));
             }
 
             // Delete: the file goes to the library's Deleted folder.
@@ -1706,11 +1723,25 @@ int main() {
             // A .syx put into the library by hand is a bank as it always was, and Convert makes a folder of it.
             writeBytes(lib / "Old.syx", dx7Bank());
             CHECK(f.until([&] { return f.data("live.bank.kind").find("Old\t2\n") != npos; }, 4000), "a .syx in the library is not a bank (%s)", f.data("live.bank.kind").c_str());
+            // its row: the tooltip, and the bank menu's Convert to Patch Files, Rename, Delete and Set Cover Image..., which
+            // a writable .syx takes
+            {
+                const int r = row("bank.list", "Old");
+                CHECK(fieldOf(f, "live.bank.rows", r, 3) == "Old: a .syx file, " + (lib / "Old.syx").u8string() && fieldOf(f, "live.bank.rows", r, 4) == "Convert to Patch Files" &&
+                          fieldOf(f, "live.bank.rows", r, 5) == "Rename" && fieldOf(f, "live.bank.rows", r, 6) == "Delete" && fieldOf(f, "live.bank.rows", r, 8) == "Set Cover Image...",
+                      "a .syx bank's row is \"%s\", \"%s\"", fieldOf(f, "live.bank.rows", r, 3).c_str(), fieldOf(f, "live.bank.rows", r, 4).c_str());
+            }
             f.st->setData("bank.context", std::to_string(row("bank.list", "Old")) + "\tOld\tOld");
             pause();
             ask("bank.request", "convert");
             CHECK(f.until([&] { return f.data("live.bank.kind").find("Old\t1\n") != npos; }) && fs::is_directory(lib / "Old") && fs::exists(lib / "Old" / "032 TEST32.synp") &&
                   fs::exists(lib / "Deleted" / "Old.syx") && !fs::exists(lib / "Old.syx"), "Convert did not make a folder of the .syx (%s)", f.data("live.message").c_str());
+            {   // a folder of patch files converts no more
+                const int r = row("bank.list", "Old");
+                CHECK(fieldOf(f, "live.bank.rows", r, 3).rfind("Old: a folder of patch files, ", 0) == 0 && fieldOf(f, "live.bank.rows", r, 4).empty() &&
+                          fieldOf(f, "live.bank.rows", r, 5) == "Rename",
+                      "a folder bank's row is \"%s\", \"%s\"", fieldOf(f, "live.bank.rows", r, 3).c_str(), fieldOf(f, "live.bank.rows", r, 4).c_str());
+            }
 
             // A folder renames and deletes as a bank does, with the folders in it.
             f.st->setData("bank.context", std::to_string(row("bank.list", "Carts")) + "\tCarts\tCarts");
@@ -1753,6 +1784,16 @@ int main() {
             ask("patch.import", (tmp / "Zipped.synpack").u8string());
             CHECK(f.until([&] { return row("bank.list", "Zipped Pack") > 0 && row("bank.list", "  Sub") > 0; }, 4000) && fs::exists(lib / "Zipped.synpack"),
                   "an imported .synpack is not a bank (%s)", f.data("live.message").c_str());
+            // its rows: a box with a lock, a tooltip that says why, and no menu item that would write it
+            for (const char* name : {"Zipped Pack", "  Sub"}) {
+                const int r = row("bank.list", name);
+                const std::string tip = fieldOf(f, "live.bank.rows", r, 3);
+                const std::string want = std::string(name).substr(name[0] == ' ' ? 2 : 0) + (name[0] == ' ' ? ": a folder in a .synpack pack file" : ": a .synpack pack file") +
+                                         "; read only, FSVR reads pack files and does not write them";
+                CHECK(f.data("live.bank.kind").find(std::string(name) + "\t7\n") != npos && tip == want, "the .synpack's row %s is kind %s, its tooltip \"%s\"", name,
+                      f.data("live.bank.kind").c_str(), tip.c_str());
+                for (int n : {4, 5, 6, 8}) CHECK(fieldOf(f, "live.bank.rows", r, n).empty(), "the .synpack's row %s offers \"%s\"", name, fieldOf(f, "live.bank.rows", r, n).c_str());
+            }
             // Every row of the Banks column opens the bank it names: the pack file's banks, read only, listed after the
             // built-in ones, are the library's there too, though Zipped.synpack sorts after the folders beside it.
             {
@@ -2361,13 +2402,15 @@ int main() {
             CHECK(s.until([&] { return starOf(s, acid) == "0" && read(now) && !now.star(key); }), "A004's star did not go out (%s)", stateNow().c_str());
             CHECK(read(now) && now.rating(key) == 3, "the library's write lost A004's rating (%s)", stateNow().c_str());
             const std::string rows = s.data(kRows);
-            CHECK(std::count(rows.begin(), rows.end(), '\t') == 8 * std::count(rows.begin(), rows.end(), '\n'), "the browser's rows are not of nine cells");
-            const std::string acidRow = [&] {   // the factory's are read only: their ninth cell says so (a drag of them copies)
-                size_t p = 0;
-                for (int n = 1; n < acid && p != std::string::npos; ++n) p = rows.find('\n', p) + 1;
-                return rows.substr(p, rows.find('\n', p) - p);
-            }();
-            CHECK(acidRow.size() > 2 && acidRow.compare(acidRow.size() - 2, 2, "\t1") == 0, "A004's row does not end read only: \"%s\"", acidRow.c_str());
+            CHECK(std::count(rows.begin(), rows.end(), '\t') == 9 * std::count(rows.begin(), rows.end(), '\n'), "the browser's rows are not of ten cells");
+            // the factory's are read only: their ninth cell says so (a drag of them copies); the tenth is 1 for a sound
+            // with no analysis (the row menu adds them up), and A004 has one
+            CHECK(fieldOf(s, kRows, acid, 9) == "1" && fieldOf(s, kRows, acid, 10) == "0", "A004's row ends \"%s\", \"%s\"", fieldOf(s, kRows, acid, 9).c_str(),
+                  fieldOf(s, kRows, acid, 10).c_str());
+            // A005 Snow Decay is analysed too, as the FS1x pack's copy of it above (the same sound); A007 Yes No is not
+            const int a5 = rowOf(s, kRows, "A005", 6), a7 = rowOf(s, kRows, "A007", 6);
+            CHECK(a5 > 0 && fieldOf(s, kRows, a5, 10) == "0" && a7 > 0 && fieldOf(s, kRows, a7, 10) == "1", "A005's and A007's rows end \"%s\", \"%s\"",
+                  fieldOf(s, kRows, a5, 10).c_str(), fieldOf(s, kRows, a7, 10).c_str());
         }
     }
 

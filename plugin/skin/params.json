@@ -37234,6 +37234,19 @@
   "host": false
  },
  {
+  "id": "analyse.on",
+  "name": "Analysing",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
   "id": "standalone.api",
   "name": "Standalone Api",
   "min": 0,

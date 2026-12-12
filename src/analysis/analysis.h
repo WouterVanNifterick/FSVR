@@ -45,6 +45,8 @@ struct Dump {
 // (its file's, else the preset or the bank's Int one by number). A voice alone, to part 1. Empty for an Fseq, and for
 // a voice's own performance (Item::ofVoice). factory holds the factory's performances, voices and Fseqs.
 std::vector<Dump> dumpsOf(const Item& it, const Bank* bank, const Bank& factory);
+// Whether dumpsOf gives it any: a voice, or a performance of its own (not an Fseq, nor one made for a voice).
+bool analysable(const Item& it);
 
 // The probe: a device in its init performance, loaded with the dumps in their order (a performance, the voice of
 // each part it plays, its Fseq; or one voice, which plays alone on part 1), every part that has a receive channel

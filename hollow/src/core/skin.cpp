@@ -809,6 +809,7 @@ struct Loader {
             item.columnBreak = it["columnBreak"].flag();
             item.icon = image(it["icon"].str());
             item.tile = std::max(0, it["tile"].integer());
+            item.show = cond(it["showIf"]);
             const Json& keys = it["key"];   // "f2", or several: ["delete", "backspace"]
             for (size_t k = 0; k < (keys.type == Json::Array ? keys.size() : keys.type == Json::String ? 1 : 0); ++k) {
                 Binding b;
@@ -853,6 +854,7 @@ struct Loader {
         if (src != sources.end()) w.source = src->second;
         w.param = j["param"].str();
         w.tip = j["tip"].str();
+        w.rowTip = j["rowTip"].str();
         w.value = j["value"].num();
         w.fill = fill(j["fill"]);
         w.text = text(j["text"]);
