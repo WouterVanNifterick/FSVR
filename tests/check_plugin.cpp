@@ -1872,20 +1872,44 @@ int main() {
                 f.set("browse.perf", 1);
                 CHECK(f.until([&] { return f.data("perf.user.name") == "Fresh" && f.get("perf.volume") == volume; }), "the pack read again holds volume %g, not %g",
                       f.get("perf.volume"), volume);
+                // a drop on a Category row of the Filters column: the patch's own category byte, written into the pack file
+                // through the library too. The row of Two.synp, the one saved (the browser folds Sub's two, the same sound)
+                const double all = f.get("browse.all");
+                f.set("browse.all", 0);
+                f.st->setData("live.browse.filter", "");
+                f.set("browse.bank", mine);
+                int two = 0;
+                // (a row's fields: rowOf counts from 0, fieldOf from 1; the name is the fourth, the category the fifth, the bank the sixth)
+                CHECK(f.until([&] { return (two = rowOf(f, "live.browse.rows", "Zipped Pack", 5)) > 0 && fieldOf(f, "live.browse.rows", two, 4) == "Fresh"; }),
+                      "the pack's browser rows: %s", f.data("live.browse.rows").c_str());
+                const std::string had = fieldOf(f, "live.browse.rows", two, 5), want = had == "Guitar" ? "Organ" : "Guitar";
+                f.st->setData("live.browse.drop", std::string(want == "Guitar" ? "c:6" : "c:5") + "\t\t\t" + std::to_string(two));
+                std::string said;   // the status line clears itself after five seconds: what it said last
+                CHECK(f.until([&] {
+                          if (const std::string m = f.data("live.message"); !m.empty()) said = m;
+                          return said == "\"Fresh\" is now " + want;
+                      }, 20000),
+                      "the drop on %s said \"%s\"", want.c_str(), said.c_str());
+                const std::vector<uint8_t> recategorized = bytesOf(zipPath);
+                CHECK(sha(recategorized) != sha(saved), "the drop on %s left Zipped.synpack as it was", want.c_str());
+                CHECK(f.until([&] { const int r = rowOf(f, "live.browse.rows", "Zipped Pack", 5); return r > 0 && fieldOf(f, "live.browse.rows", r, 5) == want; }),
+                      "after the drop the pack's rows are %s", f.data("live.browse.rows").c_str());
+                f.set("browse.all", all);
                 // undo, through the library FSVR has open (one per folder in a process): the pack file as it was, byte for
-                // byte, after the save and then after Make It Mine, a third party's again for the catalog's checks below
+                // byte, after the drop, the save and then Make It Mine, a third party's again for the catalog's checks below
                 synp::LibraryConfig same;
                 same.userData = lib.parent_path().u8string();
                 std::string err;
                 const std::shared_ptr<synp::Library> open = synp::Library::open(same, err);
                 CHECK(open != nullptr, "the library FSVR has open did not open: %s", err.c_str());
                 if (open) {
-                    for (const std::vector<uint8_t>* back : {&was, &theirs}) {
+                    for (const std::vector<uint8_t>* back : {&saved, &was, &theirs}) {
                         synp::json::Value u = synp::json::Value::object();
                         u.set("op", synp::json::Value::string("undo"));
                         const synp::json::Value a = open->callNow(std::move(u));
                         CHECK(a.get("ok") != nullptr, "undo answered %s", synp::json::stringify(a).c_str());
-                        CHECK(sha(bytesOf(zipPath)) == sha(*back), "undo %s left Zipped.synpack with SHA-256 %s, not the %s it had", back == &was ? "of the save" : "of Make It Mine",
+                        CHECK(sha(bytesOf(zipPath)) == sha(*back), "undo %s left Zipped.synpack with SHA-256 %s, not the %s it had",
+                              back == &saved ? "of the drop" : back == &was ? "of the save" : "of Make It Mine",
                               sha(bytesOf(zipPath)).c_str(), sha(*back).c_str());
                     }
                     synp::json::Value q = synp::json::Value::object();
@@ -2000,8 +2024,10 @@ int main() {
                     sqlite3_close(db);
                     return out;
                 };
-                CHECK(g.until([&] { return one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 6000), "no catalog.sqlite of the library as it is (%s)",
-                      g.data("live.message").c_str());
+                // one made after the undos of Zipped.synpack above: an instance may have made one of the pack as it stood before them
+                const fs::file_time_type undone = fs::last_write_time(lib / "Zipped.synpack", ec);
+                CHECK(g.until([&] { return fs::last_write_time(cat, ec) > undone && one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 10000),
+                      "no catalog.sqlite of the library as it is (%s)", g.data("live.message").c_str());
                 std::string got;
                 CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "5" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
                       "the catalog's meta says schema %s, builder %s", one("SELECT value FROM meta WHERE key = 'schema'").c_str(), one("SELECT value FROM meta WHERE key = 'builder'").c_str());

@@ -2803,7 +2803,8 @@ private:
         if (open(3, "Feature"))
             for (int k = 0; k < 5; ++k) row("f:" + std::to_string(k), get(browseFilter[k]) > 0 ? 4 : 3, 0, filterLabel(k), tagCount[k]);
         if (open(1, "Category"))
-            for (int v = 3; v <= 24; ++v) row("c:" + std::to_string(v), cat == v ? 2 : 1, 0, kCategories[v - 2], catCount[v]);
+            for (int v = 3; v <= 24; ++v)
+                row("c:" + std::to_string(v), cat == v ? 2 : 1, 0, kCategories[v - 2], catCount[v], std::string("Category ") + kCategories[v - 2]);
         if (st.data("live.browse.filters") != text) st.setData("live.browse.filters", text);
     }
 
@@ -3346,7 +3347,75 @@ private:
         } else if (to.rfind("t:", 0) == 0) {
             stateOp("tag", keys, "add", Value::strings({to.substr(2)}));
             message("Tagged " + what + " \"" + to.substr(2) + "\"");
+        } else if (to.rfind("c:", 0) == 0) {
+            recategorize(f[3], std::atoi(to.c_str() + 2) - 2);
         }
+    }
+
+    // Patches dropped on a Category row of the Filters column take that category (1 to 22, kCategories): the FS1R
+    // category byte of each, written into its bank as Edit Attributes writes it, one write a bank (a pack file's through
+    // synp's library). A category is the patch's own data, not the user's state, so unlike a colour it is never set on
+    // a read-only bank's patch; nor on an Fseq, a DX voice or a DX performance, which have none. Under ctl, as browse().
+    void recategorize(const std::string& picks, int cat) {
+        if (cat < 1 || cat > 22) return;
+        const Loaded was = loaded();
+        struct Edit { std::vector<Library::Splice> e; std::vector<std::pair<std::string, std::string>> keys; bool loaded = false; };
+        std::map<std::string, Edit> byBank;              // by the bank's path
+        std::vector<std::string> lockedNames;            // the read-only banks met, in order
+        std::map<std::string, int> locked;               // how many of their patches
+        int none = 0, done = 0;
+        std::string one;
+        for (size_t a = 0; a < picks.size();) {
+            const size_t b = std::min(picks.find(',', a), picks.size());
+            const int n = std::atoi(picks.c_str() + a);
+            a = b + 1;
+            if (n < 1 || n > (int)rows[0].size()) continue;
+            const Target t = rows[0][(size_t)n - 1].target;
+            const Item* it = itemOf(t);
+            if (!it) continue;
+            if (t.kind >= 2 || !it->address || it->fromDx) { ++none; continue; }
+            const Library::Ref* ref = refOf(t);
+            if (!ref || lib.banks[(size_t)ref->bank].readonly()) {
+                const std::string bank = ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R";
+                if (!locked[bank]++) lockedNames.push_back(bank);
+                continue;
+            }
+            ++done;
+            one = "\"" + trimmed(it->name) + "\"";
+            if (it->category == cat) continue;   // it has it already
+            const Bank& bank = lib.banks[(size_t)ref->bank];
+            Edit& e = byBank[bank.path];
+            e.e.push_back({it->at, it->len, recategorized(*it, cat)});
+            if (!bank.folder) e.keys.push_back({synp::hashKey(it->syx), synp::hashKey(e.e.back().bytes)});   // a .syx item is known by its bytes
+            e.loaded = e.loaded || (t.kind == 0 && was.index == ref->index && was.path == bank.path);
+        }
+        const std::string name = kCategories[cat];
+        if (done == 0) {
+            if (lockedNames.size() == 1) return message(lockedNames[0] + "'s presets are read only: copy them to a bank of yours first");
+            if (!lockedNames.empty()) return message("The presets dropped are read only: copy them to a bank of yours first");
+            return message("An Fseq, a DX voice or a DX performance has no category");
+        }
+        bool loadedToo = false;
+        for (auto& [path, e] : byBank) {
+            if (e.e.empty()) continue;
+            const int k = lib.bankOf(path);
+            std::string err;
+            if (k < 0 || !lib.splice(k, e.e, err)) return message(err.empty() ? "Cannot find the bank " + path : err);
+            for (auto& [before, after] : e.keys) moveState(before, after);   // its stars and colours stay on it
+            loadedToo = loadedToo || e.loaded;
+        }
+        if (loadedToo) {
+            setPerf(nullptr, cat);   // the engine's copy follows its bank
+            relocate(was, was.path);
+        }
+        writeLists();
+        describeItem(itemSeen);
+        infoDue = true;
+        std::string skipped;
+        for (auto& bank : lockedNames)
+            skipped += (skipped.empty() ? "" : ", ") + std::to_string(locked[bank]) + " in " + bank + (locked[bank] == 1 ? " is" : " are") + " read only";
+        if (none) skipped += (skipped.empty() ? "" : ", ") + std::to_string(none) + (none == 1 ? " has" : " have") + " no category";
+        message((done == 1 ? one + " is" : std::to_string(done) + " patches are") + " now " + name + (skipped.empty() ? "" : " (" + skipped + ")"));
     }
 
     // Star, Junk, Not Junk, a colour or Analyse on several patches at once, a write each. Star stars them all unless

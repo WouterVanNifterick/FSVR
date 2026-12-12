@@ -2535,6 +2535,26 @@ int main() {
                       "the drop on the column's Star left the star \"%s\" (\"%s\"), row %g", cellOf(8, 1).c_str(), u.data("live.message").c_str(), u.get("browse.row"));
                 u.click("browse_info/star");   // and off
                 CHECK(u.until([&] { return cellOf(8, 1) == "0"; }), "the column's Star left row 8 starred");
+                // onto a Category row: a category is the patch's own data, so the factory's, read only, keep theirs and the
+                // status line says why (a colour, the user's, goes on any patch)
+                auto countOf = [&](const std::string& id) {   // the Filters column's count on the row of that id
+                    const std::string d = u.data("live.browse.filters");
+                    const size_t at = d.find(id + "\t") == 0 ? 0 : d.find("\n" + id + "\t");
+                    if (at == std::string::npos) return -1;
+                    std::string line = d.substr(at + (at ? 1 : 0));
+                    line = line.substr(0, line.find('\n'));
+                    for (int k = 0; k < 4; ++k) line = line.substr(std::min(line.find('\t'), line.size() - 1) + 1);
+                    return std::atoi(line.c_str());
+                };
+                u.filter("h:0");   // the Marks folded, so that Guitar is in view
+                CHECK(u.until([&] { return u.get("browse.fold") == 1 && u.lineOf("live.browse.filters", "c:6") > 0; }), "the Marks did not fold for Guitar");
+                const std::string ninth = cellOf(9, 4);
+                dragTo(P.x + 60, rowY(8), F.x + 60, filterY("c:6"), false, nullptr);
+                CHECK(ghost == cellOf(9, 3) + "\nCategory Guitar", "the drag onto Guitar showed \"%s\"", ghost.c_str());
+                CHECK(u.until([&] { return u.data("live.message") == "Yamaha FS1R's presets are read only: copy them to a bank of yours first"; }) && cellOf(9, 4) == ninth,
+                      "the drop of a factory preset on Guitar said \"%s\", its category %s", u.data("live.message").c_str(), cellOf(9, 4).c_str());
+                u.filter("h:0");
+                CHECK(u.until([&] { return u.get("browse.fold") == 0; }), "the Marks did not open again");
                 // Escape in a drag: nothing dropped
                 u.gui.mouseMove(P.x + 60, rowY(8), false);
                 u.gui.mouseDown(P.x + 60, rowY(8), false, false, false);
@@ -2622,6 +2642,29 @@ int main() {
                     dragTo(P.x + 60, rowY(1), B.x + 60, bankY("Drop Two"), false, nullptr);
                     CHECK(u.until([&] { return u.data("live.message") == "Copied 2 patches to Drop Two" && synps(two) == 4 && synps(one) == 2; }, 8000),
                           "the picks' copy said \"%s\", %d and %d files", u.data("live.message").c_str(), synps(one), synps(two));
+                    // the two, starred and green, dropped on Category > Guitar: each patch file's own category written, its
+                    // star and colour kept (a patch file keeps its key), and Guitar counts them
+                    if (cellOf(1, 1) != "1" || cellOf(2, 1) != "1") {   // Star on picks that all have it takes it from them
+                        u.row(list, 0, true);
+                        u.choose("Star");
+                        // the worker takes the menu's choice on its tick (33 ms): a swatch pressed in the same tick would take its place
+                        CHECK(u.until([&] { return cellOf(1, 1) == "1" && cellOf(2, 1) == "1"; }), "Star on Drop One's two starred %s %s", cellOf(1, 1).c_str(),
+                              cellOf(2, 1).c_str());
+                    }
+                    u.click("browse_info/mark_4");
+                    CHECK(u.until([&] { return cellOf(1, 1) == "1" && cellOf(2, 1) == "1" && cellOf(1, 2) == "4" && cellOf(2, 2) == "4"; }),
+                          "Drop One's two are starred %s %s, coloured %s %s", cellOf(1, 1).c_str(), cellOf(2, 1).c_str(), cellOf(1, 2).c_str(), cellOf(2, 2).c_str());
+                    u.filter("h:0");
+                    CHECK(u.until([&] { return u.get("browse.fold") == 1 && u.lineOf("live.browse.filters", "c:6") > 0; }), "the Marks did not fold for Guitar");
+                    const int guitars = countOf("c:6");
+                    CHECK(cellOf(1, 4) != "Guitar" && cellOf(2, 4) != "Guitar", "Drop One's two are Guitar already");
+                    dragTo(P.x + 60, rowY(0), F.x + 60, filterY("c:6"), false, "library_drop_category");
+                    CHECK(u.until([&] { return u.data("live.message") == "2 patches are now Guitar" && cellOf(1, 4) == "Guitar" && cellOf(2, 4) == "Guitar"; }, 8000),
+                          "the drop on Guitar said \"%s\", the two are %s and %s", u.data("live.message").c_str(), cellOf(1, 4).c_str(), cellOf(2, 4).c_str());
+                    CHECK(u.until([&] { return countOf("c:6") == guitars + 2; }, 10000), "Guitar counts %d, %d before", countOf("c:6"), guitars);
+                    CHECK(cellOf(1, 1) == "1" && cellOf(2, 1) == "1" && cellOf(1, 2) == "4" && cellOf(2, 2) == "4", "the drop on Guitar left stars %s %s, colours %s %s",
+                          cellOf(1, 1).c_str(), cellOf(2, 1).c_str(), cellOf(1, 2).c_str(), cellOf(2, 2).c_str());
+                    u.filter("h:0");
                     u.gui.keyDown(KeyEscape, false, false);
                     fs::remove_all(one, ec);
                     fs::remove_all(two, ec);
