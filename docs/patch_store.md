@@ -118,7 +118,7 @@ Documents/FSVR/Library/
 │   └── ROM1B/ ...
 ├── My Presets/
 │   └── Fat Pad.synp
-├── Rave Stabs.synpack     a pack zipped, read only
+├── Rave Stabs.synpack     a pack zipped, written through synp's library
 ├── Old Bank.syx           a bank as every bank was: still read, never touched
 └── Deleted/               where a deleted file or folder goes
 ```
@@ -126,7 +126,7 @@ Documents/FSVR/Library/
 - A folder that holds patch files is a bank. A folder that holds only folders groups them. Folders nest six deep.
 - A bank's files are read in name order. An imported bank numbers its files so that order is the source's: `014 Solid Bass`. The number is the performance's place in the bank. Voices and Fseqs that no performance plays count apart, `V003` and `F001`.
 - A folder in the library's own is a pack. Its `pack.json` (schema 2) says what it is: FSVR writes one when it imports a folder, with an `id` made from the folder's name, a uid, the title, the `user` flag and where it came from, and keeps its `id` and title in step when the folder is renamed. A `collection.json`, and the proof of concept's `bank.json`, read as one.
-- A `.synpack`, a pack's folder zipped, in the library's own folder is read as banks: the pack, and a bank for each folder in it, all read only. Import copies one into the library as it is. Its banks are listed after the built-in ones and ahead of the folders and `.syx` files, wherever the file sorts among them, and its patches are numbered after the user's own.
+- A `.synpack`, a pack's folder zipped, in the library's own folder is read as banks: the pack, and a bank for each folder in it. It is written through synp's library alone, which writes the file again whole (synp's `spec/library.md` 8.5), when that library says it may change: its `pack.json`'s `owner` is `own`; one with no owner is a third party's and read only until Make It Mine on its menu sets it (3.4). Import copies one into the library as it is. A read-only one's banks are listed after the built-in ones and ahead of the folders and `.syx` files, wherever the file sorts among them, and its patches are numbered after the user's own; one that may change is listed where it sorts among the user's banks, its patches numbered with theirs.
 - A pack's `pack.json` of schema 1 reads as schema 2 does (synp's `parsePack`): its `creator` is the vendor and its `cover` the `image`. Set Cover Image... writes the pack's `pack.json` as schema 2.
 - A patch file that holds no sysex, another synth's (FS1x's packs hold 120 such, `synth` `fs1x`), is not listed and is no error; the bank's card counts them, and a folder of nothing else is no bank.
 - A `.syx` or `.fs1` in the library's own folder is a bank as before. Convert to Patch Files, on the bank's right-click menu, makes a folder of it and moves the `.syx` to Deleted.

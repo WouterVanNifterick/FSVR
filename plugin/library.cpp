@@ -142,6 +142,22 @@ static bool patchExt(const std::string& ext) { return ext == kPatchExt; }
 // A pack zipped: .synpack, and the FS1x editor's .fs1xpack.
 static bool packExt(const std::string& ext) { return ext == ".synpack" || ext == ".fs1xpack"; }
 
+// The pack file a pack file's bank or patch is, or is in: its path up to the file's name; in, the rest (the path in
+// the pack, '/' between its folders, as readPack joins them). Empty for a path in no pack file.
+static std::string packFileOf(const std::string& path, std::string* in = nullptr) {
+    for (size_t at = 0; at <= path.size();) {
+        const size_t e = std::min(path.find_first_of("/\\", at), path.size());
+        std::string ext = fs::u8path(path.substr(0, e)).extension().u8string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+        if (e > 0 && packExt(ext)) {
+            if (in) *in = e < path.size() ? path.substr(e + 1) : std::string();
+            return path.substr(0, e);
+        }
+        at = e + 1;
+    }
+    return {};
+}
+
 std::string itemKey(const Item& it) {
     if (it.key.empty()) it.key = !it.uid.empty() && it.entry >= -1 ? synp::uidKey(it.uid, it.entry) : synp::hashKey(it.syx);
     return it.key;
@@ -404,8 +420,10 @@ bool Library::rescan(bool force) {
         const bool parent = k + 1 < banks.size() && banks[k + 1].depth > b.depth && banks[k + 1].folder;
         if (b.folder && b.files.empty() && b.depth > 0 && !parent && othersUnder(b.path)) banks.erase(banks.begin() + (long)k);
     }
-    // A pack file's banks, read only, after the built-in ones and ahead of the folders and .syx files, wherever the file
-    // sorts among them: the read-only banks lead, as bank.list shows them and Save leaves them out.
+    // A pack file's banks, read only unless synp's library says they may change, after the built-in ones and ahead of
+    // the folders and .syx files, wherever the file sorts among them: the read-only banks lead, as bank.list shows them
+    // and Save leaves them out. A pack file that may change stays where it sorts among the user's banks.
+    markPacks();
     std::stable_partition(banks.begin() + (long)builtin.size(), banks.end(), [](const Bank& b) { return b.readonly(); });
     for (auto it = read_.begin(); it != read_.end();) it = it->second.seen ? std::next(it) : read_.erase(it);
     perfs.clear();
@@ -561,6 +579,7 @@ void Library::readPack(const std::string& path, const std::string& stamp) {
         b.path = path;
         for (auto& part : folder.parts) b.path += "/" + part;
         b.folder = b.packed = true;
+        b.locked = true;   // until synp's library says it may change (markPacks)
         b.depth = (int)folder.parts.size();
         std::sort(folder.patches.begin(), folder.patches.end(), [](const One* x, const One* y) { return lower(x->name) < lower(y->name); });
         size_t end = 0;
@@ -675,6 +694,50 @@ static std::vector<Library::Patch> patchesOf(const Bank& b) {
 }
 
 // What a patch file's sysex holds, for its meta.json: its first performance, else voice, else Fseq.
+// A save into a pack file (library.md 8.2) of the patch as its .synp would hold it: its meta.json, its payloads (as
+// meta.payload lists them) and the rest of its files as media. Over the file at path in the pack, else a new file in
+// the bank's folder, named by the library from the patch's name.
+static synp::json::Value packSave(const Bank& b, const std::string& path, const PatchFile& f) {
+    using synp::json::Value;
+    const synp::Patch p = patchOf(f);
+    Value r = Value::object(), pays = Value::array(), media = Value::array();
+    r.set("op", Value::string("save"));
+    if (!path.empty()) {
+        Value item = Value::object();
+        item.set("pack", Value::string(b.pack));
+        item.set("path", Value::string(path));
+        r.set("item", std::move(item));
+    } else {
+        r.set("pack", Value::string(b.pack));
+        if (!b.section.empty()) r.set("section", Value::string(b.section));
+    }
+    r.set("meta", p.meta);
+    std::set<std::string> listed;
+    if (const Value* list = p.meta.get("payload"))
+        for (auto& l : list->items) {
+            const Value *file = l.get("file"), *type = l.get("type"), *holds = l.get("holds");
+            const synp::zip::Entry* e = file ? p.entry(file->str()) : nullptr;
+            if (!e) continue;
+            Value one = Value::object();
+            one.set("file", Value::string(file->str()));
+            one.set("type", Value::string(type && !type->str().empty() ? type->str() : "sysex"));
+            if (holds) one.set("holds", *holds);
+            one.set("bytes", Value::binary(e->data));
+            pays.items.push_back(std::move(one));
+            listed.insert(file->str());
+        }
+    for (auto& e : p.entries)
+        if (!listed.count(e.name) && e.name != "meta.json") {
+            Value one = Value::object();
+            one.set("file", Value::string(e.name));
+            one.set("bytes", Value::binary(e.data));
+            media.items.push_back(std::move(one));
+        }
+    r.set("payloads", std::move(pays));
+    if (!media.items.empty()) r.set("media", std::move(media));
+    return r;
+}
+
 static void describe(PatchFile& f, const Bank& b) {
     const bool perf = !b.perfs.empty() && !b.perfs[0].ofVoice;
     const Item* it = perf ? &b.perfs[0] : !b.voices.empty() ? &b.voices[0] : !b.fseqs.empty() ? &b.fseqs[0] : nullptr;
@@ -796,6 +859,14 @@ bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
     f.meta = meta;
     f.meta.uid = read_[path].file.meta.uid;
     f.syx = read_[path].stream;
+    if (banks[(size_t)bank].packed) {   // a pack file's: through synp's library, which writes nothing when nothing changed
+        std::string in;
+        packFileOf(path, &in);
+        if (!packWrite({packSave(banks[(size_t)bank], in, f)}, err)) return false;
+        read_.erase(path);
+        rescan(true);
+        return true;
+    }
     giveUid(f, banks[(size_t)bank], file);
     // An edit that changes nothing writes nothing: the file is compared with meta.json's modified left as it was.
     if (unchanged(path, patchOf(f))) return true;
@@ -809,7 +880,7 @@ bool Library::setMeta(int bank, int file, const Meta& meta, std::string& err) {
 bool Library::setAnalysis(const std::string& path, const synp::json::Value& analysis, std::string& err) {
     for (int k = 0; k < (int)banks.size(); ++k) {
         const Bank& b = banks[(size_t)k];
-        if (!b.folder || b.readonly()) continue;
+        if (!b.folder || b.readonly() || b.packed) continue;   // a pack file's goes to the analysis store
         for (int file = 0; file < (int)b.files.size(); ++file) {
             if (b.files[(size_t)file].path != path) continue;
             if (lower(fs::u8path(path).extension().u8string()) != kPatchExt) break;
@@ -1143,6 +1214,7 @@ bool Library::splice(int bank, std::vector<Splice> edits, std::string& err) {
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
     const std::string path = banks[(size_t)bank].path;
     std::sort(edits.begin(), edits.end(), [](const Splice& x, const Splice& y) { return x.at > y.at; });   // back to front
+    if (banks[(size_t)bank].packed) return splicePack(bank, std::move(edits), err);
     if (banks[(size_t)bank].folder) return spliceFolder(bank, std::move(edits), err);
     std::vector<uint8_t> b;
     if (!readFile(path, b)) { err = "Cannot read " + path; return false; }
@@ -1228,6 +1300,15 @@ bool Library::spliceFolder(int bank, std::vector<Splice> edits, std::string& err
 bool Library::remove(int bank, std::string& err) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
+    if (const Bank& b = banks[(size_t)bank]; b.packed) {   // the pack file to synp's trash, or a folder of it out of the file
+        synp::json::Value r = synp::json::Value::object();
+        r.set("op", synp::json::Value::string(b.section.empty() ? "removePack" : "removeSection"));
+        r.set("pack", synp::json::Value::string(b.pack));
+        if (!b.section.empty()) r.set("path", synp::json::Value::string(b.section));
+        if (!packWrite({std::move(r)}, err)) return false;
+        rescan(true);
+        return true;
+    }
     if (!discard(dir, fs::u8path(banks[(size_t)bank].path), err)) return false;
     rescan(true);
     return true;
@@ -1260,6 +1341,22 @@ bool Library::setCover(int bank, const std::string& picture, std::string& err) {
     std::string ext = lower(fs::u8path(picture).extension().u8string());
     if (ext == ".jpeg") ext = ".jpg";
     if (ext != ".png" && ext != ".jpg" && ext != ".svg") { err = "A cover is a PNG, JPEG or SVG picture"; return false; }
+    if (b.packed) {   // a pack file's: its cover and pack.json's image written in it by synp's library
+        using synp::json::Value;
+        std::vector<uint8_t> bytes;
+        if (!readFile(picture, bytes) || bytes.empty()) { err = "Cannot read " + picture; return false; }
+        Value r = Value::object(), cover = Value::object(), set = Value::object();
+        r.set("op", Value::string("editPack"));
+        r.set("pack", Value::string(b.pack));
+        cover.set("file", Value::string("cover" + ext));
+        cover.set("bytes", Value::binary(std::move(bytes)));
+        r.set("cover", std::move(cover));
+        set.set("image", Value::string("cover" + ext));
+        r.set("set", std::move(set));
+        if (!packWrite({std::move(r)}, err)) return false;
+        rescan(true);
+        return true;
+    }
     const fs::path to = pack / fs::u8path("cover" + ext);
     if (!fs::exists(to, ec) || !fs::equivalent(fs::u8path(picture), to, ec)) {
         std::vector<uint8_t> bytes;
@@ -1293,6 +1390,28 @@ bool Library::setCover(int bank, const std::string& picture, std::string& err) {
 bool Library::rename(int bank, const std::string& name, std::string& err, std::string* path) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
+    if (const Bank& b = banks[(size_t)bank]; b.packed) {   // a pack file is <id>.synpack again, a folder in it renamed
+        using synp::json::Value;
+        const std::string file = packFileOf(b.path);
+        Value r = Value::object();
+        r.set("pack", Value::string(b.pack));
+        if (b.section.empty()) {
+            r.set("op", Value::string("renamePack"));
+            r.set("id", Value::string(synp::packId(name)));
+            r.set("title", Value::string(name));
+        } else {
+            const size_t slash = b.section.rfind('/');
+            const std::string to = (slash == std::string::npos ? std::string() : b.section.substr(0, slash + 1)) + safeName(name);
+            r.set("op", Value::string("renameSection"));
+            r.set("path", Value::string(b.section));
+            r.set("to", Value::string(to));
+            if (path) *path = file + "/" + to;
+        }
+        if (!packWrite({std::move(r)}, err)) return false;
+        if (path && b.section.empty()) *path = (fs::u8path(file).parent_path() / fs::u8path(synp::packId(name) + fs::u8path(file).extension().u8string())).u8string();
+        rescan(true);
+        return true;
+    }
     const fs::path from = fs::u8path(banks[(size_t)bank].path);
     std::error_code ec;
     // Only the case changing keeps the name as it is; anything else is made unique like a new bank's.
@@ -1304,6 +1423,155 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     if (ec) { err = "Cannot rename " + from.u8string() + ": " + ec.message(); return false; }
     if (folder && banks[(size_t)bank].depth == 0) renamePack(to, from.filename().u8string());
     if (path) *path = to.u8string();
+    rescan(true);
+    return true;
+}
+
+// ---- pack files: written through synp's library (library.md 8.5) ----------------------------------------------------
+
+// Each pack file's banks as synp's library's packs answer has them: whether they may change and why not, the pack's
+// slug and the bank's folder in it. A pack file the library does not list yet is looked for again after a refresh.
+void Library::markPacks() {
+    using synp::json::Value;
+    bool any = false;
+    for (auto& b : banks) any |= b.packed;
+    if (!any || !synpCall) return;
+    auto norm = [](std::string p) {
+        std::replace(p.begin(), p.end(), '\\', '/');
+        while (!p.empty() && p.back() == '/') p.pop_back();
+        return lower(p);
+    };
+    for (int pass = 0; pass < 2; ++pass) {
+        Value r = Value::object();
+        r.set("op", Value::string("packs"));
+        const Value a = synpCall(std::move(r));
+        std::map<std::string, const Value*> byFile;
+        if (const Value* ok = a.get("ok"))
+            if (const Value* list = ok->get("packs"))
+                for (auto& p : list->items)   // a pack file's place is its file, a folder's its dir
+                    if (const Value* d = p.get("file") ? p.get("file") : p.get("dir")) byFile[norm(d->str())] = &p;
+        bool missing = false;
+        for (auto& b : banks) {
+            if (!b.packed) continue;
+            std::string in;
+            const auto f = byFile.find(norm(packFileOf(b.path, &in)));
+            if (f == byFile.end()) {
+                b.locked = true, b.reason.clear(), missing = true;
+                continue;
+            }
+            const Value *w = f->second->get("writable"), *why = f->second->get("reason"), *slug = f->second->get("slug");
+            b.locked = !(w && w->type == Value::Bool && w->b);
+            b.reason = b.locked && why ? why->str() : std::string();
+            b.pack = slug ? slug->str() : std::string();
+            b.section = in;
+        }
+        if (!missing || pass) break;
+        Value refresh = Value::object();
+        refresh.set("op", Value::string("refresh"));
+        synpCall(std::move(refresh));
+    }
+}
+
+// Writes into pack files: one request, or several as a batch, which is one undo step. err says why one was refused.
+bool Library::packWrite(std::vector<synp::json::Value> requests, std::string& err) {
+    using synp::json::Value;
+    if (requests.empty()) return true;
+    if (!synpCall) { err = "The patch library is not open, so FSVR cannot write a pack file"; return false; }
+    Value r;
+    if (requests.size() == 1) {
+        r = std::move(requests[0]);
+    } else {
+        r = Value::object();
+        r.set("op", Value::string("batch"));
+        r.set("requests", Value::array(std::move(requests)));
+    }
+    const Value a = synpCall(std::move(r));
+    if (const Value* e = a.get("error")) {
+        const Value* m = e->get("message");
+        err = "The library did not write the pack file: " + (m && !m->str().empty() ? m->str() : std::string("no reason given"));
+        return false;
+    }
+    if (!a.get("ok")) { err = "The library did not answer"; return false; }
+    return true;
+}
+
+// A pack file's bank edited as a folder's is (spliceFolder), its files written, removed and added through synp's
+// library in one batch, which writes the pack file again whole. A file keeps its name; a new one is named by the
+// library from its patch's name.
+bool Library::splicePack(int bank, std::vector<Splice> edits, std::string& err) {
+    using synp::json::Value;
+    const Bank b = banks[(size_t)bank];   // a copy: the rescan below replaces it
+    if (b.pack.empty() || packFileOf(b.path).empty()) { err = "\"" + b.name + "\" is in a pack file the library has not read"; return false; }
+    const size_t end = b.files.empty() ? 0 : b.files.back().at + b.files.back().len;
+    std::vector<std::vector<uint8_t>> streams;
+    for (auto& f : b.files) streams.push_back(read_[f.path].stream);
+    std::vector<uint8_t> added;
+    for (auto& e : edits) {
+        if (e.at >= end) {
+            added.insert(added.begin(), e.bytes.begin(), e.bytes.end());
+            continue;
+        }
+        size_t k = 0;
+        while (k + 1 < b.files.size() && e.at >= b.files[k + 1].at) ++k;
+        std::vector<uint8_t>& s = streams[k];
+        const size_t at = std::min(e.at - b.files[k].at, s.size()), len = std::min(e.len, s.size() - at);
+        s.erase(s.begin() + (long)at, s.begin() + (long)(at + len));
+        s.insert(s.begin() + (long)at, e.bytes.begin(), e.bytes.end());
+    }
+    std::vector<Value> requests;
+    Value gone = Value::array();
+    for (size_t k = 0; k < b.files.size(); ++k) {
+        const std::string was = b.files[k].path;
+        if (streams[k] == read_[was].stream) continue;
+        std::string in;
+        packFileOf(was, &in);
+        const Bank now = readPatches(streams[k], "");
+        if (now.empty()) {   // nothing left of it: to the trash
+            Value item = Value::object();
+            item.set("pack", Value::string(b.pack));
+            item.set("path", Value::string(in));
+            gone.items.push_back(std::move(item));
+            continue;
+        }
+        PatchFile f = read_[was].file;
+        describe(f, now);
+        f.syx = streams[k];
+        requests.push_back(packSave(b, in, f));
+    }
+    if (!gone.items.empty()) {
+        Value r = Value::object();
+        r.set("op", Value::string("remove"));
+        r.set("items", std::move(gone));
+        requests.push_back(std::move(r));
+    }
+    if (!added.empty())
+        for (const Patch& p : patchesOf(readPatches(added, ""))) {
+            PatchFile f;
+            f.kind = p.kind;
+            f.name = p.name;
+            f.category = p.category > 0 && p.category <= 22 ? p.category : 0;
+            f.meta.tags = p.tags;
+            f.syx = p.syx;
+            requests.push_back(packSave(b, "", f));
+        }
+    if (!packWrite(std::move(requests), err)) return false;
+    for (auto& f : b.files) read_.erase(f.path);
+    rescan(true);
+    return true;
+}
+
+bool Library::takeOver(int bank, std::string& err) {
+    using synp::json::Value;
+    if (bank < 0 || bank >= (int)banks.size() || !banks[(size_t)bank].packed || banks[(size_t)bank].pack.empty()) {
+        err = "Only a pack file the library has read can be made yours";
+        return false;
+    }
+    Value r = Value::object(), set = Value::object();
+    r.set("op", Value::string("editPack"));
+    r.set("pack", Value::string(banks[(size_t)bank].pack));
+    set.set("owner", Value::string("own"));
+    r.set("set", std::move(set));
+    if (!packWrite({std::move(r)}, err)) return false;
     rescan(true);
     return true;
 }

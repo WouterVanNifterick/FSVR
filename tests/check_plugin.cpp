@@ -1786,12 +1786,15 @@ int main() {
             ask("patch.import", (tmp / "Zipped.synpack").u8string());
             CHECK(f.until([&] { return row("bank.list", "Zipped Pack") > 0 && row("bank.list", "  Sub") > 0; }, 4000) && fs::exists(lib / "Zipped.synpack"),
                   "an imported .synpack is not a bank (%s)", f.data("live.message").c_str());
-            // its rows: a box with a lock, a tooltip that says why, and no menu item that would write it
+            // its rows: a box with a lock, a tooltip that says why (its pack.json names no owner: a third party's, library.md
+            // 3.4), no menu item that would write it, and Make It Mine
             for (const char* name : {"Zipped Pack", "  Sub"}) {
                 const int r = row("bank.list", name);
                 const std::string tip = fieldOf(f, "live.bank.rows", r, 3);
                 const std::string want = std::string(name).substr(name[0] == ' ' ? 2 : 0) + (name[0] == ' ' ? ": a folder in a .synpack pack file" : ": a .synpack pack file") +
-                                         "; read only, FSVR reads pack files and does not write them";
+                                         "; read only: a third party's pack (Make It Mine on its menu makes it yours to edit)";
+                CHECK(fieldOf(f, "live.bank.rows", r, 9) == "Make It Mine", "the .synpack's row %s offers no Make It Mine (\"%s\")", name,
+                      fieldOf(f, "live.bank.rows", r, 9).c_str());
                 CHECK(f.data("live.bank.kind").find(std::string(name) + "\t7\n") != npos && tip == want, "the .synpack's row %s is kind %s, its tooltip \"%s\"", name,
                       f.data("live.bank.kind").c_str(), tip.c_str());
                 for (int n : {4, 5, 6, 8}) CHECK(fieldOf(f, "live.bank.rows", r, n).empty(), "the .synpack's row %s offers \"%s\"", name, fieldOf(f, "live.bank.rows", r, n).c_str());
@@ -1820,9 +1823,90 @@ int main() {
             CHECK(f.until([&] { return f.data("perf.user.name") == "Fresh" && f.is("perf.bank", 1); }), "the .synpack's Fresh did not load");
             f.st->setData("hollow.modal", "");
             ask("save.quick", "1");
-            CHECK(f.until([&] { return f.data("hollow.modal") == "dialog_save"; }) && f.data("live.message").find(" is a .synpack pack file") != std::string::npos,
+            CHECK(f.until([&] { return f.data("hollow.modal") == "dialog_save"; }) && f.data("live.message").find("Zipped Pack is a third party's pack") == 0,
                   "Ctrl+S on a .synpack's patch opened \"%s\", saying \"%s\"", f.data("hollow.modal").c_str(), f.data("live.message").c_str());
             f.st->setData("hollow.modal", "");
+            // Make It Mine: the pack file the user's (editPack owner own). FSVR then writes into it through synp's library
+            // alone, which writes the pack file again whole, with a new index.json (library.md 8.5), and whose undo gives
+            // the file back byte for byte
+            {
+                const fs::path zipPath = lib / "Zipped.synpack";
+                auto bytesOf = [](const fs::path& p) { std::ifstream in(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}); };
+                auto sha = [](const std::vector<uint8_t>& b) { return synp::sha256(b.data(), b.size()); };
+                const std::vector<uint8_t> theirs = bytesOf(zipPath);
+                f.st->setData("bank.context", std::to_string(row("bank.list", "Zipped Pack")) + "\tZipped Pack\tZipped Pack");
+                pause();
+                ask("bank.request", "take_over");
+                CHECK(f.until([&] { return f.data("live.message") == "Zipped Pack is yours now: FSVR saves into it"; }), "Make It Mine said \"%s\"",
+                      f.data("live.message").c_str());
+                const int mine = row("bank.list", "Zipped Pack");
+                const std::string tip = mine > 0 ? fieldOf(f, "live.bank.rows", mine, 3) : std::string();
+                CHECK(mine > 0 && f.data("live.bank.kind").find("Zipped Pack\t3\n") != npos && tip.rfind("Zipped Pack: a .synpack pack file, ", 0) == 0 &&
+                          tip.find("Zipped.synpack") != npos && fieldOf(f, "live.bank.rows", mine, 5) == "Rename" && fieldOf(f, "live.bank.rows", mine, 9).empty(),
+                      "after Make It Mine the pack's row is kind %s, its tooltip \"%s\"", f.data("live.bank.kind").c_str(), tip.c_str());
+                // Ctrl+S over its patch: the pack file written again, the edit in it when it is read again, its index.json new
+                const std::vector<uint8_t> was = bytesOf(zipPath);
+                f.set("browse.bank", mine);
+                CHECK(f.until([&] { return f.lines("browse.perf.list") == 3; }), "the pack's bank shows %d performances after Make It Mine", f.lines("browse.perf.list"));
+                f.set("browse.perf", 0);   // the row may show as chosen already: chosen again, it loads
+                f.until([] { return false; }, 150);
+                f.set("browse.perf", 1);
+                CHECK(f.until([&] { return f.data("perf.user.name") == "Fresh" && f.is("perf.bank", 1); }), "the pack's Fresh did not load again");
+                f.until([] { return false; }, 300);   // Fresh played already: the load of the row lands first
+                const double volume = f.get("perf.volume") == 77 ? 78 : 77;
+                f.set("perf.volume", volume);
+                f.until([] { return false; }, 150);   // the worker takes the edit before the save, as above
+                ask("save.quick", "1");
+                CHECK(f.until([&] { return f.data("live.message") == "Saved \"Fresh\" to Zipped Pack"; }, 20000), "Ctrl+S on the pack's Fresh said \"%s\"",
+                      f.data("live.message").c_str());
+                const std::vector<uint8_t> saved = bytesOf(zipPath);
+                CHECK(!saved.empty() && sha(saved) != sha(was), "Ctrl+S left Zipped.synpack as it was (%zu bytes)", saved.size());
+                std::vector<synp::zip::Entry> entries;
+                std::string index;
+                CHECK(synp::zip::read(saved, entries), "Zipped.synpack does not read after the save");
+                for (auto& e : entries)
+                    if (e.name == "zipped/index.json" || e.name == "index.json") index.assign(e.data.begin(), e.data.end());
+                CHECK(index.find("Two.synp") != npos && index.find("Sub/One.synp") != npos, "the pack's index.json lists \"%s\"", index.substr(0, 300).c_str());
+                f.set("browse.perf", 2);
+                CHECK(f.until([&] { return f.is("perf.bank", 1) && f.get("perf.volume") != volume; }), "the pack's second patch did not load");
+                f.set("browse.perf", 1);
+                CHECK(f.until([&] { return f.data("perf.user.name") == "Fresh" && f.get("perf.volume") == volume; }), "the pack read again holds volume %g, not %g",
+                      f.get("perf.volume"), volume);
+                // undo, through the library FSVR has open (one per folder in a process): the pack file as it was, byte for
+                // byte, after the save and then after Make It Mine, a third party's again for the catalog's checks below
+                synp::LibraryConfig same;
+                same.userData = lib.parent_path().u8string();
+                std::string err;
+                const std::shared_ptr<synp::Library> open = synp::Library::open(same, err);
+                CHECK(open != nullptr, "the library FSVR has open did not open: %s", err.c_str());
+                if (open) {
+                    for (const std::vector<uint8_t>* back : {&was, &theirs}) {
+                        synp::json::Value u = synp::json::Value::object();
+                        u.set("op", synp::json::Value::string("undo"));
+                        const synp::json::Value a = open->callNow(std::move(u));
+                        CHECK(a.get("ok") != nullptr, "undo answered %s", synp::json::stringify(a).c_str());
+                        CHECK(sha(bytesOf(zipPath)) == sha(*back), "undo %s left Zipped.synpack with SHA-256 %s, not the %s it had", back == &was ? "of the save" : "of Make It Mine",
+                              sha(bytesOf(zipPath)).c_str(), sha(*back).c_str());
+                    }
+                    synp::json::Value q = synp::json::Value::object();
+                    q.set("op", synp::json::Value::string("packs"));
+                    const synp::json::Value packs = open->callNow(std::move(q));
+                    std::string seen = "nothing";
+                    if (const synp::json::Value* ok = packs.get("ok"))
+                        if (const synp::json::Value* list = ok->get("packs"))
+                            for (auto& one : list->items)
+                                if (const synp::json::Value* id = one.get("id"); id && id->str() == "zipped") {
+                                    const synp::json::Value *w = one.get("writable"), *why = one.get("reason");
+                                    seen = std::string(w && w->b ? "writable" : "read only") + ", reason " + (why ? why->str() : "none");
+                                }
+                    CHECK(seen == "read only, reason owner", "after the undos the library lists the pack as %s", seen.c_str());
+                }
+                // and FSVR, at its next look at the folder, a third party's pack again, among the read-only banks
+                CHECK(f.until([&] { return f.data("live.bank.kind").find("Zipped Pack\t7\n") != npos; }, 8000), "after the undos FSVR lists the banks as %s",
+                      f.data("live.bank.kind").c_str());
+                f.set("browse.perf", 0);
+                f.set("perf.bank", 0);
+            }
             // A bank chosen in the Banks column (a press or a key, which the list writes to live.bank.chosen) plays its
             // first patch once its rows come: a bank of one sound is heard at once. A bank opened otherwise (a session,
             // the processor, the param alone as here) loads nothing.

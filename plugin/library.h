@@ -67,6 +67,12 @@ public:
     // Keys of the user's state (itemKey) that an edit changed, from and to, for its owner to move what they held:
     // a patch file that had no uid given one as it is written again, a .syx bank's items in their new files.
     std::vector<std::pair<std::string, std::string>> rekeyed;
+    // synp's library (LibraryLink::now): a pack file is written through it alone, which writes the file again whole
+    // (library.md 8.5), FSVR writing no zip of its own; and its packs answer says which pack files may change. The
+    // processor sets it once the library is open; without it every pack file's bank is read only.
+    std::function<synp::json::Value(synp::json::Value)> synpCall;
+    // Make It Mine: a third party's pack file taken over as the user's (editPack owner own), so that it may change.
+    bool takeOver(int bank, std::string& err);
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
     // What the last look found: every file's path, size and time, so it changes when one of them does.
@@ -150,6 +156,9 @@ private:
     int addFolder(const std::string& name, const Bank& b, std::string& err, const std::string& source);
     bool writePatches(const std::string& folder, const std::vector<Patch>& patches, const std::string& source, bool numbered, std::string& err);
     bool spliceFolder(int bank, std::vector<Splice> edits, std::string& err);
+    bool splicePack(int bank, std::vector<Splice> edits, std::string& err);   // spliceFolder's edits through synp's library
+    void markPacks();                                                     // the pack files' banks' locked, reason, pack, section
+    bool packWrite(std::vector<synp::json::Value> requests, std::string& err);   // one request, or a batch: one undo step
     std::vector<int> importEach(const std::vector<std::string>& paths, std::string& err, Report* report, const std::string& name);
 };
 

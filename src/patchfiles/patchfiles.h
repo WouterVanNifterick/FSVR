@@ -58,7 +58,12 @@ struct Bank {
     struct File { std::string path; size_t at = 0, len = 0; };
     std::vector<File> files;
     bool folder = false;
-    bool packed = false;           // a folder inside a .synpack: read, never written
+    bool packed = false;           // a .synpack or a folder in one: written only through synp's library (library.md 8.5)
+    // A pack file's bank that synp's library does not let change (its packs answer), and why: "owner" (a third party's
+    // pack, until Make It Mine), "source", "reserved", "factory"; "" while the library has not said (not open, or
+    // not read the file yet). pack is the pack's slug there, section the bank's folder in it ("" for its top).
+    bool locked = false;
+    std::string reason, pack, section;
     int depth = 0;                 // how many folders down from the library's it is
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
@@ -71,7 +76,7 @@ struct Bank {
     // them again when read alone. Empty when it took none from the library.
     std::vector<uint8_t> libraryPresets;
     bool empty() const { return perfs.empty() && voices.empty() && fseqs.empty(); }
-    bool readonly() const { return path.empty() || packed; }
+    bool readonly() const { return path.empty() || (packed && locked); }
 };
 
 struct Report {

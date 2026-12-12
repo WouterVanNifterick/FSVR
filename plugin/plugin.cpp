@@ -1323,13 +1323,15 @@ private:
             if (!b.readonly()) writable += row + "\n";
             // the bank list's rows: each with what patches dragged onto it get (Hollow's "drop"), a copy or with Shift
             // a move, a read-only bank none; its tooltip; the labels of the menu items that apply to it (none: the item is
-            // left out); and how many of its sounds, with the banks under it, Analyse would measure
+            // left out); how many of its sounds, with the banks under it, Analyse would measure; and Make It Mine on a
+            // third party's pack file
             const bool ro = b.readonly();
             std::vector<const Bank*> its;
             for (const int j : lib.under((int)(&b - lib.banks.data()))) its.push_back(&lib.banks[(size_t)j]);
             bankRows += row + "\t" + (ro ? "!" + b.name + " is read only" : "{shift:Move|Copy} to " + b.name) + "\t" + bankTip(b) + "\t" +
                         (ro || b.folder ? "" : "Convert to Patch Files") + "\t" + (ro ? "" : "Rename") + "\t" + (ro ? "" : "Delete") + "\t" +
-                        std::to_string(newSounds(its)) + "\t" + (ro ? "" : "Set Cover Image...") + "\n";
+                        std::to_string(newSounds(its)) + "\t" + (ro ? "" : "Set Cover Image...") + "\t" +
+                        (b.packed && b.locked && b.reason == "owner" ? "Make It Mine" : "") + "\n";
             kinds += row + "\t" + std::to_string((b.path.empty() ? kBuiltIn : b.packed ? kPack : b.folder ? kFolder : kSyxFile) + (ro ? kLocked : 0)) + "\n";
         }
         kinds += "Yamaha FS1R\t" + std::to_string(kBuiltIn + kLocked) + "\n";   // the skin's own row, the factory's
@@ -1671,10 +1673,17 @@ private:
         }
     }
 
-    // Why a bank is read only, as the status line and the Save modal say it.
-    static std::string readOnlyWhy(const Bank& b) {
-        return b.path.empty() ? "the factory's" : b.packed ? "a .synpack pack file, which FSVR reads and does not write" : "read only";
+    // Why a pack file synp's library will not write is read only, in words (library.md 3.4's reasons).
+    static std::string lockedWhy(const Bank& b) {
+        if (b.reason == "owner") return "a third party's pack (Make It Mine on its menu makes it yours to edit)";
+        if (b.reason == "source") return "in a folder the library does not write";
+        if (b.reason == "reserved") return "in a folder the library keeps for itself";
+        if (b.reason == "factory") return "a factory pack";
+        return "a pack file the library has not read yet";
     }
+
+    // Why a bank is read only, as the status line and the Save modal say it.
+    static std::string readOnlyWhy(const Bank& b) { return b.path.empty() ? "the factory's" : b.packed ? lockedWhy(b) : "read only"; }
 
     // What a bank is, for its row's tooltip: built in, a pack file or a folder in one, a folder of patch files or a .syx
     // file; where it is, or why FSVR does not write it.
@@ -1684,7 +1693,7 @@ private:
         std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
         const std::string what = b.packed ? (ext == ".synpack" ? "a .synpack pack file" : "a folder in a .synpack pack file")
                                  : b.folder ? "a folder of patch files" : "a .syx file";
-        return b.name + ": " + what + (b.readonly() ? "; read only, FSVR reads pack files and does not write them" : ", " + b.path);
+        return b.name + ": " + what + (b.readonly() ? "; read only: " + lockedWhy(b) : ", " + b.path);
     }
 
     // Ctrl+S: the loaded performance written over itself in its own bank, with its voices and Fseq, under the name it has
@@ -1734,6 +1743,7 @@ private:
                         break;
                     }
             if (e.empty()) e.push_back({SIZE_MAX, 0, bytes});
+            if (b.packed) message("Saving \"" + name + "\" into " + b.name + "...");   // synp writes the pack file again whole: a second or so
             if (!lib.splice(k, e, err)) k = -1;
         }
         if (k < 0) { message(err); return false; }
@@ -2270,7 +2280,10 @@ private:
         };
         c.sources = {builtin, user};
         std::string err;
-        if (!library.open(c, err)) message("The patch library would not open: " + err);
+        if (!library.open(c, err)) return message("The patch library would not open: " + err);
+        // the pack files' writes go through it, and it says which may change: their banks read again with that
+        lib.synpCall = [this](synp::json::Value r) { return library.now(std::move(r)); };
+        lib.rescan(true);
     }
 
     // Every item FSVR holds, by its key: the factory's, then the library's by U number, the built-in banks' among them.
@@ -3196,7 +3209,7 @@ private:
         if (const Value* ok = okOf(a))
             if (const Value* packs = ok->get("packs"))
                 for (auto& p : packs->items) {
-                    const std::string dir = norm(field(p, "dir"));
+                    const std::string dir = norm(field(p, "file").empty() ? field(p, "dir") : field(p, "file"));   // a pack file's place is its file
                     if (dir.empty() || dir.size() < best || !flag(p, "writable")) continue;
                     if (want == dir || (want.size() > dir.size() && want.compare(0, dir.size(), dir) == 0 && want[dir.size()] == '/')) {
                         best = dir.size();
@@ -3800,6 +3813,20 @@ private:
             }
             return startAnalysis(std::move(tasks), lib.banks[(size_t)k].name, again);
         }
+        if (r == "take_over") {   // Make It Mine: a third party's pack file the user's (library.md 3.4), so that FSVR writes into it
+            if (k < 0 || k >= (int)lib.banks.size() || !lib.banks[(size_t)k].packed || lib.banks[(size_t)k].reason != "owner") return;
+            const std::string name = lib.banks[(size_t)k].name, path = lib.banks[(size_t)k].path;
+            const bool browsed = (int)get(browseBank) == k + 1;
+            const Loaded was = loaded();
+            std::string err;
+            if (!lib.takeOver(k, err)) return message(err);
+            // it moves among the user's banks, and its patches take the user's numbers: the one playing is followed
+            if (const int now = lib.bankOf(path); browsed && now >= 0) put(browseBank, now + 1);
+            relocate(was, was.path);
+            writeLists();
+            describeBank(bankSeen);
+            return message(name + " is yours now: FSVR saves into it");
+        }
         if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].readonly()) {
             message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
             return;
@@ -3875,7 +3902,7 @@ private:
 
     // The patch file of a writable folder bank that is the item itself, which keeps its analysis in its meta; else empty.
     static std::string ownFile(const Item& it, const Bank* bank) {
-        if (!bank || !bank->folder || bank->readonly() || it.entry != -1 || it.file < 0 || it.file >= (int)bank->files.size()) return {};
+        if (!bank || !bank->folder || bank->readonly() || bank->packed || it.entry != -1 || it.file < 0 || it.file >= (int)bank->files.size()) return {};
         const std::string& path = bank->files[(size_t)it.file].path;
         std::string ext = std::filesystem::u8path(path).extension().u8string();
         std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
