@@ -37746,6 +37746,58 @@
   ]
  },
  {
+  "id": "info.part.1.on",
+  "name": "Info Part 1 On",
+  "min": 0,
+  "max": 1,
+  "default": 1,
+  "steps": 1,
+  "host": false,
+  "labels": [
+   "Off",
+   "On"
+  ]
+ },
+ {
+  "id": "info.part.2.on",
+  "name": "Info Part 2 On",
+  "min": 0,
+  "max": 1,
+  "default": 1,
+  "steps": 1,
+  "host": false,
+  "labels": [
+   "Off",
+   "On"
+  ]
+ },
+ {
+  "id": "info.part.3.on",
+  "name": "Info Part 3 On",
+  "min": 0,
+  "max": 1,
+  "default": 1,
+  "steps": 1,
+  "host": false,
+  "labels": [
+   "Off",
+   "On"
+  ]
+ },
+ {
+  "id": "info.part.4.on",
+  "name": "Info Part 4 On",
+  "min": 0,
+  "max": 1,
+  "default": 1,
+  "steps": 1,
+  "host": false,
+  "labels": [
+   "Off",
+   "On"
+  ]
+ },
+ {
   "id": "browse.can_prev",
   "name": "Browse Can Step Back",
   "min": 0,

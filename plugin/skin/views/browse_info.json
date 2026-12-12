@@ -955,8 +955,16 @@
    ],
    "layer": 3,
    "showIf": {
-    "param": "info.kind",
-    "equals": 0
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.1.on",
+      "equals": 1
+     }
+    ]
    },
    "key": "live.info.part.1",
    "text": {
@@ -965,6 +973,36 @@
     "valign": "middle"
    },
    "tip": "The voice part 1 plays, or off"
+  },
+  {
+   "type": "textbox",
+   "name": "part_1_off",
+   "rect": [
+    31,
+    402,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.1.on",
+      "equals": 0
+     }
+    ]
+   },
+   "key": "live.info.part.1",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   },
+   "tip": "Part 1 plays nothing: its voice bank is off, or it takes no MIDI channel"
   },
   {
    "type": "plate",
@@ -998,8 +1036,16 @@
    ],
    "layer": 3,
    "showIf": {
-    "param": "info.kind",
-    "equals": 0
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.2.on",
+      "equals": 1
+     }
+    ]
    },
    "key": "live.info.part.2",
    "text": {
@@ -1008,6 +1054,36 @@
     "valign": "middle"
    },
    "tip": "The voice part 2 plays, or off"
+  },
+  {
+   "type": "textbox",
+   "name": "part_2_off",
+   "rect": [
+    141,
+    402,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.2.on",
+      "equals": 0
+     }
+    ]
+   },
+   "key": "live.info.part.2",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   },
+   "tip": "Part 2 plays nothing: its voice bank is off, or it takes no MIDI channel"
   },
   {
    "type": "plate",
@@ -1041,8 +1117,16 @@
    ],
    "layer": 3,
    "showIf": {
-    "param": "info.kind",
-    "equals": 0
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.3.on",
+      "equals": 1
+     }
+    ]
    },
    "key": "live.info.part.3",
    "text": {
@@ -1051,6 +1135,36 @@
     "valign": "middle"
    },
    "tip": "The voice part 3 plays, or off"
+  },
+  {
+   "type": "textbox",
+   "name": "part_3_off",
+   "rect": [
+    31,
+    420,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.3.on",
+      "equals": 0
+     }
+    ]
+   },
+   "key": "live.info.part.3",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   },
+   "tip": "Part 3 plays nothing: its voice bank is off, or it takes no MIDI channel"
   },
   {
    "type": "plate",
@@ -1084,8 +1198,16 @@
    ],
    "layer": 3,
    "showIf": {
-    "param": "info.kind",
-    "equals": 0
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.4.on",
+      "equals": 1
+     }
+    ]
    },
    "key": "live.info.part.4",
    "text": {
@@ -1094,6 +1216,36 @@
     "valign": "middle"
    },
    "tip": "The voice part 4 plays, or off"
+  },
+  {
+   "type": "textbox",
+   "name": "part_4_off",
+   "rect": [
+    141,
+    420,
+    96,
+    18
+   ],
+   "layer": 3,
+   "showIf": {
+    "all": [
+     {
+      "param": "info.kind",
+      "equals": 0
+     },
+     {
+      "param": "info.part.4.on",
+      "equals": 0
+     }
+    ]
+   },
+   "key": "live.info.part.4",
+   "text": {
+    "text": "",
+    "font": "library_info_grey_10",
+    "valign": "middle"
+   },
+   "tip": "Part 4 plays nothing: its voice bank is off, or it takes no MIDI channel"
   },
   {
    "type": "textbox",

@@ -1994,9 +1994,26 @@ int main() {
                 return s;
             };
             CHECK(u.get("info.kind") == 0 && parts() == "Nightmare|Nightmare|off|off" && u.data("live.info.details") == "Hall2 \xC2\xB7 Flanger \xC2\xB7 Symphonic" &&
-                      u.data("live.info.by") == "by Yamaha" && u.shows("browse_info/part_3") && u.shows("browse_info/perf_notes") && !u.shows("browse_info/notes"),
+                      u.data("live.info.by") == "by Yamaha" && u.shows("browse_info/part_3_off") && !u.shows("browse_info/part_3") && u.shows("browse_info/part_1") &&
+                      !u.shows("browse_info/part_1_off") && u.get("info.part.3.on") == 0 && u.get("info.part.2.on") == 1 && u.shows("browse_info/perf_notes") &&
+                      !u.shows("browse_info/notes"),
                   "Nightmare's parts are \"%s\", its effects \"%s\", its author \"%s\"", parts().c_str(), u.data("live.info.details").c_str(),
                   u.data("live.info.by").c_str());
+            {   // "off" in the notes' grey, a voice's name in white: the brightest pixel of each
+                auto brightest = [&](const std::string& path) {
+                    Rect r;
+                    int best = 0;
+                    if (u.gui.widgetRect(path, r))
+                        for (int y = r.y; y < r.y + r.h; ++y)
+                            for (int x = r.x; x < r.x + r.w; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                best = std::max(best, (int)((77 * (p >> 16 & 255) + 150 * (p >> 8 & 255) + 29 * (p & 255)) >> 8));
+                            }
+                    return best;
+                };
+                const int off = brightest("browse_info/part_3_off"), voice = brightest("browse_info/part_1");
+                CHECK(off > 100 && off < 190 && voice > 230, "part 3's \"off\" is drawn at %d, part 1's voice at %d", off, voice);
+            }
             u.row(list, 5);   // Hollywood
             CHECK(u.until([&] { return u.data("live.info.name") == "Hollywood"; }) && parts() == "LFO Pad|FseqBase01|HitMatrial|HitMatrial" &&
                       u.data("live.info.details") == "Room1 \xC2\xB7 Symphonic \xC2\xB7 A-Wah +Odrv\nFseq 2BarBeat",

@@ -486,6 +486,7 @@ private:
         browseShow = P("browse.show"); browseFold = P("browse.fold"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
         infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark"); infoKind = P("info.kind");
+        for (int p = 0; p < 4; ++p) infoPartOn[p] = P(("info.part." + std::to_string(p + 1) + ".on").c_str());
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
             const std::string s = "p" + std::to_string(p + 1);
@@ -2187,6 +2188,7 @@ private:
     int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
     int infoStar = -1, infoJunk = -1, infoMark = -1, infoKind = -1;
+    int infoPartOn[4] = {-1, -1, -1, -1};   // info.part.N.on: 0 while part N plays nothing ("off", drawn grey)
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
     // params' labels give off, mono and the formant form.
@@ -2972,7 +2974,8 @@ private:
     }
 
     // A performance's parts, effects and Fseq for the right column: live.info.part.1 to .4 the voice each part plays, or
-    // "off" for a part that plays nothing (its bank off, or it takes no channel: features' rule); live.info.details its
+    // "off" for a part that plays nothing (its bank off, or it takes no channel: features' rule), info.part.N.on 0 for it,
+    // which the skin draws grey; live.info.details its
     // effects' types, reverb, variation and insertion, those that are on, on a line, and its Fseq on the next when
     // one plays (feature:fseq: its part plays and that voice takes the Fseq). Empty for anything else.
     void publishParts(const Item* it, const Bank* bank) {
@@ -2993,6 +2996,7 @@ private:
                 }
             }
             st.setData("live.info.part." + std::to_string(p + 1), part);
+            put(infoPartOn[p], part == "off" ? 0 : 1);
         }
         if (perf) {
             const uint8_t* d = it->data();
