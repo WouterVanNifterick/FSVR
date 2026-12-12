@@ -1762,6 +1762,27 @@ int main() {
             u.menuIs({"Bank: My Presets", "-", "Rename", "Delete", "-", "Set Cover Image...", "-", u.analyseNew(fresh), "Analyse All Again"}, "a user bank's");
         }
         u.gui.keyDown(KeyEscape, false, false);
+        // The focused list's ring lies under what is on a higher layer: the status box over the Banks column's foot
+        // covers the ring's right edge, which shows above the box
+        {
+            Rect B, S;
+            u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"));
+            u.settle();
+            u.st->setData("live.message", "Analysing Yamaha FS1R: 212 of 1792, a message as wide as the Banks column and more");
+            u.run(2);
+            const auto at = [&](int x, int y) { return u.gui.pixels()[(size_t)y * u.gui.width() + x]; };
+            if (u.rect("pages/library/banks", B) && u.rect("pages/library/message", S)) {
+                const int x = B.x + B.w - 1, under = S.y + S.h / 2, above = B.y + B.h / 3;
+                CHECK(!u.gui.focusPath().empty() && u.gui.focusPath() == "pages/library/banks", "the Banks column is not focused (%s)", u.gui.focusPath().c_str());
+                const uint32_t ringUnder = at(x, under), ringAbove = at(x, above);
+                u.shot("focus_under_status");
+                press(KeyEscape);   // the focus let go
+                CHECK(u.gui.focusPath().empty(), "Escape left the focus on %s", u.gui.focusPath().c_str());
+                CHECK(ringAbove != at(x, above), "the Banks column's ring does not show above the status box (%08x)", ringAbove);
+                CHECK(ringUnder == at(x, under), "the Banks column's ring shows over the status box (%08x, %08x without it)", ringUnder, at(x, under));
+            }
+            u.st->setData("live.message", "");
+        }
         // F2 on the selected row opens Rename with the name focused; the first key replaces it, Enter renames
         u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"));
         u.settle();
