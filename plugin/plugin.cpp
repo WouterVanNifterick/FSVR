@@ -2655,7 +2655,7 @@ private:
         Value f = Value::object();
         f.set("op", Value::string("facets"));
         f.set("query", q.value());
-        f.set("facets", Value::strings({"category"}));
+        f.set("facets", Value::strings({"categoryNative"}));   // FS1R's codes: the MIDI words of "category" are fewer (Rd and Pi both Winds)
         library.ask("facets", std::move(f));
         // the Marks, each over the view without them
         BrowseQuery m = browseQuery(false);
@@ -2699,7 +2699,7 @@ private:
             return;
         }
         int count[23] = {};
-        if (const synp::json::Value* list = tags.get("category"))
+        if (const synp::json::Value* list = tags.get("categoryNative"))
             for (auto& c : list->items)
                 for (int k = 1; k < 23; ++k)
                     if (field(c, "value") == synp::kFs1rCodes[k]) count[k] = (int)number(c, "count");
