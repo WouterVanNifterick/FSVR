@@ -5,6 +5,8 @@
 //   synp_library_conformance <synp root> <work folder> [--serve <synp executable>] [--only <text in a case's name>]
 #include "synp/json.h"
 #include "synp/library.h"
+#include "synp/zip.h"
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -55,6 +57,17 @@ bool hexBytes(const std::string& hex, std::vector<uint8_t>& out) {
 // Whether an answer holds what expect gives (section 14): members recursively, arrays element by element, an error's
 // message not compared.
 bool matches(const Value& got, const Value& want, const std::string& at, std::string& why, bool inError = false) {
+    // { "endsWith": text }: a string that ends with it, a '\\' read as '/' (an absolute path's end).
+    if (const Value* end = want.type == Value::Object && want.members.size() == 1 ? want.get("endsWith") : nullptr;
+        end && end->type == Value::String) {
+        std::string s = got.type == Value::String ? got.str() : "";
+        std::replace(s.begin(), s.end(), '\\', '/');
+        if (got.type != Value::String || s.size() < end->str().size() || s.compare(s.size() - end->str().size(), end->str().size(), end->str()) != 0) {
+            why = at + " is " + synp::json::stringify(got, 0) + ", which does not end with " + end->str();
+            return false;
+        }
+        return true;
+    }
     if (want.type == Value::Object) {
         if (got.type != Value::Object) {
             why = at + " is not an object: " + synp::json::stringify(got, 0);
@@ -341,15 +354,35 @@ std::string runCase(const Value& kase, const fs::path& root, const fs::path& fol
             for (auto& m : tree->members) {
                 std::vector<uint8_t> got;
                 if (!readFile(folder / fs::u8path(m.first), got)) return at + ": " + m.first + " is not there";
-                if (const Value* j = m.second.get("json")) {
-                    Value v;
-                    if (!synp::json::parse(got, v)) return at + ": " + m.first + " is not JSON";
-                    if (!matches(v, *j, m.first, why)) return at + ": " + why;
+                // One file's bytes against what the case says of them: json, or the bytes of text, hex or from.
+                auto check = [&](const std::string& name, const std::vector<uint8_t>& bytes, const Value& spec) -> std::string {
+                    if (const Value* j = spec.get("json")) {
+                        Value v;
+                        if (!synp::json::parse(bytes, v)) return name + " is not JSON";
+                        return matches(v, *j, name, why) ? std::string() : why;
+                    }
+                    std::vector<uint8_t> want;
+                    if (!entryBytes(spec, vectors, want, why)) return why;
+                    return bytes == want ? std::string() : name + " holds other bytes";
+                };
+                if (const Value* z = m.second.get("zip")) {
+                    // A zip's entries by their names, each checked as a file is; { "absent": true } one it must not hold.
+                    std::vector<synp::zip::Entry> entries;
+                    if (!synp::zip::read(got, entries)) return at + ": " + m.first + " is not a zip";
+                    for (auto& e : z->members) {
+                        const std::string name = m.first + ":" + e.first;
+                        const auto it = std::find_if(entries.begin(), entries.end(), [&](const synp::zip::Entry& x) { return x.name == e.first; });
+                        const Value* absent = e.second.get("absent");
+                        if (absent && absent->b) {
+                            if (it != entries.end()) return at + ": " + name + " should not be there";
+                            continue;
+                        }
+                        if (it == entries.end()) return at + ": " + name + " is not there";
+                        if (const std::string bad = check(name, it->data, e.second); !bad.empty()) return at + ": " + bad;
+                    }
                     continue;
                 }
-                std::vector<uint8_t> want;
-                if (!entryBytes(m.second, vectors, want, why)) return at + ": " + why;
-                if (got != want) return at + ": " + m.first + " holds other bytes";
+                if (const std::string bad = check(m.first, got, m.second); !bad.empty()) return at + ": " + bad;
             }
         if (const Value* absent = step.get("absent"))
             for (auto& p : absent->stringList())

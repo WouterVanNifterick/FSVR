@@ -1917,7 +1917,7 @@ int main() {
                 CHECK(g.until([&] { return one("SELECT count(*) FROM packs WHERE slug = 'zipped'") == "1"; }, 6000), "no catalog.sqlite of the library as it is (%s)",
                       g.data("live.message").c_str());
                 std::string got;
-                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "4" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
+                CHECK(one("SELECT value FROM meta WHERE key = 'schema'") == "5" && one("SELECT value FROM meta WHERE key = 'builder'").rfind("FSVR ", 0) == 0,
                       "the catalog's meta says schema %s, builder %s", one("SELECT value FROM meta WHERE key = 'schema'").c_str(), one("SELECT value FROM meta WHERE key = 'builder'").c_str());
                 CHECK((got = one("SELECT id || ' ' || root || ' ' || owner || ' ' || flags || ' ' || writable || ' ' || items FROM packs WHERE slug = 'yamaha-fs1r'")) == "1 packs yamaha 1 0 1883",
                       "the factory set's pack: %s", got.c_str());

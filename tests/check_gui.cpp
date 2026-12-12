@@ -1627,6 +1627,11 @@ int main() {
                 u.row(list, 0);
                 CHECK(u.until([&] { return u.data("perf.name") == "Shaman"; }), "the only row found loaded \"%s\", not Shaman", u.data("perf.name").c_str());
                 CHECK(u.until([&] { return u.lit(list, 0); }) && u.shownRows(list) == 1, "Shaman is not lit in the list found");
+                // a word of three characters or more is found inside a word too (synp's catalog schema 5): "aman" in Shaman
+                search("aman");
+                CHECK(placeOf("Shaman") >= 0, "\"aman\" does not find Shaman (%d rows)", (int)rows().size());
+                for (auto& c : rows())
+                    CHECK(low(c[3]).find("aman") != std::string::npos || low(c[4]).find("aman") != std::string::npos, "\"aman\" found \"%s\"", c[3].c_str());
                 // in any case, and the loaded row stays lit wherever the search puts it
                 for (const char* text : {"VOCAL", "zap", "xyzzy"}) {
                     search(text);
