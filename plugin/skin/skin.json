@@ -220,6 +220,12 @@
    "colour": "#9ca7a8f2",
    "tracking": 0.6
   },
+  "library_info_bright_10": {
+   "file": "SairaSemiCondensed-SemiBold.ttf",
+   "size": 14.0,
+   "colour": "#e8eeeff2",
+   "tracking": 0.6
+  },
   "swatch_dot_off": {
    "file": "SairaSemiCondensed-Bold.ttf",
    "size": 40.0,

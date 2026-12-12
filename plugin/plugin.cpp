@@ -1607,6 +1607,25 @@ private:
         }
     }
 
+    // Notes as the right column shows them (markdown): without a first heading that only says the name the card
+    // shows over them already ("# Celesta" over Celesta's), or the blank lines after it.
+    static std::string withoutTitle(const std::string& notes, const std::string& name) {
+        auto letters = [](const std::string& s) {   // what a name is made of: its letters and digits, in lower case
+            std::string o;
+            for (unsigned char c : s)
+                if (std::isalnum(c) || c >= 0x80) o += (char)std::tolower(c);
+            return o;
+        };
+        size_t p = notes.find_first_not_of(" \t\r\n");
+        if (p == std::string::npos || notes[p] != '#' || letters(name).empty()) return notes;
+        const size_t e = std::min(notes.find('\n', p), notes.size());
+        const std::string head = notes.substr(p, e - p);
+        const size_t h = head.find_first_not_of('#');
+        if (h == std::string::npos || h > 6 || head[h] != ' ' || letters(head.substr(h)) != letters(name)) return notes;
+        p = notes.find_first_not_of(" \t\r\n", e);
+        return p == std::string::npos ? std::string() : notes.substr(p);
+    }
+
     static std::string trimmed(std::string s) {
         while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\n' || s.back() == '\r')) s.pop_back();
         size_t a = 0;
@@ -3024,6 +3043,7 @@ private:
                 by = joinTags(who);
                 notes = field(*p, "description");
                 if (notes.empty()) notes = readmeOf(pack);
+                notes = withoutTitle(notes, title);
                 accent = field(*p, "accent");
                 if (const std::string s = field(*p, "subtitle"); !s.empty()) lines.push_back(s), holdsAt = 1;
                 const std::string version = field(*p, "version"), released = field(*p, "released");
@@ -3115,7 +3135,7 @@ private:
         st.setData("live.info.place", place);
         st.setData("live.info.by", makers.empty() ? "" : "by " + joinTags(makers));
         st.setData("live.info.tags", tagText);
-        st.setData("live.info.notes", meta ? meta->description : "");
+        st.setData("live.info.notes", meta ? withoutTitle(meta->description, infoName) : "");
         const Value* junk = infoKey.empty() ? nullptr : state.member(infoKey, "junk");
         const Value* mark = infoKey.empty() ? nullptr : state.member(infoKey, "mark");
         put(infoStar, !infoKey.empty() && state.star(infoKey) ? 1 : 0);

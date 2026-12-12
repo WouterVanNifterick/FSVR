@@ -108,7 +108,11 @@
    "text": {
     "text": "",
     "font": "library_info_grey_10",
-    "wrap": true
+    "wrap": true,
+    "markdown": {
+     "heading": "library_section_12",
+     "bold": "library_info_bright_10"
+    }
    },
    "scroll": {
     "track": "scrollbars/list_track",
@@ -775,7 +779,11 @@
    "text": {
     "text": "",
     "font": "library_info_grey_10",
-    "wrap": true
+    "wrap": true,
+    "markdown": {
+     "heading": "library_section_12",
+     "bold": "library_info_bright_10"
+    }
    },
    "showIf": {
     "all": [
@@ -792,7 +800,13 @@
       }
      }
     ]
-   }
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "wheelRows": 1
   },
   {
    "type": "textbox",
@@ -1138,12 +1152,22 @@
    "text": {
     "text": "",
     "font": "library_info_grey_10",
-    "wrap": true
+    "wrap": true,
+    "markdown": {
+     "heading": "library_section_12",
+     "bold": "library_info_bright_10"
+    }
    },
    "showIf": {
     "param": "info.kind",
     "equals": 0
-   }
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "wheelRows": 1
   }
  ]
 }

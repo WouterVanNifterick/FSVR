@@ -2105,6 +2105,76 @@ int main() {
                 u.row(L + "banks", packRow, true);
                 u.menuIs({"Bank: Wave Pack", "-", "Rename", "Delete", "-", "Set Cover Image...", "-", "Analyse All Again"}, "a pack's, analysed");
                 u.gui.keyDown(KeyEscape, false, false);
+                {   // A sound's notes are markdown: the heading that names it left out (the card names it), headings in the
+                    // section font, **bold** bright, *italic* plain, a bullet a dot, a link its text; and they scroll
+                    const fs::path folder = tmp / "Library" / "Zz Notes";
+                    fs::create_directories(folder, ec);
+                    std::ifstream in(pack / "Wave One.synp", std::ios::binary);
+                    const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    synp::Patch p;
+                    std::string err;
+                    CHECK(synp::read(bytes, p, err), "Wave One.synp does not read: %s", err.c_str());
+                    // the card names a performance by its sysex's name, Zap Two here, so the heading that names it is that
+                    const std::string md = "# Zap Two\n\nSteel plates struck by felt hammers: a **soft**, round tone, *an octave up*, quick to fade.\n\n"
+                                           "## How it is made\n\n- A carrier at twice the key under a modulator at four times it\n"
+                                           "- Built as an FS1R performance; see [the pack](https://example.com/bells)\n\n"
+                                           "## How it sounds\n\nBright at first, then round.\n\n## Used on\n\nNone known.\n";
+                    p.meta.set("uid", synp::json::Value::string(synp::newUid()));   // a patch of its own, not Wave One's copy
+                    p.meta.set("description", synp::json::Value::string(md));
+                    const std::vector<uint8_t> out = synp::write(p);
+                    std::ofstream(folder / "Celesta.synp", std::ios::binary).write((const char*)out.data(), (std::streamsize)out.size());
+                    CHECK(u.until([&] { return u.lineOf("bank.list", "Zz Notes") > 0; }), "the folder Zz Notes is no bank");
+                    u.row(L + "banks", u.lineOf("bank.list", "Zz Notes"));
+                    CHECK(u.until([&] { return u.lines("live.browse.rows") == 1; }), "Zz Notes lists %d sounds", u.lines("live.browse.rows"));
+                    u.row(list, 0);
+                    CHECK(u.until([&] { return u.data("live.info.name") == "Zap Two" && u.data("live.info.place").find("Zz Notes") != std::string::npos &&
+                                               u.data("live.info.notes").rfind("Steel plates", 0) == 0; }),
+                          "Celesta's notes are \"%s\" (the card shows \"%s\", \"%s\")", u.data("live.info.notes").substr(0, 60).c_str(), u.data("live.info.name").c_str(),
+                          u.data("live.info.place").c_str());
+                    // as the textbox lays them out
+                    const auto& names = u.gui.skin().fontNames;
+                    auto fontOf = [&](const char* n) { return (int)(std::find(names.begin(), names.end(), n) - names.begin()); };
+                    const int body = fontOf("library_info_grey_10"), head = fontOf("library_section_12"), bold = fontOf("library_info_bright_10");
+                    std::string shown, fonts;
+                    for (const MdLine& l : markdownLines(u.gui.skin().fonts, u.data("live.info.notes"), 200, body, head, bold)) {
+                        for (const MdRun& r : l.runs) {
+                            shown += (r.x > 0 && !l.runs.empty() && &r != &l.runs[0] ? " " : "") + r.text;
+                            if (r.font == head) fonts += "[h:" + r.text + "]";
+                            if (r.font == bold) fonts += "[b:" + r.text + "]";
+                        }
+                        shown += "\n";
+                    }
+                    CHECK(shown.find("\xE2\x80\xA2 A carrier") != std::string::npos && shown.find("the pack") != std::string::npos &&
+                              shown.find("http") == std::string::npos && shown.find('*') == std::string::npos && shown.find('#') == std::string::npos &&
+                              fonts.find("[b:soft]") != std::string::npos && fonts.find("[h:How][h:it][h:is][h:made]") != std::string::npos,
+                          "Celesta's notes lay out as \"%s\" (%s)", shown.c_str(), fonts.c_str());
+                    // drawn: the bold brighter than the body's grey can be; scrolled, a heading in the section font's green
+                    Rect P;
+                    auto most = [&](auto score) {
+                        int best = 0;
+                        for (int y = P.y; y < P.y + P.h; ++y)
+                            for (int x = P.x; x < P.x + P.w; ++x) best = std::max(best, score(u.gui.pixels()[(size_t)y * u.gui.width() + x]));
+                        return best;
+                    };
+                    auto luma = [](uint32_t q) { return (int)((77 * (q >> 16 & 255) + 150 * (q >> 8 & 255) + 29 * (q & 255)) >> 8); };
+                    auto green = [](uint32_t q) { return (int)(q >> 8 & 255) - (int)(q >> 16 & 255); };
+                    u.settle();
+                    CHECK(u.rect("browse_info/perf_notes", P) && u.gui.scrollOf("browse_info/perf_notes") == 0, "Celesta's notes are not at their top");
+                    CHECK(most(luma) > 215, "Celesta's **soft** is drawn no brighter than %d", most(luma));
+                    u.shot("library_notes_markdown");
+                    u.gui.wheel(P.x + 60, P.y + 20, -2, false);
+                    u.run(2);
+                    CHECK(u.gui.scrollOf("browse_info/perf_notes") > 0, "two wheel notches over Celesta's notes scrolled them %d px", u.gui.scrollOf("browse_info/perf_notes"));
+                    u.gui.wheel(P.x + 60, P.y + 20, -100, false);
+                    u.run(2);
+                    u.settle();
+                    CHECK(most(green) > 40, "no heading in the section font's green shows in Celesta's notes, scrolled to their end (%d)", most(green));
+                    u.shot("library_notes_markdown_scrolled");
+                    fs::remove_all(folder, ec);
+                    CHECK(u.until([&] { return u.lineOf("bank.list", "Zz Notes") == 0 && u.lineOf("bank.list", "Wave Pack") == packRow; }), "Zz Notes stayed a bank");
+                    u.row(L + "banks", packRow);
+                    CHECK(u.until([&] { return u.data("live.info.bank") == "Wave Pack"; }), "the Wave Pack's card did not come back");
+                }
                 std::vector<uint8_t> px(300 * 200 * 4);
                 for (int y = 0; y < 200; ++y)
                     for (int x = 0; x < 300; ++x) {

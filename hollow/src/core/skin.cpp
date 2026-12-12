@@ -293,6 +293,17 @@ Rect Image::tile(int i) const {
     return {0, i * (h / n), w, h / n};
 }
 
+// Windows-1252's characters at 0x80 to 0x9F, by their code points (0: none there).
+static const unsigned kCp1252[32] = {0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0,
+                                     0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178};
+
+unsigned Font::glyph(unsigned cp) const {
+    if (cp < 256) return cp;
+    for (unsigned k = 0; k < 32; ++k)
+        if (kCp1252[k] == cp) return cp1252 && adv[0x80 + k] > 0 ? 0x80 + k : '?';
+    return '?';
+}
+
 int Font::width(const std::string& s) const {
     int total = 0;
     for (size_t i = 0; i < s.size();) {
@@ -304,7 +315,7 @@ int Font::width(const std::string& s) const {
             for (int k = 1; k < len && i + k < s.size(); ++k) cp = cp << 6 | ((unsigned char)s[i + k] & 63);
         }
         i += len;
-        total += adv[cp < 256 ? cp : '?'];
+        total += adv[glyph(cp)];
     }
     return (total + 32) >> 6;
 }
@@ -531,8 +542,11 @@ struct Loader {
         int total = 0;
         for (int c = 0; c < 256; ++c) {
             Glyph& g = gs[c];
-            if (c < 32 || (c >= 127 && c < 160)) continue;   // control codes: nothing, no advance
-            int gi = stbtt_FindGlyphIndex(&info, c);
+            // control codes: nothing, no advance; the C1 ones hold Windows-1252's characters (Font::glyph), where the font has them
+            const unsigned cp = c >= 0x80 && c < 0xa0 ? kCp1252[c - 0x80] : (unsigned)c;
+            if (c < 32 || c == 127 || !cp) continue;
+            int gi = stbtt_FindGlyphIndex(&info, (int)cp);
+            if (!gi && c >= 0x80 && c < 0xa0) continue;
             if (!gi) gi = stbtt_FindGlyphIndex(&info, '?');
             int adv, lsb, x1, y1;
             stbtt_GetGlyphHMetrics(&info, gi, &adv, &lsb);
@@ -556,6 +570,7 @@ struct Loader {
         f.img.w = std::max(total, 1);
         f.img.h = f.height;
         f.img.px.assign((size_t)f.img.w * f.img.h, 0);
+        f.cp1252 = true;
         auto over = [&](int x, int y, uint32_t col, unsigned cover) {   // straight alpha, source over the strip
             if (y < 0 || y >= f.img.h) return;
             uint32_t& d = f.img.px[(size_t)y * f.img.w + x];
@@ -650,6 +665,10 @@ struct Loader {
         t.align = a == "center" ? 1 : a == "right" ? 2 : 0;
         t.valign = v == "middle" ? 1 : v == "bottom" ? 2 : 0;
         t.wrap = j["wrap"].flag();
+        const Json& md = j["markdown"];   // true, or the fonts of its headings and bold: {"heading": font, "bold": font}
+        t.markdown = md.flag() || md.type == Json::Object;
+        t.headingFont = font(md["heading"].str());
+        t.boldFont = font(md["bold"].str());
         return t;
     }
 

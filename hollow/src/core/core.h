@@ -93,7 +93,11 @@ struct Font {
     int adv[256] = {};           // how far the pen moves, in 1/64 px
     uint32_t colour = 0xffffffff; // average colour of its opaque pixels
     uint32_t caret = 0, selection = 0x803c78d8;   // text entry; caret 0 = colour (skin.json "fonts")
+    bool cp1252 = false;         // its cells 0x80 to 0x9F hold Windows-1252's characters (a TrueType font's do)
     int width(const std::string& utf8) const;
+    // The cell a code point draws from: Latin-1's own; a Windows-1252 character (• – — ‘ ’ “ ” … €) the cell from 0x80
+    // to 0x9F that holds it, where the font has it (cp1252); else '?'.
+    unsigned glyph(unsigned cp) const;
 };
 
 using Vars = std::vector<std::pair<std::string, std::string>>;
@@ -115,6 +119,8 @@ struct Text {
     int onFont = -1;             // "onFont": the font while a button draws lit (a plate: while its onIf holds)
     int align = 0, valign = 0;   // 0 left/top, 1 center/middle, 2 right/bottom
     bool wrap = false;           // "wrap": lines broken at spaces to fit the rect's width
+    bool markdown = false;       // a textbox's "markdown": its text read as markdown (markdownLines), wrapped
+    int headingFont = -1, boldFont = -1;   // and the fonts of its headings and its **bold**, else the text's
 };
 struct Action {
     enum Type { None, Goto, Set, Cycle, Toggle, Url, Step, MidiMap, Presets, Sequence, Data, File, Value, Standalone, Scale, Modal, Focus } type = None;
@@ -427,6 +433,15 @@ Image resampled(const Image& src, double s);            // drawn at s times its 
 void bakeSurface(Image& img, int x, int y, const Surface& sf);
 // Text layout: lines stacked from valign, each aligned in r and clipped to r's right/bottom.
 void drawText(Canvas& c, const Font& f, const std::string& s, Rect r, int align, int valign, bool multiline, bool wrap = false);
+// Markdown as a textbox with "markdown" shows it, laid out to a width: lines of runs, each in one font. A heading
+// (# to ######) in the heading font; **bold** and __bold__ in the bold font; *italic* and _italic_ as plain text; a
+// link as its text, a picture left out, `code` as it is; a bullet (-, * or +) as "• " with its lines set in under it;
+// a line break as a line break, and a blank line as half a line's gap between paragraphs.
+struct MdRun { std::string text; int font = 0, x = 0; };   // x: from the line's left
+struct MdLine { std::vector<MdRun> runs; int height = 0; };
+std::vector<MdLine> markdownLines(const std::vector<Font>& fonts, const std::string& s, int width, int body, int heading, int bold);
+int markdownHeight(const std::vector<MdLine>& lines);
+void drawMarkdown(Canvas& c, const std::vector<Font>& fonts, const std::vector<MdLine>& lines, Rect r);
 // The lines drawText draws: s split at its line breaks (with multiline; else its first line), and with wrap each
 // broken at its spaces where the next word would run past width.
 std::vector<std::string> textLines(const Font& f, const std::string& s, int width, bool multiline, bool wrap);

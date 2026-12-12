@@ -485,6 +485,8 @@ int Gui::contentHeight(const Node& n, int i) const {
         const Font& f = skin_->fonts[w.text.font];
         const std::string text = !s.key.empty() && state_.hasData(s.key) ? state_.data(s.key) : s.text;
         const int width = r.w - w.pad[0] - w.pad[2] - std::min(w.scroll.width, r.w);
+        if (w.text.markdown)
+            return markdownHeight(markdownLines(skin_->fonts, text, width, w.text.font, w.text.headingFont, w.text.boldFont)) + w.pad[1] + w.pad[3];
         return (int)textLines(f, text, width, w.multiline || w.text.wrap, w.text.wrap).size() * f.height + w.pad[1] + w.pad[3];
     }
     return 0;
@@ -847,6 +849,7 @@ void Gui::drawCaption(Canvas& c, const Text& t, const std::string& s, Rect r, co
     if (font < 0) font = t.font;
     if (s.empty() || font < 0) return;
     Rect tr{r.x + pad[0] + dx, r.y + pad[1] + dy, r.w - pad[0] - pad[2], r.h - pad[1] - pad[3]};
+    if (t.markdown) return drawMarkdown(c, skin_->fonts, markdownLines(skin_->fonts, s, tr.w, font, t.headingFont, t.boldFont), tr);
     drawText(c, skin_->fonts[font], s, tr, t.align, t.valign, multiline || t.wrap, t.wrap);
 }
 

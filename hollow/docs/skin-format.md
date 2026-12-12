@@ -121,6 +121,8 @@ A widget with no `param` keeps a local value (starting at `value`, default 0), s
 
 `"wrap": true` breaks the text into lines at its spaces where the next word would run past the rect (a longer word keeps a line of its own), drawn as a multi-line text is; the rect's bottom still clips it. `"onFont": "<font>"` is the font a button or dropdown draws its text in while it draws lit (any value tile above the first: a radio button's choice, a toggle that is on, a navigation button on its page), so a lit tile darker than the rest can carry white text. A plate uses it while its `onIf` holds.
 
+`"markdown": true` reads a textbox's text as markdown and lays it out wrapped to the rect: a heading (`#` to `######`) in the font `"markdown": {"heading": "<font>"}` names, `**bold**` and `__bold__` in its `"bold"` font (either the text's own when not named), `*italic*` and `_italic_` as plain text (a `*` or `_` inside a word stays), a bullet (`-`, `*` or `+`) as a dot with its lines set in under it, a link as its text, a picture left out, `` `code` `` and a fenced block as they are, a line break as a line break and a blank line as half a line's gap. With `"scroll"` the box scrolls what that lays out. Text drawn in a TrueType font shows Windows-1252's characters past Latin-1 (`•`, `–`, `—`, `‘ ’ “ ”`, `…`, `€`) from its cells 0x80 to 0x9F; any other code point past 255 draws as `?`.
+
 ### Types
 
 | Type | Draws | Input | Fields |
