@@ -1685,7 +1685,9 @@ int main() {
                 fsvr::PatchFile before;
                 patchFile(bank / "Fresh.synp", before);
                 f.set("perf.volume", 66);
-                f.run(8);   // the edit reaches the engine, whose dump the save writes, before the save is asked for
+                // the edit reaches the engine, whose dump the save writes, before the save is asked for: the worker takes
+                // both on its tick (33 ms), and one tick could take the save first
+                f.until([] { return false; }, 150);
                 ask("save.quick", "1");
                 CHECK(f.until([&] { return f.data("live.message") == "Saved \"Fresh\" to Unit2"; }), "Ctrl+S on Fresh said \"%s\"", f.data("live.message").c_str());
                 fsvr::PatchFile now;
