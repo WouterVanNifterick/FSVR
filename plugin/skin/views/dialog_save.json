@@ -216,7 +216,7 @@
     ],
     "first": 1
    },
-   "tip": "The built-in banks are read only, so they are not listed",
+   "tip": "{data:save.bank.tip|Banks FSVR cannot write are not listed}",
    "rowHeight": 23,
    "rowGap": 2,
    "rowFill": "#434f50ff",

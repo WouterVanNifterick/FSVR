@@ -598,6 +598,46 @@ int main() {
     // The list shows it before the save is done: Save to Bank then selects what it saved, so wait for that too.
     CHECK(a.until([&] { return a.lines("browse.perf.list") == 2 && a.is("perf.bank", 1) && a.data("perf.user.name") == "Second"; }), "a second name did not add a performance (%s)",
           a.data("live.message").c_str());
+    // Ctrl+S (save.quick) writes the loaded performance over itself in its own bank: the bank's file changes, the bank
+    // still holds two, and what plays is the one saved. A factory preset cannot be written: Ctrl+S opens Save to Bank
+    // on its name and says why.
+    {
+        auto bankBytes = [&] {   // the bank's file, or a folder's files one after another
+            std::vector<uint8_t> all;
+            auto add = [&](const fs::path& p) { std::ifstream in(p, std::ios::binary); all.insert(all.end(), std::istreambuf_iterator<char>(in), {}); };
+            std::error_code ec;
+            if (fs::exists(tmp / "Library" / "Saved.syx", ec)) add(tmp / "Library" / "Saved.syx");
+            else {
+                std::vector<fs::path> files;
+                for (auto& e : fs::directory_iterator(tmp / "Library" / "Saved", ec)) files.push_back(e.path());
+                std::sort(files.begin(), files.end());
+                for (auto& p : files) add(p);
+            }
+            return all;
+        };
+        const auto was = bankBytes();
+        const double user = a.get("perf.user");
+        a.set("perf.volume", 95);
+        CHECK(a.until([&] { return a.is("gui.edited", 1); }), "an edit of \"Second\" did not mark it edited");
+        request("save.quick", "1");
+        CHECK(a.until([&] { return a.data("live.message") == "Saved \"Second\" to Saved"; }), "Ctrl+S on \"Second\" said \"%s\"", a.data("live.message").c_str());
+        CHECK(a.until([&] { return a.lines("browse.perf.list") == 2 && a.is("perf.user", user) && a.data("perf.user.name") == "Second" && a.is("gui.edited", 0); }),
+              "Ctrl+S left %d performances, U%g \"%s\" playing", a.lines("browse.perf.list"), a.get("perf.user"), a.data("perf.user.name").c_str());
+        CHECK(bankBytes() != was && bankBytes().size() == was.size(), "Ctrl+S did not write \"Second\" over itself (%zu bytes, were %zu)", bankBytes().size(), was.size());
+        a.set("perf.bank", 0);
+        a.set("perf.program", 1);
+        CHECK(a.until([&] { return a.data("perf.name") == "Shaman"; }), "A002 did not load for Ctrl+S");
+        a.st->setData("hollow.modal", "");
+        a.st->setData("save.name", "");
+        request("save.quick", "1");
+        CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == "Shaman"; }) &&
+                  a.data("live.message") == "\"Shaman\" is a factory preset, read only: save it to a bank of yours",
+              "Ctrl+S on a factory preset opened \"%s\" on \"%s\", saying \"%s\"", a.data("hollow.modal").c_str(), a.data("save.name").c_str(), a.data("live.message").c_str());
+        CHECK(a.data("bank.list").find("Saved") != std::string::npos && a.data("save.bank.tip").rfind("Banks FSVR cannot write are not listed: Yamaha FS1R, ", 0) == 0 &&
+                  a.data("save.bank.tip").find(" (the factory's)") != std::string::npos,
+              "the Save modal's tip is \"%s\"", a.data("save.bank.tip").c_str());
+        a.st->setData("hollow.modal", "");
+    }
 
     // A saved preset loads back as it was saved: its performance, its four voices and its Fseq, byte for
     // byte but the name, after another performance in between.
@@ -1623,6 +1663,20 @@ int main() {
             CHECK(patchFile(bank / "001 Renamed.synp", saved) && saved.meta.tags == tags && colour(saved) == "teal" && saved.syx != kept.syx, "saving over a patch lost what its file said");
             saveAs("Fresh");
             CHECK(fs::exists(bank / "Fresh.synp") && f.lines("browse.perf.list") == 3, "a new name did not save as a new file (%d performances)", f.lines("browse.perf.list"));
+            // Ctrl+S over a folder's patch: its .synp file is written again in place, its tags kept
+            {
+                auto bytesOf = [](const fs::path& p) { std::ifstream in(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {}); };
+                const auto was = bytesOf(bank / "Fresh.synp");
+                fsvr::PatchFile before;
+                patchFile(bank / "Fresh.synp", before);
+                f.set("perf.volume", 66);
+                ask("save.quick", "1");
+                CHECK(f.until([&] { return f.data("live.message") == "Saved \"Fresh\" to Unit2"; }), "Ctrl+S on Fresh said \"%s\"", f.data("live.message").c_str());
+                fsvr::PatchFile now;
+                CHECK(bytesOf(bank / "Fresh.synp") != was && f.lines("browse.perf.list") == 3 && patchFile(bank / "Fresh.synp", now) && now.meta.uid == before.meta.uid &&
+                          now.syx != before.syx,
+                      "Ctrl+S did not write Fresh.synp over itself (%d performances)", f.lines("browse.perf.list"));
+            }
 
             // Delete: the file goes to the library's Deleted folder.
             context("Other Perf");
@@ -1718,6 +1772,14 @@ int main() {
             const std::string zipped = f.data("browse.perf.list").substr(0, f.data("browse.perf.list").find('\t'));   // its first row's U number
             f.st->setData("item.context", "0\t" + zipped + "\tFresh");
             CHECK(f.until([&] { return f.data("item.name") == "Fresh" && f.is("item.readonly", 1); }), "the .synpack's patch is not read only");
+            // Ctrl+S on a .synpack's patch opens Save to Bank, saying why
+            f.set("browse.perf", 1);
+            CHECK(f.until([&] { return f.data("perf.user.name") == "Fresh" && f.is("perf.bank", 1); }), "the .synpack's Fresh did not load");
+            f.st->setData("hollow.modal", "");
+            ask("save.quick", "1");
+            CHECK(f.until([&] { return f.data("hollow.modal") == "dialog_save"; }) && f.data("live.message").find(" is a .synpack pack file") != std::string::npos,
+                  "Ctrl+S on a .synpack's patch opened \"%s\", saying \"%s\"", f.data("hollow.modal").c_str(), f.data("live.message").c_str());
+            f.st->setData("hollow.modal", "");
             // A bank chosen in the Banks column (a press or a key, which the list writes to live.bank.chosen) plays its
             // first patch once its rows come: a bank of one sound is heard at once. A bank opened otherwise (a session,
             // the processor, the param alone as here) loads nothing.

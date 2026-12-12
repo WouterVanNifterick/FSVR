@@ -62,7 +62,8 @@ The operator column's panel is the operator page's most used settings, on whiche
 The unit holds 128 internal performances, 128 voices (or 64 and six Fseqs). FSVR has a user library instead: a folder of .syx files, `Documents/FSVR/Library` (`FSVR_LIBRARY` names another), each file a bank, shared by every instance and read again whenever a file comes, goes or changes.
 
 - **Banks.** The browser's Bank column holds the factory bank, Yamaha FS1R, then the library's banks by name. Import > Import... (or a drop of files or a folder) copies the file into the library as a new bank named after it, "Name", then "Name 2" if that is taken, and opens it; its first performance loads, else its first voice into the selected part, else its first Fseq. A bank is any mix of FS1R performance, voice and Fseq bulks at any of their addresses, DX7 single voices (VCED, with an ACED before it) and DX7 32-voice banks, which are unpacked to single voices since the unit takes only those.
-- **Save > Save Current Preset** opens a modal: the library's banks with `<New Bank>` first, the preset's name (the performance's 12 characters) and, for a new bank, the bank's name. The factory bank is not listed, since it is read only. The performance goes into the bank's .syx with its four voices and its Fseq after it, where it is a user performance; one of the same name in that bank is replaced, with the voices and Fseq that came with it.
+- **Save > Save** (Ctrl+S, `save.quick`, `saveInPlace`) writes the loaded performance over itself in its own bank, with its voices and Fseq, under the name it has now, and says "Saved "X" to <bank>": a .syx bank's bytes spliced in place, a folder's `.synp` file written again with its tags. A DX performance stays as it is (its voices are shared with the bank's others) and the FS1R one goes after it, as Save As puts it. A factory preset, one in a read-only bank, or one in no bank yet opens Save As instead, and the status line says why.
+- **Save > Save As...** (Ctrl+Shift+S) opens a modal: the library's banks with `<New Bank>` first, the loaded performance's bank chosen when it is listed, the preset's name (the performance's 12 characters) and, for a new bank, the bank's name. A bank FSVR cannot write is not listed (the factory's, a `.synpack` pack file), and the list's tooltip names them and why (`save.bank.tip`). The performance goes into the bank's .syx with its four voices and its Fseq after it, where it is a user performance; one of the same name in that bank is replaced, with the voices and Fseq that came with it.
 - **Save > Export Current Preset** writes the performance as a `.synp` file, the patch library's (`docs/patch_store.md`): a zip of `meta.json`, what the sysex cannot say, and the performance, voice and Fseq bulks it loads from, a file each in `data/`. Exported again over a file of the same patch, it writes nothing. Importing one on its own loads it at once and opens the Save modal on the name the file gives, and so does an `.fsvr`, the proof of concept's file, version 2 a zip and version 1 XML with the sysex in base64.
 - **Save > Export to FS1R SysEx** writes the whole unit, system included, as bulk dumps a real FS1R takes.
 - **Right-click on a preset** (a row of the browser's list, in any bank): a heading naming it ("China Pop"), then what the browser does with it, Star, Junk, Not Junk and Similar, then the seven colours, each with its dot (`library/mark_dots`) and the name the library's state gives it (`live.mark.name.1` to `.7`, a menu label's `{data:}`), else Red to Purple, and No Colour, then Rename, Delete, Edit Attributes, Copy Attributes and Paste Attributes, then Analyse Sound and Analyse Again (`browse.request` `analyse`, `analyse_again`; below). The row lights while its menu and the modal it opens are up. A preset's attributes are its category; an Fseq and a DX voice have none. Delete and Rename edit the bank's file in place, and deleting a performance takes the voices and Fseq that came with it. The factory's presets open the same modals read only, and their attributes still copy. The row's Code names the item: U and a number for a user item, A001 for a factory performance or voice, 01 for a factory Fseq.
@@ -192,7 +193,8 @@ The unit has no keyboard, so these are ours (issue #11): a way to reach any page
 | Ctrl+Minus, Ctrl+Plus (Ctrl+Period) | The window's scale, a step smaller or larger |
 | F1 to F4 | The part the edit pages show, as Shift+1 to Shift+4 |
 | Shift+F1 | About |
-| Ctrl+S | Save Current Preset |
+| Ctrl+S | Save: the loaded performance over itself |
+| Ctrl+Shift+S | Save As |
 | Ctrl+O | Import |
 | Ctrl+Comma | Options |
 | Alt+Period, Alt+Comma, F6, Shift+F6 | Move the focus a group or a pane at a time (The focus, below) |
@@ -261,7 +263,7 @@ Every dialog, the About box too, is a Hollow modal: a view named `dialog_*`, ope
 
 | Modal | Opened by |
 |---|---|
-| `dialog_save` | Save > Save Current Preset; one `.synp` or `.fsvr` imported; Save... when closing |
+| `dialog_save` | Save > Save As; Ctrl+S on what cannot be written where it is; one `.synp` or `.fsvr` imported; Save... when closing |
 | `dialog_delete`, `dialog_rename`, `dialog_attributes` | A preset's right-click menu |
 | `dialog_bank_delete`, `dialog_bank_rename` | A bank's right-click menu |
 | `dialog_quit` | Closing the standalone with the performance edited (skin.json `close`) |
@@ -341,6 +343,7 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `sysex.export`, `fseq.export` | text data | GUI | Where to write the unit, the Fseq |
 | `fsvr.export` | text data | GUI | A .synp preset to write |
 | `save.open`, `save.request`, `save.then_close` | text data | GUI | Save to Bank opened (the processor fills it in), confirmed, and whether the standalone closes after it |
+| `save.quick`, `save.bank.tip` | text data | GUI, processor | Ctrl+S, Save in place; the Save modal's tooltip on the banks it leaves out |
 | `save.name`, `save.bank_name`, `save.bank` | text data, param (not the host's) | both | The preset's name, a new bank's name, the bank (0 a new one, else 1 + its row) |
 | `item.context`, `bank.context` | text data | GUI | The row a right-click was on: its index and cells, tab-separated (a list's `contextRow`) |
 | `item.name`, `item.what`, `item.new_name`, `item.max`, `item.category`, `item.readonly`, `item.kind` | text data, params (not the host's) | processor | That preset, for its modals |

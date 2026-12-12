@@ -3051,14 +3051,15 @@ const Binding* Gui::bindingFor(const Action& a) const {
 }
 
 // A widget's tooltip with its shortcut after it, or the shortcut alone when the widget has no tip of its
-// own, so a binding is never invisible.
+// own, so a binding is never invisible. Its {data:key|default} and {var} are filled in as a caption's are.
 std::string Gui::tipText(const Hit& h) const {
     if (!live(h)) return {};
     const Widget& w = wid(h);
+    const std::string tip = w.tip.empty() ? w.tip : withData(*h.node, subst(*h.node, w.tip));
     const Binding* b = bindingFor(w.action);
-    if (!b) return w.tip;
+    if (!b) return tip;
     std::string chord = chordName(*b);
-    return w.tip.empty() ? chord : w.tip + " (" + chord + ")";
+    return tip.empty() ? chord : tip + " (" + chord + ")";
 }
 
 bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool fromHost) {

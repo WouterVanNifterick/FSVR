@@ -101,7 +101,7 @@ The view's name is its file name. `fill` paints the background (see Fill). Widge
 | `disabled` | draws the disabled tile, ignores input (default false) |
 | `onIf` | buttons: a condition (see Conditions) that draws the button lit while it holds, in place of what its action would say; a tab that stands for several pages. Plates: draws the fill's tile 1 and the text's `onFont` while it holds (an icon over a button that lights with it) |
 | `param` | parameter id this widget shows and edits; may contain `{var}` placeholders (see Variables) |
-| `tip` | tooltip text (optional) |
+| `tip` | tooltip text (optional); its `{data:key|default}` and `{var}` are filled in as a caption's are |
 
 A widget with no `param` keeps a local value (starting at `value`, default 0), so a skin works before any parameter exists.
 

@@ -310,7 +310,7 @@ int main() {
 
         // ---- the top bar ------------------------------------------------------------------------------
         if (u.click("topbar/save_menu"))
-            u.menuIs({"Save Current Preset...", "-", "Export Current Preset...", "Export to FS1R SysEx..."}, "Save");
+            u.menuIs({"Save", "Save As...", "-", "Export Current Preset...", "Export to FS1R SysEx..."}, "Save");
         u.gui.keyDown(KeyEscape, false, false);
         CHECK(u.gui.menuLabels().empty(), "Escape left the Save menu open");
         if (u.click("topbar/import_menu")) u.menuIs({"Import..."}, "Import");
@@ -765,7 +765,8 @@ int main() {
             tipEnds("pages/voiced", "Alt+N");
             tipEnds("pages/unvoiced", "Alt+N");
 
-            // F1 to F4 pick the part, Shift+F1 opens About (whose Enter closes it), Ctrl+S Save Current Preset,
+            // F1 to F4 pick the part, Shift+F1 opens About (whose Enter closes it), Ctrl+S saves (a factory preset: Save As,
+            // which Ctrl+Shift+S opens always),
             // Ctrl+Comma the Options page and Ctrl+O Import; the menus and tooltips name them
             auto fkey = [&](Key k, bool shift = false) {
                 const bool used = u.gui.keyDown(k, shift, false);
@@ -777,7 +778,12 @@ int main() {
                 CHECK(fkey(parts[n]) && u.ui().find("\"part\":\"p" + std::to_string(n + 1) + "\"") != std::string::npos, "F%d did not select part %d", n + 1, n + 1);
             CHECK(fkey(KeyF1, true) && u.gui.modal() == "dialog_about", "Shift+F1 opened \"%s\", not About", u.gui.modal().c_str());
             CHECK(fkey(KeyEnter) && u.gui.modal().empty(), "Enter left About open");
-            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'S') && u.until([&] { return u.gui.modal() == "dialog_save"; }), "Ctrl+S opened \"%s\"", u.gui.modal().c_str());
+            CHECK(u.gui.keyDown(KeyNone, false, true, false, 'S') && u.until([&] { return u.gui.modal() == "dialog_save"; }) &&
+                      u.data("live.message").find("is a factory preset, read only") != std::string::npos,
+                  "Ctrl+S on a factory preset opened \"%s\", saying \"%s\"", u.gui.modal().c_str(), u.data("live.message").c_str());
+            fkey(KeyEscape);
+            CHECK(u.gui.modal().empty() && u.gui.keyDown(KeyNone, true, true, false, 'S') && u.until([&] { return u.gui.modal() == "dialog_save"; }),
+                  "Ctrl+Shift+S opened \"%s\"", u.gui.modal().c_str());
             fkey(KeyEscape);
             CHECK(u.gui.modal().empty() && u.chord(',', false, false) == false, "Escape left the Save dialog open, or a bare comma was taken");
             CHECK(u.gui.keyDown(KeyNone, false, true, false, ',') && (u.run(2), opened("page_options")), "Ctrl+Comma did not open the Options page");
@@ -785,7 +791,7 @@ int main() {
             tipEnds("topbar/logo", "Shift+F1");
             tipEnds("tab_options", "Ctrl+,");
             if (u.click("topbar/save_menu")) {
-                CHECK(u.gui.menuShortcuts() == std::vector<std::string>({"Ctrl+S", "", "", ""}), "the Save menu names no Ctrl+S");
+                CHECK(u.gui.menuShortcuts() == std::vector<std::string>({"Ctrl+S", "Ctrl+Shift+S", "", "", ""}), "the Save menu names no Ctrl+S and Ctrl+Shift+S");
                 fkey(KeyEscape);
             }
             if (u.click("topbar/import_menu")) {
@@ -1463,13 +1469,15 @@ int main() {
         CHECK(u.gui.modal().empty(), "the close X did not close the close prompt");
         u.gui.closeRequested();
         CHECK(u.openSave([&] { u.click(M + "save"); }) && u.data("save.name") == "Zap !", "Save... did not open the Save modal on the name (\"%s\", \"%s\")",
-              u.gui.modal().c_str(), u.data("save.name").c_str());   // Save... goes on to Save Current Preset
+              u.gui.modal().c_str(), u.data("save.name").c_str());   // Save... goes on to Save As
         u.click(M + "cancel");
 
-        // ---- Save Current Preset into a new bank, typed into the modal -------------------------------
+        // ---- Save As into a new bank, typed into the modal ------------------------------------------
         u.click("tab_browser");
-        CHECK(u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save Current Preset..."); }) && u.data("save.name") == "Zap !",
-              "Save Current Preset did not open the Save modal (\"%s\")", u.data("save.name").c_str());
+        CHECK(u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save As..."); }) && u.data("save.name") == "Zap !",
+              "Save As did not open the Save modal (\"%s\")", u.data("save.name").c_str());
+        CHECK(u.gui.tipOf(M + "banks").rfind("Banks FSVR cannot write are not listed: Yamaha FS1R, ", 0) == 0, "the Save modal's banks say \"%s\"",
+              u.gui.tipOf(M + "banks").c_str());   // the tip's {data:} filled in
         u.row(M + "banks", 0);
         CHECK(u.get("save.bank") == 0 && u.shows(M + "bank_name"), "<New Bank> did not ask for the new bank's name");
         // The shortcuts are inert while a modal is up, and while a text field has the keyboard: the dialog
@@ -1679,7 +1687,7 @@ int main() {
             u.run(2);
             return used;
         };
-        u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save Current Preset..."); });
+        u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save As..."); });
         CHECK(u.data("save.bank_name") == "My Presets", "the new bank offered is \"%s\"", u.data("save.bank_name").c_str());
         u.row(M + "banks", 0);
         CHECK(press(KeyEnter), "Enter in the Save dialog was left to the host");   // Save, into the offered new bank, "My Presets"
@@ -2717,7 +2725,7 @@ int main() {
 
             // the Save dialog opens with the name focused, and Tab stays inside; a field the focus reaches waits for
             // its first key, which replaces the text
-            CHECK(u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save Current Preset..."); }), "Save Current Preset did not open the Save modal");
+            CHECK(u.openSave([&] { u.click("topbar/save_menu"); u.choose("Save As..."); }), "Save As did not open the Save modal");
             CHECK(focus() == M + "name" && !u.gui.typing(), "the Save dialog opened with the focus on \"%s\", not the name", focus().c_str());
             CHECK(key(KeyTab, true) && focus() == M + "banks" && !u.gui.typing(), "Shift+Tab from the name went to \"%s\"", focus().c_str());
             CHECK(key(KeyHome) && u.get("save.bank") == 0 && u.shows(M + "bank_name"), "Home in its bank list did not choose <New Bank>");

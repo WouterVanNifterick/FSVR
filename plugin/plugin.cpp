@@ -1296,6 +1296,23 @@ private:
         // A bank's row is its name, set in under the folders it is in, and its kind picks the row's icon.
         enum { kBuiltIn, kFolder, kSyxFile };
         std::string writable, kinds, bankRows;
+        // The Save modal's tip names the banks it leaves out and why: each read-only bank not inside another.
+        std::map<std::string, std::string> left;
+        std::vector<bool> under;   // read only, by depth: the banks the next one may be inside
+        for (auto& b : lib.banks) {
+            under.resize((size_t)b.depth + 1);
+            under[(size_t)b.depth] = b.readonly();
+            if (b.readonly() && (b.depth == 0 || !under[(size_t)b.depth - 1])) {
+                std::string& names = left[readOnlyWhy(b)];
+                names += (names.empty() ? "" : ", ") + b.name;
+            }
+        }
+        std::string tip = "Banks FSVR cannot write are not listed: Yamaha FS1R";
+        if (const auto f = left.find(readOnlyWhy(Bank())); f != left.end()) tip += ", " + f->second;
+        tip += " (the factory's)";
+        for (auto& [why, names] : left)
+            if (why != readOnlyWhy(Bank())) tip += "; " + names + " (" + why + ")";
+        st.setData("save.bank.tip", tip);
         for (auto& b : lib.banks) {   // the read-only banks lead, as rescan() puts them: a bank's row is its index
             const std::string row = std::string((size_t)b.depth * 2, ' ') + b.name;
             banks += row + "\n";
@@ -1417,6 +1434,7 @@ private:
         if (std::string path = take("bank.cover"); !path.empty()) setCover(path);
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
+        if (take("save.quick") == "1") saveInPlace();
         if (std::string c = st.data("item.context"); c != itemSeen) {
             std::lock_guard<std::mutex> g(ctl);
             describeItem(itemSeen = c);
@@ -1589,6 +1607,9 @@ private:
     // bank the browser shows, else a new bank.
     void openSave() {
         std::lock_guard<std::mutex> g(ctl);
+        fillSave();
+    }
+    void fillSave() {   // under ctl
         st.setData("save.name", perfName());
         const int bank = get(perfBank) == 1 && lib.perf(userPerf) ? lib.perfs[(size_t)userPerf - 1].bank + 1 : (int)get(browseBank);
         put(saveBank, saveRow(bank));
@@ -1610,42 +1631,83 @@ private:
     // Save to Bank: the performance with its voices and Fseq into the bank the modal chose, or a new one.
     // A performance of the same name there is replaced, with the voices and Fseq that came with it.
     void saveToBank() {
-        std::string name = trimmed(st.data("save.name")).substr(0, 12), err;
+        std::string name = trimmed(st.data("save.name")).substr(0, 12);
         if (name.empty()) name = "Untitled";
         std::lock_guard<std::mutex> g(ctl);
+        const int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.readOnlyBanks();
+        if (saveInto(k, name, -1)) {
+            if (take("save.then_close") == "1") st.setData("hollow.close", "1");   // the standalone was closing
+        }
+    }
+
+    // Why a bank is read only, as the status line and the Save modal say it.
+    static std::string readOnlyWhy(const Bank& b) {
+        return b.path.empty() ? "the factory's" : b.packed ? "a .synpack pack file, which FSVR reads and does not write" : "read only";
+    }
+
+    // Ctrl+S: the loaded performance written over itself in its own bank, with its voices and Fseq, under the name it has
+    // now. A DX performance stays as it is, its voices shared with the bank's others, and the FS1R one goes after it, as
+    // Save to Bank puts it. One FSVR cannot write there (a factory preset, one in a read-only bank, one in no bank yet)
+    // opens Save to Bank instead, and the status line says why.
+    void saveInPlace() {
+        std::lock_guard<std::mutex> g(ctl);
+        std::string name = trimmed(perfName()).substr(0, 12);
+        if (name.empty()) name = "Untitled";
+        const Library::Ref* ref = get(perfBank) == 1 && userPerf >= 1 && userPerf <= (int)lib.perfs.size() ? &lib.perfs[(size_t)userPerf - 1] : nullptr;
+        std::string why;
+        if (!ref) why = get(perfBank) == 1 ? "\"" + name + "\" is in no bank yet" : "\"" + name + "\" is a factory preset, read only";
+        else if (const Bank& b = lib.banks[(size_t)ref->bank]; b.readonly()) why = b.name + " is " + readOnlyWhy(b);
+        if (!why.empty()) {
+            fillSave();
+            st.setData("save.then_close", "");
+            st.setData("hollow.modal", "dialog_save");
+            message(why + ": save it to a bank of yours");
+            return;
+        }
+        const Item& perf = lib.banks[(size_t)ref->bank].perfs[(size_t)ref->index];
+        saveInto(ref->bank, name, perf.fromDx ? -1 : ref->index);
+    }
+
+    // The performance with its voices and Fseq into bank k (-1: a new bank, the modal's name), over its performance
+    // number over (and what came with it), else over the one of the same name, else after the rest. Under ctl.
+    bool saveInto(int k, const std::string& name, int over) {
+        std::string err;
         setPerf(&name, -1);
         const std::vector<uint8_t> bytes = presetBytes(name);
-        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.readOnlyBanks();
         if (k < 0 || k >= (int)lib.banks.size()) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
             k = lib.add(bankName.empty() ? name : bankName, bytes, err);
         } else {
             const Bank& b = lib.banks[(size_t)k];
             std::vector<Library::Splice> e;
-            for (auto& perf : b.perfs)
-                if (trimmed(perf.name) == name && !perf.fromDx) {   // a DX performance stays, and the FS1R one goes after it
-                    e = presetRanges(b, perf);
-                    e[0].bytes = bytes;
-                    break;
-                }
+            if (over >= 0 && over < (int)b.perfs.size()) {
+                e = presetRanges(b, b.perfs[(size_t)over]);
+                e[0].bytes = bytes;
+            } else
+                for (auto& perf : b.perfs)
+                    if (trimmed(perf.name) == name && !perf.fromDx) {   // a DX performance stays, and the FS1R one goes after it
+                        e = presetRanges(b, perf);
+                        e[0].bytes = bytes;
+                        over = (int)(&perf - b.perfs.data());
+                        break;
+                    }
             if (e.empty()) e.push_back({SIZE_MAX, 0, bytes});
             if (!lib.splice(k, e, err)) k = -1;
         }
-        if (k < 0) { message(err); return; }
+        if (k < 0) { message(err); return false; }
         writeLists();
         const Bank& b = lib.banks[(size_t)k];
-        for (int i = (int)b.perfs.size() - 1; i >= 0; --i)
-            if (trimmed(b.perfs[(size_t)i].name) == name && !b.perfs[(size_t)i].fromDx) {
-                putUser(perfUser, userPerf, lib.number(lib.perfs, k, i));
-                break;
-            }
+        int at = over >= 0 && over < (int)b.perfs.size() && trimmed(b.perfs[(size_t)over].name) == name && !b.perfs[(size_t)over].fromDx ? over : -1;
+        for (int i = (int)b.perfs.size() - 1; at < 0 && i >= 0; --i)   // a file renamed for its new name moves in a folder
+            if (trimmed(b.perfs[(size_t)i].name) == name && !b.perfs[(size_t)i].fromDx) at = i;
+        if (at >= 0) putUser(perfUser, userPerf, lib.number(lib.perfs, k, at));
         put(perfBank, 1);
         put(browseBank, k + 1);
         put(edited, 0);
         st.setData("perf.user.name", name);
         writeLists();
         message("Saved \"" + name + "\" to " + b.name);
-        if (take("save.then_close") == "1") st.setData("hollow.close", "1");   // the standalone was closing
+        return true;
     }
 
     // A performance's bytes in its bank: its own first, then the voices and Fseq that came with it.
