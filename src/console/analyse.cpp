@@ -6,13 +6,15 @@
 // measured, a line each, then the spread: the centroids' and attacks' 20th, 50th and 80th percentiles and the share
 // each tag takes. A .synp's analysis goes into its meta.analysis; the rest's into the store, analysis.json beside
 // library-state.json (FSVR_LIBRARY's parent folder, else Documents\FSVR), by the h: key of its sysex. An item
-// analysed by this version already is passed over unless --again. --dry writes nothing.
+// analysed by this version already is passed over unless --again. --dry writes nothing. A render with a sample that is
+// not a number fails the run (it exits 1), which makes this the check that a bank plays: --again --dry over its folder.
 #define _CRT_SECURE_NO_WARNINGS   // as main.cpp: io/factory.h reads FSVR_ROOT and its files with the C library
 #include "analysis/store.h"
 #include "io/factory.h"
 #include "patchfiles/patchfiles.h"
 #include "synp/synp.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -108,7 +110,20 @@ int analyseMain(int argc, char** argv, const char* argv0) {
     }
 
     std::vector<Measured> all;
-    int skipped = 0, written = 0, failed = 0;
+    int skipped = 0, written = 0, failed = 0, broken = 0;
+    // The probe, measured. A render with a sample that is not a number is the engine's fault (a formant's grains at 0 Hz
+    // once read their window at INT_MIN and took the process down): it is named, measured as silence, and fails the run.
+    auto heard = [&](const std::vector<analysis::Dump>& dumps, const std::string& what) {
+        std::vector<float> x = analysis::probe(dumps);
+        for (float v : x)
+            if (!std::isfinite(v)) {
+                ++broken;
+                printf("not finite: %s\n", what.c_str());
+                std::fill(x.begin(), x.end(), 0.f);
+                break;
+            }
+        return analysis::measure(x);
+    };
     // One bank's performances and voices; the dumps are what the plug-in would load for each.
     auto bankItems = [&](const Bank& b, const std::string& where, const Bank* own, std::vector<Measured>& out) {
         auto one = [&](const Item& it) {
@@ -130,7 +145,7 @@ int analyseMain(int argc, char** argv, const char* argv0) {
                 ++skipped;
                 return;
             }
-            Measured m{where, kindOf(it), it.name, analysis::measure(analysis::probe(dumps))};
+            Measured m{where, kindOf(it), it.name, heard(dumps, where + " " + it.name)};
             kept.set(key, analysis::toJson(m.c));
             out.push_back(m);
         };
@@ -171,7 +186,7 @@ int analyseMain(int argc, char** argv, const char* argv0) {
                 }
                 const std::vector<analysis::Dump> dumps = analysis::dumpsOf(*item, &b, factory);
                 if (dumps.empty()) continue;
-                Measured m{file.u8string(), kindOf(*item), item->name, analysis::measure(analysis::probe(dumps))};
+                Measured m{file.u8string(), kindOf(*item), item->name, heard(dumps, file.u8string())};
                 got.push_back(m);
                 p.meta.set("analysis", analysis::toJson(m.c));
                 if (!dry) {
@@ -202,12 +217,12 @@ int analyseMain(int argc, char** argv, const char* argv0) {
         attacks.push_back(m.c.attackMs);
     }
     const size_t n = centroids.size();
-    printf("\n%zu measured, %d silent, %d passed over as analysed, %d .synp written, %d not\n", all.size(), silent, skipped, written, failed);
+    printf("\n%zu measured, %d silent, %d not finite, %d passed over as analysed, %d .synp written, %d not\n", all.size(), silent, broken, skipped, written, failed);
     if (n) {
         printf("centroid  P20 %.0f Hz  P50 %.0f Hz  P80 %.0f Hz\n", percentile(centroids, 0.2), percentile(centroids, 0.5), percentile(centroids, 0.8));
         printf("attack    P20 %.0f ms  P50 %.0f ms  P80 %.0f ms\n", percentile(attacks, 0.2), percentile(attacks, 0.5), percentile(attacks, 0.8));
         for (const char* t : {"character:Bright", "character:Dark", "character:Fast", "character:Slow"})
             printf("%-17s %4d  %4.1f%%\n", t, share[t], 100.0 * share[t] / (double)n);
     }
-    return failed ? 1 : 0;
+    return failed || broken ? 1 : 0;
 }
