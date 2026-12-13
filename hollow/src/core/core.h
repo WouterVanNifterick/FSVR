@@ -536,6 +536,8 @@ struct Inst {                    // one widget of one shown view
     std::set<std::string> open;   // tree lists: the rows opened, by their keys (ListRow::treeKey); every other is folded
     std::string least;            // lists: their "min" params at the last look, to repaint and start from the top
     mutable std::shared_ptr<ListCache> list;   // lists: their rows, kept until what they are made of changes
+    mutable int textHeight = -1, textWidth = -1;   // scrolling textboxes: their text's height laid out at that width,
+    mutable uint64_t textRev = 0;                  // and the revision of the key's data it was laid out from
     std::string text;             // text.text with {vars} resolved
     std::string key, data;        // resolved text data key, and its text (or source value) at the last paint
     bool stored = false;          // whether the key held data at the last paint
@@ -629,7 +631,6 @@ public:
     bool drop(const std::vector<std::string>& paths);
     // For tests that drive the GUI without a window (tools/check_gui.cpp).
     bool widgetRect(const std::string& path, Rect& r);   // a visible widget's rect, by embed path and name
-    int scrollOf(const std::string& path);               // a visible widget's scroll in pixels (an embed's, list's, textbox's); -1 none
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
@@ -638,9 +639,8 @@ public:
     std::string focusPath() const;                        // the focused control, by embed path and name; "" when none
     struct Probe { std::string path; const Widget* w; Rect r; int param; };
     std::vector<Probe> probes();                          // every visible, enabled widget, embeds' contents too
-    int listBuilds() const { return listBuilds_; }        // how many times a list's rows were read from their data
     const std::string& rowDragText() const { return rowDrag_.text; }   // the ghost's text, while rows are dragged
-    int listBuilds(const std::string& key) const {        // and those of the lists whose rows are the text data under key
+    int listBuilds(const std::string& key) const {        // how many times the rows of the lists showing the text data under key were read from it
         auto f = listBuildsOf_.find(key);
         return f == listBuildsOf_.end() ? 0 : f->second;
     }
@@ -723,11 +723,11 @@ private:
         std::string label, text, id;    // the ghost's caption; it with what a drop there does; the target's id
         Rect ghost, mark;               // the ghost, and the row or control it would land on
     } rowDrag_;
-    bool noDefer_ = false;              // a press on a pick, chosen at its release
     void dragOver(int x, int y, bool shift);
     void endRowDrag();
     void paintBox(Canvas& c, Rect r, const std::string& text);
     const Font& boxFont() const;
+    void boxSize(const std::string& text, int& w, int& h) const;
     // A label for rows: "{cell:n}" the first row's n-th cell, "{cell:n.k}" the k-th of the "|"-separated parts of the
     // rows' n-th cells, each part once; "{picked:A|B}" A when picks (its # their number), else B; "{shift:A|B}" A with
     // Shift held. emptied: a {cell:} came out empty.
@@ -808,6 +808,7 @@ private:
     void show(Node& p, int k, const std::string& view, const Vars& vars);
     void resolve(Node& n);
     bool test(const Node& n, const Cond& c, int param) const;
+    bool test(const Node& n, const Cond& c) const { return test(n, c, condParam(n, c)); }   // its param looked up now
     int condParam(const Node& n, const Cond& c) const;   // the param a condition reads, its {vars} filled in; -1 none
     bool conds(Node& n, bool animate);           // re-evaluates showIf/enableIf; true if a visibility changed
     void update();                               // after values or vars change
@@ -899,6 +900,8 @@ private:
     void paintEdit(Canvas& c);
     void restartBlink();
     void listDown(const Hit& h, int x, int y, bool dbl, bool shift = false, bool ctrl = false);
+    void chooseRow(const Hit& h, int row);
+    bool barDown(const Hit& h, int x, int y);   // a press on a widget's scrollbar, answered; false when it missed the bar
     // A list's picked rows ("picked"): their first cells, as its key's text data holds them, and set, in the list's order
     std::shared_ptr<const std::set<std::string>> pickedOf(const Node& n, int i) const;
     void setPicked(const Hit& h, const std::set<std::string>& ids);
@@ -920,13 +923,12 @@ private:
     std::vector<ListRow> buildListModel(const Node& n, int i, int* total, std::vector<std::string>* treeKeys = nullptr) const;
     void toggleTree(const Hit& h, const std::string& key);   // a tree list's row opened or folded
     void noteChosen(const Hit& h, int row);                  // a list's "chosen" key told of the row the user chose
-    bool openTreeTo(const Node& n, int i, int src);          // a tree list's folded rows over row src opened; whether any was
+    void openTreeTo(Node& n, int i, int src);                // a tree list's folded rows over row src opened
     std::string listFilter(const Node& n, int i) const;   // the list's "filter" with its {vars} and {data:} filled in
     static int placeOf(const std::vector<ListRow>& rows, int src);   // where the row numbered src stands among the rows shown, -1 when the filter hid it
+    static void pickRange(const std::vector<ListRow>& rows, int a, int b, std::set<std::string>& ids);   // the rows from place a to b, either way, picked
     std::vector<std::pair<int, double>> listRowParams(const Hit& h, int row) const;
-    int litRow(const Hit& h, int total) const;   // a bound list's row whose params all hold what it sets, -1 for none
     int listRows(const Node& n, int i) const { return (int)listModel(n, i)->size(); }
-    mutable int listBuilds_ = 0;
     mutable std::map<std::string, int> listBuildsOf_;
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);

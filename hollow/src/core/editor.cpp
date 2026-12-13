@@ -202,12 +202,13 @@ void Gui::resolve(Node& n) {
         s.mirror.clear();
         for (auto& m : w.mirror)
             if (int q = state_.indexOf(subst(n, m)); q >= 0) s.mirror.push_back(q);
-        s.cond[0] = w.showIf.param.empty() ? -1 : state_.indexOf(subst(n, w.showIf.param));
-        s.cond[1] = w.enableIf.param.empty() ? -1 : state_.indexOf(subst(n, w.enableIf.param));
+        s.cond[0] = condParam(n, w.showIf);
+        s.cond[1] = condParam(n, w.enableIf);
         s.cell[0] = w.valueText.rowParam.empty() ? -1 : state_.indexOf(subst(n, w.valueText.rowParam));
         s.cell[1] = w.valueText.colParam.empty() ? -1 : state_.indexOf(subst(n, w.valueText.colParam));
         s.text = subst(n, w.text.text);
         s.key = subst(n, w.key);
+        s.textHeight = -1;
         if (s.child) resolve(*s.child);
     }
 }
@@ -274,11 +275,11 @@ bool Gui::test(const Node& n, const Cond& c, int p) const {
     if (c.op == Cond::Shows) return shownIn(c.stack, c.view, c.vars) != nullptr;
     if (c.op == Cond::Not) {
         const Cond& part = c.parts.front();
-        return !test(n, part, part.param.empty() ? -1 : state_.indexOf(subst(n, part.param)));
+        return !test(n, part);
     }
     if (c.op == Cond::All || c.op == Cond::Any) {   // nested parts resolve their params here
         for (auto& part : c.parts)
-            if (test(n, part, part.param.empty() ? -1 : state_.indexOf(subst(n, part.param))) != (c.op == Cond::All)) return c.op == Cond::Any;
+            if (test(n, part) != (c.op == Cond::All)) return c.op == Cond::Any;
         return c.op == Cond::All;
     }
     double v = 0;
@@ -483,12 +484,17 @@ int Gui::contentHeight(const Node& n, int i) const {
     if (w.kind == Kind::Textbox && w.scroll.width > 0 && w.text.font >= 0) {   // its lines, wrapped beside its bar (shown or not)
         const Inst& s = n.w[i];
         const Rect r = rectOf(n, i);
-        const Font& f = skin_->fonts[w.text.font];
-        const std::string text = !s.key.empty() && state_.hasData(s.key) ? state_.data(s.key) : s.text;
         const int width = r.w - w.pad[0] - w.pad[2] - std::min(w.scroll.width, r.w);
-        if (w.text.markdown)
-            return markdownHeight(markdownLines(skin_->fonts, text, width, w.text.font, w.text.headingFont, w.text.boldFont)) + w.pad[1] + w.pad[3];
-        return (int)textLines(f, text, width, w.multiline || w.text.wrap, w.text.wrap).size() * f.height + w.pad[1] + w.pad[3];
+        const uint64_t rev = s.key.empty() ? 0 : state_.dataRevision(s.key);
+        if (s.textHeight < 0 || s.textRev != rev || s.textWidth != width) {   // laid out again only when its text or width changes
+            const Font& f = skin_->fonts[w.text.font];
+            const std::string text = !s.key.empty() && state_.hasData(s.key) ? state_.data(s.key) : s.text;
+            s.textHeight = w.text.markdown ? markdownHeight(markdownLines(skin_->fonts, text, width, w.text.font, w.text.headingFont, w.text.boldFont))
+                                           : (int)textLines(f, text, width, w.multiline || w.text.wrap, w.text.wrap).size() * f.height;
+            s.textRev = rev;
+            s.textWidth = width;
+        }
+        return s.textHeight + w.pad[1] + w.pad[3];
     }
     return 0;
 }
@@ -925,7 +931,7 @@ int Gui::buttonTile(const Node& n, int i) const {
 
 bool Gui::onIf(const Node& n, int i) const {
     const Cond& c = n.view->widgets[i].onIf;
-    return c.op != Cond::None && test(n, c, c.param.empty() ? -1 : state_.indexOf(subst(n, c.param)));
+    return c.op != Cond::None && test(n, c);
 }
 
 int Gui::buttonValue(const Node& n, int i) const {
@@ -1253,7 +1259,6 @@ Gui::ListModel Gui::listModel(const Node& n, int i, int* total) const {
 }
 
 std::vector<Gui::ListRow> Gui::buildListModel(const Node& n, int i, int* total, std::vector<std::string>* treeKeys) const {
-    ++listBuilds_;
     const Widget& w = n.view->widgets[i];
     if (const Json& d = w.json["dataRows"]; d.has("key")) ++listBuildsOf_[subst(n, d["key"].str())];
     std::vector<ListRow> rows;
@@ -1414,11 +1419,14 @@ std::vector<std::pair<int, double>> Gui::listRowParams(const Hit& h, int row) co
     return v;
 }
 
-// The first row whose params all hold what it sets. The static rows are tried in order; of the "dataRows" rows
-// only one can hold, the one whose index their param's value names (each sets "first" + its index), so a list
-// of thousands finds it at once.
-int Gui::litRow(const Hit& h, int total) const {
-    const Widget& w = h.node->view->widgets[h.i];
+// The row a list shows lit, of its `total` rows before any filter: the one last chosen, or for a bound list the
+// first row whose params all hold what it sets, -1 when none does. The static rows are tried in order; of the
+// "dataRows" rows only one can hold, the one whose index their param's value names (each sets "first" + its
+// index), so a list of thousands finds it at once.
+int Gui::listSelected(const Node& n, int i, int total) const {
+    if (n.w[i].param < 0) return n.w[i].row;
+    const Hit h{const_cast<Node*>(&n), i, gen_};
+    const Widget& w = n.view->widgets[i];
     auto held = [&](int k) {
         for (auto& pv : listRowParams(h, k))
             if (pv.first < 0 || state_.get(pv.first) != pv.second) return false;
@@ -1442,11 +1450,19 @@ int Gui::placeOf(const std::vector<ListRow>& rows, int src) {
     return at != rows.end() && at->src == src ? (int)(at - rows.begin()) : -1;
 }
 
-// The row a list shows lit, of its `total` rows before any filter: the one last chosen, or for a bound list the
-// first row whose params all hold what it sets (litRow). -1 when none is.
-int Gui::listSelected(const Node& n, int i, int total) const {
-    if (n.w[i].param < 0) return n.w[i].row;
-    return litRow(Hit{const_cast<Node*>(&n), i, gen_}, total);
+// Where a list's column col goes in a row's rect: where its "at" puts it, else at x (from the row's left, past the
+// columns before it) its width, or the rest of the row past the columns, x then moving past it and the gap. False for
+// a column with no width, a cell kept for its text (a rowFont's): not shown, it takes no room.
+static bool columnRect(const Widget& w, const Rect& row, size_t col, int& x, Rect& out) {
+    const Column* cd = col < w.columns.size() ? &w.columns[col] : nullptr;
+    if (cd && cd->hasAt) {
+        out = {row.x + cd->at.x, row.y + cd->at.y, cd->at.w, cd->at.h};
+        return out.w > 0;
+    }
+    out = {x, row.y, cd ? cd->width : row.x + row.w - x, row.h};
+    if (cd && out.w <= 0) return false;
+    x += out.w + w.colGap;
+    return true;
 }
 
 // Rows from the top, each rowHeight tall and rowGap apart over gapFill, down to the bottom even
@@ -1493,18 +1509,15 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
         else if (w.hasRowFill && (k < rows || w.gridW == 0)) fillRect(c, row, w.rowFill);   // a grid's empty cells are not drawn
         if (k >= rows || w.row.font < 0) continue;
         const auto& cells = model[(size_t)k].cells;
+        const bool selectFont = lit && w.selectRow.font >= 0;   // the selected row reads in its own font, every cell
+        int rowFont = -1;   // else the font its "rowFont" cell names, every cell
+        if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !selectFont)
+            if (auto f = w.rowFonts.find(cells[(size_t)w.rowFontCell]); f != w.rowFonts.end()) rowFont = f->second;
         int x = x0;
         for (size_t col = 0; col < cells.size(); ++col) {
             const Column* cd = col < w.columns.size() ? &w.columns[col] : nullptr;
             Rect cr;
-            if (cd && cd->hasAt) {
-                cr = {x0 + cd->at.x, y + cd->at.y, cd->at.w, cd->at.h};
-                if (cr.w <= 0) continue;
-            } else {
-                cr = {x, y, cd ? cd->width : x0 + cellW - x, g.cellH};
-                if (cd && cr.w <= 0) continue;   // a cell kept for its text (a rowFont's), not shown
-                x += cr.w + w.colGap;
-            }
+            if (!columnRect(w, row, col, x, cr)) continue;
             if (cd && cd->image >= 0) {   // an icon: tile 1 on the selected row when there is one
                 const Image& img = skin_->images[cd->image];
                 Rect t = img.tile(0);
@@ -1512,14 +1525,12 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 if (!cells[col].empty()) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 continue;
             }
-            const bool selectFont = lit && w.selectRow.font >= 0;   // the selected row reads in its own font, every cell
             Text style = selectFont ? w.selectRow : w.row;
             if (cd) {
                 style.align = cd->align;
                 if (cd->font >= 0 && !selectFont) style.font = cd->font;
             }
-            if (w.rowFontCell >= 0 && w.rowFontCell < (int)cells.size() && !selectFont)
-                if (auto f = w.rowFonts.find(cells[(size_t)w.rowFontCell]); f != w.rowFonts.end() && f->second >= 0) style.font = f->second;
+            if (rowFont >= 0) style.font = rowFont;
             if ((int)col == w.treeCell) {   // a tree's cell: in by its level, the fold's tile on a row that holds others, its text after
                 const ListRow& m = model[(size_t)k];
                 const int in = m.depth * w.treeIndent, tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
@@ -1547,119 +1558,91 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
 void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) {
     const Widget& w = wid(h);
     Inst& s = inst(h);
-    Rect r = rectOf(*h.node, h.i);
+    const Rect r = rectOf(*h.node, h.i);
     Rect cell;
-    if (listPlaceAt(h, x, y, &cell) < 0) return;
-    int row = listRowAt(h, x, y);
-    if (row < 0) return;
-    if (w.treeCell >= 0) {   // a tree: a press on a fold's tile opens or folds its row, choosing nothing; so does a double-click on the row
-        const ListModel keep = listModel(*h.node, h.i);
-        const int at = placeOf(*keep, row);
-        if (at >= 0 && (*keep)[(size_t)at].parent) {
-            const ListRow& m = (*keep)[(size_t)at];
-            int tx = cell.x;   // the tree cell's left, as paintList places it
-            for (int col = 0; col < w.treeCell && col < (int)w.columns.size(); ++col)
-                if (w.columns[(size_t)col].width > 0) tx += w.columns[(size_t)col].width + w.colGap;
-            tx += m.depth * w.treeIndent;
-            const int tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
-            if (dbl || (tw > 0 && x >= tx && x < tx + tw)) {
-                toggleTree(h, m.treeKey);
-                return;
-            }
+    const int at = listPlaceAt(h, x, y, &cell);
+    int total = 0;
+    const ListModel keep = listModel(*h.node, h.i, &total);
+    const auto& model = *keep;
+    if (at < 0 || at >= (int)model.size()) return;
+    const ListRow& m = model[(size_t)at];
+    const int row = m.src;
+    if (w.treeCell >= 0 && m.parent) {   // a tree: a press on a fold's tile opens or folds its row, choosing nothing; so does a double-click on the row
+        Rect tree;
+        for (int cx = cell.x, col = 0; col <= w.treeCell; ++col) columnRect(w, cell, (size_t)col, cx, tree);
+        const int tx = tree.x + m.depth * w.treeIndent, tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
+        if (dbl || (tw > 0 && x >= tx && x < tx + tw)) {
+            toggleTree(h, m.treeKey);
+            return;
         }
     }
     // A "click" column's image (a star of five) answers the press itself, and the row stays as it was: a press
     // writes the step it lands on, a double-click 0.
     for (int cx = cell.x, col = 0; col < (int)w.columns.size(); ++col) {
         const Column& cdef = w.columns[(size_t)col];
-        const Rect cr = cdef.hasAt ? Rect{cell.x + cdef.at.x, cell.y + cdef.at.y, cdef.at.w, cdef.at.h} : Rect{cx, cell.y, cdef.width, cell.h};
-        if (!cdef.hasAt) cx += cdef.width + w.colGap;
-        if (cdef.click.empty() || cdef.image < 0 || x < cr.x || x >= cr.x + cr.w || y < cr.y || y >= cr.y + cr.h) continue;
+        Rect cr;
+        if (!columnRect(w, cell, (size_t)col, cx, cr) || cdef.click.empty() || cdef.image < 0 || !cr.contains(x, y)) continue;
         const Rect t = skin_->images[cdef.image].tile(0);
         const int ix = cr.x + (cr.w - t.w) / 2;
-        if (x < ix || x >= ix + t.w) return;
-        const ListModel keep = listModel(*h.node, h.i);
-        const auto& model = *keep;
-        const int at = placeOf(model, row);
-        if (at < 0 || model[(size_t)at].cells.empty()) return;
+        if (x < ix || x >= ix + t.w || m.cells.empty()) return;
         // step 1.."steps" by where it lands; the second press of a double-click, 0
         const int step = dbl ? 0 : std::clamp((x - ix) * std::max(1, cdef.steps) / t.w + 1, 1, std::max(1, cdef.steps));
-        state_.setData(subst(*h.node, cdef.click), model[(size_t)at].cells[0] + "\t" + std::to_string(step) + "\t" + std::to_string(++clickCount_));
+        state_.setData(subst(*h.node, cdef.click), m.cells[0] + "\t" + std::to_string(step) + "\t" + std::to_string(++clickCount_));
         invalidate(r);
         return;
     }
     if (!w.listClick.empty()) {   // rows that act as buttons: each press is the row's, and no row is chosen
-        const ListModel keep = listModel(*h.node, h.i);
-        const int at = placeOf(*keep, row);
-        if (at < 0 || (*keep)[(size_t)at].cells.empty()) return;
-        state_.setData(subst(*h.node, w.listClick), (*keep)[(size_t)at].cells[0] + "\t1\t" + std::to_string(++clickCount_));
+        if (m.cells.empty()) return;
+        state_.setData(subst(*h.node, w.listClick), m.cells[0] + "\t1\t" + std::to_string(++clickCount_));
         invalidate(r);
         return;
     }
-    if (!w.dragLabel.empty() && !ctrl && !shift && !dbl) {   // a press that may become a drag: of its row, or of the picks it is one of
-        const ListModel keep = listModel(*h.node, h.i);
-        const auto& model = *keep;
-        const int at = placeOf(model, row);
-        if (at >= 0 && !model[(size_t)at].cells.empty()) {
-            const std::string id = model[(size_t)at].cells[0];
-            const auto now = pickedOf(*h.node, h.i);
-            const bool many = now && now->size() >= 2 && now->count(id);
-            rowDrag_ = {};
-            rowDrag_.from = h, rowDrag_.x = x, rowDrag_.y = y;
-            auto fixed = [&](const ListRow& m) {
-                return w.dragFixedCell >= 0 && w.dragFixedCell < (int)m.cells.size() && !m.cells[(size_t)w.dragFixedCell].empty();
-            };
-            rowDrag_.fixed = w.dragFixedCell >= 0;
-            if (many) {
-                for (auto& m : model)
-                    if (!m.cells.empty() && now->count(m.cells[0])) {
-                        rowDrag_.ids.push_back(m.cells[0]);
-                        rowDrag_.fixed = rowDrag_.fixed && fixed(m);
-                    }
-            } else {
-                rowDrag_.ids = {id};
-                rowDrag_.fixed = rowDrag_.fixed && fixed(model[(size_t)at]);
-            }
-            rowDrag_.label = withData(*h.node, rowLabel(w.dragLabel, {model[(size_t)at].cells}, many ? (int)now->size() : 0, false));
-            if (many && !noDefer_) {   // chosen at the release, if no drag comes first: a drag keeps the picks
-                rowDrag_.deferred = true;
-                return;
-            }
+    if (!w.dragLabel.empty() && !ctrl && !shift && !dbl && !m.cells.empty()) {   // a press that may become a drag: of its row, or of the picks it is one of
+        const auto now = pickedOf(*h.node, h.i);
+        const bool many = now && now->size() >= 2 && now->count(m.cells[0]);
+        rowDrag_ = {};
+        rowDrag_.from = h, rowDrag_.x = x, rowDrag_.y = y;
+        auto fixed = [&](const ListRow& p) {
+            return w.dragFixedCell >= 0 && w.dragFixedCell < (int)p.cells.size() && !p.cells[(size_t)w.dragFixedCell].empty();
+        };
+        rowDrag_.fixed = w.dragFixedCell >= 0;
+        if (many) {
+            for (auto& p : model)
+                if (!p.cells.empty() && now->count(p.cells[0])) {
+                    rowDrag_.ids.push_back(p.cells[0]);
+                    rowDrag_.fixed = rowDrag_.fixed && fixed(p);
+                }
+        } else {
+            rowDrag_.ids = {m.cells[0]};
+            rowDrag_.fixed = rowDrag_.fixed && fixed(m);
         }
-    }
-    if (!w.picked.empty()) {
-        if (ctrl || shift) {
-            int total = 0;
-            const ListModel keep = listModel(*h.node, h.i, &total);
-            const auto& model = *keep;
-            const int at = placeOf(model, row);
-            if (at < 0 || model[(size_t)at].cells.empty()) return;
-            std::set<std::string> ids;
-            if (const auto now = pickedOf(*h.node, h.i)) ids = *now;
-            const int chosen = placeOf(model, listSelected(*h.node, h.i, total));
-            if (ids.empty() && chosen >= 0 && !model[(size_t)chosen].cells.empty()) ids.insert(model[(size_t)chosen].cells[0]);   // the chosen row is the first pick
-            if (shift) {
-                int from = placeOf(model, s.anchor);
-                if (from < 0) from = chosen >= 0 ? chosen : at;
-                if (!ctrl) ids.clear();
-                for (int k = std::min(from, at); k <= std::max(from, at); ++k)
-                    if (!model[(size_t)k].cells.empty()) ids.insert(model[(size_t)k].cells[0]);
-            } else {
-                if (!ids.erase(model[(size_t)at].cells[0])) ids.insert(model[(size_t)at].cells[0]);
-                s.anchor = row;
-            }
-            s.cursor = row;
-            setPicked(h, ids);
-            invalidate(r);
+        rowDrag_.label = withData(*h.node, rowLabel(w.dragLabel, {m.cells}, many ? (int)now->size() : 0, false));
+        if (many) {   // chosen at the release, if no drag comes first: a drag keeps the picks
+            rowDrag_.deferred = true;
             return;
         }
-        s.anchor = s.cursor = row;
-        setPicked(h, {});
     }
-    s.row = row;
-    if (s.param >= 0) setParams(listRowParams(h, row));   // a bound list: the row's params
-    noteChosen(h, row);
-    invalidate(r);
+    if (!w.picked.empty() && (ctrl || shift)) {
+        if (m.cells.empty()) return;
+        std::set<std::string> ids;
+        if (const auto now = pickedOf(*h.node, h.i)) ids = *now;
+        const int chosen = placeOf(model, listSelected(*h.node, h.i, total));
+        if (ids.empty() && chosen >= 0 && !model[(size_t)chosen].cells.empty()) ids.insert(model[(size_t)chosen].cells[0]);   // the chosen row is the first pick
+        if (shift) {
+            int from = placeOf(model, s.anchor);
+            if (from < 0) from = chosen >= 0 ? chosen : at;
+            if (!ctrl) ids.clear();
+            pickRange(model, from, at, ids);
+        } else {
+            if (!ids.erase(m.cells[0])) ids.insert(m.cells[0]);
+            s.anchor = row;
+        }
+        s.cursor = row;
+        setPicked(h, ids);
+        invalidate(r);
+        return;
+    }
+    chooseRow(h, row);
     if (!dbl) return;
     int cx = r.x;
     for (size_t col = 0; col < w.columns.size(); ++col) {
@@ -1669,6 +1652,25 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
         }
         cx += w.columns[col].width + w.colGap;
     }
+}
+
+// A plain press or key chooses a list's row: every pick let go, the row's params set (a bound list's), and its
+// "chosen" key told.
+void Gui::chooseRow(const Hit& h, int row) {
+    Inst& s = inst(h);
+    if (!wid(h).picked.empty()) {
+        s.anchor = s.cursor = row;
+        setPicked(h, {});
+    }
+    s.row = row;
+    if (s.param >= 0) setParams(listRowParams(h, row));
+    noteChosen(h, row);
+    invalidate(rectOf(*h.node, h.i));
+}
+
+void Gui::pickRange(const std::vector<ListRow>& rows, int a, int b, std::set<std::string>& ids) {
+    for (int k = std::min(a, b); k <= std::max(a, b); ++k)
+        if (!rows[(size_t)k].cells.empty()) ids.insert(rows[(size_t)k].cells[0]);
 }
 
 // { "midi_map": "remove" } drops the selected row's assignment (a fixed CC cell goes back to its
@@ -1824,10 +1826,8 @@ void Gui::dragOver(int x, int y, bool shift) {
         }
     }
     rowDrag_.text = rowDrag_.label + (over.empty() ? std::string() : "\n" + over);
-    const TipStyle& t = skin_->tooltip;
-    int tw = 0, th = 0;
-    textSize(boxFont(), rowDrag_.text, tw, th);
-    const int b = skin_->lw(), gw = tw + t.pad[0] + t.pad[2] + 2 * b, gh = th + t.pad[1] + t.pad[3] + 2 * b;
+    int gw = 0, gh = 0;
+    boxSize(rowDrag_.text, gw, gh);
     rowDrag_.ghost = {std::clamp(x + skin_->dp(14), 0, std::max(0, w_ - gw)), std::clamp(y + skin_->dp(10), 0, std::max(0, h_ - gh)), gw, gh};
     invalidate(rowDrag_.ghost);
     invalidate(rowDrag_.mark);
@@ -2202,41 +2202,19 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift, bool ctrl) {
     case Kind::Dropdown:
         dropdown(h);
         break;
-    case Kind::Embed: {   // its scrollbar: drag the thumb, or page toward the press
-        Rect t = thumb(*h.node, h.i);
-        if (t.contains(x, y)) {
-            press_ = h;
-            anchorPos_ = y;
-            anchorScroll_ = inst(h).scroll;
-            invalidate(t);
-        } else {
-            setScroll(*h.node, h.i, inst(h).scroll + (y < t.y ? -r.h : r.h));
-        }
+    case Kind::Embed:   // a press on an embed is one on its scrollbar
+        barDown(h, x, y);
         break;
-    }
-    case Kind::List: {
-        Rect t = thumb(*h.node, h.i);
-        if (!t.empty() && bar(*h.node, h.i).contains(x, y)) {
-            if (t.contains(x, y)) { press_ = h; anchorPos_ = y; anchorScroll_ = inst(h).scroll; }
-            else setScroll(*h.node, h.i, inst(h).scroll + (y < t.y ? -r.h : r.h));
-        } else {
-            listDown(h, x, y, dbl, shift, ctrl);
-        }
+    case Kind::List:
+        if (!barDown(h, x, y)) listDown(h, x, y, dbl, shift, ctrl);
         break;
-    }
     case Kind::Custom:
         if (!w.ops) break;
         if (dbl && w.ops->dbl) w.ops->dbl(*this, h, r, x, y);
         else if (w.ops->down && w.ops->down(*this, h, r, x, y, shift)) press_ = h;
         break;
     case Kind::Textbox:
-        if (bar(*h.node, h.i).contains(x, y)) {   // its scrollbar: drag the thumb, or page toward the press
-            Rect t = thumb(*h.node, h.i);
-            if (t.contains(x, y)) { press_ = h; anchorPos_ = y; anchorScroll_ = inst(h).scroll; }
-            else setScroll(*h.node, h.i, inst(h).scroll + (y < t.y ? -r.h : r.h));
-            break;
-        }
-        if (!w.editable || w.key.empty()) break;
+        if (barDown(h, x, y) || !w.editable || w.key.empty()) break;
         if (crossAt(*h.node, h.i, x)) {
             clearBox(h, x, y);
             break;
@@ -2280,6 +2258,22 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift, bool ctrl) {
         break;
     }
     updateStatus();
+}
+
+// A press on a widget's scrollbar drags its thumb, or pages toward the press; false when it missed the bar.
+bool Gui::barDown(const Hit& h, int x, int y) {
+    const Rect t = thumb(*h.node, h.i);
+    if (t.empty() || !bar(*h.node, h.i).contains(x, y)) return false;
+    if (t.contains(x, y)) {
+        press_ = h;
+        anchorPos_ = y;
+        anchorScroll_ = inst(h).scroll;
+        invalidate(t);
+    } else {
+        const int page = rectOf(*h.node, h.i).h;
+        setScroll(*h.node, h.i, inst(h).scroll + (y < t.y ? -page : page));
+    }
+    return true;
 }
 
 void Gui::mouseMove(int x, int y, bool shift) {
@@ -2390,12 +2384,7 @@ void Gui::mouseUp(int x, int y, bool shift) {
     if (live(rowDrag_.from)) {   // released where it was pressed: a press on a pick chooses its row now
         const RowDrag d = rowDrag_;
         endRowDrag();
-        if (d.deferred) {
-            noDefer_ = true;
-            listDown(d.from, d.x, d.y, false);
-            noDefer_ = false;
-            rowDrag_ = {};
-        }
+        if (const int row = d.deferred ? listRowAt(d.from, d.x, d.y) : -1; row >= 0) chooseRow(d.from, row);
     }
     if (!live(press_)) {
         press_ = {};
@@ -2470,7 +2459,7 @@ std::vector<Item> Gui::listRowItems(const Hit& h, int row) {
         for (size_t k = 0; k < items.size();) {
             bool emptied = false;
             items[k].label = rowLabel(items[k].label, rows, picks, false, &emptied);
-            if ((items[k].optional && emptied) || !test(*h.node, items[k].show, condParam(*h.node, items[k].show))) {
+            if ((items[k].optional && emptied) || !test(*h.node, items[k].show)) {
                 items.erase(items.begin() + (long)k);
                 continue;
             }
@@ -2888,16 +2877,13 @@ void Gui::toggleTree(const Hit& h, const std::string& key) {
     invalidate(rectOf(*h.node, h.i));
 }
 
-// The folded rows a tree list's row src is in, opened so that it shows (not the row itself): false when it shows
+// The folded rows a tree list's row src is in, opened so that it shows (not the row itself): none when it shows
 // already, a filter shows every row, or there is no such row.
-bool Gui::openTreeTo(const Node& n, int i, int src) {
+void Gui::openTreeTo(Node& n, int i, int src) {
     const ListModel keep = listModel(n, i);
-    if (!n.w[i].list || src < 0 || src >= (int)n.w[i].list->treeKeys.size() || placeOf(*keep, src) >= 0 || !listFilter(n, i).empty()) return false;
+    if (!n.w[i].list || src < 0 || src >= (int)n.w[i].list->treeKeys.size() || placeOf(*keep, src) >= 0 || !listFilter(n, i).empty()) return;
     const std::string key = n.w[i].list->treeKeys[(size_t)src];
-    Inst& s = const_cast<Node&>(n).w[i];
-    bool opened = false;
-    for (size_t e = key.find('\x1f'); e != std::string::npos && e + 1 < key.size(); e = key.find('\x1f', e + 1)) opened |= s.open.insert(key.substr(0, e + 1)).second;
-    return opened;
+    for (size_t e = key.find('\x1f'); e != std::string::npos && e + 1 < key.size(); e = key.find('\x1f', e + 1)) n.w[i].open.insert(key.substr(0, e + 1));
 }
 
 void Gui::listKey(const Hit& h, Key k, bool shift) {
@@ -2941,23 +2927,16 @@ void Gui::listKey(const Hit& h, Key k, bool shift) {
         int from = placeOf(model, s.anchor);
         if (from < 0) from = chosen >= 0 ? chosen : at, s.anchor = model[(size_t)from].src;
         std::set<std::string> ids;
-        for (int p = std::min(from, at); p <= std::max(from, at); ++p)
-            if (!model[(size_t)p].cells.empty()) ids.insert(model[(size_t)p].cells[0]);
+        pickRange(model, from, at, ids);
         s.cursor = row;
         setPicked(h, ids);
         setScroll(*h.node, h.i, std::max(std::min(s.scroll, top), top + g.cellH - r.h));
         invalidate(r);
         return;
     }
-    if (!w.picked.empty()) {
-        s.anchor = s.cursor = row;
-        setPicked(h, {});
-    }
-    s.row = s.revealed = row;   // in sight by the scroll below, so the paint has no selection to centre
-    if (s.param >= 0) setParams(listRowParams(h, row));
-    noteChosen(h, row);
+    s.revealed = row;   // in sight by the scroll below, so the paint has no selection to centre
+    chooseRow(h, row);
     setScroll(*h.node, h.i, std::max(std::min(s.scroll, top), top + g.cellH - r.h));
-    invalidate(r);
 }
 
 // ---- keyboard: text entry, menus, lists -------------------------------------------------------------
@@ -3009,7 +2988,7 @@ bool Gui::runKey(Key k, unsigned ch, bool shift, bool ctrl, bool alt, bool fromH
     for (const Binding& b : skin_->keys) {
         if (b.shift != shift || b.ctrl != ctrl || b.alt != alt) continue;
         if (b.ch ? b.ch != ch : b.key != k) continue;
-        if (!test(root_, b.when, condParam(root_, b.when))) continue;
+        if (!test(root_, b.when)) continue;
         if (!secondCopy(k, ch, mods, fromHost)) runAction(root_, 0, b.action);   // Goto, Set and Cycle read no widget, so the root stands in for one
         return true;
     }
@@ -3520,7 +3499,7 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
         std::vector<MenuEntry> out;
         for (auto& it : its) {
             if (it.action.type == Action::Standalone && !standalone()) continue;   // only the app has its settings
-            if (!test(*h.node, it.show, condParam(*h.node, it.show))) continue;
+            if (!test(*h.node, it.show)) continue;
             MenuEntry e;
             e.label = withData(*h.node, subst(*h.node, it.label));
             e.icon = it.icon;
@@ -3657,14 +3636,6 @@ bool Gui::widgetRect(const std::string& path, Rect& r) {
     if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false) || !visible(inst(h))) return false;
     r = rectOf(*h.node, h.i) & h.node->clip;
     return !r.empty();
-}
-
-int Gui::scrollOf(const std::string& path) {
-    size_t slash = path.rfind('/');
-    Node* n = nodeAt(slash == std::string::npos ? "" : path.substr(0, slash));
-    Hit h;
-    if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false) || !visible(inst(h))) return -1;
-    return inst(h).scroll;
 }
 
 // The tooltip a visible widget would show, its keyboard shortcut included, by embed path and name. For
@@ -3887,11 +3858,9 @@ void Gui::paintMenu(Canvas& c, const Menu& m) {
 // ---- skinned tooltips and the status display ------------------------------------------------------
 
 void Gui::showTip() {
-    const TipStyle& t = skin_->tooltip;
     const std::string text = tipText(tipHit_);
-    int tw, th;
-    textSize(skin_->fonts[t.font], text, tw, th);
-    int b = skin_->lw(), w = tw + t.pad[0] + t.pad[2] + 2 * b, h = th + t.pad[1] + t.pad[3] + 2 * b;
+    int w = 0, h = 0;
+    boxSize(text, w, h);
     int y = mouseY_ + std::max(1, skin_->dp(20) / scale_);   // below the pointer, or above it at the bottom edge
     if (y + h > h_) y = std::max(0, mouseY_ - h - skin_->dp(2));
     tipShown_ = text;
@@ -3916,6 +3885,15 @@ void Gui::paintBox(Canvas& c, Rect r, const std::string& text) {
     fillRect(c, {r.x + b, r.y + b, r.w - 2 * b, r.h - 2 * b}, t.fill);
     drawText(c, boxFont(), text,
              {r.x + b + t.pad[0], r.y + b + t.pad[1], r.w - 2 * b - t.pad[0] - t.pad[2], r.h - 2 * b - t.pad[1] - t.pad[3]}, 0, 0, true);
+}
+
+// Its size around text.
+void Gui::boxSize(const std::string& text, int& w, int& h) const {
+    const TipStyle& t = skin_->tooltip;
+    const int b = skin_->lw();
+    textSize(boxFont(), text, w, h);
+    w += t.pad[0] + t.pad[2] + 2 * b;
+    h += t.pad[1] + t.pad[3] + 2 * b;
 }
 
 // Its font: the tooltip's, else (a skin of native tooltips, whose ghost still needs one) its menus', else its first.
@@ -4337,8 +4315,7 @@ void Gui::closePopup() {
 // instead and the window stays.
 bool Gui::closeRequested() {
     if (closing_ || skin_->closeModal.empty()) return true;
-    const Cond& c = skin_->closeIf;
-    if (!test(root_, c, c.param.empty() ? -1 : state_.indexOf(subst(root_, c.param)))) return true;
+    if (!test(root_, skin_->closeIf)) return true;
     setModal(skin_->closeModal);
     return false;
 }

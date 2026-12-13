@@ -3025,22 +3025,24 @@ static void messageBoxDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
 struct PictureState : KindState {
     std::string path, sig;
     int w = -1, h = -1;
-    bool ok = false;
-    Image img;
+    Image src, img;   // the file decoded, kept for another size; and fitted to the rect, empty when there is none
 };
 
 static void pictureMake(PictureState& st, const std::string& path, Rect r, bool cover) {
+    if (path != st.path) {   // a size alone does not read the file again
+        st.src = Image();
+        std::ifstream in(std::filesystem::u8path(path), std::ios::binary | std::ios::ate);
+        if (!path.empty() && in) {
+            std::string bytes((size_t)std::max<std::streamoff>(0, in.tellg()), '\0');
+            if (!in.seekg(0).read(bytes.data(), (std::streamsize)bytes.size()) || !decodePng(bytes, st.src)) st.src = Image();
+        }
+    }
     st.path = path;
     st.w = r.w;
     st.h = r.h;
-    st.ok = false;
     st.img = Image();
-    if (path.empty() || r.w <= 0 || r.h <= 0) return;
-    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
-    if (!in) return;
-    const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    Image src;
-    if (!decodePng(bytes, src) || src.w <= 0 || src.h <= 0) return;
+    const Image& src = st.src;
+    if (src.w <= 0 || src.h <= 0 || r.w <= 0 || r.h <= 0) return;
     const double sx = (double)r.w / src.w, sy = (double)r.h / src.h;
     Image big = resampled(src, cover ? std::max(sx, sy) : std::min(sx, sy));
     if (cover && (big.w > r.w || big.h > r.h)) {   // the middle of it, the rect's size
@@ -3053,7 +3055,6 @@ static void pictureMake(PictureState& st, const std::string& path, Rect r, bool 
         big = std::move(mid);
     }
     st.img = std::move(big);
-    st.ok = true;
 }
 
 static void pictureDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
@@ -3062,7 +3063,7 @@ static void pictureDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const std::string path = key.empty() ? std::string() : g.state().data(key);
     PictureState& st = kindState<PictureState>(g, h);
     if (path != st.path || r.w != st.w || r.h != st.h) pictureMake(st, path, r, w.json["fit"].str() != "contain");
-    if (st.ok) {
+    if (st.img.w > 0) {
         drawImage(c, st.img, 0, {r.x + (r.w - st.img.w) / 2, r.y + (r.h - st.img.h) / 2, st.img.w, st.img.h});
         return;
     }
