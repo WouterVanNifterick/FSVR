@@ -722,8 +722,9 @@ int main() {
         file(tmp / "Mixed" / "Junk.txt", junk);
         request("patch.import", (tmp / "Mixed" / "One.fsvr").u8string() + "\n" + (tmp / "Mixed" / "Bank.syx").u8string() + "\n" + (tmp / "Mixed" / "Junk.txt").u8string());
         CHECK(imported("Mixed", 1, 36), "a .fsvr, a .syx and a .txt made no bank \"Mixed\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
-        CHECK(a.data("live.message").find("nothing FSVR can read in Junk.txt (not a patch file FSVR knows)") != std::string::npos, "the mixed import said \"%s\"",
-              a.data("live.message").c_str());
+        // the worker writes the status line just after the lists imported() waits for
+        CHECK(a.until([&] { return a.data("live.message").find("nothing FSVR can read in Junk.txt (not a patch file FSVR knows)") != std::string::npos; }),
+              "the mixed import said \"%s\"", a.data("live.message").c_str());
         CHECK(a.data("hollow.modal").empty(), "a mixed import opened %s", a.data("hollow.modal").c_str());
 
         file(tmp / "Deep" / "a" / "One.fsvr", presetBytes);
@@ -732,7 +733,8 @@ int main() {
         file(tmp / "Deep" / "Junk2.txt", junk);
         request("patch.import", (tmp / "Deep").u8string());
         CHECK(imported("Deep", 1, 36), "a folder made no bank \"Deep\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
-        CHECK(a.data("live.message").find("nothing FSVR can read in 2 files") != std::string::npos, "the folder's import said \"%s\"", a.data("live.message").c_str());
+        CHECK(a.until([&] { return a.data("live.message").find("nothing FSVR can read in 2 files") != std::string::npos; }), "the folder's import said \"%s\"",
+              a.data("live.message").c_str());
 
         // A file that reads as nothing is named even while another file's AMEM waits for a bank, and an AMEM
         // no bank followed is named at the end.
