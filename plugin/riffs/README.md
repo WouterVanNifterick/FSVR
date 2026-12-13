@@ -1,8 +1,8 @@
 # Category riffs
 
-What the Browser's Play button (and Space) plays for a patch that holds no riff of its own: the riff of its FS1R category, as the FS1x editor's packs pick the riff a preview clip plays (Montage's `CATEGORY_PHRASE`). `plugin/CMakeLists.txt` embeds them, and `kCategoryRiffs` in `plugin.cpp` maps each category to one.
+What the Browser's Play button (and Space) plays for a patch that holds no riff of its own: the riff of its FS1R category, as the FS1x editor's packs pick the riff a preview clip plays. `plugin/CMakeLists.txt` embeds them, and `kCategoryRiffs` in `plugin.cpp` maps each category to one.
 
-They are ours (licence `own`), copied unchanged from Montage's `src/library/riffs/own` at 42987505f, where their `.riff.json` sidecars say what each is. Each is a Standard MIDI File, format 1, 960 ticks a quarter note, its notes on channel 1, as the on-screen keyboard plays. FSVR reads them with synp's `readRiff` (synp's format.md 3.6) and plays one in whole passes until it has lasted 5 s, at most four.
+They are ours (licence `own`), copied unchanged from the FS1x editor's own riffs. Each is a Standard MIDI File, format 1, 960 ticks a quarter note, its notes on channel 1, as the on-screen keyboard plays. FSVR reads them with synp's `readRiff` (synp's format.md 3.6) and plays one in whole passes until it has lasted 5 s, at most four.
 
 | Riff | Categories | One pass |
 | --- | --- | --- |

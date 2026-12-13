@@ -1,6 +1,6 @@
 # Patch files: the library as folders of patches
 
-Every patch is one file, a bank is a folder, and nothing in a file points at another file. The proposal is from the developers' thread of 2026-11-30; the proof of concept is on the branch `patch-store-poc`, and this branch, `patch-library`, moves it onto the patch library's format, synp, which the FS1x editor writes too; its spec, SQL and conformance vectors are a repository of their own, copied into `synp/` (below, synp). Neither branch is merged. This page says what it does, what it does not do yet, and what was measured.
+Every patch is one file, a bank is a folder, and nothing in a file points at another file. The proposal is from the developers' thread of 2026-11-30; the proof of concept is on the branch `patch-store-poc`, and this branch, `synp-patch-library`, moves it onto the patch library's format, synp, which the FS1x editor writes too; its spec, SQL and conformance vectors are a repository of their own, copied into `synp/` (below, synp). Neither branch is merged. This page says what it does, what it does not do yet, and what was measured.
 
 ## The file
 
@@ -222,7 +222,7 @@ A DX performance is kept as the FS1R performance FSVR built from it at import. U
 `src/analysis/` gives a performance or a voice its `character:` tags (synp's `format.md`, section 5) from how it sounds, on one scale for every bank.
 
 - **The probe.** A device in its init performance is loaded as the plug-in loads the patch: a performance, the voice each part plays (its file's, else the factory's preset by bank and number, else the bank's Int voice by number) sent to that part, and its Fseq when its Fseq part is set; a voice alone plays on part 1. Every part with a receive channel plays C4 at velocity 100, held 2 s, then 2 s of release, at 48 kHz, as `tools/fsvr_render.cpp` plays a note. Both channels' mean is measured.
-- **The measures** are the FS1x editor's for its clips (Montage `src/formats/packs/src/clipCharacter.ts`), ported: the centroid is the power-weighted mean of the third-octave bands' centres (50 Hz up, a 1024-point Hann window every 10 ms) over the frames within 30 dB of the loudest; the attack runs from the onset (the first millisecond within 40 dB of the loudest, or the start of a swell) to the first millisecond within 3 dB of the loudest of the half second after it. A probe that stays under -100 dBFS is silent and gets no tags: the factory's eight FseqBase voices, which sound only under their Fseq.
+- **The measures** are the FS1x editor's for its clips, ported: the centroid is the power-weighted mean of the third-octave bands' centres (50 Hz up, a 1024-point Hann window every 10 ms) over the frames within 30 dB of the loudest; the attack runs from the onset (the first millisecond within 40 dB of the loudest, or the start of a swell) to the first millisecond within 3 dB of the loudest of the half second after it. A probe that stays under -100 dBFS is silent and gets no tags: the factory's eight FseqBase voices, which sound only under their Fseq.
 - **The thresholds** are fixed, never relative to a bank: Bright at a centroid of 1000 Hz or more, Dark at 300 Hz or less, Fast at an attack of 1 ms or less, Slow at 50 ms or more. In between a patch gets no tag of the pair. They are round numbers set so that each end is about a fifth of the FS1R's factory set, as FS1x set its own from its clips' spread. `fsvr_console analyse -factory --dry` measured the 384 performances and 1,408 voices on 2026-12-11:
 
 | | 10% | 20% | 50% | 80% | 90% |
@@ -261,7 +261,7 @@ The patch library's spec, its SQL, its conformance vectors and its C++ library a
 
 ## Checked against the FS1x editor
 
-On 2026-12-10, with the editor's `@montage/patch-files` as it was that day, on revision 1 of the format, whose files were stored:
+On 2026-12-10, with the editor's patch-files package as it was that day, on revision 1 of the format, whose files were stored:
 
 - FSVR made `.synp` files of 43 `.fsvr` presets; the editor read and wrote each again to the same bytes, its registry opened each as an FS1R performance with its metadata, and its `contentsOf` listed what each file's `contents` lists.
 - The editor made `.synp` files of the same 43 presets; FSVR read and wrote each again to the same bytes.
@@ -269,7 +269,7 @@ On 2026-12-10, with the editor's `@montage/patch-files` as it was that day, on r
 - The editor wrote 300 patches whose `meta.json` holds what `JSON.stringify` writes in its less usual ways (exponents, `-0`, escapes, lone surrogates, names that are array indexes, names outside ASCII, deep nesting) and entries with names outside ASCII; FSVR wrote all 300 again to the same bytes.
 - FSVR made its own patch of each of the editor's; the editor wrote each again to the same bytes.
 - FSVR made the catalog of a library holding those 640 patch files and the editor's 43 presets as a pack, with the factory set: 6 packs, 684 patches and 3,697 items in all, in 0.27 s.
-  - The editor's `@montage/library` searched it by words, `#category`, `@synth` and `kind:`, counted its facets, listed a performance's entries by their `u:<uid>/<n>` keys and found items by key.
+  - The editor's library package searched it by words, `#category`, `@synth` and `kind:`, counted its facets, listed a performance's entries by their `u:<uid>/<n>` keys and found items by key.
   - Its `removePack` took every pack out, leaving no row and no word.
 
 ## Measured

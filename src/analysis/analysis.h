@@ -3,7 +3,7 @@
 //
 // The patch is played as FSVR's probe: C4 at velocity 100 held 2 s, then 2 s of release, at the engine's 48 kHz
 // (tools/fsvr_render.cpp's note), both channels' mean. It is measured as the FS1x editor measures a pack's clip
-// (Montage src/formats/packs/src/clipCharacter.ts), with the describe step's measures (Montage src/resynth/src/describe):
+// with the measures of its describe step:
 //
 // - centroid: the power-weighted mean of the third-octave bands' centre frequencies (50 Hz up, analyseNoise's bands
 //   through a 1024-point Hann window every 10 ms), over the frames within 30 dB of the loudest;

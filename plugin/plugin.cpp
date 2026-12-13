@@ -84,7 +84,7 @@ static std::vector<uint8_t> factoryBytes(const char* name) {
 }
 
 // The category riffs (plugin/riffs, ours): what Play plays for a patch with no riff of its own, by the FS1R's
-// category in synp::kFs1rCodes' order, as Montage's CATEGORY_PHRASE picks a preview clip's. None plays keys.
+// category in synp::kFs1rCodes' order, as the FS1x editor's packs pick a preview clip's. None plays keys.
 static const char* const kCategoryRiffs[23] = {"keys", "keys", "bells", "organ", "keys", "bass", "strings", "strings",
                                                "brass", "slow-lead", "slow-lead", "lead", "pad", "held", "bells", "hit",
                                                "held", "hit", "keys", "pad", "keys", "held", "held"};
@@ -3561,7 +3561,7 @@ private:
     // ---- the riff Play plays ----------------------------------------------------------------------------
 
     // The riff the patch playing is heard by (synp's format.md 3.6): its own first riff that reads, played once, else
-    // its category's (kCategoryRiffs) in whole passes until it has lasted 5 s, at most 4, as Montage's preview clips
+    // its category's (kCategoryRiffs) in whole passes until it has lasted 5 s, at most 4, as FS1x's preview clips
     // play one. live.info.riff names it for the Play button's tooltip. The library is asked for the patch's own (a
     // get with riffs, under the tag "riff", answered in riffTick); until it answers, and for a patch with none, the
     // category's stands. It is asked again whenever the column is made again, as it is when the library says it
