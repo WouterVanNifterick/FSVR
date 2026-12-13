@@ -254,12 +254,13 @@ int main() {
           "A002 did not load (bank %g, program %g, category %g)", a.get("part.bank.p1"), a.get("part.program.p1"), a.get("perf.category"));
     CHECK(a.until([&] { return a.data("morph.p1.bl") != zapVoice; }), "part 1 still holds %s", zapVoice.c_str());
 
-    // Program change: bank select Preset B (LSB 0x42) then program 6 is B006.
+    // Program change: bank select Preset B (LSB 0x42) then program 6 is B006. Part 1's voice is read first: B006's can
+    // be in by the time the program is.
+    const std::string shaman = a.data("morph.p1.bl");
     a.midi({0xB0, 0, 0x3F});
     a.midi({0xB0, 32, 0x42});
     a.midi({0xC0, 5});
     CHECK(a.until([&] { return a.is("perf.program", 133) && a.is("perf.bank", 0); }), "program change reached performance %g", a.get("perf.program"));
-    const std::string shaman = a.data("morph.p1.bl");
     CHECK(a.until([&] { return a.data("morph.p1.bl") != shaman; }), "B006 did not load its voices");
 
     // A param edit reaches the engine and comes back with the session, even saved and reopened at once
