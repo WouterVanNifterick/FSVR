@@ -276,7 +276,7 @@ Further `menu` fields:
 
 ### The focus
 
-One control at a time has the keyboard and shows it with a ring, one line wide, inside its rect: `skin.json` `"focus": { "outline": "#rrggbbaa" }` is its colour (default a blue, `#3c78d8c0`). Its `"groups"` lists the images that draw a group box, for the focus action below.
+One control at a time has the keyboard and shows it with a ring, one line wide, inside its rect: `skin.json` `"focus": { "outline": "#rrggbbaa" }` is its colour (default a blue, `#3c78d8c0`). The ring is drawn with its control's layer, so a widget on a higher layer over it (a status box, a dialog) covers it, as menus and tooltips do. Its `"groups"` lists the images that draw a group box, for the focus action below.
 
 - **What takes it.** A `list`, a `number` that takes input, a `dial` (not one with a `spring`), a `dropdown` with a `param` (one without is a menu button) and an editable `textbox`. A press on one focuses it, a press on empty space or Escape lets go, and a press on anything else, a button or a custom kind such as the piano, leaves the focus where it is. A `dial` hands the focus to the `number` of its view bound to the same param, so a knob and its value field are one stop and the ring is on the field, where a value is typed.
 - **Tab and Shift+Tab** move to the next control and the one before, round the ends, in the order the view lists its widgets, an embed's where the embed stands. Tab moves on from a focused control, or from a field being typed into, which it commits; with nothing focused it stays the host's key. A modal's Tab starts at its first control with nothing focused and never leaves the modal.
