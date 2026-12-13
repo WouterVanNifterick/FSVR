@@ -41,7 +41,7 @@ if "%~1"=="" (
   set FSVR_SIMD=
   python "%~dp0tests\check_isa.py" avx2 "%~dp0build\vop3host\isa2\*.obj" "%~dp0build\kernel\isa2\*.obj" || goto :done
   rem synp\ against its stamp, and its vectors against synp\cpp's format; the catalog's run with the plug-in's build
-  cl %ENGINEFLAGS% synp\cpp\test\conformance.cpp synp\cpp\src\json.cpp synp\cpp\src\synp.cpp synp\cpp\src\zip.cpp /Fe:bin\synp_conformance.exe /Fobuild\ || goto :done
+  cl %ENGINEFLAGS% synp\cpp\test\conformance.cpp synp\cpp\src\json.cpp synp\cpp\src\synp.cpp synp\cpp\src\zip.cpp synp\cpp\src\riff.cpp /Fe:bin\synp_conformance.exe /Fobuild\ || goto :done
   "%~dp0bin\synp_conformance.exe" "%~dp0synp" || goto :done
   python "%~dp0tests\check_formant.py" || goto :done
   python "%~dp0tests\check_presets.py"
