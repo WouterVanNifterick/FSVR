@@ -37713,6 +37713,15 @@
   "host": false
  },
  {
+  "id": "info.riff",
+  "name": "Info Riff Playing",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "info.junk",
   "name": "Info Junk",
   "min": 0,

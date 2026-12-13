@@ -1171,6 +1171,7 @@
     "part": "p4"
    }
   },
+  {"chord": "space", "when": {"stack": "pages", "view": "page_library"}, "data": {"browse.request": "info.riff"}},
   {"chord": "ctrl+minus", "scale": "prev"},
   {"chord": "ctrl+equals", "scale": "next"},
   {"chord": "ctrl+shift+equals", "scale": "next"},

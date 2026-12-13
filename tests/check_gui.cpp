@@ -858,7 +858,7 @@ int main() {
             u.set(rate, 5);
             CHECK(key(KeyBackspace) && u.get(rate) == 0, "Backspace left it at %g, not its default 0", u.get(rate));
             // what it has no use for is still the host's, and a chord is never the control's
-            CHECK(!u.gui.keyDown(KeyNone, false, false) && !u.chord('A', false, false), "a focused number took Space or A from the host");
+            CHECK(!u.gui.keyDown(KeyNone, false, false, false, ' ') && !u.chord('A', false, false), "a focused number took Space or A from the host");
             CHECK(!u.gui.keyDown(KeyUp, false, true) && !u.gui.keyDown(KeyUp, false, false, true) && u.get(rate) == 0, "Ctrl+Up or Alt+Up stepped the focused number");
             {   // one press a host delivers twice, to the window and through its API, steps once, and the next press acts
                 const bool a = u.gui.keyDown(KeyUp, false, false, false, 0, false), b = u.gui.keyDown(KeyUp, false, false, false, 0, true);
@@ -2058,6 +2058,50 @@ int main() {
                   "the column's Similar did not list the patches like Nightmare (\"%s\")", u.data("live.browse.status").c_str());
             u.click(L + "similar");
             CHECK(u.until([&] { return !u.shows(L + "similar") && u.lines("live.browse.rows") == 384; }), "the Similar chip did not let go");
+
+            // Play: the riff of the patch playing, Nightmare's category's (Fx: Held), its button lit while it plays and its
+            // tooltip naming it and Space; a second press puts it out. Space does the same on the Browser page, and in the
+            // filter box is a space typed.
+            {
+                Rect pr;
+                u.rect("browse_info/play", pr);
+                auto look = [&] {   // with the pointer on the title beside it, so a hover never counts as lit
+                    Rect t;
+                    if (u.rect("browse_info/title_patch", t)) u.gui.mouseMove(t.x + 2, t.y + 2, false);
+                    u.run(2);
+                    std::vector<uint32_t> v;
+                    for (int y = pr.y; y < pr.y + pr.h; ++y)
+                        for (int x = pr.x; x < pr.x + pr.w; ++x) v.push_back(u.gui.pixels()[(size_t)y * u.gui.width() + x]);
+                    return v;
+                };
+                CHECK(u.until([&] { return u.data("live.info.riff") == "Play category riff: Held"; }) && u.gui.tipOf("browse_info/play") == "Play category riff: Held (Space)",
+                      "Play's tooltip reads \"%s\"", u.gui.tipOf("browse_info/play").c_str());
+                const auto unlit = look();
+                u.click("browse_info/play");
+                CHECK(u.until([&] { return u.get("info.riff") == 1 && u.st->noteHeld(48); }, 3000), "Play did not play Nightmare's riff (info.riff %g)", u.get("info.riff"));
+                CHECK(look() != unlit, "Play is not lit while the riff plays");
+                u.shot("library_play");
+                u.click("browse_info/play");
+                CHECK(u.until([&] { return u.get("info.riff") == 0 && !u.st->noteHeld(48); }, 3000) && look() == unlit,
+                      "a second press did not stop the riff and put Play out (info.riff %g)", u.get("info.riff"));
+                CHECK(u.gui.keyDown(KeyNone, false, false, false, ' ') && u.until([&] { return u.get("info.riff") == 1; }, 3000), "Space did not play the riff");
+                CHECK(u.gui.keyDown(KeyNone, false, false, false, ' ') && u.until([&] { return u.get("info.riff") == 0; }, 3000), "Space again did not stop it");
+                u.click(L + "search");
+                u.gui.keyDown(KeyNone, false, false, false, ' ');
+                CHECK(u.gui.charPending(), "Space in the filter box took its own character");
+                if (u.gui.charPending()) u.gui.keyChar(' ');
+                u.settle();
+                CHECK(u.data("live.browse.filter") == " " && u.get("info.riff") == 0, "Space in the filter box typed \"%s\", info.riff %g",
+                      u.data("live.browse.filter").c_str(), u.get("info.riff"));
+                u.gui.keyDown(KeyEscape, false, false);
+                u.st->setData("live.browse.filter", "");
+                CHECK(u.until([&] { return u.lines("live.browse.rows") == 384; }), "the filter did not clear");
+                u.settle();
+                u.gui.wheel(R.x + 200, R.y + 100, 1e6, false);   // the list's top
+                u.run(2);
+                u.row(list, 2);   // the list has the keyboard again, Nightmare playing
+                CHECK(u.until([&] { return u.data("live.info.name") == "Nightmare"; }), "row 2 shows \"%s\", not Nightmare", u.data("live.info.name").c_str());
+            }
 
             // A pack's card: its SVG cover drawn, who made it, and in its details what pack.json says and what the pack holds,
             // the wheel scrolling them; Set Cover Image... (as its file dialog leaves the path) takes a PNG in its place

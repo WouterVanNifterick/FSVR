@@ -23,7 +23,8 @@ public:
     void ask(const std::string& tag, synp::json::Value request);
     // The newest answer to the tag's newest request, once; false while it has none.
     bool take(const std::string& tag, synp::json::Value& answer);
-    // Whether the library said something it shows changed (its changed event) since the last look.
+    // Whether the library said something it shows changed (its changed event, or ready once its first look is done)
+    // since the last look.
     bool changed();
     // A request answered, waiting for it: for the worker's own writes (the user's state), which are quick.
     synp::json::Value now(synp::json::Value request);

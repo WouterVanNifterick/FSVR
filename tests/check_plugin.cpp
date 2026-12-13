@@ -11,6 +11,7 @@
 #include "patchfile.h"
 #include "synp/json.h"
 #include "synp/library.h"
+#include "synp/synp.h"
 #include "synp/zip.h"
 #include <sqlite3.h>
 #include <algorithm>
@@ -146,6 +147,34 @@ static void addBulk(std::vector<uint8_t>& unit, int ah, int al, const std::vecto
     m.push_back((uint8_t)(-sum & 0x7F));
     m.push_back(0xF7);
     unit.insert(unit.end(), m.begin(), m.end());
+}
+
+// A riff as a Standard MIDI File, format 0 at 480 ticks a quarter note and 120 bpm: a C major chord on channel 1 held
+// a second, the file two seconds long, as synp's riff.synp holds one.
+static std::vector<uint8_t> chordRiff() {
+    const std::vector<uint8_t> track = {0x00, 0xFF, 0x51, 0x03, 0x07, 0xA1, 0x20,            // 500,000 us a quarter note
+                                        0x00, 0x90, 60, 90, 0x00, 64, 90, 0x00, 67, 90,      // on, the status running
+                                        0x87, 0x40, 0x80, 60, 0, 0x00, 64, 0, 0x00, 67, 0,   // off 960 ticks later: a second
+                                        0x87, 0x40, 0xFF, 0x2F, 0x00};                       // the end at two seconds
+    std::vector<uint8_t> f = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0x01, 0xE0, 'M', 'T', 'r', 'k'};
+    for (int s = 24; s >= 0; s -= 8) f.push_back((uint8_t)(track.size() >> s));
+    f.insert(f.end(), track.begin(), track.end());
+    return f;
+}
+
+// A performance's sysex named anew: the first 12 data bytes of its performance bulk, its checksum made again.
+static void renamePerf(std::vector<uint8_t>& syx, const char* name) {
+    for (size_t at = 0; at < syx.size();) {
+        const size_t end = (size_t)(std::find(syx.begin() + (long)at, syx.end(), (uint8_t)0xF7) - syx.begin());
+        if (end >= syx.size()) break;
+        if (syx[at] == 0xF0 && end > at + 9 + 12 && (syx[at + 6] == 0x10 || syx[at + 6] == 0x11)) {
+            for (size_t k = 0; k < 12; ++k) syx[at + 9 + k] = (uint8_t)(k < std::strlen(name) ? name[k] : ' ');
+            int sum = 0;
+            for (size_t i = at + 4; i + 1 < end; ++i) sum += syx[i];
+            syx[end - 1] = (uint8_t)(-sum & 0x7F);
+        }
+        at = end + 1;
+    }
 }
 
 // 1 + the line of a list whose tab-separated field is text, 0 if none.
@@ -2524,6 +2553,127 @@ int main() {
             CHECK(a5 > 0 && fieldOf(s, kRows, a5, 10) == "0" && a7 > 0 && fieldOf(s, kRows, a7, 10) == "1", "A005's and A007's rows end \"%s\", \"%s\"",
                   fieldOf(s, kRows, a5, 10).c_str(), fieldOf(s, kRows, a7, 10).c_str());
         }
+    }
+
+    // ---- Play (browse.request info.riff; Space on the Browser page): the riff of the patch playing. A .synp's first riff
+    // that reads, once; else its category's (plugin/riffs) in whole passes until it has lasted 5 s, at most four. Its
+    // messages are queued block by block on the audio thread; a second press, a load, panic and its end stop it, every
+    // note it held let go.
+    {
+        auto library = [](const fs::path& p, const char* format) {
+#ifdef _WIN32
+            _putenv_s("FSVR_LIBRARY", p.u8string().c_str());
+            _putenv_s("FSVR_LIBRARY_FORMAT", format);
+#else
+            setenv("FSVR_LIBRARY", p.u8string().c_str(), 1);
+            setenv("FSVR_LIBRARY_FORMAT", format, 1);
+#endif
+        };
+        const fs::path lib = tmp / "Riffs" / "Library";   // its own parent: the library's catalog and state are kept beside it
+        fs::create_directories(lib / "Mine");
+        {   // Fresh, the performance the library's check saved, as Riff Perf (in its sysex too, so the library does not take it
+            // for one of Fresh's copies): a riff that is no MIDI file, then Chord
+            std::ifstream in(tmp / "Files" / "Unit2" / "Fresh.synp", std::ios::binary);
+            const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+            fsvr::PatchFile fresh;
+            CHECK(fsvr::readPatchFile(bytes, fresh) && fresh.kind == "performance", "Fresh.synp does not read as a performance");
+            renamePerf(fresh.syx, "Riff Perf");
+            fresh.name = "Riff Perf";
+            fresh.meta.uid.clear();   // a uid of its own: Fresh's would name Fresh
+            fresh.file.meta.erase("uid");
+            synp::Patch p = fsvr::patchOf(fresh);
+            synp::json::Value riffs = synp::json::Value::array();
+            for (const auto& r : {std::pair<const char*, const char*>{"riffs/broken.mid", "Broken"}, {"riff.mid", "Chord"}}) {
+                synp::json::Value one = synp::json::Value::object();
+                one.set("file", synp::json::Value::string(r.first));
+                one.set("name", synp::json::Value::string(r.second));
+                riffs.items.push_back(one);
+            }
+            p.meta.set("riffs", riffs);
+            const std::string broken = "not a MIDI file";
+            p.put("riffs/broken.mid", std::vector<uint8_t>(broken.begin(), broken.end()));
+            p.put("riff.mid", chordRiff());
+            writeBytes(lib / "Mine" / "Riff Perf.synp", synp::write(p));
+        }
+        library(lib, "");
+        {
+            Rig f;
+            auto held = [&] {
+                int n = 0;
+                for (int k = 0; k < 128; ++k) n += f.st->noteHeld(k) ? 1 : 0;
+                return n;
+            };
+            auto press = [&] { f.st->setData("browse.request", "info.riff"); };
+            auto blockPeak = [&] {
+                float p = 0;
+                for (float v : f.l) p = std::max(p, std::fabs(v));
+                return p;
+            };
+            int mine = 0;   // its row among the user performances, after the built-in banks'
+            CHECK(f.until([&] { return (mine = rowOf(f, "perf.user.list", "Riff Perf")) > 0; }, 20000), "Riff Perf is not among the user performances");
+            f.set("perf.user", mine);
+            f.set("perf.bank", 1);
+            CHECK(f.until([&] { return f.data("perf.name") == "Riff Perf" && f.data("live.info.riff") == "Play riff: Chord"; }, 20000),
+                  "Riff Perf (\"%s\" playing) names its riff \"%s\", not Chord past the broken one", f.data("perf.name").c_str(), f.data("live.info.riff").c_str());
+
+            // Play: the chord queued and heard, held its second, then let go; at the riff's end the button goes out
+            press();
+            CHECK(f.until([&] { return f.is("info.riff", 1) && f.st->noteHeld(60) && f.st->noteHeld(64) && f.st->noteHeld(67) && held() == 3; }, 3000),
+                  "Play did not play the chord (info.riff %g, %d notes held)", f.get("info.riff"), held());
+            float loud = 0;
+            for (int b = 0; b < 40; ++b) {   // 0.43 s of the second it is held
+                f.run();
+                loud = std::max(loud, blockPeak());
+            }
+            CHECK(loud > 1e-3f && held() == 3 && f.is("info.riff", 1), "the riff's chord is silent or let go early (peak %g, %d held)", loud, held());
+            CHECK(f.until([&] { return f.is("info.riff", 0); }, 6000) && held() == 0, "the riff did not end by itself (info.riff %g, %d held)", f.get("info.riff"), held());
+
+            // a second press stops it at once, its notes let go; within the release the output dies away (a voice in its
+            // release still counts as sounding a while below that)
+            press();
+            CHECK(f.until([&] { return f.is("info.riff", 1) && held() == 3; }, 3000), "Play again did not start the riff (%d held)", held());
+            press();
+            CHECK(f.until([&] { return f.is("info.riff", 0) && held() == 0; }, 1000), "a second press did not stop the riff (info.riff %g, %d held)", f.get("info.riff"), held());
+            float tail = 1;
+            int quiet = 0;   // blocks in a row 40 dB under the riff's loudest
+            for (int b = 0; b < 300 && quiet < 10; ++b) {   // 3.2 s
+                f.run();
+                tail = blockPeak();
+                quiet = tail <= loud * 1e-2f ? quiet + 1 : 0;
+            }
+            CHECK(quiet >= 10 && held() == 0, "3.2 s after the stop the output is at %g of %g (%d voices, %d notes held)", tail, loud, f.st->voices(), held());
+
+            // panic stops it
+            press();
+            CHECK(f.until([&] { return f.is("info.riff", 1) && held() == 3; }, 3000), "Play did not start the riff before panic");
+            f.set("gui.panic", 1);
+            CHECK(f.until([&] { return f.is("info.riff", 0) && held() == 0; }, 1000), "panic did not stop the riff (%d held)", held());
+            f.set("gui.panic", 0);
+            f.run(4);
+
+            // a load stops it: A004, Acid King, whose category is Bass, which then plays its category's riff
+            press();
+            CHECK(f.until([&] { return f.is("info.riff", 1) && held() == 3; }, 3000), "Play did not start the riff before a load");
+            f.set("perf.bank", 0);
+            f.set("perf.program", 3);
+            CHECK(f.until([&] { return f.data("perf.name") == "Acid King" && f.is("info.riff", 0) && !f.st->noteHeld(60) && !f.st->noteHeld(64) && !f.st->noteHeld(67); }),
+                  "a load left the riff playing (\"%s\", info.riff %g, %d held)", f.data("perf.name").c_str(), f.get("info.riff"), held());
+            CHECK(f.until([&] { return f.data("live.info.riff") == "Play category riff: Bass"; }), "Acid King names \"%s\", not its category's riff",
+                  f.data("live.info.riff").c_str());
+            // two passes of the bass's 2.55 s: lit for 5.1 s of audio, a pass's notes heard in each half
+            press();
+            int blocks = 0, notesFirst = 0, notesSecond = 0;
+            CHECK(f.until([&] { return held() > 0; }, 3000), "Play did not play Acid King's category riff");
+            for (; blocks < 1000 && !(blocks > 20 && f.is("info.riff", 0)); ++blocks) {
+                f.run();
+                (blocks * 512 < 48000 * 2.5 ? notesFirst : notesSecond) += held() > 0 ? 1 : 0;
+                std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            }
+            const double seconds = blocks * 512.0 / 48000;
+            CHECK(seconds > 4.9 && seconds < 6.2 && notesFirst > 0 && notesSecond > 0 && held() == 0,
+                  "the category riff played %.2f s (two passes of 2.55 s; blocks with notes %d and %d, %d held at the end)", seconds, notesFirst, notesSecond, held());
+        }
+        library(tmp / "Library", "syx");
     }
 
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:

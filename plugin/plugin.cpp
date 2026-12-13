@@ -17,10 +17,12 @@
 #include "library_browse.h"
 #include "library_catalog.h"
 #include "library_covers.h"
+#include "synp/riff.h"
 #include "synp/zip.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
@@ -79,6 +81,22 @@ static const hollow::EmbeddedFile* factoryFile(const char* name) {
 static std::vector<uint8_t> factoryBytes(const char* name) {
     const hollow::EmbeddedFile* f = factoryFile(name);
     return f ? std::vector<uint8_t>(f->data, f->data + f->size) : std::vector<uint8_t>();
+}
+
+// The category riffs (plugin/riffs, ours): what Play plays for a patch with no riff of its own, by the FS1R's
+// category in synp::kFs1rCodes' order, as Montage's CATEGORY_PHRASE picks a preview clip's. None plays keys.
+static const char* const kCategoryRiffs[23] = {"keys", "keys", "bells", "organ", "keys", "bass", "strings", "strings",
+                                               "brass", "slow-lead", "slow-lead", "lead", "pad", "held", "bells", "hit",
+                                               "held", "hit", "keys", "pad", "keys", "held", "held"};
+
+// A category riff's name as the Play button's tooltip says it: "slow-lead" is "Slow Lead".
+static std::string riffLabel(const std::string& name) {
+    std::string s = name;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '-') s[i] = ' ';
+        if (i == 0 || s[i - 1] == ' ') s[i] = (char)std::toupper((unsigned char)s[i]);
+    }
+    return s;
 }
 
 // The analyser's store at path (analysis.json beside library-state.json), one for every instance in the process, as the
@@ -274,6 +292,9 @@ public:
         }
         wake.notify_all();
         worker.join();
+        delete riffIn.exchange(nullptr);
+        delete riffCur;
+        for (auto& d : riffDone) delete d.exchange(nullptr);
         analyseStop = true;
         if (analyseThread.joinable()) analyseThread.join();
         if (analysing && analysed) analysed->save();   // what was measured before the instance went
@@ -310,6 +331,65 @@ public:
         used += (size_t)n;
     }
 
+    // The riff Play plays (riffPlay), on the audio thread, which takes no lock for it: the messages due in this block
+    // queued where they fall, at the host's rate, as transportClock queues the clock's. A stop, a riff that follows
+    // and its end let go of every note it holds and of its sustain, on the channels it used. The keyboard shows its
+    // notes as it shows the host's.
+    void riffClock(int frames) {
+        const int was = events;
+        if (riffStopWanted.exchange(false)) riffRelease(0);
+        if (RiffPlay* n = riffIn.exchange(nullptr)) {
+            riffRelease(0);
+            riffCur = n;
+            riffUs = 0;
+            riffNext = 0;
+        }
+        if (riffCur) {
+            const double span = frames * 1e6 / hostRate;
+            const std::vector<synp::RiffEvent>& e = riffCur->events;
+            for (; riffNext < e.size() && (double)e[riffNext].us < riffUs + span; ++riffNext) {
+                const synp::RiffEvent& m = e[riffNext];
+                const int ch = m.bytes[0] & 0x0F, kind = m.bytes[0] & 0xF0, note = m.bytes[1] & 127;
+                if (kind == 0x90 && m.size == 3 && m.bytes[2]) {
+                    if (riffHeld[ch][note] < 255) ++riffHeld[ch][note];
+                } else if ((kind == 0x80 || kind == 0x90) && riffHeld[ch][note]) {
+                    --riffHeld[ch][note];
+                }
+                riffChannels |= 1u << ch;
+                if (kind == 0x80 || kind == 0x90) st.midiIn(m.bytes, m.size);
+                queue(std::clamp((int)(((double)m.us - riffUs) * hostRate / 1e6), 0, frames - 1), m.bytes, m.size);
+            }
+            riffUs += span;
+            if (riffNext >= e.size() && riffUs >= (double)riffCur->length) {   // played out
+                riffEnded = riffCur->gen;
+                riffRelease(frames - 1);
+            }
+        }
+        if (events != was) std::stable_sort(ev, ev + events, [](const Event& a, const Event& b) { return a.frame < b.frame; });
+    }
+
+    void riffRelease(int frame) {   // audio thread: the riff's held notes off, its channels' sustain off, the riff handed back
+        if (!riffCur) return;
+        for (int ch = 0; ch < 16; ++ch) {
+            for (int n = 0; n < 128; ++n)
+                for (; riffHeld[ch][n]; --riffHeld[ch][n]) {
+                    const uint8_t off[3] = {(uint8_t)(0x80 | ch), (uint8_t)n, 0};
+                    st.midiIn(off, 3);
+                    queue(frame, off, 3);
+                }
+            if (riffChannels >> ch & 1) {
+                const uint8_t sustain[3] = {(uint8_t)(0xB0 | ch), 64, 0};
+                queue(frame, sustain, 3);
+            }
+        }
+        riffChannels = 0;
+        for (auto& d : riffDone) {   // the worker frees it (riffTick); with every slot taken it is left, never freed here
+            RiffPlay* none = nullptr;
+            if (d.compare_exchange_strong(none, riffCur)) break;
+        }
+        riffCur = nullptr;
+    }
+
     void process(const float* const*, float* const* out, int frames) override {
         const tuning::NoDenormals flush;
         if (const int s = (int)std::lround(get(speed)); s != speedSent) dev.setSpeed(speedSent = s);
@@ -322,6 +402,7 @@ public:
         const bool live = lk.owns_lock() && !(loads & 1) && loads == loadsSeen;
         if (live) syncParams();
         transportClock(frames);
+        riffClock(frames);
         int at = 0;
         for (int e = 0; e < events; ++e) {
             const int t = std::clamp(ev[e].frame, at, frames);
@@ -372,6 +453,24 @@ private:
     unsigned adopted = 0;               // adopt()s so far: a load of any kind (the browser's first-row load waits on none)
     double hostRate = fsvr::ENGINE_RATE;
     bool hostClock = false, playing = false;   // transportClock
+    // The riff Play plays: the worker hands one over through riffIn and asks for a stop through riffStopWanted; the
+    // audio thread plays it (riffCur), says through riffEnded which one it played out, and hands it back through
+    // riffDone for the worker to free. riffAsked and riffStopped are the worker's, under ctl.
+    struct RiffPlay {
+        std::vector<synp::RiffEvent> events;   // by time, in us from the start
+        int64_t length = 0;                    // us
+        unsigned gen = 0;                      // the worker's count of riffs asked for, this one's
+    };
+    std::atomic<RiffPlay*> riffIn{nullptr};
+    std::atomic<bool> riffStopWanted{false};
+    std::atomic<unsigned> riffEnded{0};
+    std::atomic<RiffPlay*> riffDone[8]{};
+    unsigned riffAsked = 0, riffStopped = 0;
+    RiffPlay* riffCur = nullptr;                // the audio thread's
+    double riffUs = 0;                          // where it is, in us
+    size_t riffNext = 0;                        // its next message
+    uint8_t riffHeld[16][128] = {};             // the notes it holds, by channel: note ons less note offs
+    uint32_t riffChannels = 0;                  // the channels it sent on, a bit each
 
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
@@ -485,7 +584,7 @@ private:
         browseRow = P("browse.row"); quickRow = P("quick.row"); browseAll = P("browse.all"); browseQuick = P("browse.quick");
         browseShow = P("browse.show"); browseFold = P("browse.fold"); canPrev = P("browse.can_prev"); canNext = P("browse.can_next");
         browseSimilar = P("browse.similar");
-        infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark"); infoKind = P("info.kind");
+        infoStar = P("info.star"); infoJunk = P("info.junk"); infoMark = P("info.mark"); infoKind = P("info.kind"); infoRiff = P("info.riff");
         for (int p = 0; p < 4; ++p) infoPartOn[p] = P(("info.part." + std::to_string(p + 1) + ".on").c_str());
         for (int k = 0; k < 9; ++k) browseFilter[k] = P(kBrowseFilters[k].param);
         for (int p = 0; p < 4; ++p) {
@@ -756,6 +855,7 @@ private:
             {
                 std::lock_guard<std::mutex> g(ctl);
                 browse();
+                riffTick();
             }
             if (n % 2 == 0) harmonics();
             if (n % 3 == 1) waves();
@@ -851,6 +951,7 @@ private:
         const std::vector<uint8_t> eng = unb64(st.data("fsvr.engine"));
         // const std::vector<uint8_t> mor = unb64(st.data("fsvr.morph"));
         for (size_t i = 0; i < st.size(); ++i) sel[i] = st.get(i);
+        riffOff();
         if (!eng.empty()) {
             dev.allNotesOff();
             dev.setState(eng.data(), eng.size());
@@ -1007,7 +1108,10 @@ private:
             if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
             else loadUserFseq(userFseq = (int)get(fseqUser));
         }
-        if (moved(panic) && get(panic) > 0) dev.allNotesOff();
+        if (moved(panic) && get(panic) > 0) {
+            riffOff();
+            dev.allNotesOff();
+        }
         if (moved(browseFocus) && get(browseFocus) >= 1) {
             focus((int)get(browseFocus) - 1);
             put(browseFocus, 0);
@@ -1098,6 +1202,7 @@ private:
     // ---- loading -----------------------------------------------------------------------------------
 
     void loadVoiceItem(const Item& it, int p) {
+        riffOff();
         const std::vector<uint8_t> m = it.address ? readdress(it.syx, 0x40 + p, 0, 0) : it.syx;   // a DX voice takes the part it is given
         dev.loadSyx(m.data(), m.size(), 0, p);
     }
@@ -1105,6 +1210,7 @@ private:
     void loadFactoryPerf(int index) {
         if (index < 0 || index >= (int)factory.perfs.size()) return;
         const Item& it = factory.perfs[(size_t)index];
+        riffOff();
         dev.allNotesOff();
         dev.loadSyx(it.syx.data(), it.syx.size(), 0, 0);
         followPerf(it, nullptr);
@@ -1119,6 +1225,7 @@ private:
         const Item* it = lib.perf(n);
         if (!it) return;
         const Bank& b = lib.banks[(size_t)lib.perfs[(size_t)n - 1].bank];
+        riffOff();
         dev.allNotesOff();
         dev.loadSyx(it->syx.data(), it->syx.size(), 0, 0);
         followPerf(*it, &b);
@@ -1221,6 +1328,7 @@ private:
     // Choosing an Fseq, as the FS1R's panel does, copies its header's loop points into the performance: the player reads the performance's pair and nothing else, so without the copy a new Fseq plays the loop the performance had, one frame when that was 0 to 0.
     // A performance's own load keeps its pair (followPerf loads its Fseq without this).
     void chooseFseq(const Item& f) {
+        riffOff();
         dev.loadSyx(f.syx.data(), f.syx.size(), 0, 0);
         const uint8_t* h = f.data();
         choose(P("fseq.loop_start"), h[0x10] << 7 | h[0x11]);
@@ -2021,6 +2129,7 @@ private:
         if (b.perfs.empty()) { message("No performance in " + std::filesystem::u8path(path).filename().u8string()); return {}; }
         std::string name = trimmed(patch ? file.name : xmlText(doc, "name")).substr(0, 12);
         if (name.empty()) name = b.perfs[0].name;
+        riffOff();
         dev.allNotesOff();
         dev.loadSyx(b.perfs[0].syx.data(), b.perfs[0].syx.size(), 0, 0);
         followPerf(b.perfs[0], &b);
@@ -2197,7 +2306,7 @@ private:
     std::string browseInputs;              // what the lists were last asked from: the controls, the tab, the text
     int browseRow = -1, quickRow = -1, browseAll = -1, browseQuick = -1, browseShow = -1, browseFold = -1, canPrev = -1, canNext = -1, browseSimilar = -1;
     int browseFilter[9] = {};
-    int infoStar = -1, infoJunk = -1, infoMark = -1, infoKind = -1;
+    int infoStar = -1, infoJunk = -1, infoMark = -1, infoKind = -1, infoRiff = -1;
     int infoPartOn[4] = {-1, -1, -1, -1};   // info.part.N.on: 0 while part N plays nothing ("off", drawn grey)
 
     // The feature fields as data/fs1r_sysex.json places them (the fields of part 1 and its voice) and the values the
@@ -3100,6 +3209,7 @@ private:
         const Item* it = itemOf(t);
         infoKey = it ? itemKey(*it) : std::string();
         infoName = it ? trimmed(it->name) : std::string();
+        chooseRiff(it);
         std::string place;
         if (it) {
             if (it->address && it->category >= 1 && it->category <= 22) place = kCategories[it->category];
@@ -3448,8 +3558,106 @@ private:
     }
 
     // The column's buttons: Star, Junk, Similar and a colour, on the patch it shows.
+    // ---- the riff Play plays ----------------------------------------------------------------------------
+
+    // The riff the patch playing is heard by (synp's format.md 3.6): its own first riff that reads, played once, else
+    // its category's (kCategoryRiffs) in whole passes until it has lasted 5 s, at most 4, as Montage's preview clips
+    // play one. live.info.riff names it for the Play button's tooltip. The library is asked for the patch's own (a
+    // get with riffs, under the tag "riff", answered in riffTick); until it answers, and for a patch with none, the
+    // category's stands. It is asked again whenever the column is made again, as it is when the library says it
+    // changed or is ready (a patch file it had not taken in yet answers not-found). Under ctl.
+    struct RiffChoice {
+        std::string tip;
+        std::vector<synp::RiffEvent> events;
+        int64_t length = 0;
+    } riffChoice;
+    std::string riffKey;   // the patch it is chosen for, asked of the library
+
+    void chooseRiff(const Item* it) {
+        riffChoice = {};
+        const std::string name = kCategoryRiffs[it && it->category >= 1 && it->category <= 22 ? it->category : 0];
+        synp::Riff riff;
+        std::string err;
+        if (synp::readRiff(factoryBytes((name + ".mid").c_str()), riff, err) && riff.length > 0) {
+            const int passes = std::min(4, std::max(1, (int)std::ceil(5e6 / (double)riff.length - 1e-9)));
+            for (int k = 0; k < passes; ++k)
+                for (synp::RiffEvent e : riff.events) {
+                    e.us += k * riff.length;
+                    riffChoice.events.push_back(e);
+                }
+            riffChoice.length = passes * riff.length;
+        }
+        riffChoice.tip = "Play category riff: " + riffLabel(name);
+        st.setData("live.info.riff", riffChoice.tip);
+        riffKey = it ? itemKey(*it) : std::string();
+        askRiff();
+    }
+
+    void askRiff() {
+        if (riffKey.empty() || !library.isOpen()) return;
+        using synp::json::Value;
+        Value r = Value::object();
+        r.set("op", Value::string("get"));
+        r.set("key", Value::string(riffKey));
+        r.set("riffs", Value::boolean(true));
+        library.ask("riff", std::move(r));   // only the newest is answered: a patch played since gives way
+    }
+
+    void takeRiff(const synp::json::Value& a) {
+        using synp::json::Value;
+        const Value* ok = okOf(a);
+        const Value* list = ok ? ok->get("riffs") : nullptr;   // none from an answer that is an error: the category's stands
+        for (size_t k = 0; list && list->type == Value::Array && k < list->items.size(); ++k) {
+            const Value& one = list->items[k];
+            const Value* evs = one.get("events");
+            if (one.get("error") || !evs || evs->type != Value::Array) continue;   // a broken riff: the next
+            RiffChoice own;
+            for (auto& e : evs->items) {   // [us, status, data...]
+                if (e.type != Value::Array || e.items.size() < 3 || e.items.size() > 4) continue;
+                synp::RiffEvent m;
+                m.us = (int64_t)e.items[0].n;
+                m.size = (uint8_t)(e.items.size() - 1);
+                for (size_t b = 1; b < e.items.size(); ++b) m.bytes[b - 1] = (uint8_t)e.items[b].n;
+                if (m.bytes[0] >= 0x80 && m.bytes[0] < 0xF0) own.events.push_back(m);
+            }
+            if (own.events.empty()) continue;
+            own.length = (int64_t)number(one, "length");
+            std::string name = field(one, "name");
+            if (name.empty()) name = std::filesystem::u8path(field(one, "file")).stem().u8string();
+            own.tip = "Play riff: " + name;
+            riffChoice = std::move(own);
+            st.setData("live.info.riff", riffChoice.tip);
+            return;
+        }
+    }
+
+    void riffPlay() {   // under ctl
+        if (riffChoice.events.empty()) return;
+        RiffPlay* p = new RiffPlay{riffChoice.events, riffChoice.length, ++riffAsked};
+        delete riffIn.exchange(p);   // one the audio thread had not taken yet gives way
+        put(infoRiff, 1);
+    }
+
+    // A second press, a load, panic or a session: the audio thread lets go of the riff and what it holds. Under ctl.
+    void riffOff() {
+        delete riffIn.exchange(nullptr);
+        riffStopped = riffAsked;
+        riffStopWanted = true;
+        put(infoRiff, 0);
+    }
+
+    bool riffPlaying() const { return riffAsked > std::max(riffStopped, riffEnded.load()); }
+
+    // Under ctl, every tick: Play lit while the riff plays, the riffs played out freed, the library's answer taken
+    void riffTick() {
+        for (auto& d : riffDone) delete d.exchange(nullptr);
+        if (const int on = riffPlaying() ? 1 : 0; get(infoRiff) != on) put(infoRiff, on);
+        if (synp::json::Value a; library.take("riff", a)) takeRiff(a);
+    }
+
     void infoRequest(const std::string& r) {
         using synp::json::Value;
+        if (r == "riff") return riffPlaying() ? riffOff() : riffPlay();   // Play, and Space: the patch playing, picks or not
         if (picked.size() >= 2) return pickedRequest(r == "junk" ? "junk.toggle" : r, picked);
         if (infoKey.empty()) return;
         if (r == "star") stateOp("star", infoKey, "on", Value::boolean(!state.star(infoKey)));

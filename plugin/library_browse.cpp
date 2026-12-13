@@ -24,7 +24,8 @@ bool LibraryLink::open(const synp::LibraryConfig& config, std::string& err) {
     std::weak_ptr<Inbox> box = inbox_;
     lib_->onEvent([box](const Value& event) {
         const Value* name = event.get("event");
-        if (!name || name->str() != "changed") return;
+        // ready too: what was read while its first look ran was answered from the catalog as it stood then
+        if (!name || (name->str() != "changed" && name->str() != "ready")) return;
         if (auto in = box.lock()) {
             std::lock_guard<std::mutex> g(in->m);
             in->changed = true;

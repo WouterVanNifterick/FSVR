@@ -128,7 +128,7 @@
    "rect": [
     12,
     276,
-    80,
+    52,
     22
    ],
    "layer": 3,
@@ -143,9 +143,9 @@
    "type": "button",
    "name": "star",
    "rect": [
-    96,
+    67,
     276,
-    46,
+    40,
     22
    ],
    "layer": 3,
@@ -191,9 +191,9 @@
    "type": "button",
    "name": "junk",
    "rect": [
-    145,
+    110,
     276,
-    46,
+    40,
     22
    ],
    "layer": 3,
@@ -239,7 +239,7 @@
    "type": "button",
    "name": "similar",
    "rect": [
-    194,
+    153,
     276,
     49,
     22
@@ -279,6 +279,49 @@
      "equals": 3
     }
    }
+  },
+  {
+   "type": "button",
+   "name": "play",
+   "rect": [
+    205,
+    276,
+    38,
+    22
+   ],
+   "layer": 3,
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Play",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "press": "up",
+   "onIf": {
+    "param": "info.riff",
+    "equals": 1
+   },
+   "action": {
+    "data": {
+     "browse.request": "info.riff"
+    }
+   },
+   "tip": "{data:live.info.riff|Play the riff}"
   },
   {
    "type": "button",
