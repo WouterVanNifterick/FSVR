@@ -780,13 +780,7 @@ const std::vector<uint32_t>& Gui::pixels() {
         Canvas c{canvas_.data(), w_, h_, dirty_};
         dirty_ = {};
         for (int y = c.clip.y; y < c.clip.y + c.clip.h; ++y) std::fill_n(&canvas_[(size_t)y * w_ + c.clip.x], c.clip.w, 0u);
-        paint(c, root_);
-        if (live(focus_) && focusable(focus_)) {   // the focused control's ring, inside its rect
-            Rect saved = c.clip;
-            c.clip = c.clip & focus_.node->clip;
-            outline(c, rectOf(*focus_.node, focus_.i), skin_->focusOutline, skin_->lw());
-            c.clip = saved;
-        }
+        paint(c, root_);   // the focused control's ring with it (paint)
         if (learnOn_ && live(learnTarget_)) {   // the MIDI learn target's outline
             Rect saved = c.clip;
             c.clip = c.clip & learnTarget_.node->clip;
@@ -826,11 +820,22 @@ void Gui::paint(Canvas& c, Node& n) {
     if (!c.clip.empty()) {
         drawFill(c, n.view->fill, {n.x, n.y, n.view->w, n.h}, 0);
         Rect inner = c.clip;
+        // The focused control's ring, inside its rect, drawn once the control's layer is: what lies on a higher layer
+        // (a status box over a list, a modal) covers it, as menus and tooltips do.
+        bool ring = live(focus_) && focus_.node == &n && focusable(focus_);
+        const int ringLayer = ring ? n.view->widgets[(size_t)focus_.i].layer : 0;
+        auto drawRing = [&] {
+            c.clip = inner;
+            outline(c, rectOf(n, focus_.i), skin_->focusOutline, skin_->lw());
+            ring = false;
+        };
         for (int i : n.view->order) {
+            if (ring && n.view->widgets[(size_t)i].layer > ringLayer) drawRing();
             Rect r = rectOf(n, i);
             c.clip = inner & r;
             if (visible(n.w[i]) && !c.clip.empty()) paintWidget(c, n, i, r);
         }
+        if (ring) drawRing();
     }
     c.clip = saved;
 }
