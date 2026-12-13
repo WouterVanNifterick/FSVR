@@ -25,18 +25,17 @@ struct PatchFile {
     std::string kind;        // "performance", "voice" or "fseq"
     std::string name;
     int category = 0;        // the FS1R's category byte, 0 for none
-    Meta meta;
     std::vector<uint8_t> syx;
     // Everything as read, which this version writes back: meta.json's members, and the zip's other entries.
     synp::Patch file;
 };
 
-// False when the file is no patch file, or holds no sysex. One with no meta.json reads, with nothing said about it.
+// False when the file is no patch file, or holds no sysex. One with no meta.json reads, with nothing said about it;
+// an XML .fsvr as FSVR wrote it before reads too (synp reads it as the format's version 0).
 bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out);
 // The file of p: meta.json from what p says over what was read, a uid given once, and the sysex split by what it
-// holds; deflated.
-std::vector<uint8_t> writePatchFile(const PatchFile& p);
-// Whether the file holds p's content already: saving p over it would change nothing, so it is not written.
-bool holdsPatch(const std::vector<uint8_t>& file, const PatchFile& p);
+// holds; deflated. Empty when `over`, the file it would be written over, holds p's content already: saving p would
+// change nothing, so nothing is written.
+std::vector<uint8_t> writePatchFile(const PatchFile& p, const std::vector<uint8_t>& over = {});
 
 } // namespace fsvr

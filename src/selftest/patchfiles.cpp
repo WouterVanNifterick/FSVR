@@ -611,10 +611,10 @@ int selftest_patchfiles() {
     { const Bytes s = fs1rVoice("In Zip");
       const std::string m = "{\"format\":\"synp\",\"version\":1}";
       const Bytes meta(m.begin(), m.end());
-      const Bytes stored = synp::zip::write({{"meta.json", meta}, {kPatchSysex, s}});
+      const Bytes stored = synp::zip::write({{"meta.json", meta}, {synp::kSysex, s}});
       Report r; const Bank b = readPatches(stored, "Patch", &r);
       ck("a patch file reads as the sysex it carries", b.voices.size() == 1 && b.voices[0].name == "In Zip" && b.rewrapped == s && r.skipped.empty());
-      ck("the same patch is the same file", stored == synp::zip::write({{"meta.json", meta}, {kPatchSysex, s}}));
+      ck("the same patch is the same file", stored == synp::zip::write({{"meta.json", meta}, {synp::kSysex, s}}));
       std::vector<synp::zip::Entry> back;
       ck("what a zip is written from reads back", synp::zip::read(stored, back) && back.size() == 2 && back[0].name == "meta.json" && back[0].data == meta && back[1].data == s);
       // The same voice and a meta.json as Python's zipfile deflates them at level 9.

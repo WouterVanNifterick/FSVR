@@ -12,19 +12,6 @@
 
 namespace fsvr {
 
-// What a patch file says about its patch beyond the sysex: its meta.json (plugin/patchfile.h reads and writes it).
-struct Meta {
-    std::string uid;               // the patch's ULID, once written (synp/synp.h)
-    std::vector<std::string> creators;
-    std::string description;
-    std::vector<std::string> tags; // the creator's, which travel with the file
-    std::string source;            // the file it was imported from, by name
-    std::string imported;          // and the day, 2026-12-01
-};
-
-// A patch file's sysex, by its name in the zip.
-constexpr const char* kPatchSysex = "patch.syx";
-
 struct Item {
     std::string name;
     int category = 0;              // the FS1R's category byte (performances and FS1R voices; DX voices have none)

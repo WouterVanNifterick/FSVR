@@ -37,7 +37,7 @@ static bool patchFileStream(const Bytes& file, Bytes& out, Report& report) {
         std::string types;
         for (auto& payload : synp::payloads(p))
             if (payload.type != "sysex" && types.find(payload.type) == std::string::npos) types += (types.empty() ? "" : ", ") + payload.type;
-        report.skipped.push_back(p.entry(kPatchSysex) ? "an FSVR patch file with no sysex in it"
+        report.skipped.push_back(p.entry(synp::kSysex) ? "an FSVR patch file with no sysex in it"
                                  : types.empty()     ? "a patch file with nothing in it to load"
                                                      : "a patch file holding only " + types + ", which FSVR does not load");
     }

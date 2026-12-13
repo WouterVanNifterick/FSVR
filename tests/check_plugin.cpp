@@ -540,22 +540,10 @@ int main() {
         }
         return o;
     };
-    auto toB64 = [](const std::vector<uint8_t>& d) {
-        static const char* k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        std::string o;
-        for (size_t i = 0; i < d.size(); i += 3) {
-            const uint32_t v = (uint32_t)d[i] << 16 | (i + 1 < d.size() ? (uint32_t)d[i + 1] << 8 : 0u) | (i + 2 < d.size() ? (uint32_t)d[i + 2] : 0u);
-            o += k[v >> 18 & 63];
-            o += k[v >> 12 & 63];
-            o += i + 1 < d.size() ? k[v >> 6 & 63] : '=';
-            o += i + 2 < d.size() ? k[v & 63] : '=';
-        }
-        return o;
-    };
     // A .fsvr as FSVR exported it before the .synp: XML whose <sysex> is the stream in base64.
     auto oldPreset = [&](const std::string& name, const std::vector<uint8_t>& syx) {
         const std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<fsvr version=\"1\" type=\"performance\">\n  <name>" + name +
-                                "</name>\n  <sysex encoding=\"base64\">" + toB64(syx) + "</sysex>\n</fsvr>\n";
+                                "</name>\n  <sysex encoding=\"base64\">" + synp::json::base64(syx) + "</sysex>\n</fsvr>\n";
         return std::vector<uint8_t>(xml.begin(), xml.end());
     };
     auto bytesOf = [](const fs::path& p) { std::ifstream f(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); };
@@ -717,8 +705,7 @@ int main() {
     {
         const std::vector<uint8_t> first = bytesOf(preset);
         std::string files;
-        if (const synp::json::Value* list = exported.file.meta.get("payload"))
-            for (auto& pl : list->items) files += (files.empty() ? "" : ",") + pl.get("file")->str() + (pl.get("holds") ? "=" + pl.get("holds")->stringList()[0] : "");
+        for (auto& pl : synp::payloads(exported.file)) files += (files.empty() ? "" : ",") + pl.file + (pl.holds.empty() ? "" : "=" + pl.holds[0]);
         const size_t stored = synp::writeStored(exported.file).size();
         CHECK(files.rfind("data/performance.syx=performance,data/voice-1.syx=voice,", 0) == 0 && !exported.file.entry("patch.syx") && first.size() < stored,
               "the exported .synp holds %s, %zu bytes (stored %zu)", files.c_str(), first.size(), stored);
@@ -728,16 +715,16 @@ int main() {
         CHECK(a.until([&] { return a.data("live.message").rfind("Exported", 0) == 0; }), "the second Export Preset said \"%s\"", a.data("live.message").c_str());
         CHECK(bytesOf(preset) == first && fs::last_write_time(preset) == when, "Export Preset of the same patch wrote its file again");
     }
-    a.st->setData("hollow.modal", "");
-    request("patch.import", preset.u8string());
-    CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == "Int Perf"; }), "one .synp did not open the Save modal (%s)",
-          a.data("live.message").c_str());
-    a.st->setData("hollow.modal", "");
     // A .fsvr exported before the .synp imports the same way, on the name its XML gives.
     writeBytes(tmp / "Old Perf.fsvr", oldPreset("Old Perf", exported.syx));
-    request("patch.import", (tmp / "Old Perf.fsvr").u8string());
-    CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == "Old Perf"; }), "one .fsvr did not open the Save modal (%s)",
-          a.data("live.message").c_str());
+    for (const auto& one : {std::pair<fs::path, std::string>{preset, "Int Perf"}, {tmp / "Old Perf.fsvr", "Old Perf"}}) {
+        const fs::path& file = one.first;
+        const std::string& name = one.second;
+        a.st->setData("hollow.modal", "");
+        request("patch.import", file.u8string());
+        CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == name; }), "one %s did not open the Save modal (%s)",
+              file.extension().u8string().c_str(), a.data("live.message").c_str());
+    }
     a.st->setData("hollow.modal", "");
 
     // The one Import takes anything, picked or dropped: several .synp, a mix, a folder walked through its
