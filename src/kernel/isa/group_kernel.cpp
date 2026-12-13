@@ -52,11 +52,11 @@ inline vd db2lin_fast(vd db) {
     if (any(over)) { const int m = movemask(over); for (int l = 0; l < W; l++) if (m >> l & 1) r = setlane(r, l, ::pow(10.0, lane(db, l) / 20.0)); }
     return select(le(db, set1(-128.0)), set1(0.0), r);
 }
-// fwin: the window page at x, a float lerp; past the page's end it is 0.
+// fwin: the window page at x, a float lerp; off the page (past its end, under its start, a NaN) it is 0.
 inline vf fwin(vi at, vd x) {
     const vd y = mul(x, set1(1024.0));
     vi i = trunc_i(y);
-    const vmi over = ige(i, iset1(1024));
+    const vmi over = narrow(mnot(mand(ge(y, set1(0.0)), lt(y, set1(1024.0)))));
     i = iselect(over, iset1(0), i);
     const vf f = cvt_d2f(sub(y, cvt_i2d(i)));
     const float* base = &g_win[0][0][0];
@@ -133,6 +133,7 @@ double feg_tick(int32_t* stage, int32_t* hold, double* cur, const double* target
 
 // ---- the formant on one lane: op_sample's grains ----
 double formant(Op& P, int l, double f0, double fop, double pm, double gain, const float* win) {
+    if (!(f0 > 0.0) || !(P.wl7[l] > 0.0)) return 0.0;   // as op_sample: no grain rate, or no window, no grains
     const bool modulated = pm != 0;
     pm += P.ph0[l];
     const double wl = P.wl7[l] < 2.0 ? P.wl7[l] : 2.0;
@@ -149,8 +150,8 @@ double formant(Op& P, int l, double f0, double fop, double pm, double gain, cons
         if (P.gW[k][l] >= 1 && (!modulated || gain == 0)) { P.gOn[k][l] = 0; continue; }
         double wa = (P.gW[k][l] < 1.0 ? P.gW[k][l] : 1.0) + (modulated ? pm : 0.0); wa -= fm::floor_exact(wa);
         // fwin(1, skirt, wa) on the asymmetric page, as operator.h's fwin reads it
-        const double yy = wa * 1024.0; const int i = (int)yy; float wv = 0.f;
-        if (i < 1024) { const float f = (float)(yy - i); wv = win[i] + (win[i + 1] - win[i]) * f; }
+        const double yy = wa * 1024.0; float wv = 0.f;
+        if (yy >= 0.0 && yy < 1024.0) { const int i = (int)yy; const float f = (float)(yy - i); wv = win[i] + (win[i + 1] - win[i]) * f; }
         y += gain * wv * fm::sin_turns(P.gC[k][l] + pm); P.gC[k][l] += P.gFc[k][l] / SR;
     }
     if (cal::FRMT_NORM != 0.0) y *= pow(1.0 / wl, cal::FRMT_NORM);

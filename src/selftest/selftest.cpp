@@ -4,6 +4,7 @@
 #include "display/display.h"
 #include "display/egview.h"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <memory>
 
@@ -460,6 +461,41 @@ int selftest(Synth& S) {
       auto run = [](double pm) { OpState s{}; OpV v{}; v.form = 7; s.wl7 = 0.25; double y = 0;
           for (int n = 0; n < 150; n++) y = op_sample(s, v, 480.0, 0.0, 0, 0, pm, 1.0); return y; };
       ck("engine: a modulated formant grain reads on past its window, an unmodulated one ends", run(0.25) != 0.0 && run(0.0) == 0.0); }
+    { // A formant at 0 Hz with no window, as a channel whose pitch word is under the phase generator's lowest octave holds
+      // it, fires no grains, and the one sounding stops: its step was 0/0, and the NaN read the window at INT_MIN.
+      OpState s{}; OpV v{}; v.form = 7; s.wl7 = 0.25; double y = 0; bool finite = true;
+      for (int n = 0; n < 120; n++) op_sample(s, v, 480.0, 0.0, 0, 0, 0.0, 1.0);   // a grain fires at 100 and reads on
+      const bool on = s.g[0].on || s.g[1].on;
+      s.wl7 = 0;
+      for (int n = 0; n < 100; n++) { y = op_sample(s, v, 0.0, 0.0, 0, 0, 0.0, 1.0); finite = finite && std::isfinite(y); }
+      ck("engine: a formant at 0 Hz with no window plays nothing and no NaN", on && finite && y == 0.0); }
+    // The same in a performance: an Fseq frame of pitch 0 (a speech Fseq pauses so) under a sounding
+    // formant takes the channel to 0 Hz. One note renders the scalar way, three go through the lane kernel.
+    for (int notes : {1, 3}) {
+        auto A = std::make_unique<Synth>(); Synth& T = *A; Voice& V = T.perf.part[0].voice;
+        init_default_voice(V);
+        V.v[0].form = 7; V.v[0].level = 99; V.v[0].bw = 40;
+        V.fseqV = 1; V.v[0].fseqtrk = 0;
+        T.fseq = Fseq(); T.fseq.valid = true; T.fseq.nframes = 1; T.fseq.endStep = 0;
+        uint8_t* f = T.fseq.frame[0];
+        f[0] = 101; f[1] = 118;                  // note 60's pitch word
+        f[2] = 109; f[0x0A] = 68;                // voiced track 1: 28040
+        f[0x12] = 99;                            // and its level
+        T.perf.c[0x21] = 2; T.perf.c[0x26] = 0;  // Fseq play mode fseq, delay 0
+        memset(T.perf.c + 0x1A, 0, 6);
+        T.fseqPart = 0; T.perf.c[0x15] = 1;      // Fseq part: part 1
+        std::vector<float> a(480), b(480);
+        for (int k = 0; k < notes; k++) T.midi_in(0x90, 60 + 4 * k, 100);
+        double before = 0; bool finite = true;
+        for (int k = 0; k < 10; k++) { T.render(a.data(), b.data(), 480); for (float x : a) before = std::max(before, (double)std::fabs(x)); }
+        memset(f, 0, sizeof T.fseq.frame[0]);    // pitch 0, every track at 0
+        for (int k = 0; k < 10; k++) {
+            T.render(a.data(), b.data(), 480);
+            for (int i = 0; i < 480; i++) finite = finite && std::isfinite(a[i]) && std::isfinite(b[i]);
+        }
+        ck(notes == 1 ? "engine: an Fseq frame of pitch 0 under a sounding formant renders no NaN (scalar)"
+                      : "engine: an Fseq frame of pitch 0 under sounding formants renders no NaN (lane kernel)", before > 0 && finite);
+    }
 
     // A frame replaces an operator's centre and nothing else: LFO freq mod and, on the noise half, the control sets' frequency offset move it as they move a fixed operator. Note scaling and freq velocity sense do not.
     {

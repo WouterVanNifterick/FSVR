@@ -50,7 +50,7 @@ void refresh_op(Chan& C, const Voice& V, bool fs, int o, uint64_t serial) {
         s.ratio = v.form == 7 ? 0 : clampi(C.frmtWord[o], 0, 99);         // register 0x230, every other form's
         double wl = C.f0 / (cal::FRMT_BW_HZ0 * fm::exp2(s.bw / cal::FRMT_BW_DB));
         if (trans) wl *= s.fw / op_hz(op_increment(base));
-        s.wl7 = std::min(cal::FRMT_WL_MAX, wl);
+        s.wl7 = frmt_wl(wl);
         }
         unvoiced:
         if (s.ueg.done()) return;     // the same, and simpler: the unvoiced attenuation is never negative, so a finished noise EG is gated for good

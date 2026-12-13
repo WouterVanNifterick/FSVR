@@ -39,7 +39,7 @@ void op_wave(const OpV& v, float* out, int n) {
         int tw = TRANS[clampi(v.transpose + 24, 0, 48)];
         if (tw) pitch *= fm::exp2(tw / 1024.0);
     }
-    s.wl7 = std::min(cal::FRMT_WL_MAX, pitch / (cal::FRMT_BW_HZ0 * fm::exp2(v.bw / cal::FRMT_BW_DB)));
+    s.wl7 = frmt_wl(pitch / (cal::FRMT_BW_HZ0 * fm::exp2(v.bw / cal::FRMT_BW_DB)));
     const int period = (int)(SR / f0);
     const uint32_t inc = (uint32_t)std::lround(fop / SR * (1u << cal::OP_PHASE_BITS));
     for (int i = 0; i < period; i++) op_sample(s, v, pitch, fop, inc, v.bw, 0, 1);
