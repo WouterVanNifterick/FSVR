@@ -738,6 +738,7 @@ struct Loader {
             else if (tok == "equals" || tok == "plus") b.ch = '=';
             else if (tok == "period") b.ch = '.';
             else if (tok == "comma") b.ch = ',';
+            else if (tok == "space") b.ch = ' ';
             else if (tok == "menu") b.key = KeyMenu;
             else if (tok.size() >= 2 && tok.size() <= 3 && tok[0] == 'f' && std::isdigit((unsigned char)tok[1]) &&
                      std::atoi(tok.c_str() + 1) >= 1 && std::atoi(tok.c_str() + 1) <= 12)
@@ -1191,6 +1192,7 @@ std::shared_ptr<Skin> loadFiles(std::shared_ptr<const Files> all, std::string* e
         Binding b;
         if (!Loader::chord(kj["chord"].str(), b)) continue;   // an unreadable chord is dropped, not fatal
         b.action = Loader::action(kj);
+        b.when = Loader::cond(kj["when"]);   // { "stack": "pages", "view": "page_library" }: only while that shows
         if (b.action.type != Action::None) skin->keys.push_back(std::move(b));
     }
     for (auto& dj : sj["drop"].items) {   // "drop": [ { "types": "wav", "key": "audio.import" }, { "types": "*", "key": "patch.import" } ]

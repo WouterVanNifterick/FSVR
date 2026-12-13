@@ -140,16 +140,6 @@ struct Action {
                                  // a save's file name, vars: file types, name to extensions)
     bool multiple = false;       // File: an open takes several files, their paths one per line
 };
-// skin.json "keys": a chord and what it does. `ch` is the physical key as an uppercase ASCII letter,
-// a digit, or '-', '=' (the + key too) or '.', 0 when the chord names one of the Key commands instead.
-// The action is any a button can carry, so a binding reaches a page, a var or a modal without the skin
-// repeating itself.
-struct Binding {
-    Key key = KeyNone;
-    unsigned ch = 0;
-    bool shift = false, ctrl = false, alt = false;
-    Action action;
-};
 struct Cond {                    // showIf / enableIf
     enum Op { None, Set, Equals, NotEquals, AtLeast, AtMost, Shows, All, Any, Not } op = None;   // Set: the param is above its minimum
     std::string param, var;      // one of them; param may hold {vars}
@@ -158,6 +148,18 @@ struct Cond {                    // showIf / enableIf
     std::string stack, view;     // Shows: the embed `stack` shows `view` (and vars)
     Vars vars;
     std::vector<Cond> parts;     // All, Any; Not: the one it negates
+};
+// skin.json "keys": a chord and what it does. `ch` is the physical key as an uppercase ASCII letter,
+// a digit, or '-', '=' (the + key too), '.', ',' or ' ', 0 when the chord names one of the Key commands
+// instead. The action is any a button can carry, so a binding reaches a page, a var or a modal without the
+// skin repeating itself. `when` holds it to where it applies (a view showing, a param's value): elsewhere
+// the key is not the binding's, and goes on to the next one or to the host.
+struct Binding {
+    Key key = KeyNone;
+    unsigned ch = 0;
+    bool shift = false, ctrl = false, alt = false;
+    Action action;
+    Cond when;
 };
 struct Item {                    // dropdown and context menu entries
     std::string label, shortLabel;

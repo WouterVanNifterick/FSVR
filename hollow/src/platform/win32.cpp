@@ -96,6 +96,7 @@ static unsigned chordChar(unsigned vk) {
     case VK_OEM_PERIOD:
     case VK_DECIMAL: return '.';
     case VK_OEM_COMMA: return ',';
+    case VK_SPACE: return ' ';
     default: return 0;
     }
 }

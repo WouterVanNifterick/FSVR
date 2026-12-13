@@ -316,6 +316,7 @@ static void event(PlatformWindow* w, XEvent& e) {
         else if (plain == XK_equal || plain == XK_KP_Add) ch = '=';
         else if (plain == XK_period || sym == XK_KP_Decimal) ch = '.';
         else if (plain == XK_comma) ch = ',';
+        else if (plain == XK_space) ch = ' ';
         else if (sym >= XK_KP_0 && sym <= XK_KP_9) ch = (unsigned)('0' + (sym - XK_KP_0));   // the keypad's digits, with Num Lock on
         if (g.keyDown(k, shift, ctrl, alt, ch)) {
             // a key that started typing into a focused field is its first character

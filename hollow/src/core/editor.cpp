@@ -3006,12 +3006,14 @@ void Gui::focusLost() {
 }
 
 // A key nothing in the editor wanted: the skin's "keys" bindings get it, and the first chord that
-// matches wins. Running its action is what makes the key ours; an unmatched key goes back to the host.
+// matches, where its `when` holds, wins. Running its action is what makes the key ours; an unmatched key
+// goes back to the host.
 bool Gui::runKey(Key k, unsigned ch, bool shift, bool ctrl, bool alt, bool fromHost) {
     const int mods = (shift ? 1 : 0) | (ctrl ? 2 : 0) | (alt ? 4 : 0);
     for (const Binding& b : skin_->keys) {
         if (b.shift != shift || b.ctrl != ctrl || b.alt != alt) continue;
         if (b.ch ? b.ch != ch : b.key != k) continue;
+        if (!test(root_, b.when, condParam(root_, b.when))) continue;
         if (!secondCopy(k, ch, mods, fromHost)) runAction(root_, 0, b.action);   // Goto, Set and Cycle read no widget, so the root stands in for one
         return true;
     }
@@ -3044,6 +3046,7 @@ std::string Gui::chordName(const Binding& b) {
     if (b.ctrl) s += "Ctrl+";
     if (b.alt) s += "Alt+";
     if (b.shift) s += "Shift+";
+    if (b.ch == ' ') return s + "Space";
     if (b.ch) return s + (char)b.ch;
     switch (b.key) {
     case KeyLeft: return s + "Left";
