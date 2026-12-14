@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, times as BPM, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -478,6 +478,51 @@ int main() {
                 CHECK(u.gui.textOf("pages/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
                       u.gui.textOf("pages/ins_p3_1").c_str(), top.c_str());
                 for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
+                u.settle();
+                u.click("tab_options");
+            }
+            // BPM reads the delay times as the tempo they make a quarter note, 60000 / ms, and the LFO rates as the
+            // tempo of one cycle a beat, Hz * 60; a number typed then is a tempo, and the right-click menu goes back
+            {
+                auto text = [&](const char* w) { return u.gui.textOf(std::string("pages/") + w); };
+                auto bpm = [](double x) { char s[32]; std::snprintf(s, sizeof s, "%.1f", x); return std::string(s); };
+                auto typeInto = [&](const char* w, const char* t) {
+                    Rect r;
+                    if (!u.rect(std::string("pages/") + w, r)) return;
+                    u.clickAt(r.x + r.w / 2, r.y + r.h / 2, true);
+                    u.type(t);
+                };
+                u.click("tab_effects");
+                u.set("fx.ins.type", 33);   // Delay LCR: Lch Delay, 0.1 ms a step
+                u.settle();
+                u.set("fx.ins.p1", 5000);
+                u.settle();
+                CHECK(text("ins_p1_33") == "500.0", "Lch Delay at 5000 reads \"%s\" in ms", text("ins_p1_33").c_str());
+                u.click("pages/fx_time_bpm");
+                CHECK(text("ins_p1_33") == "120.0", "Lch Delay at 500 ms reads \"%s\" as BPM, not 120.0", text("ins_p1_33").c_str());
+                typeInto("ins_p1_33", "100");
+                CHECK(u.get("fx.ins.p1") == 6000, "100 BPM typed into Lch Delay left it at %g, not 6000 (600 ms)", u.get("fx.ins.p1"));
+                {
+                    Rect r;
+                    if (u.rect("pages/ins_p1_33", r)) u.rclickAt(r.x + r.w / 2, r.y + r.h / 2);
+                    u.menuIs({"Times in ms and Hz", "Times as BPM"}, "a delay time's right-click");
+                    u.choose("Times in ms and Hz");
+                }
+                CHECK(text("ins_p1_33") == "600.0", "Times in ms and Hz left Lch Delay reading \"%s\"", text("ins_p1_33").c_str());
+                u.set("fx.ins.type", 1);   // Chorus: LFO Freq in Hz
+                u.settle();
+                u.set("fx.ins.p1", 64);
+                u.settle();
+                const double hz = std::atof(text("ins_p1_1").c_str());
+                u.click("pages/fx_time_bpm");
+                CHECK(text("ins_p1_1") == bpm(hz * 60), "LFO Freq at %g Hz reads \"%s\" as BPM, not %s", hz, text("ins_p1_1").c_str(), bpm(hz * 60).c_str());
+                typeInto("ins_p1_1", "120");   // the nearest the table holds to 2 Hz
+                const double got = std::atof(text("ins_p1_1").c_str());
+                CHECK(got > 110 && got < 130 && u.get("fx.ins.p1") != 64, "120 BPM typed into LFO Freq left it reading %g", got);
+                u.click("pages/fx_time_ms");
+                CHECK(text("ins_p1_1").find('.') != std::string::npos && std::atof(text("ins_p1_1").c_str()) < 3,
+                      "back in ms and Hz, LFO Freq reads \"%s\"", text("ins_p1_1").c_str());
+                u.set("fx.ins.type", 0);
                 u.settle();
                 u.click("tab_options");
             }

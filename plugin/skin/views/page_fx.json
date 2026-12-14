@@ -1695,8 +1695,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -1739,8 +1767,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -1783,8 +1839,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -1827,8 +1911,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -1871,8 +1983,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -1915,8 +2055,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2047,8 +2215,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2091,8 +2287,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2135,8 +2359,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2179,8 +2431,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2267,8 +2547,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2311,8 +2619,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2442,8 +2778,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2485,8 +2849,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2748,8 +3140,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2835,8 +3255,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -2922,8 +3370,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -3009,8 +3485,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -3096,8 +3600,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -3139,8 +3671,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -3182,8 +3742,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -3269,8 +3857,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -4869,8 +5485,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 16,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -5836,8 +6480,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -5923,8 +6595,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -6010,8 +6710,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -6053,8 +6781,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -6184,8 +6940,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -8605,8 +9389,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -8692,8 +9504,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -8779,8 +9619,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -8822,8 +9690,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -8865,8 +9761,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -11112,8 +12036,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -11155,8 +12107,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -14965,8 +15945,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -17300,8 +18308,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32579,8 +33615,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32623,8 +33687,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32667,8 +33759,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32711,8 +33831,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32755,8 +33903,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32799,8 +33975,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32887,8 +34091,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32931,8 +34163,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32975,8 +34235,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33019,8 +34307,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 7,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "multiply": 60,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33414,8 +34730,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33457,8 +34801,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33500,8 +34872,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33543,8 +34943,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -33587,8 +35015,36 @@
    "valueText": {
     "table": "fx_values",
     "row": 16,
-    "first": 0
-   }
+    "first": 0,
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -35454,8 +36910,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -35497,8 +36981,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -35584,8 +37096,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -37422,8 +38962,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -37465,8 +39033,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -37508,8 +39104,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -39025,8 +40649,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -39068,8 +40720,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -41346,8 +43026,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -42513,8 +44221,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -49361,8 +51097,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -49404,8 +51168,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -49447,8 +51239,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -49490,8 +51310,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -50525,8 +52373,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -50568,8 +52444,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -50655,8 +52559,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -51690,8 +53622,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -51733,8 +53693,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -51776,8 +53764,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -52855,8 +54871,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -52898,8 +54942,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -54664,8 +56736,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -55101,8 +57201,36 @@
    "clampShown": true,
    "valueText": {
     "scale": 0.1,
-    "format": "%.1f"
-   }
+    "format": "%.1f",
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "format": "%.1f"
+    }
+   },
+   "context": [
+    {
+     "label": "Times in ms and Hz",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "ms"
+      }
+     }
+    },
+    {
+     "label": "Times as BPM",
+     "check": true,
+     "action": {
+      "set": {
+       "fx_time": "bpm"
+      }
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -61333,6 +63461,80 @@
    "fill": {
     "image": "panels/group_tab"
    }
+  },
+  {
+   "type": "button",
+   "name": "fx_time_ms",
+   "rect": [
+    1131,
+    28,
+    36,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "ms",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_time": "ms"
+    }
+   },
+   "tip": "Delay times in milliseconds, LFO rates in hertz"
+  },
+  {
+   "type": "button",
+   "name": "fx_time_bpm",
+   "rect": [
+    1171,
+    28,
+    36,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "BPM",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_time": "bpm"
+    }
+   },
+   "tip": "Delay times and LFO rates as the tempo they make a quarter note or one cycle a beat"
   },
   {
    "type": "plate",

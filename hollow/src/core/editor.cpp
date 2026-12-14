@@ -963,16 +963,84 @@ const Json& Gui::valueCell(const Node& n, int i, double v) const {
     return r >= 0 && c >= 0 ? skin_->table(vt.table)[(size_t)r][(size_t)c] : skin_->table("");
 }
 
+// "valueText" "alt": the other reading of x, the number the widget shows otherwise, and back
+static double altReading(const Widget::ValueText::Alt& a, double x) {
+    if (a.reciprocal != 0) return x != 0 ? a.reciprocal / x : 0;
+    return a.multiply != 0 ? x * a.multiply : x;
+}
+static double altBack(const Widget::ValueText::Alt& a, double y) {
+    if (a.reciprocal != 0) return y != 0 ? a.reciprocal / y : 0;
+    return a.multiply != 0 ? y / a.multiply : y;
+}
+
+// A table cell or typed text as a number: "4.0k" is 4000. False when it does not start with one.
+static bool cellNumber(const std::string& s, double& x) {
+    const char* p = s.c_str();
+    const char* end = p + s.size();
+    while (p < end && *p == ' ') ++p;
+    if (!parseNumber(p, end, x)) return false;
+    if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
+    return true;
+}
+
+bool Gui::altShown(const Node& n, int i) const {
+    const Cond& c = n.view->widgets[i].valueText.alt.when;
+    return c.op != Cond::None && test(n, c, c.param.empty() ? -1 : state_.indexOf(subst(n, c.param)));
+}
+
+// Typed text back into the widget's value through its "valueText": the alt reading undone, then the scale, or
+// while an alt reading shows, the table's cell nearest it by number among the values the widget takes. False
+// otherwise, and the text is the plain value.
+bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) const {
+    const Widget& w = n.view->widgets[i];
+    const Widget::ValueText& vt = w.valueText;
+    const bool alt = altShown(n, i);
+    if (vt.scale == 0 && (vt.table.empty() || !alt)) return false;
+    double x = 0;
+    const bool number = cellNumber(t, x);
+    if (alt) {
+        if (!number) return false;
+        x = altBack(vt.alt, x);
+    }
+    const int p = n.w[i].param;
+    double lo = p >= 0 ? state_.def(p).min : w.rangeMin, hi = p >= 0 ? state_.def(p).max : w.rangeMax;
+    if (w.hasRange) lo = std::max(lo, std::min(w.rangeMin, w.rangeMax)), hi = std::min(hi, std::max(w.rangeMin, w.rangeMax));
+    if (vt.scale != 0 && vt.table.empty()) {
+        if (!number) return false;
+        v = std::clamp(x / vt.scale, lo, hi);
+        return true;
+    }
+    bool found = false;
+    double best = 0;
+    for (double c = std::ceil(lo); c <= hi && number; c += 1) {
+        const Json& cell = valueCell(n, i, c);
+        double y;
+        if (cell.type == Json::String && cellNumber(cell.s, y) && (!found || std::fabs(y - x) < best)) {
+            best = std::fabs(y - x);
+            v = c;
+            found = true;
+        }
+    }
+    return found;
+}
+
 std::string Gui::numberText(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     double v = plain(n, i);
     if (w.clampShown && w.hasRange) v = std::clamp(v, std::min(w.rangeMin, w.rangeMax), std::max(w.rangeMin, w.rangeMax));
     if (w.hasZeroText && v == 0) return w.zeroText;
     const Widget::ValueText& vt = w.valueText;
-    if (vt.scale != 0 && vt.table.empty())   // "valueText" scaled: value * scale through its format
+    const char* altFormat = safeFormat(vt.alt.format) ? vt.alt.format.c_str() : "%g";
+    if (vt.scale != 0 && vt.table.empty()) {   // "valueText" scaled: value * scale through its format
+        if (altShown(n, i)) return formatNumber(altFormat, altReading(vt.alt, v * vt.scale));
         return formatNumber(safeFormat(vt.format) ? vt.format.c_str() : "%g", v * vt.scale);
+    }
     const Json& cell = valueCell(n, i, v);
-    if (cell.type == Json::String && !cell.s.empty()) return cell.s;   // "valueText" from a table, else the plain number
+    if (cell.type == Json::String && !cell.s.empty()) {   // "valueText" from a table, else the plain number
+        double x;
+        if (altShown(n, i) && cellNumber(cell.s, x)) return formatNumber(altFormat, altReading(vt.alt, x));
+        return cell.s;
+    }
     ParamDef local;
     local.min = w.rangeMin;
     local.max = w.rangeMax;
@@ -2788,7 +2856,7 @@ void Gui::startEdit(const Hit& h, bool atClick, int x, int y) {
             int p = inst(h).param;
             const char* s = t.c_str();
             while (*s == ' ') ++s;
-            if (!(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
+            if (!typedValue(*h.node, h.i, t, v) && !(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
             begin(h);
             setPlain(h, v);
             end();
