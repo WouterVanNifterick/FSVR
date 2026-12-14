@@ -24,7 +24,11 @@ void refresh_op(Chan& C, const Voice& V, bool fs, int o, uint64_t serial) {
         if (C.ctlSerialV[o] == serial) goto unvoiced;   // current already (the values are a function of what the serial counts)
         C.ctlSerialV[o] = serial;
         {
-        int pmw = (int)(C.regPM * cal::PMS_FRAC[v.pms]) + C.vcFreq[o][0];
+        // A fixed operator takes no LFO pitch mod unless it is a formant, which is why the front panel hides its
+        // Pitch Mod. A real FS1R holds Nu Snare 1, Nu Snare 2 and TR Snare's partials still (pms 4 on fixed
+        // operators at LFO pitch depth 99), where adding the word swept them.
+        const bool pm = v.form == 7 || !v.fixed;
+        int pmw = (pm ? (int)(C.regPM * cal::PMS_FRAC[v.pms]) : 0) + C.vcFreq[o][0];
         // The detune word goes into the frequency word rather than onto the result: it is a pitch
         // word offset on the chip, and the formant branch already carries it inside frmtWord.
         int det = v.form == 7 ? 0 : C.detW[o];
