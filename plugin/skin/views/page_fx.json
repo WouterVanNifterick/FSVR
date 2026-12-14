@@ -51655,7 +51655,7 @@
     14,
     435,
     1207,
-    86
+    114
    ],
    "layer": 0,
    "fill": {
@@ -51685,33 +51685,95 @@
    ]
   },
   {
-   "type": "plate",
-   "name": "eq_low_title",
+   "type": "custom",
+   "kind": "eq",
+   "name": "eq_master",
    "rect": [
-    100,
-    443,
-    80,
-    21
+    1024,
+    449,
+    182,
+    88
    ],
-   "layer": 1,
-   "text": {
-    "text": "Low",
-    "font": "caption_grey_12",
-    "align": "left"
+   "fill": {
+    "image": "displays/op_screen"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for a peak's Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.eq.low_freq",
+      "labels": true
+     },
+     "gain": {
+      "param": "fx.eq.low_gain"
+     },
+     "q": {
+      "param": "fx.eq.low_q"
+     },
+     "shape": {
+      "param": "fx.eq.low_shape",
+      "values": [
+       "lowShelf",
+       "peak"
+      ]
+     }
+    },
+    {
+     "label": "M",
+     "colour": "@op4_line",
+     "freq": {
+      "param": "fx.eq.mid_freq",
+      "labels": true
+     },
+     "gain": {
+      "param": "fx.eq.mid_gain"
+     },
+     "q": {
+      "param": "fx.eq.mid_q"
+     },
+     "shape": "peak"
+    },
+    {
+     "label": "H",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.eq.high_freq",
+      "labels": true
+     },
+     "gain": {
+      "param": "fx.eq.high_gain"
+     },
+     "q": {
+      "param": "fx.eq.high_q"
+     },
+     "shape": {
+      "param": "fx.eq.high_shape",
+      "values": [
+       "highShelf",
+       "peak"
+      ]
+     }
+    }
    ]
   },
   {
    "type": "plate",
    "name": "eq_low_shape_label",
    "rect": [
-    100,
-    467,
+    460,
+    449,
     88,
     18
    ],
@@ -51719,7 +51781,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Shape",
+    "text": "Low Shape",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -51734,8 +51796,8 @@
    "type": "dropdown",
    "name": "eq_low_shape",
    "rect": [
-    100,
-    489,
+    460,
+    469,
     88,
     18
    ],
@@ -51774,8 +51836,8 @@
    "type": "plate",
    "name": "eq_low_freq_label",
    "rect": [
-    192,
-    467,
+    554,
+    449,
     88,
     18
    ],
@@ -51783,7 +51845,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Freq",
+    "text": "Low Freq",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -51798,8 +51860,8 @@
    "type": "number",
    "name": "eq_low_freq",
    "rect": [
-    192,
-    489,
+    554,
+    469,
     88,
     20
    ],
@@ -51827,8 +51889,8 @@
    "type": "plate",
    "name": "eq_low_gain_label",
    "rect": [
-    284,
-    467,
+    460,
+    497,
     88,
     18
    ],
@@ -51836,7 +51898,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Gain",
+    "text": "Low Gain",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -51851,8 +51913,8 @@
    "type": "number",
    "name": "eq_low_gain",
    "rect": [
-    284,
-    489,
+    460,
+    517,
     88,
     20
    ],
@@ -51880,8 +51942,8 @@
    "type": "plate",
    "name": "eq_low_q_label",
    "rect": [
-    376,
-    467,
+    554,
+    497,
     88,
     18
    ],
@@ -51889,7 +51951,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Q",
+    "text": "Low Q",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -51908,8 +51970,8 @@
    "type": "number",
    "name": "eq_low_q",
    "rect": [
-    376,
-    489,
+    554,
+    517,
     88,
     20
    ],
@@ -51939,32 +52001,10 @@
   },
   {
    "type": "plate",
-   "name": "eq_mid_title",
-   "rect": [
-    492,
-    443,
-    80,
-    21
-   ],
-   "layer": 1,
-   "text": {
-    "text": "Mid",
-    "font": "caption_grey_12",
-    "align": "left"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ]
-  },
-  {
-   "type": "plate",
    "name": "eq_mid_freq_label",
    "rect": [
-    492,
-    467,
+    742,
+    449,
     88,
     18
    ],
@@ -51972,7 +52012,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Freq",
+    "text": "Mid Freq",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -51987,8 +52027,8 @@
    "type": "number",
    "name": "eq_mid_freq",
    "rect": [
-    492,
-    489,
+    742,
+    469,
     88,
     20
    ],
@@ -52016,8 +52056,8 @@
    "type": "plate",
    "name": "eq_mid_gain_label",
    "rect": [
-    584,
-    467,
+    648,
+    497,
     88,
     18
    ],
@@ -52025,7 +52065,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Gain",
+    "text": "Mid Gain",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52040,8 +52080,8 @@
    "type": "number",
    "name": "eq_mid_gain",
    "rect": [
-    584,
-    489,
+    648,
+    517,
     88,
     20
    ],
@@ -52069,8 +52109,8 @@
    "type": "plate",
    "name": "eq_mid_q_label",
    "rect": [
-    676,
-    467,
+    742,
+    497,
     88,
     18
    ],
@@ -52078,7 +52118,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Q",
+    "text": "Mid Q",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52093,8 +52133,8 @@
    "type": "number",
    "name": "eq_mid_q",
    "rect": [
-    676,
-    489,
+    742,
+    517,
     88,
     20
    ],
@@ -52120,32 +52160,10 @@
   },
   {
    "type": "plate",
-   "name": "eq_high_title",
-   "rect": [
-    792,
-    443,
-    80,
-    21
-   ],
-   "layer": 1,
-   "text": {
-    "text": "High",
-    "font": "caption_grey_12",
-    "align": "left"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ]
-  },
-  {
-   "type": "plate",
    "name": "eq_high_shape_label",
    "rect": [
-    792,
-    467,
+    836,
+    449,
     88,
     18
    ],
@@ -52153,7 +52171,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Shape",
+    "text": "High Shape",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52168,8 +52186,8 @@
    "type": "dropdown",
    "name": "eq_high_shape",
    "rect": [
-    792,
-    489,
+    836,
+    469,
     88,
     18
    ],
@@ -52208,8 +52226,8 @@
    "type": "plate",
    "name": "eq_high_freq_label",
    "rect": [
-    884,
-    467,
+    930,
+    449,
     88,
     18
    ],
@@ -52217,7 +52235,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Freq",
+    "text": "High Freq",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52232,8 +52250,8 @@
    "type": "number",
    "name": "eq_high_freq",
    "rect": [
-    884,
-    489,
+    930,
+    469,
     88,
     20
    ],
@@ -52261,8 +52279,8 @@
    "type": "plate",
    "name": "eq_high_gain_label",
    "rect": [
-    976,
-    467,
+    836,
+    497,
     88,
     18
    ],
@@ -52270,7 +52288,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Gain",
+    "text": "High Gain",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52285,8 +52303,8 @@
    "type": "number",
    "name": "eq_high_gain",
    "rect": [
-    976,
-    489,
+    836,
+    517,
     88,
     20
    ],
@@ -52314,8 +52332,8 @@
    "type": "plate",
    "name": "eq_high_q_label",
    "rect": [
-    1068,
-    467,
+    930,
+    497,
     88,
     18
    ],
@@ -52323,7 +52341,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Q",
+    "text": "High Q",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -52342,8 +52360,8 @@
    "type": "number",
    "name": "eq_high_q",
    "rect": [
-    1068,
-    489,
+    930,
+    517,
     88,
     20
    ],

@@ -573,6 +573,32 @@ int main() {
                     u.set(type, 0);
                 }
                 CHECK(under.empty() && plots == 47, "%d EQ plots, not 47, or numbers under one:%s", plots, under.c_str());
+                // The master EQ's plot: its frequencies are its params' labels, its Q steps by the param's 0.1, and a
+                // shelf takes no Q from the wheel until its shape is Peaking
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 0.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 30.0}, {"fx.eq.high_gain", 0.0}})
+                    u.set(id, v);
+                u.settle();
+                if (u.rect("pages/eq_master", r)) {
+                    const int mid = r.y + r.h / 2, left = r.x + 7;
+                    u.drag(left, mid, 30, -15);
+                    CHECK(u.get("fx.eq.low_freq") > 0 && u.get("fx.eq.low_gain") > 0, "dragging the master EQ's low band left it at %g, gain %g",
+                          u.get("fx.eq.low_freq"), u.get("fx.eq.low_gain"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.mid_q") - 1.1) < 1e-6, "the wheel over the master EQ's mid band left its Q at %g, not 1.1", u.get("fx.eq.mid_q"));
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.eq.low_q") == 1.0, "the wheel over the low shelf moved its Q to %g", u.get("fx.eq.low_q"));
+                    u.set("fx.eq.low_shape", 1);
+                    u.settle();
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.low_q") - 1.1) < 1e-6, "the wheel over the low band made Peaking left its Q at %g, not 1.1", u.get("fx.eq.low_q"));
+                }
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 28.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 4.0}})
+                    u.set(id, v);
                 u.settle();
                 u.click("tab_options");
             }

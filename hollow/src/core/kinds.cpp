@@ -3268,11 +3268,12 @@ struct EqGeo {
     }
 };
 
-static bool eqCell(const std::string& s, double& x) {   // a table cell as a number, "4.0k" as 4000
+static bool eqCell(const std::string& s, double& x) {   // a table cell or label as a number, "4.0k" and "4.0 kHz" as 4000
     const char* p = s.c_str();
     const char* end = p + s.size();
     while (p < end && *p == ' ') ++p;
     if (!parseNumber(p, end, x)) return false;
+    while (p < end && *p == ' ') ++p;
     if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
     return true;
 }
@@ -3281,9 +3282,14 @@ static bool eqCell(const std::string& s, double& x) {   // a table cell as a num
 struct EqMap {
     const Json* m = nullptr;
     int p = -1;
-    double lo = 0, hi = 0;
+    double lo = 0, hi = 0, step = 1;   // the plain range, and its step (the param's)
     bool read(Gui& g, double v, double& out) const {
         const Json& j = *m;
+        if (j["labels"].flag()) {   // the param's own label for the value
+            const ParamDef& d = g.state().def(p);
+            const long i = std::lround((v - d.min) / step);
+            return i >= 0 && i < (long)d.labels.size() && eqCell(d.labels[(size_t)i], out);
+        }
         if (j.has("table")) {
             const Json& cell = g.skin().table(j["table"].str())[(size_t)std::max(0, j["row"].integer())][(size_t)std::max(0.0, std::round(v - j["first"].num(0)))];
             return cell.type == Json::String && eqCell(cell.s, out);
@@ -3294,7 +3300,7 @@ struct EqMap {
     // The plain value whose reading is nearest x, by ratio when log (frequencies and Qs), else by difference.
     double nearest(Gui& g, double x, bool log) const {
         double best = lo, bestD = 1e300;
-        for (double v = std::ceil(lo); v <= hi; v += 1) {
+        for (double v = lo; v <= hi + step / 2; v += step) {
             double y;
             if (!read(g, v, y) || (log && y <= 0)) continue;
             double d = log ? std::fabs(std::log(y / std::max(x, 1e-9))) : std::fabs(y - x);
@@ -3310,6 +3316,8 @@ static EqMap eqMap(Gui& g, const Hit& h, const Json& m) {
     e.m = &m;
     e.p = g.paramOf(h, m["param"].str());
     if (e.p < 0) return e;
+    const ParamDef& d = g.state().def(e.p);
+    if (d.steps > 0 && d.max > d.min) e.step = (d.max - d.min) / d.steps;
     const Json& r = m["range"];
     e.lo = r.type == Json::Array ? r[0].num() : g.state().def(e.p).min;
     e.hi = r.type == Json::Array ? r[1].num() : g.state().def(e.p).max;
@@ -3336,7 +3344,12 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
         EqBand b;
         b.j = &bj;
         b.label = bj["label"].str();
-        const std::string shape = bj["shape"].str("peak");
+        std::string shape = bj["shape"].str("peak");
+        if (const Json& sj = bj["shape"]; sj.type == Json::Object) {   // { "param", "values": [a shape per plain value] }
+            const int p = g.paramOf(h, sj["param"].str());
+            const long i = p >= 0 ? std::lround(g.state().get(p) - g.state().def(p).min) : 0;
+            shape = sj["values"][(size_t)std::max(0L, i)].str("peak");
+        }
         b.shape = shape == "lowShelf" ? 0 : shape == "highShelf" ? 2 : 1;
         b.hz = eqValue(g, h, bj["freq"], 1000);
         b.db = eqValue(g, h, bj["gain"], 0);
@@ -3363,7 +3376,7 @@ static std::string eqReadout(const EqBand& b) {
     if (b.hz < 1000) std::snprintf(f, sizeof f, "%.0f Hz", b.hz);
     else std::snprintf(f, sizeof f, "%.3g kHz", b.hz / 1000);
     int n = std::snprintf(s, sizeof s, "%s %s %+.0f dB", b.label.c_str(), f, b.db);
-    if (b.j && (*b.j)["q"].type == Json::Object && n > 0 && n < (int)sizeof s) std::snprintf(s + n, sizeof s - n, " Q %.1f", b.q);
+    if (b.j && b.shape == 1 && (*b.j)["q"].type == Json::Object && n > 0 && n < (int)sizeof s) std::snprintf(s + n, sizeof s - n, " Q %.1f", b.q);
     std::string out = s;
     if (b.db == 0) out.replace(out.find("+0 dB"), 5, "0 dB");
     return out;
@@ -3464,13 +3477,13 @@ static void eqHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     }
 }
 
-static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {   // the nearest band's Q, a step a notch
+static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {   // the nearest peak's Q, a step a notch
     EqGeo e = eqGeo(g, h, r);
     int i = eqNearest(e, x, y);
-    if (i < 0) return;
+    if (i < 0 || e.bands[(size_t)i].shape != 1) return;
     EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["q"]);
     if (m.p < 0) return;
-    double v = std::clamp(g.state().get(m.p) + (notches > 0 ? 1 : -1), m.lo, m.hi);
+    double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
     if (v != g.state().get(m.p)) g.setParam(m.p, v);
     g.invalidate(r);
 }
