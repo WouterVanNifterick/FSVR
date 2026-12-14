@@ -1972,6 +1972,7 @@ void presetMenu(Gui& g, const Hit& h, const Action& a) {
 //   "levelSteps"   while a point is held, a line for each whole level near it (default the curve's colour, dimmed)
 //   "timeSteps"    and for each whole time (default amber); they cross where whole values put it
 //   "steps"        the rings where it lands (default the handle's colour, dimmed)
+//   "stepsParam"   a param; while off, neither the lines nor the rings are drawn
 //   text.font      labels the time grid
 // Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge.
 // The other stages keep their lengths where they can: when the held point's level changes the stage
@@ -2593,7 +2594,8 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
     int ko = (int)std::lround(vw.X(vw.a.keyOff));
     if (ko >= vw.in.x && ko < vw.in.x + vw.in.w)
         for (int y = vw.in.y; y < vw.in.y + vw.in.h; y += 2 * k) fillRect(c, {ko, y, 1, k}, dots);
-    if (st.drag >= 0) {
+    const int stepsP = w.json.has("stepsParam") ? g.paramOf(h, w.json["stepsParam"].str()) : -1;
+    if (st.drag >= 0 && (stepsP < 0 || g.state().get(stepsP) > g.state().def(stepsP).min)) {
         const uint32_t steps = colourField(g, h, "steps", (inside & 0x00ffffff) | 0xa0000000);
         stageStepsDraw(g, c, h, e, st, rows, colourField(g, h, "levelSteps", (curve & 0x00ffffff) | 0xa0000000), colourField(g, h, "timeSteps", 0xa0e8b84b));
         stageLandDraw(g, c, h, e, st, steps);

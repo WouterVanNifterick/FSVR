@@ -1096,13 +1096,14 @@ int main() {
                         CHECK(off <= 1, "a point dragged straight down strayed %d px from the pointer", off);
                     }
                     // A level dragged leaves the stage after it as long as it was; a time dragged moves the points after it.
-                    // Drags handle a by (dx, dy), and gives the handles mid-drag.
-                    auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot) {
+                    // Drags handle a by (dx, dy), and gives the handles mid-drag; seen, if given, gets the plot's picture then.
+                    auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot, uint64_t* seen = nullptr) {
                         u.gui.mouseMove(a.first, a.second, false);
                         u.gui.mouseDown(a.first, a.second, false, false, false);
                         for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
                         u.run(1);
                         if (shot) u.shot(shot);
+                        if (seen) *seen = picture();
                         auto mid = handles();
                         u.gui.mouseUp(a.first + dx, a.second + dy, false);
                         u.run(2);
@@ -1146,6 +1147,17 @@ int main() {
                             hold(a[2], a[1].first - a[2].first, -env.h, nullptr);
                             CHECK(u.get(id("eg_l2")) == 99, "a point dragged to the top left L2 at %g, not 99", u.get(id("eg_l2")));
                         }
+                        // View > Steps off: the same drag draws no step lines or rings, and moves the point the same.
+                        uint64_t on = 0, off = 0;
+                        reset(vals[6]);
+                        if ((a = handles()).size() == 5) hold(a[2], 0, 15, nullptr, &on);
+                        const double l2 = u.get(id("eg_l2"));
+                        u.click("pages/env_steps");
+                        CHECK(u.get("gui.eg_steps") == 0, "the Steps toggle did not turn gui.eg_steps off");
+                        reset(vals[6]);
+                        if ((a = handles()).size() == 5) hold(a[2], 0, 15, "eg_drag_no_steps", &off);
+                        CHECK(on != off && u.get(id("eg_l2")) == l2, "Steps off drew the same drag (L2 %g, was %g)", u.get(id("eg_l2")), l2);
+                        u.click("pages/env_steps");
                         reset(vals[6]);
                     }
                     // The wheel zooms, a drag on empty plot pans, a double-click fits again. The wheel can't zoom out past the fit.

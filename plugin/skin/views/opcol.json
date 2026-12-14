@@ -2061,6 +2061,7 @@
    "ring": "#25292cff",
    "width": 1,
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.{op}.{layer}.eg_l1.{part}",
     "L2": "op.{op}.{layer}.eg_l2.{part}",

@@ -1159,6 +1159,7 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "model": "fsvr.peg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "init": "voice.peg.l0.{part}",
     "L1": "voice.peg.l1.{part}",

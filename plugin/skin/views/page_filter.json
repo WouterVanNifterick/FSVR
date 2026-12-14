@@ -1432,6 +1432,7 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "model": "fsvr.feg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "voice.filter.eg_l1.{part}",
     "L2": "voice.filter.eg_l2.{part}",
