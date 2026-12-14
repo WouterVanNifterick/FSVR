@@ -1006,7 +1006,7 @@ int selftest(Synth& S) {
         T.perf.c[0x26] = 0;                      // Fseq delay 0
         memset(T.perf.c + 0x1A, 0, 6);           // start step, loop points 0
         struct Op1 { double word, cents; };      // op 1's voiced word and its noise frequency in cents
-        // 100 ms into a note, where the LFO, a square at speed 0, holds +127.
+        // 100 ms into a note, where the LFO, a square at speed 0 that key sync starts on its low half, holds -128.
         auto play = [&](bool fs, int fmd, int fms, bool ctl, int note = 60, int vel = 100) {
             init_default_voice(V);
             V.v[0].form = 7; V.v[0].fixed = 1; V.v[0].level = 99; V.v[0].coarse = 16; V.v[0].fine = 110; V.v[0].bw = 40;
@@ -1031,13 +1031,13 @@ int selftest(Synth& S) {
         auto ctl = [&](bool fs) { return play(fs, 0, 0, true).cents - play(fs, 0, 0, false).cents; };
         Op1 fixed5 = lfo(false, 5), fseq5 = lfo(true, 5), fseq7 = lfo(true, 7), fseq0 = lfo(true, 0);
         ck("an Fseq operator takes LFO freq mod as a fixed one does",
-           fixed5.word > 0 && fabs(fseq5.word - fixed5.word) < 1e-9 && fseq7.word > fseq5.word && fseq0.word == 0);
+           fixed5.word < 0 && fabs(fseq5.word - fixed5.word) < 1e-9 && fseq7.word < fseq5.word && fseq0.word == 0);
         // The FS1R swings FMS 5 by 96/256 of FMS 7 (cal.h FMS_FRAC), not 5/7.
         ck("FMS 5 swings 96/256 of FMS 7", fabs(fixed5.word / lfo(false, 7).word - 96 / 256.0) < 0.005);
         // Noise is read in cents off two centres (a frame word is even, the fixed one odd), and the phase generator's
         // steps differ by a fraction of a cent between them.
         ck("an Fseq noise operator takes LFO freq mod as a fixed one does",
-           fixed5.cents > 0 && fabs(fseq5.cents - fixed5.cents) < 1.0 && fseq7.cents > fseq5.cents && fseq0.cents == 0);
+           fixed5.cents < 0 && fabs(fseq5.cents - fixed5.cents) < 1.0 && fseq7.cents < fseq5.cents && fseq0.cents == 0);
         ck("an Fseq noise operator takes the control sets' frequency offset", ctl(false) > 0 && fabs(ctl(true) - ctl(false)) < 1.0);
         // Each against the same operator with Fseq off, which the note and the velocity do move.
         auto moves = [&](bool fs, int n1, int v1, int n2, int v2) { Op1 p = play(fs, 0, 0, false, n1, v1), q = play(fs, 0, 0, false, n2, v2); return p.word != q.word || p.cents != q.cents; };
@@ -1444,6 +1444,17 @@ int selftest(Synth& S) {
           for (int k = 0; k < 100; k++) { S.render(L, R, 480); for (auto& c : S.ch) if (c.active && c.part == 0) { lo = std::min(lo, c.op[0].word); hi = std::max(hi, c.op[0].word); } }
           S.all_off(); return hi - lo; };
       ck("LFO pitch mod moves a ratio operator and a fixed formant, not a fixed sine", swing(0, 0) > 100 && swing(7, 1) > 100 && swing(0, 1) == 0); }
+
+    // Key sync starts LFO1 half a turn in, so saw up starts at its bottom; delay 0 is at full depth from the first tick, delay 1 is not.
+    { S.perf.part[0].p[1] = 2; S.perf.part[0].p[4] = 0x10; Voice& V = S.perf.part[0].voice;
+      auto first = [&](int delay) {
+          V.lfo1wave = 2; V.lfo1speed = 10; V.lfo1delay = delay; V.lfo1sync = 1;
+          S.midi_in(0x90, 60, 100); float L[480], R[480]; S.render(L, R, 480);
+          const Chan* c = nullptr; for (auto& x : S.ch) if (x.active && x.part == 0) c = &x;
+          std::pair<int, uint32_t> r = c ? std::make_pair(c->lfoVal, c->lfoFade) : std::make_pair(0, 0u); S.all_off(); return r; };
+      auto d0 = first(0), d1 = first(1);
+      ck("LFO1 key sync starts saw up at its bottom", d0.first < -120 && d1.first < -120);
+      ck("LFO1 delay 0 is at full depth from the first tick, delay 1 is not", d0.second == 0xFFFF && d1.second == 0); }
 
     // A voice edit reaches a sounding note: op 1 coarse 1 -> 2 moves its frequency word an octave.
     { S.perf.part[0].p[1] = 2; S.perf.part[0].p[4] = 0x10; S.perf.part[0].voice.v[0].fixed = 0; S.perf.part[0].voice.v[0].form = 0;
