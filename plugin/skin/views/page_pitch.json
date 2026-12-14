@@ -1180,7 +1180,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64; the levels are in semitones",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64; the levels are in semitones",
    "context": [
     {
      "label": "Pitch Envelope",

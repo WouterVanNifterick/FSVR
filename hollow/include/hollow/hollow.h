@@ -161,7 +161,10 @@ public:
 // A stage_env widget with "model": "<name>" draws the curve that model returns, on a time axis in seconds.
 // `in` holds the widget's "inputs" by name: a param's value or a number.
 // During a drag the values are fractional, between a param's steps.
-// Called on the GUI thread, many times per mouse move, so keep it fast.
+// Called on the GUI thread, many times per mouse move and a few hundred times at a press (where the
+// held point can go), so keep it fast. A drag assumes a point moves monotonically with each of its
+// params, and that a stage's length follows from its own time and its two levels, not from the stages
+// before it.
 struct StageCurve {
     std::vector<float> t, v;         // vertices: seconds and level. [0, keyOff) from key on, the rest from key off
     int keyOff = 0;

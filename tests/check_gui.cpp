@@ -1090,6 +1090,66 @@ int main() {
                         u.run(2);
                         CHECK(off <= 1, "a point dragged straight down strayed %d px from the pointer", off);
                     }
+                    // A level dragged leaves the stage after it as long as it was; a time dragged moves the points after it.
+                    auto reset = [&] {
+                        for (size_t i = 0; i < std::size(ids); ++i) u.set(id(ids[i]), vals[i]);
+                        u.run(2);
+                        return handles();
+                    };
+                    // Drags handle a by (dx, dy): the handles mid-drag, and after the release.
+                    auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot) {
+                        u.gui.mouseMove(a.first, a.second, false);
+                        u.gui.mouseDown(a.first, a.second, false, false, false);
+                        for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
+                        u.run(1);
+                        if (shot) u.shot(shot);
+                        auto mid = handles();
+                        u.gui.mouseUp(a.first + dx, a.second + dy, false);
+                        u.run(2);
+                        return std::make_pair(mid, handles());
+                    };
+                    const double t3 = vals[5];
+                    if (auto a = reset(); a.size() == 5) {
+                        // Straight down: T3 makes up for the shorter decay 2, so point 3 and the release stay put.
+                        auto down = hold(a[2], 0, 15, "eg_drag");
+                        CHECK(u.get(id("eg_l2")) < vals[4] && u.get(id("eg_t3")) != t3, "a point dragged down left L2 at %g and T3 at %g", u.get(id("eg_l2")), u.get(id("eg_t3")));
+                        CHECK(down.first.size() == 5 && std::abs(down.first[3].first - a[3].first) <= 1 && down.first[4] == a[4],
+                              "a point dragged down moved the points after it mid-drag");
+                        // Right: point 3 moves as far as point 2 does (mid-drag, before the plot refits), and only T2 changes.
+                        a = reset();
+                        auto right = hold(a[2], 30, 0, nullptr);
+                        CHECK(right.first.size() == 5 && right.first[2].first > a[2].first &&
+                                  std::abs((right.first[3].first - a[3].first) - (right.first[2].first - a[2].first)) <= 1,
+                              "a point dragged right did not move point 3 along with it");
+                        CHECK(u.get(id("eg_l2")) == vals[4] && u.get(id("eg_t3")) == t3, "a point dragged right left L2 at %g and T3 at %g", u.get(id("eg_l2")), u.get(id("eg_t3")));
+                        // The release's end dragged along the floor: every level there draws on the floor, so L4 stays.
+                        reset();
+                        u.set(id("eg_l3"), 30);
+                        u.run(2);
+                        if ((a = handles()).size() == 5) {
+                            hold(a[4], -60, 0, nullptr);
+                            CHECK(u.get(id("eg_l4")) == 0 && u.get(id("eg_t4")) != vals[7], "the release dragged along the floor moved L4 to %g and T4 to %g",
+                                  u.get(id("eg_l4")), u.get(id("eg_t4")));
+                        }
+                        // Onto the floor a level goes to 0, not to the lowest level drawn above it; to the top, 99.
+                        // The levels below about -120 dB all draw on the floor, and the drag used to stop at their edge, 1.
+                        reset();
+                        u.set(id("eg_l3"), 30);
+                        u.run(2);
+                        if ((a = handles()).size() == 5) {
+                            hold(a[3], 0, env.h, "eg_floor");
+                            CHECK(u.get(id("eg_l3")) == 0, "the sustain dragged onto the floor left L3 at %g, not 0", u.get(id("eg_l3")));
+                        }
+                        if ((a = reset()).size() == 5) {
+                            hold(a[2], 0, env.h, nullptr);
+                            CHECK(u.get(id("eg_l2")) == 0, "a point dragged onto the floor left L2 at %g, not 0", u.get(id("eg_l2")));
+                        }
+                        if ((a = reset()).size() == 5) {   // at L1's 99 decay 1 takes no time, so up to point 1
+                            hold(a[2], a[1].first - a[2].first, -env.h, nullptr);
+                            CHECK(u.get(id("eg_l2")) == 99, "a point dragged to the top left L2 at %g, not 99", u.get(id("eg_l2")));
+                        }
+                        reset();
+                    }
                     // The wheel zooms, a drag on empty plot pans, a double-click fits again. The wheel can't zoom out past the fit.
                     const int ex = env.x + env.w - 30, ey = env.y + 12;   // empty plot, away from the handles
                     u.clickAt(ex, ey, true);   // start from the fit
