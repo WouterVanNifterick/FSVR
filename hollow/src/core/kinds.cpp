@@ -1969,7 +1969,9 @@ void presetMenu(Gui& g, const Hit& h, const Action& a) {
 //   "overlayCurve" the overlay's colour
 //   "syncParam"    a param; while on, the view's stage_envs naming it share one time axis
 //   "reach"        while a point is held, the area it can go to (default the curve's colour, faint)
-//   "steps"        the dots where whole values put it, and the rings where it lands (default the handle's, dimmed)
+//   "levelSteps"   while a point is held, a line for each whole level near it (default the curve's colour, dimmed)
+//   "timeSteps"    and for each whole time (default amber); they cross where whole values put it
+//   "steps"        the rings where it lands (default the handle's colour, dimmed)
 //   text.font      labels the time grid
 // Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge.
 // The other stages keep their lengths where they can: when the held point's level changes the stage
@@ -2450,54 +2452,73 @@ static std::string stageSeconds(double s) {
     return formatNumber(s < 10 && s != std::floor(s) ? "%.1f s" : "%.0f s", s);
 }
 
-// The dots where whole values would put the held point, near it: each one a place the engine plays.
-// Faded with distance and thinned where they crowd, and only those inside the reach.
-static void stageStepsDraw(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& e, StageState& st, uint32_t col) {
+// Lines through the places whole values would put the held point, near it: one in `level` for each whole
+// level, across its times, and one in `time` for each whole time, across its levels. They cross where the
+// engine plays. Faded with distance, thinned where they crowd, and kept inside the reach.
+static void stageStepsDraw(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& e, StageState& st, uint32_t level, uint32_t time) {
     const int i = st.drag, tp = e.t[(size_t)i].param, lp = e.l[(size_t)i].param;
     double hx, hy;
     if (!e.vw.corner(e.curve, i, hx, hy)) return;
-    hx = std::round(hx), hy = std::round(hy);   // where its handle is drawn
-    // The whole values within 8 steps of param p's value, and the nearest. Just 0 without a param.
+    const int far = 40;   // whole values up to this many steps either side
+    // The whole values within far steps of param p's value, and the nearest. Just 0 without a param.
     auto around = [&](int p, int& lo, int& hi, int& at) {
         lo = hi = at = 0;
         if (p < 0) return;
         const ParamDef& d = g.state().def(p);
         at = (int)std::lround(st.fine.count(p) ? st.fine.at(p) : g.state().get(p));
-        lo = std::max((int)d.min, at - 8), hi = std::min((int)d.max, at + 8);
+        lo = std::max((int)d.min, at - far), hi = std::min((int)d.max, at + far);
     };
     int t0, t1, ta, l0, l1, la;
     around(tp, t0, t1, ta), around(lp, l0, l1, la);
     const std::vector<StageRow> rows = stageRows(e.vw, e.curve, st);
-    const double reach = g.skin().dp(40), gap = g.skin().dp(4), off = st.late ? e.vw.a.keyOff : 0;
-    struct Dot {
-        int d;   // steps from the nearest whole values
-        double x, y, dist;
-    };
-    std::vector<Dot> near;
-    for (int T = t0; T <= t1; ++T)
-        for (int L = l0; L <= l1; ++L) {
-            auto it = st.steps.find({T, L});
-            if (it == st.steps.end()) {
-                StageIn in = e.own.in;
-                stageSet(e.own, in, tp, T), stageSet(e.own, in, lp, L);
-                StageDot d;
-                d.ok = stageAt(stageCurve(g, h, in), i, d.t, d.v);
-                it = st.steps.emplace(std::make_pair(T, L), d).first;
-            }
-            if (!it->second.ok) continue;
-            const double x = std::round(e.vw.X(off + it->second.t)), y = std::round(e.vw.Y(e.curve, it->second.v)), dist = std::hypot(x - hx, y - hy);
-            if (dist <= reach && stageInside(rows, x, y)) near.push_back({std::max(std::abs(T - ta), std::abs(L - la)), x, y, dist});
+    const double reach = g.skin().dp(40), gap = g.skin().dp(4), off = st.late ? e.vw.a.keyOff : 0, width = std::max(1.0, g.skin().density);
+    // Where whole values T and L put the point, in pixels. False if the curve never reaches it.
+    auto at = [&](int T, int L, double& x, double& y) {
+        auto it = st.steps.find({T, L});
+        if (it == st.steps.end()) {
+            StageIn in = e.own.in;
+            stageSet(e.own, in, tp, T), stageSet(e.own, in, lp, L);
+            StageDot d;
+            d.ok = stageAt(stageCurve(g, h, in), i, d.t, d.v);
+            it = st.steps.emplace(std::make_pair(T, L), d).first;
         }
-    std::sort(near.begin(), near.end(), [](const Dot& a, const Dot& b) { return a.d != b.d ? a.d < b.d : a.dist < b.dist; });
-    std::vector<std::pair<double, double>> taken = {{hx, hy}};   // the handle covers its own place
-    const double rad = 1.2 * g.skin().density;
-    for (auto& d : near) {
-        bool crowded = false;
-        for (auto& p : taken) crowded = crowded || std::hypot(p.first - d.x, p.second - d.y) < gap;
-        if (crowded) continue;
-        taken.push_back({d.x, d.y});
-        disc(c, d.x + 0.5, d.y + 0.5, rad, (uint32_t)std::lround((col >> 24) * (1 - d.dist / reach)) << 24 | (col & 0xffffff));
-    }
+        x = e.vw.X(off + it->second.t), y = e.vw.Y(e.curve, it->second.v);
+        return it->second.ok;
+    };
+    // One family: a line for each whole value of the param that stays fixed along it, the nearest first.
+    // A line too close to one already drawn where it passes the values held, or out of reach there, is left out.
+    auto family = [&](bool levels, uint32_t col) {
+        const int a0 = levels ? l0 : t0, a1 = levels ? l1 : t1, aa = levels ? la : ta, b0 = levels ? t0 : l0, b1 = levels ? t1 : l1, bb = levels ? ta : la;
+        std::vector<int> order;
+        for (int k = a0; k <= a1; ++k) order.push_back(k);
+        std::stable_sort(order.begin(), order.end(), [&](int p, int q) { return std::abs(p - aa) < std::abs(q - aa); });
+        std::vector<std::pair<double, double>> taken = {{hx, hy}};
+        for (int k : order) {
+            double x, y;
+            if (k != aa) {
+                if (!(levels ? at(bb, k, x, y) : at(k, bb, x, y))) continue;
+                bool crowded = std::hypot(x - hx, y - hy) > reach;
+                for (auto& p : taken) crowded = crowded || std::hypot(p.first - x, p.second - y) < gap;
+                if (crowded) continue;
+                taken.push_back({x, y});
+            }
+            double px = 0, py = 0;
+            bool have = false;
+            for (int m = b0; m <= b1; ++m) {
+                if (!(levels ? at(m, k, x, y) : at(k, m, x, y))) {
+                    have = false;
+                    continue;
+                }
+                const double mx = (px + x) / 2, my = (py + y) / 2;
+                const double fade = 1 - std::hypot(mx - hx, my - hy) / reach;
+                if (have && fade > 0 && stageInside(rows, mx, my))
+                    drawPolyline(c, {{px + 0.5, py + 0.5}, {x + 0.5, y + 0.5}}, (uint32_t)std::lround((col >> 24) * fade) << 24 | (col & 0xffffff), width);
+                px = x, py = y, have = true;
+            }
+        }
+    };
+    if (tp >= 0) family(false, time);
+    if (lp >= 0) family(true, level);
 }
 
 // A ring where the held point, and each point whose stage the drag keeps, land with the whole values
@@ -2579,7 +2600,7 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
         for (int y = vw.in.y; y < vw.in.y + vw.in.h; y += 2 * k) fillRect(c, {ko, y, 1, k}, dots);
     if (st.drag >= 0) {
         const uint32_t steps = colourField(g, h, "steps", (inside & 0x00ffffff) | 0xa0000000);
-        stageStepsDraw(g, c, h, e, st, steps);
+        stageStepsDraw(g, c, h, e, st, colourField(g, h, "levelSteps", (curve & 0x00ffffff) | 0xa0000000), colourField(g, h, "timeSteps", 0xa0e8b84b));
         stageLandDraw(g, c, h, e, st, steps);
     }
     uint32_t ring = colourField(g, h, "ring", 0);
