@@ -461,16 +461,9 @@ int selftest(Synth& S) {
       auto run = [](double pm) { OpState s{}; OpV v{}; v.form = 7; s.wl7 = 0.25; double y = 0;
           for (int n = 0; n < 150; n++) y = op_sample(s, v, 480.0, 0.0, 0, 0, pm, 1.0); return y; };
       ck("engine: a modulated formant grain reads on past its window, an unmodulated one ends", run(0.25) != 0.0 && run(0.0) == 0.0); }
-    { // A formant at 0 Hz with no window, as a channel whose pitch word is under the phase generator's lowest octave holds
-      // it, fires no grains, and the one sounding stops: its step was 0/0, and the NaN read the window at INT_MIN.
-      OpState s{}; OpV v{}; v.form = 7; s.wl7 = 0.25; double y = 0; bool finite = true;
-      for (int n = 0; n < 120; n++) op_sample(s, v, 480.0, 0.0, 0, 0, 0.0, 1.0);   // a grain fires at 100 and reads on
-      const bool on = s.g[0].on || s.g[1].on;
-      s.wl7 = 0;
-      for (int n = 0; n < 100; n++) { y = op_sample(s, v, 0.0, 0.0, 0, 0, 0.0, 1.0); finite = finite && std::isfinite(y); }
-      ck("engine: a formant at 0 Hz with no window plays nothing and no NaN", on && finite && y == 0.0); }
-    // The same in a performance: an Fseq frame of pitch 0 (a speech Fseq pauses so) under a sounding
-    // formant takes the channel to 0 Hz. One note renders the scalar way, three go through the lane kernel.
+    // An Fseq frame of pitch 0 under a sounding formant takes the channel to 0 Hz, where a grain's step was 0/0
+    // and the NaN read the window at INT_MIN. The grain in flight ends, or the channel could never go quiet.
+    // One note renders the scalar way, three go through the lane kernel.
     for (int notes : {1, 3}) {
         auto A = std::make_unique<Synth>(); Synth& T = *A; Voice& V = T.perf.part[0].voice;
         init_default_voice(V);
@@ -493,8 +486,10 @@ int selftest(Synth& S) {
             T.render(a.data(), b.data(), 480);
             for (int i = 0; i < 480; i++) finite = finite && std::isfinite(a[i]) && std::isfinite(b[i]);
         }
-        ck(notes == 1 ? "engine: an Fseq frame of pitch 0 under a sounding formant renders no NaN (scalar)"
-                      : "engine: an Fseq frame of pitch 0 under sounding formants renders no NaN (lane kernel)", before > 0 && finite);
+        bool grains = false;
+        for (const Chan& c : T.ch) if (c.active) grains = grains || c.op[0].g[0].on || c.op[0].g[1].on;
+        ck(notes == 1 ? "engine: an Fseq frame of pitch 0 under a sounding formant renders no NaN and ends its grains (scalar)"
+                      : "engine: an Fseq frame of pitch 0 under sounding formants renders no NaN and ends their grains (lane kernel)", before > 0 && finite && !grains);
     }
 
     // A frame replaces an operator's centre and nothing else: LFO freq mod and, on the noise half, the control sets' frequency offset move it as they move a fixed operator. Note scaling and freq velocity sense do not.

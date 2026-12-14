@@ -36,11 +36,7 @@ static inline uint32_t op_inc32(uint32_t inc) { return inc << (32 - cal::OP_PHAS
 static inline double op_hz(uint32_t inc) { return inc * (double)SR / (double)(1u << cal::OP_PHASE_BITS); }
 // The sine and the level path go through math/fastmath.h, which is where the backend is chosen.
 static inline double fsin(double ph) { return fm::sin_turns(ph); }
-// Off the page, a NaN among them, it is 0: a NaN made an index of INT_MIN and a read far below the table.
-static inline float fwin(int fam, int s, double x) { const double y = x * 1024.0; if (!(y >= 0.0 && y < 1024.0)) return 0.f; const int i = (int)y; float f = (float)(y - i); const float* w = g_win[fam][s]; return w[i] + (w[i + 1] - w[i]) * f; }
-// The formant's window length in periods as a channel holds it: never 0, which a channel at 0 Hz gives (an Fseq frame
-// of pitch 0 takes the pitch word under the phase generator's lowest octave), so the grain step f0 / (wl SR) is never 0/0.
-static inline double frmt_wl(double wl) { return std::min(cal::FRMT_WL_MAX, wl > 1e-6 ? wl : 1e-6); }
+static inline float fwin(int fam, int s, double x) { double y = x * 1024.0; int i = (int)y; if (i >= 1024) return 0.f; float f = (float)(y - i); const float* w = g_win[fam][s]; return w[i] + (w[i + 1] - w[i]) * f; }
 // The per-sample level path: anything at or under -128 dB is silence, the rest is the backend's.
 static inline double db2lin_fast(double db) { return db <= -128 ? 0.0 : fm::db2lin(db); }
 
@@ -95,7 +91,8 @@ inline double op_sample(OpState& s, const OpV& v, double f0, double fop, uint32_
         return gain * cal::FORM_LEVEL * 2.0 * fwin(v.form == 3 || v.form == 5, v.skirt, w) * fsin(c);
     }
     // The formant: grains under a window at the fundamental (its bandwidth curve in cal.h), the asymmetric window, each restarting its carrier, which is what holds its peak still while the fundamental moves.
-    if (!(f0 > 0.0) || !(s.wl7 > 0.0)) return 0.0;   // no grain rate, or no window: no grains (and no 0/0 for a grain's step)
+    // At 0 Hz (an Fseq frame of pitch 0) there is no grain rate: no grains, and the one in flight ends. Its step would be 0/0.
+    if (f0 <= 0) { s.g[0].on = s.g[1].on = false; return 0.0; }
     const bool modulated = pm != 0;   // ph0 is ours and does not keep a grain reading
     pm += ph0;
     const double wl = std::min(s.wl7, 2.0);
