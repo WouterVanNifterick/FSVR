@@ -70,6 +70,9 @@
    "10": "quick.stereo_width"
   }
  },
+ "disabled": {
+  "opacity": 0.4
+ },
  "focus": {
   "outline": "#82ca9cff",
   "groups": [

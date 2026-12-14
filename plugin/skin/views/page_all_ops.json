@@ -585,8 +585,16 @@
       "equals": "v"
      },
      {
-      "param": "op.1.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.1.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.1.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -630,8 +638,16 @@
       "equals": "v"
      },
      {
-      "param": "op.1.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.1.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.1.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -669,8 +685,16 @@
       "equals": "v"
      },
      {
-      "param": "op.1.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.1.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.1.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -793,7 +817,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -835,7 +871,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.1.{layer}.fine.{part}"
+   "param": "op.1.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -886,8 +934,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -925,9 +981,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_1_ratio_mark",
+   "rect": [
+    291,
+    81,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.1.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_1_fixed_mark",
+   "rect": [
+    335,
+    81,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.1.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.1.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -1105,7 +1255,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.1.{layer}.skirt.{part}"
+   "param": "op.1.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.1.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -1194,6 +1356,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.1.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -1556,8 +1722,16 @@
       "equals": "v"
      },
      {
-      "param": "op.2.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.2.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.2.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -1601,8 +1775,16 @@
       "equals": "v"
      },
      {
-      "param": "op.2.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.2.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.2.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -1640,8 +1822,16 @@
       "equals": "v"
      },
      {
-      "param": "op.2.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.2.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.2.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -1764,7 +1954,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1806,7 +2008,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.2.{layer}.fine.{part}"
+   "param": "op.2.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1857,8 +2071,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -1896,9 +2118,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_2_ratio_mark",
+   "rect": [
+    291,
+    140,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.2.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_2_fixed_mark",
+   "rect": [
+    335,
+    140,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.2.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.2.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -2076,7 +2392,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.2.{layer}.skirt.{part}"
+   "param": "op.2.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.2.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2165,6 +2493,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.2.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -2527,8 +2859,16 @@
       "equals": "v"
      },
      {
-      "param": "op.3.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.3.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.3.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -2572,8 +2912,16 @@
       "equals": "v"
      },
      {
-      "param": "op.3.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.3.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.3.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -2611,8 +2959,16 @@
       "equals": "v"
      },
      {
-      "param": "op.3.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.3.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.3.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -2735,7 +3091,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2777,7 +3145,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.3.{layer}.fine.{part}"
+   "param": "op.3.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2828,8 +3208,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -2867,9 +3255,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_3_ratio_mark",
+   "rect": [
+    291,
+    198,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.3.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_3_fixed_mark",
+   "rect": [
+    335,
+    198,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.3.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.3.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -3047,7 +3529,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.3.{layer}.skirt.{part}"
+   "param": "op.3.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.3.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -3136,6 +3630,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.3.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -3498,8 +3996,16 @@
       "equals": "v"
      },
      {
-      "param": "op.4.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.4.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.4.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -3543,8 +4049,16 @@
       "equals": "v"
      },
      {
-      "param": "op.4.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.4.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.4.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -3582,8 +4096,16 @@
       "equals": "v"
      },
      {
-      "param": "op.4.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.4.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.4.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -3706,7 +4228,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -3748,7 +4282,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.4.{layer}.fine.{part}"
+   "param": "op.4.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -3799,8 +4345,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -3838,9 +4392,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_4_ratio_mark",
+   "rect": [
+    291,
+    257,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.4.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_4_fixed_mark",
+   "rect": [
+    335,
+    257,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.4.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.4.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -4018,7 +4666,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.4.{layer}.skirt.{part}"
+   "param": "op.4.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.4.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -4107,6 +4767,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.4.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -4469,8 +5133,16 @@
       "equals": "v"
      },
      {
-      "param": "op.5.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.5.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.5.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -4514,8 +5186,16 @@
       "equals": "v"
      },
      {
-      "param": "op.5.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.5.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.5.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -4553,8 +5233,16 @@
       "equals": "v"
      },
      {
-      "param": "op.5.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.5.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.5.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -4677,7 +5365,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -4719,7 +5419,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.5.{layer}.fine.{part}"
+   "param": "op.5.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -4770,8 +5482,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -4809,9 +5529,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_5_ratio_mark",
+   "rect": [
+    291,
+    315,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.5.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_5_fixed_mark",
+   "rect": [
+    335,
+    315,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.5.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.5.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -4989,7 +5803,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.5.{layer}.skirt.{part}"
+   "param": "op.5.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.5.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -5078,6 +5904,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.5.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -5440,8 +6270,16 @@
       "equals": "v"
      },
      {
-      "param": "op.6.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.6.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.6.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -5485,8 +6323,16 @@
       "equals": "v"
      },
      {
-      "param": "op.6.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.6.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.6.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -5524,8 +6370,16 @@
       "equals": "v"
      },
      {
-      "param": "op.6.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.6.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.6.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -5648,7 +6502,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -5690,7 +6556,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.6.{layer}.fine.{part}"
+   "param": "op.6.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -5741,8 +6619,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -5780,9 +6666,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_6_ratio_mark",
+   "rect": [
+    291,
+    374,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.6.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_6_fixed_mark",
+   "rect": [
+    335,
+    374,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.6.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.6.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -5960,7 +6940,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.6.{layer}.skirt.{part}"
+   "param": "op.6.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.6.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -6049,6 +7041,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.6.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -6411,8 +7407,16 @@
       "equals": "v"
      },
      {
-      "param": "op.7.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.7.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.7.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -6456,8 +7460,16 @@
       "equals": "v"
      },
      {
-      "param": "op.7.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.7.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.7.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -6495,8 +7507,16 @@
       "equals": "v"
      },
      {
-      "param": "op.7.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.7.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.7.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -6619,7 +7639,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -6661,7 +7693,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.7.{layer}.fine.{part}"
+   "param": "op.7.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -6712,8 +7756,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -6751,9 +7803,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_7_ratio_mark",
+   "rect": [
+    291,
+    433,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.7.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_7_fixed_mark",
+   "rect": [
+    335,
+    433,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.7.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.7.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -6931,7 +8077,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.7.{layer}.skirt.{part}"
+   "param": "op.7.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.7.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -7020,6 +8178,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.7.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
@@ -7382,8 +8544,16 @@
       "equals": "v"
      },
      {
-      "param": "op.8.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.8.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.8.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -7427,8 +8597,16 @@
       "equals": "v"
      },
      {
-      "param": "op.8.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.8.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.8.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -7466,8 +8644,16 @@
       "equals": "v"
      },
      {
-      "param": "op.8.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.8.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.8.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -7590,7 +8776,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -7632,7 +8830,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.8.{layer}.fine.{part}"
+   "param": "op.8.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -7683,8 +8893,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
   },
   {
@@ -7722,9 +8940,103 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    }
+  },
+  {
+   "type": "plate",
+   "name": "mode_8_ratio_mark",
+   "rect": [
+    291,
+    492,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.8.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "mode_8_fixed_mark",
+   "rect": [
+    335,
+    492,
+    42,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.8.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.8.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -7902,7 +9214,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.8.{layer}.skirt.{part}"
+   "param": "op.8.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.8.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -7991,6 +9315,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.8.v.form.{part}",
+    "notEquals": 7
    }
   },
   {
