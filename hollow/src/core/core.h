@@ -248,6 +248,7 @@ struct Widget {
     bool vertical = true, slider = false, floorFrames = false;
     double sensitivity = 1, fine = 0.1, rangeMin = 0, rangeMax = 1, def = 0, wheel = 0;
     bool hasRange = false;       // a number bound to a param: "range" also bounds what a drag sets
+    bool clampShown = false;     // number: shows its value clamped to its "range"
     struct ValueText {           // number "valueText": the text from a data table's cell, or value * scale
         std::string table, rowParam, colParam, format;
         int row = -1, col = -1;  // a fixed row or column; -1: the param named, else the widget's value less first
@@ -568,6 +569,7 @@ public:
     // For tests that drive the GUI without a window (tools/check_gui.cpp).
     bool widgetRect(const std::string& path, Rect& r);   // a visible widget's rect, by embed path and name
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
+    std::string textOf(const std::string& path);          // the text it shows: a number's value as formatted
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
