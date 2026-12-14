@@ -74,6 +74,28 @@ int selftest(Synth& S) {
         apply_param_change_locked(S, m, 10);
         ck("reverb and variation words take both bytes", S.perf.fx[al - 0x50] == 0 && S.perf.fx[al - 0x50 + 1] == 76);
     }
+    // A parameter sent after its effect type, before the engine renders, is that parameter even at the value it had
+    // under the old type: the unit takes the messages one at a time, the type's defaults first. The insertion's P2
+    // at 40 under Delay LCR (its Rch Delay), then Chorus and P2 at 40 again: Chorus's LFO Depth is 40, where the
+    // type alone gives it the 62 it starts at.
+    {
+        auto A = std::make_unique<Synth>(); Synth& T = *A;
+        float fl[64], fr[64];
+        auto send = [&](int al, int v) {   // an insertion byte or word, 10 01 al
+            uint8_t m[10] = {0xF0, 0x43, 0x10, 0x5E, 0x10, 0x01, (uint8_t)al, (uint8_t)(v >> 7), (uint8_t)(v & 0x7F), 0xF7};
+            apply_param_change_locked(T, m, 10);
+        };
+        auto p2 = [&] { return T.fx.host.readParameter(fsvr::vop3host::INSERTION_PARAM_BYTES + 2); };
+        send(0x2F, 33); T.render(fl, fr, 64);
+        send(0x0A, 40); T.render(fl, fr, 64);
+        send(0x2F, 1); T.render(fl, fr, 64);
+        ck("an effect type alone brings its defaults", p2() == 62);
+        send(0x2F, 33); T.render(fl, fr, 64);
+        send(0x0A, 40); T.render(fl, fr, 64);
+        send(0x2F, 1); send(0x0A, 40); T.render(fl, fr, 64);
+        ck("a parameter sent after its type is what it was sent, not the type's default",
+           p2() == 40 && (T.perf.fx[58] << 7 | T.perf.fx[59]) == 40);
+    }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);
     // The chip's EG key rate scaling, against 24 rates measured on the FS1R. Key codes 85, 93 and 101 are notes 36, 60 and 84; the rows are the rate offset at time scaling 0 to 7, and the truncation toward zero is what separates the middle row from a flooring divide.

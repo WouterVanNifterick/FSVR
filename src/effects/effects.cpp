@@ -112,6 +112,7 @@ void Effects::load(const uint8_t* common) {
     std::fill(state.ram.begin(), state.ram.end(), 0.0);
     fade = level > 1e-5 ? FADE_SAMPLES : 0;      // nothing sounding, nothing to fade
     host.load(common);
+    std::fill_n(written, vop3host::COMMON_BYTES, false);   // the load is every byte at once
 }
 
 void Effects::sync(uint8_t* c) {
@@ -119,6 +120,13 @@ void Effects::sync(uint8_t* c) {
     bool type = false;
     for (int i : TYPE_BYTE)                      // types first: they load defaults, which the other changes then override
         if (c[i] != was[i]) { host.setByte(i, was[i] = c[i]); type = true; }
+    // A byte a parameter change wrote is that parameter, even at the value it had before a type change in the same
+    // render loaded the type's defaults over it: the unit takes the messages one at a time. So it counts against
+    // what the host holds now, and the bytes nobody wrote against what it held before.
+    if (type)
+        for (uint32_t i = 0; i < vop3host::COMMON_BYTES; i++)
+            if (written[i]) was[i] = host.perf[i];
+    std::fill_n(written, vop3host::COMMON_BYTES, false);
     for (uint32_t i = 0; i < vop3host::COMMON_BYTES; i++)
         if ((c[i] & 0x7f) != was[i]) { host.store(i, c[i]); host.byteChanged(i); }
     host.runPosted();

@@ -19,6 +19,7 @@ struct Effects final : fsvr::vop3host::WriteSink {
     void load(int window, int program) override;
     void load(const uint8_t* common);             // a whole performance, from silence
     void sync(uint8_t* common);                  // what changed since; a new type's defaults are written back
+    void wrote(uint32_t index) { if (index < fsvr::vop3host::COMMON_BYTES) written[index] = true; }   // a parameter change to a common byte
     void control(int dest, int offset);          // controller destinations 1..16, offset -128..127
     void run(const double bus[8], double& l, double& r);   // buses: dry, insertion, variation send, reverb send; L then R each
 
@@ -35,4 +36,5 @@ struct Effects final : fsvr::vop3host::WriteSink {
 private:
     uint16_t select = 0;                         // the register latch
     uint16_t slot[128][2] = {};                  // the delay slots' offsets as written, high and low
+    bool written[fsvr::vop3host::COMMON_BYTES] = {};   // the common bytes a parameter change wrote since the last sync
 };
