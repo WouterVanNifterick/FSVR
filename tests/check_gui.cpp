@@ -607,6 +607,85 @@ int main() {
             u.set("fseq.part", fseqPart);
             u.run(2);
         }
+        {   // A control the operator's form or frequency mode leaves unread takes no input, and is drawn faded
+            const char* const keep[] = {"op.6.v.form.p1", "op.6.v.mode.p1", "op.6.u.mode.p1", "op.6.v.fseq_sw.p1"};
+            double was[std::size(keep)];
+            for (size_t k = 0; k < std::size(keep); ++k) was[k] = u.get(keep[k]);
+            auto moves = [&](const std::string& path, const std::string& id) {
+                Rect r;
+                if (!u.rect(path, r)) return false;
+                const double before = u.get(id);
+                bool changed = false;
+                for (int dy : {30, -30}) {
+                    u.drag(r.x + r.w / 2, r.y + r.h / 2, 0, dy);
+                    changed = changed || u.get(id) != before;
+                    u.set(id, before);
+                }
+                u.run(2);
+                return changed;
+            };
+            struct Case { const char* what; int form, mode; const char* live; };   // live: the controls that take input
+            const Case voiced[] = {{"Sine, Ratio", 0, 0, "pm"}, {"All 1, Ratio", 1, 0, "skirt pm"}, {"Res 1, Ratio", 5, 0, "skirt band pm"},
+                                   {"Sine, Fixed", 0, 1, "freq"}, {"Formant", 7, 0, "skirt band trans bw freq pm"}};
+            struct Control { const char* path; const char* param; const char* key; };
+            const Control controls[] = {{"pages/osc_skirt", "skirt", "skirt"}, {"pages/osc_band_ratio", "band_ratio", "band"},
+                                        {"pages/osc_transpose", "transpose", "trans"}, {"pages/sens_bw_bias", "bw_bias", "bw"},
+                                        {"pages/sens_freq_mod", "freq_mod", "freq"}, {"pages/sens_freq_vel", "freq_vel", "freq"},
+                                        {"pages/sens_freq_bias", "freq_bias", "freq"}, {"pages/sens_note_scaling", "note_scaling", "freq"},
+                                        {"pages/sens_pitch_mod", "pitch_mod", "pm"}};
+            u.click("pages/voiced");
+            for (const Case& c : voiced) {
+                u.set("op.6.v.form.p1", c.form);
+                u.set("op.6.v.mode.p1", c.mode);
+                u.run(2);
+                for (const Control& k : controls) {
+                    const bool live = (std::string(" ") + c.live + " ").find(std::string(" ") + k.key + " ") != std::string::npos;
+                    CHECK(moves(k.path, std::string("op.6.v.") + k.param + ".p1") == live, "%s %s for a %s operator", k.path, live ? "does not move" : "moves", c.what);
+                }
+                CHECK(u.shows("pages/mode_ratio") == (c.form != 7), "Ratio/Fixed %s for a %s operator", c.form == 7 ? "shows" : "is hidden", c.what);
+            }
+            for (int sw : {0, 1}) {
+                u.set("op.6.v.fseq_sw.p1", sw);
+                u.run(2);
+                CHECK(moves("pages/sens_fseq_track", "op.6.v.fseq_track.p1") == (sw == 1), "Fseq Trk %s with the operator's Fseq switch %s",
+                      sw ? "does not move" : "moves", sw ? "on" : "off");
+            }
+            Rect r;   // the same value, drawn live and faded, differs
+            if (u.rect("pages/osc_skirt", r)) {
+                auto sum = [&] { long long s = 0; for (int y = r.y; y < r.y + r.h; ++y) for (int x = r.x; x < r.x + r.w; ++x) s += u.gui.pixels()[(size_t)y * u.gui.width() + x] & 0xff; return s; };
+                u.set("op.6.v.form.p1", 1); u.run(2); const long long live = sum();
+                u.set("op.6.v.form.p1", 0); u.run(2);
+                CHECK(sum() != live, "Skirt is drawn the same for Sine, where it takes no input, as for All 1");
+            }
+            u.click("pages/unvoiced");
+            for (int mode : {0, 1, 2}) {
+                u.set("op.6.u.mode.p1", mode);
+                u.run(2);
+                for (const char* p : {"fine", "freq_mod", "freq_vel", "freq_bias", "note_scaling", "feg_init", "feg_decay"}) {
+                    const std::string path = std::string(p) == "fine" ? "pages/fine" : std::string("pages/sens_") + p;
+                    CHECK(moves(path, std::string("op.6.u.") + p + ".p1") == (mode == 0), "%s of a Noise operator %s in %s mode", path.c_str(),
+                          mode == 0 ? "does not move" : "moves", mode == 0 ? "Normal" : mode == 1 ? "Link FO" : "Link FF");
+                }
+                for (const char* p : {"skirt", "transpose"})
+                    CHECK(moves(std::string("pages/osc_") + p, std::string("op.6.u.") + p + ".p1"), "pages/osc_%s of a Noise operator does not move", p);
+            }
+            u.click("pages/voiced");
+            for (size_t k = 0; k < std::size(keep); ++k) u.set(keep[k], was[k]);
+            u.run(2);
+            if (u.click("tab_parts")) {   // a part through the insertion effect takes its dry level and sends from the effect
+                const double ins = u.get("part.ins_sw.p1");
+                for (int sw : {0, 1}) {
+                    u.set("part.ins_sw.p1", sw);
+                    u.run(2);
+                    for (const char* k : {"dry", "rev_send", "var_send"})
+                        CHECK(moves(std::string("pages/") + k + "_1", std::string("part.") + k + ".p1") == (sw == 0), "Part 1's %s %s with Insertion FX %s", k,
+                              sw ? "moves" : "does not move", sw ? "on" : "off");
+                }
+                u.set("part.ins_sw.p1", ins);
+                u.click("tab_operators");
+                u.run(2);
+            }
+        }
         CHECK(u.until([&] { return u.data("live.wave.p1.6").size() > 128; }), "the engine drew no wave for operator 6 (\"%s\")",
               u.data("live.wave.p1.6").substr(0, 40).c_str());
         CHECK(u.st->save().find("live.wave") == std::string::npos, "the panel's wave went into the saved session");

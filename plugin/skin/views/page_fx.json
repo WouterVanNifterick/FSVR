@@ -452,7 +452,7 @@
     2
    ]
   },
-  { 
+  {
    "type": "number",
    "name": "ins_to_var_value",
    "rect": [
@@ -31133,7 +31133,7 @@
     2
    ]
   },
-  { 
+  {
    "type": "number",
    "name": "var_pan_value",
    "rect": [
@@ -47576,7 +47576,7 @@
     2
    ]
   },
-  { 
+  {
    "type": "number",
    "name": "rev_pan_value",
    "rect": [
@@ -60759,7 +60759,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "fx.eq.low_shape",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -60788,7 +60792,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "fx.eq.low_q"
+   "param": "fx.eq.low_q",
+   "enableIf": {
+    "param": "fx.eq.low_shape",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -61185,7 +61193,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "fx.eq.high_shape",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -61214,7 +61226,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "fx.eq.high_q"
+   "param": "fx.eq.high_q",
+   "enableIf": {
+    "param": "fx.eq.high_shape",
+    "equals": 1
+   }
   }
  ]
 }

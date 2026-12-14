@@ -349,6 +349,7 @@ public:
     std::vector<std::pair<int, std::string>> learnDefaults;   // CC and param id of a fresh instance
     uint32_t focusOutline = 0xc03c78d8;            // skin.json "focus": the ring on the control that has the keyboard,
     std::vector<int> focusGroups;                  // and the images of the plates that box a group of controls
+    float disabledOpacity = 1.f;                   // skin.json "disabled": how much of a disabled control shows over what lies under it
     std::map<std::string, Json> tables;            // data/<name>.json
     std::map<std::string, std::string> colours;    // skin.json "colours": the palette a view's "@name" colours name
     uint32_t modalVeil = 0x80000000;               // skin.json "modal": the veil over the window behind a modal
@@ -748,6 +749,8 @@ private:
     Hit tipAt(Node& n, int x, int y);
     Hit hit(int x, int y) { return hit(root_, x, y); }
     bool enabled(const Node& n, int i) const;
+    bool faded(const Node& n, int i) const;
+    void paintFaded(Canvas& c, Node& n, int i, Rect r);
     Node* shownIn(const std::string& stack, const std::string& view, const Vars& vars) const;
 
     int stepsOf(const Node& n, int i) const;

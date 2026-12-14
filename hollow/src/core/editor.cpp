@@ -833,7 +833,9 @@ void Gui::paint(Canvas& c, Node& n) {
             if (ring && n.view->widgets[(size_t)i].layer > ringLayer) drawRing();
             Rect r = rectOf(n, i);
             c.clip = inner & r;
-            if (visible(n.w[i]) && !c.clip.empty()) paintWidget(c, n, i, r);
+            if (!visible(n.w[i]) || c.clip.empty()) continue;
+            if (faded(n, i)) paintFaded(c, n, i, r);
+            else paintWidget(c, n, i, r);
         }
         if (ring) drawRing();
     }
@@ -861,6 +863,33 @@ bool Gui::activeAction(const Action& a) const {
 }
 
 bool Gui::active(const Node& n, int i) const { return activeAction(n.view->widgets[i].action); }
+
+// A disabled control is drawn at the skin's opacity over what lies under it, unless it has a tile of its own
+// for that. An embed is not: its controls fade one by one.
+bool Gui::faded(const Node& n, int i) const {
+    const Widget& w = n.view->widgets[(size_t)i];
+    return skin_->disabledOpacity < 1.f && !enabled(n, i) && !w.disabledTile && w.kind != Kind::Embed;
+}
+
+void Gui::paintFaded(Canvas& c, Node& n, int i, Rect r) {
+    const Rect k = c.clip;
+    std::vector<uint32_t> under((size_t)k.w * k.h);
+    for (int y = 0; y < k.h; ++y) std::copy_n(c.px + (size_t)(k.y + y) * c.w + k.x, k.w, under.begin() + (size_t)y * k.w);
+    paintWidget(c, n, i, r);
+    const uint32_t a = (uint32_t)std::lround(skin_->disabledOpacity * 256);
+    for (int y = 0; y < k.h; ++y) {
+        uint32_t* p = c.px + (size_t)(k.y + y) * c.w + k.x;
+        const uint32_t* u = under.data() + (size_t)y * k.w;
+        for (int x = 0; x < k.w; ++x) {
+            uint32_t o = 0;
+            for (int sh = 0; sh < 32; sh += 8) {
+                const uint32_t top = p[x] >> sh & 0xff, bot = u[x] >> sh & 0xff;
+                o |= ((bot * (256 - a) + top * a) >> 8) << sh;
+            }
+            p[x] = o;
+        }
+    }
+}
 
 bool Gui::enabled(const Node& n, int i) const { return n.enabled && !n.view->widgets[i].disabled && n.w[i].enabled; }
 

@@ -436,8 +436,16 @@
       "equals": "v"
      },
      {
-      "param": "op.{op}.v.mode.{part}",
-      "equals": 0
+      "all": [
+       {
+        "param": "op.{op}.v.mode.{part}",
+        "equals": 0
+       },
+       {
+        "param": "op.{op}.v.form.{part}",
+        "notEquals": 7
+       }
+      ]
      }
     ]
    },
@@ -481,8 +489,16 @@
       "equals": "v"
      },
      {
-      "param": "op.{op}.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.{op}.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.{op}.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    },
@@ -520,8 +536,16 @@
       "equals": "v"
      },
      {
-      "param": "op.{op}.v.mode.{part}",
-      "equals": 1
+      "any": [
+       {
+        "param": "op.{op}.v.mode.{part}",
+        "equals": 1
+       },
+       {
+        "param": "op.{op}.v.form.{part}",
+        "equals": 7
+       }
+      ]
      }
     ]
    }
@@ -644,7 +668,19 @@
      }
     ]
    },
-   "tip": "Coarse"
+   "tip": "Coarse",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -668,7 +704,19 @@
     "step": 1
    },
    "param": "op.{op}.{layer}.coarse.{part}",
-   "tip": "+1"
+   "tip": "+1",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -692,7 +740,19 @@
     "step": -1
    },
    "param": "op.{op}.{layer}.coarse.{part}",
-   "tip": "-1"
+   "tip": "-1",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -734,7 +794,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.fine.{part}"
+   "param": "op.{op}.{layer}.fine.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -758,7 +830,19 @@
     "step": 10
    },
    "param": "op.{op}.{layer}.fine.{part}",
-   "tip": "+10"
+   "tip": "+10",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -782,7 +866,19 @@
     "step": -10
    },
    "param": "op.{op}.{layer}.fine.{part}",
-   "tip": "-10"
+   "tip": "-10",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -806,7 +902,19 @@
     "step": 1
    },
    "param": "op.{op}.{layer}.fine.{part}",
-   "tip": "+1"
+   "tip": "+1",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -830,7 +938,19 @@
     "step": -1
    },
    "param": "op.{op}.{layer}.fine.{part}",
-   "tip": "-1"
+   "tip": "-1",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "dropdown",
@@ -936,8 +1056,16 @@
     "value": 0
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    },
    "tip": "Ratio or fixed frequency"
   },
@@ -976,10 +1104,104 @@
     "value": 1
    },
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "notEquals": 7
+     }
+    ]
    },
    "tip": "Ratio or fixed frequency"
+  },
+  {
+   "type": "plate",
+   "name": "fixed_mark",
+   "rect": [
+    547,
+    72,
+    66,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Fixed",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "onIf": {
+    "param": "op.{op}.v.form.{part}",
+    "equals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
+  },
+  {
+   "type": "plate",
+   "name": "ratio_mark",
+   "rect": [
+    477,
+    72,
+    66,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Ratio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "notEquals": 7
+   },
+   "tip": "A formant operator is always fixed, in Hz"
   },
   {
    "type": "dropdown",
@@ -1052,7 +1274,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -1081,7 +1315,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.skirt.{part}"
+   "param": "op.{op}.{layer}.skirt.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1105,7 +1351,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -1135,7 +1393,19 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.{layer}.transpose.{part}",
-   "tip": "Semitones on this operator's pitch, -24 to +24. Voiced, only a formant reads it, and the formant frequency stays where Coarse and Fine put it"
+   "tip": "Semitones on this operator's pitch, -24 to +24. Voiced, only a formant reads it, and the formant frequency stays where Coarse and Fine put it",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1150,7 +1420,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Band",
+    "text": "Bandwidth",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -1161,8 +1431,72 @@
     2
    ],
    "showIf": {
-    "var": "layer",
-    "equals": "v"
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "all": [
+       {
+        "param": "op.{op}.v.form.{part}",
+        "notEquals": 5
+       },
+       {
+        "param": "op.{op}.v.form.{part}",
+        "notEquals": 6
+       }
+      ]
+     }
+    ]
+   },
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "atLeast": 5
+   }
+  },
+  {
+   "type": "plate",
+   "name": "osc_band_res_label",
+   "rect": [
+    407,
+    96,
+    66,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "Resonance",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "showIf": {
+    "all": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "any": [
+       {
+        "param": "op.{op}.v.form.{part}",
+        "equals": 5
+       },
+       {
+        "param": "op.{op}.v.form.{part}",
+        "equals": 6
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -1196,6 +1530,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "atLeast": 5
    }
   },
   {
@@ -1272,7 +1610,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Band",
+    "text": "Bandwidth",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -1333,14 +1671,14 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Reson",
+    "text": "Resonance",
     "font": "caption_grey_12",
     "align": "center"
    },
    "pad": [
-    1,
+    0,
     2,
-    1,
+    0,
     2
    ],
    "showIf": {
@@ -1414,7 +1752,11 @@
     "var": "layer",
     "equals": "v"
    },
-   "tip": "Restart the oscillator at each note"
+   "tip": "Restart the oscillator at each note",
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "notEquals": 7
+   }
   },
   {
    "type": "number",
@@ -1452,7 +1794,11 @@
     "var": "layer",
     "equals": "v"
    },
-   "tip": "Initial phase in degrees with Key Sync on (0 to 127 steps of 360/128); moves a sounding note too"
+   "tip": "Initial phase in degrees with Key Sync on (0 to 127 steps of 360/128); moves a sounding note too",
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "notEquals": 7
+   }
   },
   {
    "type": "button",
@@ -2257,6 +2603,18 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "op.{op}.v.mode.{part}",
+      "equals": 0
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
    }
   },
   {
@@ -2290,6 +2648,18 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "op.{op}.v.mode.{part}",
+      "equals": 0
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
    }
   },
   {
@@ -2314,7 +2684,43 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2343,7 +2749,43 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.freq_mod.{part}"
+   "param": "op.{op}.{layer}.freq_mod.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2367,7 +2809,43 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2396,7 +2874,43 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.freq_vel.{part}"
+   "param": "op.{op}.{layer}.freq_vel.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2473,7 +2987,43 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2502,7 +3052,43 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.freq_bias.{part}"
+   "param": "op.{op}.{layer}.freq_bias.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2526,7 +3112,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2555,7 +3153,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.bw_bias.{part}"
+   "param": "op.{op}.{layer}.bw_bias.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "equals": 7
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2579,7 +3189,43 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2608,7 +3254,43 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.note_scaling.{part}"
+   "param": "op.{op}.{layer}.note_scaling.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "v"
+       },
+       {
+        "any": [
+         {
+          "param": "op.{op}.v.mode.{part}",
+          "equals": 1
+         },
+         {
+          "param": "op.{op}.v.form.{part}",
+          "equals": 7
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "layer",
+        "equals": "u"
+       },
+       {
+        "param": "op.{op}.u.mode.{part}",
+        "equals": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2685,7 +3367,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2714,7 +3408,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.feg_init.{part}"
+   "param": "op.{op}.{layer}.feg_init.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2738,7 +3444,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2767,7 +3485,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.feg_attack_level.{part}"
+   "param": "op.{op}.{layer}.feg_attack_level.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2791,7 +3521,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2820,7 +3562,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.feg_attack.{part}"
+   "param": "op.{op}.{layer}.feg_attack.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2844,7 +3598,19 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -2873,7 +3639,19 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.feg_decay.{part}"
+   "param": "op.{op}.{layer}.feg_decay.{part}",
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2901,6 +3679,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.{op}.v.fseq_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -2934,6 +3716,10 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "param": "op.{op}.v.fseq_sw.{part}",
+    "equals": 1
    }
   },
   {

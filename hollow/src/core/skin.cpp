@@ -1098,6 +1098,7 @@ std::shared_ptr<Skin> loadFiles(std::shared_ptr<const Files> all, std::string* e
     skin->focusOutline = Loader::colour(sj["focus"]["outline"].str(), skin->focusOutline);
     for (auto& g : sj["focus"]["groups"].items)
         if (int img = ld.image(g.str()); img >= 0) skin->focusGroups.push_back(img);
+    if (sj["disabled"].has("opacity")) skin->disabledOpacity = std::clamp((float)sj["disabled"]["opacity"].num(), 0.f, 1.f);
     // A modal: the root view ends with a veil over the whole window and an embed that shows the modal's
     // view, both hidden until the text data under kModalKey names one (editor.cpp, syncModal).
     skin->modalVeil = Loader::colour(sj["modal"]["veil"].str(), skin->modalVeil);
