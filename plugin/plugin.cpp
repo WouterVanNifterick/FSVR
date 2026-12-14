@@ -357,6 +357,7 @@ private:
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
     int perfProgram = -1, perfBank = -1, perfUser = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
+    int fxType[3] = {-1, -1, -1};   // reverb, variation and insertion type
     int partBank[4], partProgram[4], partUser[4], morphX[4], morphY[4], jitterX[4], jitterY[4], morphSeed[4], morphEdit[4];
     int browseBank = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
@@ -457,6 +458,7 @@ private:
         perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user");
         fseqBank = P("fseq.bank"); fseqNumber = P("fseq.number"); fseqUser = P("fseq.user"); fseqPart = P("fseq.part"); fseqPos = P("fseq.position");
         panic = P("gui.panic");
+        fxType[0] = P("fx.rev.type"); fxType[1] = P("fx.var.type"); fxType[2] = P("fx.ins.type");
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
         loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
@@ -570,6 +572,9 @@ private:
                 const int heard = model.sys[0x49];
                 f.set(b, raw);
                 send(f, b, heard);
+                // A new effect type brings its own parameters, which the engine puts into the performance
+                // when it renders, before the worker's next step reads them back
+                if (i == fxType[0] || i == fxType[1] || i == fxType[2]) adoptWanted = true;
                 continue;
             }
             const int p = f.part, e = edit(p);

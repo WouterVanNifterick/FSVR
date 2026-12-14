@@ -7,12 +7,13 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
 #include <hollow/hollow.h>
 #include "core/core.h"
+#include "display/display.h"
 #include <map>
 #include <cctype>
 #include <algorithm>
@@ -50,12 +51,13 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
     std::unique_ptr<Processor> proc = createProcessor(*st);
     Gui gui{skin.get(), *st, nullptr};
     std::vector<float> l = std::vector<float>(512), r = std::vector<float>(512);
+    int block = 512;   // frames a process call, up to 512
     Ui() { proc->prepare(48000, 512); }
 
     void run(int n = 1) {
         float* out[2] = {l.data(), r.data()};
         for (int k = 0; k < n; ++k) {
-            proc->process(nullptr, out, 512);
+            proc->process(nullptr, out, block);
             gui.tick();
         }
         gui.pixels();   // paints what changed, so a paint that breaks shows up here
@@ -433,6 +435,52 @@ int main() {
             CHECK(u.until([&] { return u.get("fx.rev.type") == 0 && u.get("fx.var.type") == 0 && u.get("fx.ins.type") == 0 && u.get("fx.eq.low_gain") == 0; }),
                   "Turn off all Effects left reverb %g, variation %g, insertion %g, low EQ %g", u.get("fx.rev.type"), u.get("fx.var.type"),
                   u.get("fx.ins.type"), u.get("fx.eq.low_gain"));
+            // An effect type chosen in the editor brings its parameters, as the unit's does (EffectHost::reverbTypeChanged
+            // and its two siblings put the type's own into the performance), here from Delay LCR to Hall1 or Chorus
+            {
+                auto slot = [](const display::Slot& s) {   // the slot param a Data List address is, 1..16, else 0
+                    const int a = s.msb << 7 | s.lsb;
+                    return a >= 0x50 && a < 0x60 ? (a - 0x50) / 2 + 1 : a >= 0x60 && a < 0x68 ? a - 0x60 + 9
+                         : a >= 0x68 && a < 0x88 ? (a - 0x68) / 2 + 1 : a >= 0x88 && a < 0xA8 ? (a - 0x88) / 2 + 1 : 0;
+                };
+                struct Change { const char* block; const display::EffectType* types; int from, to; };
+                // At 44.1 kHz in blocks of 8 the engine renders its 256 samples once in some 30 process calls, so the
+                // worker reads the engine back between the type's change and that render: the defaults have to be there
+                u.proc->prepare(44100, 8);
+                u.block = 8;
+                for (const Change& c : {Change{"rev", display::REVERB, 13, 1}, Change{"var", display::VARIATION, 20, 1}, Change{"ins", display::INSERTION, 33, 1}}) {
+                    const std::string b = std::string("fx.") + c.block + ".";
+                    const display::EffectType& t = c.types[c.to];
+                    std::string wrong;
+                    auto loaded = [&] {
+                        wrong.clear();
+                        for (int k = 0; k < t.count; ++k)
+                            if (const int p = slot(t.slot[k]); p && u.get(b + "p" + std::to_string(p)) != t.slot[k].init)
+                                wrong += " " + std::string(t.slot[k].label) + " " + std::to_string((int)u.get(b + "p" + std::to_string(p))) + " for " +
+                                         std::to_string(t.slot[k].init) + ",";
+                        return wrong.empty();
+                    };
+                    u.set(b + "type", c.from);
+                    u.settle();
+                    u.set(b + "type", c.to);
+                    CHECK(u.until(loaded, 3000), "%s from %s kept the old type's parameters:%s", t.name, c.types[c.from].name, wrong.c_str());
+                }
+                u.proc->prepare(48000, 512);
+                u.block = 512;
+                // A slot shows a value its type does not take as the unit reads it, at the end of its range: Chorus's FB Level
+                // takes 1..127, Delay LCR's Cch Delay in the same slot 5000
+                u.click("tab_effects");
+                u.set("fx.ins.p3", 127);
+                u.settle();
+                const std::string top = u.gui.textOf("pages/ins_p3_1");
+                u.set("fx.ins.p3", 5000);
+                u.settle();
+                CHECK(u.gui.textOf("pages/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
+                      u.gui.textOf("pages/ins_p3_1").c_str(), top.c_str());
+                for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
+                u.settle();
+                u.click("tab_options");
+            }
             // The Init Patch: the performance playing, then the factory's again
             CHECK(u.data("opt.init_name") == "A001 Zap ! (factory)", "the Init Patch reads \"%s\"", u.data("opt.init_name").c_str());
             u.set("perf.program", 4);

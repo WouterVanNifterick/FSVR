@@ -966,6 +966,7 @@ const Json& Gui::valueCell(const Node& n, int i, double v) const {
 std::string Gui::numberText(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     double v = plain(n, i);
+    if (w.clampShown && w.hasRange) v = std::clamp(v, std::min(w.rangeMin, w.rangeMax), std::max(w.rangeMin, w.rangeMax));
     if (w.hasZeroText && v == 0) return w.zeroText;
     const Widget::ValueText& vt = w.valueText;
     if (vt.scale != 0 && vt.table.empty())   // "valueText" scaled: value * scale through its format
@@ -3092,6 +3093,16 @@ std::string Gui::tipOf(const std::string& path) {
     Hit h;
     if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false)) return {};
     return tipText(h);
+}
+
+// The text a widget shows, by embed path and name: a number's formatted value, a plate's or textbox's text.
+// For tools and tests.
+std::string Gui::textOf(const std::string& path) {
+    size_t slash = path.rfind('/');
+    Node* n = nodeAt(slash == std::string::npos ? "" : path.substr(0, slash));
+    Hit h;
+    if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false)) return {};
+    return wid(h).kind == Kind::Number ? numberText(*h.node, h.i) : shownText(*h.node, h.i);
 }
 
 std::vector<Gui::Probe> Gui::probes() {
