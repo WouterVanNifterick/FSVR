@@ -1436,6 +1436,15 @@ int selftest(Synth& S) {
       for (int k = 0; k < 400; k++) { S.render(L, R, 480); if (k < 200) continue; for (auto& c : S.ch) if (c.active && c.part == 0) { lo = std::min(lo, c.op[0].fw); hi = std::max(hi, c.op[0].fw); } }
       ck("formant window pitch mod goes through pms (B011 Human Eh)", hi > lo && 1200 * log2(hi / lo) < 200); S.all_off(); }
 
+    // LFO pitch mod reaches a ratio operator and a fixed formant, never a fixed operator of another form (Nu Snare 1).
+    { S.perf.part[0].p[1] = 2; S.perf.part[0].p[4] = 0x10; Voice& V = S.perf.part[0].voice;
+      auto swing = [&](int form, int fixed) {
+          V.v[0].form = form; V.v[0].fixed = fixed; V.v[0].pms = 7; V.pmd = 99; V.lfo1delay = 0; V.lfo1speed = 60;
+          S.midi_in(0x90, 60, 100); float L[480], R[480]; double lo = 1e9, hi = -1e9;
+          for (int k = 0; k < 100; k++) { S.render(L, R, 480); for (auto& c : S.ch) if (c.active && c.part == 0) { lo = std::min(lo, c.op[0].word); hi = std::max(hi, c.op[0].word); } }
+          S.all_off(); return hi - lo; };
+      ck("LFO pitch mod moves a ratio operator and a fixed formant, not a fixed sine", swing(0, 0) > 100 && swing(7, 1) > 100 && swing(0, 1) == 0); }
+
     // A voice edit reaches a sounding note: op 1 coarse 1 -> 2 moves its frequency word an octave.
     { S.perf.part[0].p[1] = 2; S.perf.part[0].p[4] = 0x10; S.perf.part[0].voice.v[0].fixed = 0; S.perf.part[0].voice.v[0].form = 0;
       S.midi_in(0x90, 60, 100); int w0 = -1; for (auto& c : S.ch) if (c.active && c.part == 0) w0 = c.freqWord[0];
