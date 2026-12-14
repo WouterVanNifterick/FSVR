@@ -8,7 +8,7 @@ The FS1R's data formats and how they get in: the factory banks of a user's own E
 | `performance.h` | `Perf`, `Part` (with its controller state), `Fseq`; the 192 common bytes the effect host reads in place |
 | `rom.h` | `Rom` and the loaders: EPROM banks, sysex, parameter change |
 | `patch.cpp` | `decode_voice`, blank/default voices, `convert_dx7`, `init_perf`, `Part::reset_ctl` |
-| `rom.cpp` | EPROM and sysex loading, bank selection, single-parameter writes, a part byte's handler run when it changes. Taking a performance cuts the sound first, as the FS1R does, and taking a voice silences its part |
+| `rom.cpp` | EPROM and sysex loading, bank selection, single-parameter writes, a part byte's handler run when it changes, an effect type's on the write, which puts the type's defaults into the performance. Taking a performance cuts the sound first, as the FS1R does, and taking a voice silences its part |
 
 ## Rules
 - The structs hold the raw bytes (`raw`, `p`, `c`, `fx`) next to the decoded fields: the engine and the effect host read the bytes as the FS1R does.

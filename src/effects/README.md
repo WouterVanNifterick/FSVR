@@ -4,7 +4,7 @@ The FS1R's effect section: reverb, variation, insertion and the mixer, as plain 
 
 | File | What |
 |---|---|
-| `effects.h`, `.cpp` | `Effects`: the section. Runs the host, its LFOs and the five loaded programs once per sample, starts the section over on a performance load, and each render hands the host the bytes that changed, types first; a byte a parameter change wrote counts even at the value it had before its type's defaults |
+| `effects.h`, `.cpp` | `Effects`: the section. Runs the host, its LFOs and the five loaded programs once per sample, and starts the section over on a performance load |
 | `programs.h` | `State` (registers, cells, delay memory) and the program list. Start here |
 | `base.cpp` | the base program: mixer, sends and returns, master EQ, the reverb |
 | `aux_window.cpp` | the send-level smoothers. Hand-written, the style the rest should move towards |

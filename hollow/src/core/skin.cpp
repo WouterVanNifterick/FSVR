@@ -870,6 +870,7 @@ struct Loader {
         w.rangeMin = j["range"][0].num(0);
         w.rangeMax = j["range"][1].num(1);
         w.hasRange = j.has("range");
+        w.clampShown = j["clampShown"].flag();
         readValueText(j["valueText"], w.valueText);
         w.steps = std::max(0, j["steps"].integer());
         w.def = j["default"].num(w.rangeMin);

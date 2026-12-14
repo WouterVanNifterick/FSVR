@@ -98,6 +98,26 @@ int selftest(Synth& S) {
     }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);
+    // A new effect type's defaults are in the performance as soon as the type is: a dump or a parameter request
+    // straight after the change reads them, as it does on the FS1R. They used to arrive with the next render,
+    // and the plug-in, reading back between the two, kept the old type's parameters.
+    {
+        auto A = std::make_unique<Synth>(); Synth& T = *A;
+        struct { int al, type; const char* name; } types[] = {
+            {0x28, 3, "reverb"}, {0x28, 12, "reverb to a delay"}, {0x2B, 7, "variation"}, {0x2F, 9, "insertion"}, {0x2F, 30, "insertion again"}};
+        for (auto& t : types) {
+            uint8_t was[400], now[400];
+            T.current_perf_bytes(was);
+            const uint8_t m[10] = {0xF0, 0x43, 0x10, 0x5E, 0x10, 0x01, (uint8_t)t.al, 0, (uint8_t)t.type, 0xF7};
+            apply_param_change_locked(T, m, 10);
+            T.current_perf_bytes(now);
+            T.fx.sync((uint8_t*)&T.perf);   // what the next render does first
+            uint8_t rendered[400]; T.current_perf_bytes(rendered);
+            char what[96];
+            std::snprintf(what, sizeof what, "the %s type's defaults are in the performance before a render", t.name);
+            ck(what, std::memcmp(now, rendered, 192) == 0 && std::memcmp(was + 80, now + 80, 88) != 0);
+        }
+    }
     // The chip's EG key rate scaling, against 24 rates measured on the FS1R. Key codes 85, 93 and 101 are notes 36, 60 and 84; the rows are the rate offset at time scaling 0 to 7, and the truncation toward zero is what separates the middle row from a flooring divide.
     {
         const int kc[3] = {85, 93, 101};
