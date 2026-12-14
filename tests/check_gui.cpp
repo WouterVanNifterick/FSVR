@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, times as BPM, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, times as BPM, an insertion's EQ plot, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -522,6 +522,49 @@ int main() {
                 u.click("pages/fx_time_ms");
                 CHECK(text("ins_p1_1").find('.') != std::string::npos && std::atof(text("ins_p1_1").c_str()) < 3,
                       "back in ms and Hz, LFO Freq reads \"%s\"", text("ins_p1_1").c_str());
+                u.set("fx.ins.type", 0);
+                u.settle();
+                u.click("tab_options");
+            }
+            // An insertion type's EQ is a plot in place of its numbers: a band's dot drags its frequency across and its
+            // gain up, a double-click puts the gain back to 0 dB, the wheel steps the mid band's Q, and no number of any
+            // type stands under its plot
+            {
+                u.click("tab_effects");
+                u.set("fx.ins.type", 1);   // Chorus: L p6 p7, M p11 p12 Q p13, H p8 p9
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p6", 4}, {"fx.ins.p7", 64}, {"fx.ins.p8", 58}, {"fx.ins.p9", 64}, {"fx.ins.p11", 34}, {"fx.ins.p12", 64}, {"fx.ins.p13", 10}})
+                    u.set(id, v);
+                u.settle();
+                Rect r;
+                if (u.rect("pages/ins_eq_1", r)) {
+                    const int mid = r.y + r.h / 2, left = r.x + 7;
+                    u.drag(left, mid, 40, -20);
+                    CHECK(u.get("fx.ins.p6") > 4 && u.get("fx.ins.p7") > 64 && u.get("fx.ins.p12") == 64,
+                          "dragging the low band's dot left it at %g, gain %g (the mid band's %g)", u.get("fx.ins.p6"), u.get("fx.ins.p7"), u.get("fx.ins.p12"));
+                    u.set("fx.ins.p7", 70);   // +6 dB
+                    u.settle();
+                    u.clickAt(left + 40, mid - 20, true);
+                    CHECK(u.get("fx.ins.p7") == 64, "a double-click on the low band left its gain at %g, not 64 (0 dB)", u.get("fx.ins.p7"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p13") == 11, "the wheel over the mid band left its Q at %g, not 11", u.get("fx.ins.p13"));
+                    u.gui.mouseMove(r.x + r.w / 2, mid, false);   // the mid band's readout
+                    u.run(2);
+                    u.shot("fx_eq");
+                }
+                std::string under;
+                for (int t = 1; t <= 40; ++t) {
+                    u.set("fx.ins.type", t);
+                    u.run(2);
+                    Rect eq, w;
+                    if (!u.gui.widgetRect("pages/ins_eq_" + std::to_string(t), eq)) continue;
+                    for (int s = 1; s <= 16; ++s)
+                        for (const char* part : {"_", "_label_"})
+                            if (u.gui.widgetRect("pages/ins_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 && (w & eq).h > 0)
+                                under += " " + std::string(display::INSERTION[t].name) + " p" + std::to_string(s) + ",";
+                }
+                CHECK(under.empty(), "numbers under an insertion EQ plot:%s", under.c_str());
                 u.set("fx.ins.type", 0);
                 u.settle();
                 u.click("tab_options");

@@ -3222,6 +3222,259 @@ static void velUp(Gui& g, const Hit& h, Rect r, int, int) {
     g.invalidate(r);
 }
 
+// ---- eq: a parametric EQ's bands over log frequency, each dragged by its handle ---------------------
+
+// Fields: "bands", each { "label", "shape" ("lowShelf", "peak" or "highShelf"), "colour", "freq", "gain", "q" },
+// where each of the last three is a number (fixed) or { "param", "range": [min, max] (default the param's), and
+// how its plain value reads: "table", "row", "first" (that table's cell, as a number: "4.0k" is 4000), or
+// "offset" and "scale" ((plain + offset) * scale) }. "db" (default 15) is the axis's top and bottom, "hz"
+// ([20, 20000]) its ends. Colours grid, zero, curve, glow, area (the wash at the plot's top and bottom; clear at
+// 0 dB), ring and handle (a band without its own colour). The text font draws the band under the pointer, or
+// held, as its label, frequency, gain and Q. A handle drags its band's frequency across and gain up and down,
+// the wheel over the plot its Q, and a double-click puts its gain back to 0 dB, each on the band nearest the
+// pointer. The curve is drawn, not a chip's response: each band the usual analogue shape, summed.
+struct EqState : SigState {
+    int drag = -1, hover = -1;
+};
+
+struct EqBand {
+    const Json* j = nullptr;
+    std::string label;
+    int shape = 1;   // 0 low shelf, 1 peak, 2 high shelf
+    double hz = 1000, db = 0, q = 1;
+    uint32_t colour = 0;
+};
+
+struct EqGeo {
+    Rect in;
+    double lf0 = std::log10(20.0), lf1 = std::log10(20000.0), db = 15;
+    std::vector<EqBand> bands;
+    double X(double f) const { return in.x + 0.5 + (std::log10(std::max(f, 1.0)) - lf0) / (lf1 - lf0) * (in.w - 1); }
+    double F(double x) const { return std::pow(10.0, lf0 + (x - in.x - 0.5) / std::max(1, in.w - 1) * (lf1 - lf0)); }
+    double Y(double d) const { return in.y + 0.5 + (db - std::clamp(d, -db, db)) / (2 * db) * (in.h - 1); }
+    double D(double y) const { return db - (y - in.y - 0.5) / std::max(1, in.h - 1) * 2 * db; }
+    double response(double f, const EqBand& b) const {
+        if (b.db == 0) return 0;
+        const double r = f / b.hz;
+        if (b.shape == 0) return b.db / (1 + r * r);
+        if (b.shape == 2) return b.db / (1 + 1 / (r * r));
+        const double t = (r - 1 / r) * b.q;
+        return b.db / (1 + t * t);
+    }
+    double sum(double f) const {
+        double d = 0;
+        for (auto& b : bands) d += response(f, b);
+        return d;
+    }
+};
+
+static bool eqCell(const std::string& s, double& x) {   // a table cell as a number, "4.0k" as 4000
+    const char* p = s.c_str();
+    const char* end = p + s.size();
+    while (p < end && *p == ' ') ++p;
+    if (!parseNumber(p, end, x)) return false;
+    if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
+    return true;
+}
+
+// A band's frequency, gain or Q map: its param, its plain range, and the reading of a plain value.
+struct EqMap {
+    const Json* m = nullptr;
+    int p = -1;
+    double lo = 0, hi = 0;
+    bool read(Gui& g, double v, double& out) const {
+        const Json& j = *m;
+        if (j.has("table")) {
+            const Json& cell = g.skin().table(j["table"].str())[(size_t)std::max(0, j["row"].integer())][(size_t)std::max(0.0, std::round(v - j["first"].num(0)))];
+            return cell.type == Json::String && eqCell(cell.s, out);
+        }
+        out = (v + j["offset"].num(0)) * j["scale"].num(1);
+        return true;
+    }
+    // The plain value whose reading is nearest x, by ratio when log (frequencies and Qs), else by difference.
+    double nearest(Gui& g, double x, bool log) const {
+        double best = lo, bestD = 1e300;
+        for (double v = std::ceil(lo); v <= hi; v += 1) {
+            double y;
+            if (!read(g, v, y) || (log && y <= 0)) continue;
+            double d = log ? std::fabs(std::log(y / std::max(x, 1e-9))) : std::fabs(y - x);
+            if (d < bestD) bestD = d, best = v;
+        }
+        return best;
+    }
+};
+
+static EqMap eqMap(Gui& g, const Hit& h, const Json& m) {
+    EqMap e;
+    if (m.type != Json::Object) return e;
+    e.m = &m;
+    e.p = g.paramOf(h, m["param"].str());
+    if (e.p < 0) return e;
+    const Json& r = m["range"];
+    e.lo = r.type == Json::Array ? r[0].num() : g.state().def(e.p).min;
+    e.hi = r.type == Json::Array ? r[1].num() : g.state().def(e.p).max;
+    if (e.lo > e.hi) std::swap(e.lo, e.hi);
+    return e;
+}
+
+static double eqValue(Gui& g, const Hit& h, const Json& m, double def) {
+    if (m.type != Json::Object) return m.num(def);
+    EqMap e = eqMap(g, h, m);
+    double out;
+    return e.p >= 0 && e.read(g, std::clamp(g.state().get(e.p), e.lo, e.hi), out) ? out : def;
+}
+
+static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
+    const Json& j = g.wid(h).json;
+    EqGeo e;
+    const int pad = g.skin().dp(6);
+    e.in = {r.x + pad, r.y + pad, r.w - 2 * pad, r.h - 2 * pad};
+    e.db = j["db"].num(15);
+    if (j["hz"].type == Json::Array) e.lf0 = std::log10(std::max(1.0, j["hz"][0].num(20))), e.lf1 = std::log10(std::max(2.0, j["hz"][1].num(20000)));
+    int n = 0;
+    for (auto& bj : j["bands"].items) {
+        EqBand b;
+        b.j = &bj;
+        b.label = bj["label"].str();
+        const std::string shape = bj["shape"].str("peak");
+        b.shape = shape == "lowShelf" ? 0 : shape == "highShelf" ? 2 : 1;
+        b.hz = eqValue(g, h, bj["freq"], 1000);
+        b.db = eqValue(g, h, bj["gain"], 0);
+        b.q = std::max(0.1, eqValue(g, h, bj["q"], 1));
+        b.colour = bj.has("colour") ? g.colour(*h.node, bj["colour"].str(), 0xffffffff) : numberedColour(g, h, "handle", ++n, 0xffffffff);
+        e.bands.push_back(b);
+    }
+    return e;
+}
+
+static int eqNearest(const EqGeo& e, int x, int y) {
+    int best = -1;
+    double bestD = 1e300;
+    for (size_t i = 0; i < e.bands.size(); ++i) {
+        double d = std::hypot(x - e.X(e.bands[i].hz), y - e.Y(e.bands[i].db));
+        if (d < bestD) bestD = d, best = (int)i;
+    }
+    return best;
+}
+
+static std::string eqReadout(const EqBand& b) {
+    char s[96];
+    char f[24];
+    if (b.hz < 1000) std::snprintf(f, sizeof f, "%.0f Hz", b.hz);
+    else std::snprintf(f, sizeof f, "%.3g kHz", b.hz / 1000);
+    int n = std::snprintf(s, sizeof s, "%s %s %+.0f dB", b.label.c_str(), f, b.db);
+    if (b.j && (*b.j)["q"].type == Json::Object && n > 0 && n < (int)sizeof s) std::snprintf(s + n, sizeof s - n, " Q %.1f", b.q);
+    std::string out = s;
+    if (b.db == 0) out.replace(out.find("+0 dB"), 5, "0 dB");
+    return out;
+}
+
+static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    EqGeo e = eqGeo(g, h, r);
+    EqState& st = kindState<EqState>(g, h);
+    const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000),
+                   curve = colourField(g, h, "curve", 0xff000000), area = colourField(g, h, "area", 0x40000000);
+    Rect saved = c.clip;
+    c.clip = c.clip & r;
+    for (double f : {100.0, 1000.0, 10000.0})
+        if (double x = e.X(f); x > e.in.x && x < e.in.x + e.in.w - 1) vline(c, (int)x, e.in.y, e.in.h, grid);
+    for (double d : {-12.0, -6.0, 6.0, 12.0})
+        if (std::fabs(d) < e.db) hline(c, e.in.x, (int)e.Y(d), e.in.w, grid);
+    const int z = (int)e.Y(0), top = e.in.y, bottom = e.in.y + e.in.h - 1;
+    std::vector<std::pair<double, double>> pts;
+    for (int x = e.in.x; x < e.in.x + e.in.w; ++x) {   // the wash between the curve and 0 dB, clear on the line
+        const double y = e.Y(e.sum(e.F(x + 0.5)));
+        pts.push_back({x + 0.5, y});
+        const int yi = (int)std::lround(y);
+        for (int yy = std::min(yi, z); yy < std::max(yi, z); ++yy) {
+            const double t = std::fabs(yy - z) / std::max(1.0, double(yy < z ? z - top : bottom - z));
+            fillRect(c, {x, yy, 1, 1}, (uint32_t)std::lround((area >> 24) * std::min(t, 1.0)) << 24 | (area & 0xffffff));
+        }
+    }
+    hline(c, e.in.x, z, e.in.w, zero);
+    for (auto& b : e.bands) {   // each band alone, thin in its colour, where it changes anything
+        if (b.db == 0) continue;
+        std::vector<std::pair<double, double>> own;
+        for (int x = e.in.x; x < e.in.x + e.in.w; x += 2) own.push_back({x + 0.5, e.Y(e.response(e.F(x + 0.5), b))});
+        drawPolyline(c, own, (b.colour & 0xffffff) | 0x90000000, std::max(1.0, g.skin().density));
+    }
+    drawCurve(g, c, pts, curve, colourField(g, h, "glow", 0), w.json["width"].num(1));
+    const uint32_t ring = colourField(g, h, "ring", 0);
+    for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, st.drag == (int)i);
+    const int shown = st.drag >= 0 ? st.drag : st.hover;
+    if (shown >= 0 && shown < (int)e.bands.size() && w.text.font >= 0) {   // the readout, on the side away from its handle
+        const Font& f = g.skin().fonts[w.text.font];
+        const bool right = e.X(e.bands[(size_t)shown].hz) < e.in.x + e.in.w / 2;
+        const std::string s = eqReadout(e.bands[(size_t)shown]);
+        const int tw = std::min(e.in.w, f.width(s) + g.skin().dp(4));
+        fillRect(c, {right ? e.in.x + e.in.w - tw : e.in.x, e.in.y, tw, f.height}, ring);   // over the grid, in the screen's colour
+        drawText(c, f, s, {e.in.x + g.skin().dp(2), e.in.y, e.in.w - g.skin().dp(4), f.height}, right ? 2 : 0, 0, false);
+    }
+    c.clip = saved;
+}
+
+static void eqDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    EqState& st = kindState<EqState>(g, h);
+    EqGeo e = eqGeo(g, h, r);
+    if (st.drag < 0 || st.drag >= (int)e.bands.size()) return;
+    const Json& bj = *e.bands[(size_t)st.drag].j;
+    const double f0 = std::pow(10.0, e.lf0), f1 = std::pow(10.0, e.lf1);
+    if (EqMap m = eqMap(g, h, bj["freq"]); m.p >= 0) {
+        double v = m.nearest(g, std::clamp(e.F(x), f0, f1), true);
+        if (v != g.state().get(m.p)) g.editParam(m.p, v);
+    }
+    if (EqMap m = eqMap(g, h, bj["gain"]); m.p >= 0) {
+        double v = m.nearest(g, std::clamp(e.D(y), -e.db, e.db), false);
+        if (v != g.state().get(m.p)) g.editParam(m.p, v);
+    }
+    g.invalidate(r);
+}
+
+static bool eqDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
+    EqGeo e = eqGeo(g, h, r);
+    EqState& st = kindState<EqState>(g, h);
+    st.drag = eqNearest(e, x, y);
+    if (st.drag < 0) return false;
+    const Json& bj = *e.bands[(size_t)st.drag].j;
+    g.beginParams({eqMap(g, h, bj["freq"]).p, eqMap(g, h, bj["gain"]).p});
+    eqDrag(g, h, r, x, y, shift);
+    return true;
+}
+
+static void eqUp(Gui& g, const Hit& h, Rect r, int, int) {
+    kindState<EqState>(g, h).drag = -1;
+    g.invalidate(r);
+}
+
+static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest band's gain back to 0 dB
+    EqGeo e = eqGeo(g, h, r);
+    int i = eqNearest(e, x, y);
+    if (i < 0) return;
+    if (EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["gain"]); m.p >= 0) g.setParam(m.p, m.nearest(g, 0, false));
+    g.invalidate(r);
+}
+
+static void eqHover(Gui& g, const Hit& h, Rect r, int x, int y) {
+    EqState& st = kindState<EqState>(g, h);
+    int i = r.contains(x, y) ? eqNearest(eqGeo(g, h, r), x, y) : -1;
+    if (i != st.hover) {
+        st.hover = i;
+        g.invalidate(r);
+    }
+}
+
+static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {   // the nearest band's Q, a step a notch
+    EqGeo e = eqGeo(g, h, r);
+    int i = eqNearest(e, x, y);
+    if (i < 0) return;
+    EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["q"]);
+    if (m.p < 0) return;
+    double v = std::clamp(g.state().get(m.p) + (notches > 0 ? 1 : -1), m.lo, m.hi);
+    if (v != g.state().get(m.p)) g.setParam(m.p, v);
+    g.invalidate(r);
+}
+
 // ---- rating: a row of stars on its param -----------------------------------------------------------
 // The image's tile is the param's value (tile n: n stars lit), centred in the rect. A press lands on
 // star 1.."steps" by where across the image it falls and sets the param to it; a double-click or a right-click sets 0.
@@ -3328,6 +3581,7 @@ const KindOps* findKind(const std::string& kind) {
     static const KindOps velocity     = {velDraw,          velDown,   velDrag,   velUp,   nullptr,    nullptr, nullptr,  sigTick<VelState>};
     static const KindOps rating       = {ratingDraw,       ratingDown, nullptr,  nullptr, ratingDbl,  nullptr, ratingRight, nullptr};
     static const KindOps messageBox   = {messageBoxDraw,   nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  nullptr};
+    static const KindOps eq           = {eqDraw,           eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
     if (kind == "pad") return &pad;
     if (kind == "morph_pad") return &morph;
     if (kind == "piano") return &piano;
@@ -3345,6 +3599,7 @@ const KindOps* findKind(const std::string& kind) {
     if (kind == "velocity") return &velocity;
     if (kind == "rating") return &rating;
     if (kind == "message_box") return &messageBox;
+    if (kind == "eq") return &eq;
     return nullptr;   // "fx_chain" and unknown kinds: the fill only
 }
 
