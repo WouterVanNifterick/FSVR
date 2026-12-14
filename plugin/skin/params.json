@@ -37113,6 +37113,19 @@
   "host": false
  },
  {
+  "id": "gui.eg_steps",
+  "name": "EG Drag Shows Steps",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 1,
+  "host": false
+ },
+ {
   "id": "gui.midi_learn",
   "name": "MIDI Learn",
   "min": 0,

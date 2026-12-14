@@ -2050,7 +2050,7 @@
      "op.{op}.{layer}.eg_l4.{part}"
     ]
    ],
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "grid": "#ffffff24",
    "area": "@op{op}_line/40",
    "curve": "@op{op}_line",
@@ -2061,6 +2061,7 @@
    "ring": "#25292cff",
    "width": 1,
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.{op}.{layer}.eg_l1.{part}",
     "L2": "op.{op}.{layer}.eg_l2.{part}",

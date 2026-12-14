@@ -3797,7 +3797,7 @@
      "op.{op}.{layer}.eg_l4.{part}"
     ]
    ],
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "grid": "#ffffff24",
    "area": "@op{op}_line/40",
    "curve": "@op{op}_line",
@@ -3807,6 +3807,7 @@
    "glow": "@op{op}_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.{op}.{layer}.eg_l1.{part}",
     "L2": "op.{op}.{layer}.eg_l2.{part}",
@@ -3874,7 +3875,7 @@
    "type": "number",
    "name": "env_eg_hold",
    "rect": [
-    152,
+    110,
     483,
     50,
     18
@@ -3904,7 +3905,7 @@
    "type": "number",
    "name": "env_eg_t1",
    "rect": [
-    286,
+    204,
     483,
     50,
     18
@@ -3933,7 +3934,7 @@
    "type": "number",
    "name": "env_eg_t2",
    "rect": [
-    420,
+    298,
     483,
     50,
     18
@@ -3962,7 +3963,7 @@
    "type": "number",
    "name": "env_eg_t3",
    "rect": [
-    553,
+    392,
     483,
     50,
     18
@@ -3991,7 +3992,7 @@
    "type": "number",
    "name": "env_eg_t4",
    "rect": [
-    687,
+    486,
     483,
     50,
     18
@@ -4020,7 +4021,7 @@
    "type": "number",
    "name": "env_eg_l1",
    "rect": [
-    286,
+    204,
     504,
     50,
     18
@@ -4049,7 +4050,7 @@
    "type": "number",
    "name": "env_eg_l2",
    "rect": [
-    420,
+    298,
     504,
     50,
     18
@@ -4078,7 +4079,7 @@
    "type": "number",
    "name": "env_eg_l3",
    "rect": [
-    553,
+    392,
     504,
     50,
     18
@@ -4107,7 +4108,7 @@
    "type": "number",
    "name": "env_eg_l4",
    "rect": [
-    687,
+    486,
     504,
     50,
     18
@@ -4195,9 +4196,9 @@
    "type": "plate",
    "name": "env_col_1",
    "rect": [
-    110,
+    90,
     467,
-    134,
+    90,
     14
    ],
    "layer": 1,
@@ -4222,9 +4223,9 @@
    "type": "plate",
    "name": "env_col_2",
    "rect": [
-    244,
+    184,
     467,
-    134,
+    90,
     14
    ],
    "layer": 1,
@@ -4249,9 +4250,9 @@
    "type": "plate",
    "name": "env_col_3",
    "rect": [
-    378,
+    278,
     467,
-    134,
+    90,
     14
    ],
    "layer": 1,
@@ -4276,9 +4277,9 @@
    "type": "plate",
    "name": "env_col_4",
    "rect": [
-    511,
+    372,
     467,
-    134,
+    90,
     14
    ],
    "layer": 1,
@@ -4303,9 +4304,9 @@
    "type": "plate",
    "name": "env_col_5",
    "rect": [
-    645,
+    466,
     467,
-    134,
+    90,
     14
    ],
    "layer": 1,
@@ -4330,8 +4331,8 @@
    "type": "button",
    "name": "env_db",
    "rect": [
-    16,
-    360,
+    691,
+    483,
     42,
     18
    ],
@@ -4361,8 +4362,8 @@
    "type": "button",
    "name": "env_all",
    "rect": [
-    16,
-    382,
+    737,
+    483,
     42,
     18
    ],
@@ -4390,9 +4391,63 @@
   },
   {
    "type": "plate",
+   "name": "env_view",
+   "rect": [
+    691,
+    467,
+    88,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "View",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "type": "button",
+   "name": "env_steps",
+   "rect": [
+    691,
+    504,
+    88,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "Steps",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    3,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "gui.eg_steps",
+   "tip": "While a point is dragged, draw a line through each whole level and each whole time it can take"
+  },
+  {
+   "type": "plate",
    "name": "env_eg_hold_label",
    "rect": [
-    110,
+    68,
     483,
     40,
     18
@@ -4420,7 +4475,7 @@
    "type": "plate",
    "name": "env_eg_t1_label",
    "rect": [
-    252,
+    170,
     483,
     32,
     18
@@ -4448,7 +4503,7 @@
    "type": "plate",
    "name": "env_eg_l1_label",
    "rect": [
-    252,
+    170,
     504,
     32,
     18
@@ -4476,7 +4531,7 @@
    "type": "plate",
    "name": "env_eg_t2_label",
    "rect": [
-    386,
+    264,
     483,
     32,
     18
@@ -4504,7 +4559,7 @@
    "type": "plate",
    "name": "env_eg_l2_label",
    "rect": [
-    386,
+    264,
     504,
     32,
     18
@@ -4532,7 +4587,7 @@
    "type": "plate",
    "name": "env_eg_t3_label",
    "rect": [
-    519,
+    358,
     483,
     32,
     18
@@ -4560,7 +4615,7 @@
    "type": "plate",
    "name": "env_eg_l3_label",
    "rect": [
-    519,
+    358,
     504,
     32,
     18
@@ -4588,7 +4643,7 @@
    "type": "plate",
    "name": "env_eg_t4_label",
    "rect": [
-    653,
+    452,
     483,
     32,
     18
@@ -4616,7 +4671,7 @@
    "type": "plate",
    "name": "env_eg_l4_label",
    "rect": [
-    653,
+    452,
     504,
     32,
     18
