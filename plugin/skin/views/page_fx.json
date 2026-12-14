@@ -26387,35 +26387,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p1_label_13",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p1_label_14",
    "rect": [
     460,
@@ -27659,50 +27630,6 @@
   },
   {
    "type": "number",
-   "name": "var_p1_13",
-   "rect": [
-    460,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p1",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p1_14",
    "rect": [
     460,
@@ -28847,35 +28774,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p2_label_13",
-   "rect": [
-    554,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Mid Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Mid Freq: 100~10.0k(1.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p2_label_14",
    "rect": [
     554,
@@ -28959,64 +28857,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 16
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p2_label_17",
-   "rect": [
-    554,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(180)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p2_label_18",
-   "rect": [
-    554,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(315)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
    }
   },
   {
@@ -29662,6 +29502,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_8",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 8
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p2_9",
    "rect": [
@@ -29839,50 +29760,6 @@
   },
   {
    "type": "number",
-   "name": "var_p2_13",
-   "rect": [
-    554,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p2",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   },
-   "range": [
-    14,
-    54
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 10,
-    "first": 14
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p2_14",
    "rect": [
     554,
@@ -30011,94 +29888,6 @@
     "table": "fx_values",
     "row": 12,
     "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p2_17",
-   "rect": [
-    554,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p2",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p2_18",
-   "rect": [
-    554,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p2",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
    }
   },
   {
@@ -30943,35 +30732,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p3_label_13",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Mid Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Mid Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p3_label_14",
    "rect": [
     648,
@@ -31055,64 +30815,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 16
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p3_label_17",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 8)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p3_label_18",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 4)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
    }
   },
   {
@@ -31582,6 +31284,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_4",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 4
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p3_5",
    "rect": [
@@ -31712,6 +31495,87 @@
     "row": 8,
     "first": 0
    }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_7",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 7
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p11",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p12",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p13",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -31890,48 +31754,85 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p3_13",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_12",
    "rect": [
-    648,
-    213,
-    88,
-    20
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p3",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 13
+    "equals": 12
    },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -32063,94 +31964,6 @@
     "table": "fx_values",
     "row": 37,
     "first": 79
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p3_17",
-   "rect": [
-    648,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p3",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p3_18",
-   "rect": [
-    648,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p3",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
    }
   },
   {
@@ -32879,35 +32692,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p4_label_13",
-   "rect": [
-    742,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Mid Q",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Mid Q: 1.0~12.0(5.0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p4_label_15",
    "rect": [
     742,
@@ -33577,6 +33361,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_10",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p4_11",
    "rect": [
@@ -33621,48 +33486,85 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p4_13",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_11",
    "rect": [
-    742,
-    213,
-    88,
-    20
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.55,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p4",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 13
+    "equals": 11
    },
-   "range": [
-    10,
-    120
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 33,
-    "first": 10
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -34336,35 +34238,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p5_label_13",
-   "rect": [
-    836,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p5_label_16",
    "rect": [
     836,
@@ -34684,50 +34557,6 @@
   },
   {
    "type": "number",
-   "name": "var_p5_13",
-   "rect": [
-    836,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p5",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p5_16",
    "rect": [
     836,
@@ -35035,6 +34864,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_23",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 23
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p5_25",
    "rect": [
@@ -35212,354 +35122,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p6_label_1",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(200)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_2",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(500)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_3",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(200)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_4",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(250)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_5",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(280)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_6",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(200)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_8",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(250)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_9",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(280)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_10",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(225)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_11",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(280)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_12",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(180)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p6_label_13",
-   "rect": [
-    930,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Low Freq: 50~2.0k(180)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p6_label_20",
    "rect": [
     930,
@@ -35643,534 +35205,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 22
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_1",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_2",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_3",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_4",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_5",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_6",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_8",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_9",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_10",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_11",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_12",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p6_13",
-   "rect": [
-    930,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p6",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   },
-   "range": [
-    8,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 34,
-    "first": 8
    }
   },
   {
@@ -36262,6 +35296,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_21",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 21
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p6_22",
    "rect": [
@@ -36334,416 +35449,10 @@
   },
   {
    "type": "plate",
-   "name": "var_p7_label_1",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_2",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_3",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_4",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_5",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_6",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_8",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_9",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_10",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_11",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_12",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_13",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Freq: 500~16.0k(8.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_17",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Freq: 100~10.0k(1.1k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p7_label_18",
-   "rect": [
-    1024,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Freq: 100~10.0k(1.2k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p7_label_20",
    "rect": [
-    1024,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -36771,8 +35480,8 @@
    "type": "plate",
    "name": "var_p7_label_22",
    "rect": [
-    1024,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -36798,626 +35507,10 @@
   },
   {
    "type": "number",
-   "name": "var_p7_1",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_2",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_3",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_4",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_5",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_6",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_8",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_9",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_10",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_11",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_12",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_13",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 13
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_17",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   },
-   "range": [
-    14,
-    54
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 10,
-    "first": 14
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p7_18",
-   "rect": [
-    1024,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p7",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   },
-   "range": [
-    14,
-    54
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 10,
-    "first": 14
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p7_20",
    "rect": [
-    1024,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -37457,11 +35550,92 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_20",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 20
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p7_22",
    "rect": [
-    1024,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -37529,387 +35703,10 @@
   },
   {
    "type": "plate",
-   "name": "var_p8_label_1",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_2",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_3",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_4",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_5",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_6",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(5.6k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_8",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(5.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_9",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(2.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_10",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_11",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(5.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_12",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(5.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_17",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Gain: -12~+12(+10)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p8_label_18",
-   "rect": [
-    1118,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Gain: -12~+12(+ 8)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p8_label_22",
    "rect": [
-    1118,
-    193,
+    554,
+    241,
     88,
     18
    ],
@@ -37935,582 +35732,10 @@
   },
   {
    "type": "number",
-   "name": "var_p8_1",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_2",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_3",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_4",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_5",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_6",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_8",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_9",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_10",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_11",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_12",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_17",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p8_18",
-   "rect": [
-    1118,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p8",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p8_22",
    "rect": [
-    1118,
-    213,
+    554,
+    261,
     88,
     20
    ],
@@ -38550,953 +35775,85 @@
    }
   },
   {
-   "type": "plate",
-   "name": "var_p9_label_1",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_22",
    "rect": [
-    460,
-    241,
-    88,
-    18
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_2",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_3",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_4",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_5",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_6",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_8",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_9",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_10",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+12)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_11",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_12",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_17",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Q",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Q: 1.0~12.0(1.0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p9_label_18",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Mid Q",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Mid Q: 1.0~12.0(1.0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_1",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 1
+    "equals": 22
    },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_2",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_3",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_4",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_5",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_6",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_8",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_9",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_10",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_11",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_12",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_17",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.55,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 17
-   },
-   "range": [
-    10,
-    120
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 33,
-    "first": 10
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p9_18",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.55,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p9",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 18
-   },
-   "range": [
-    10,
-    120
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 33,
-    "first": 10
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -39554,35 +35911,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p11_label_7",
-   "rect": [
-    648,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(250)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 7
    }
   },
   {
@@ -39762,50 +36090,6 @@
   },
   {
    "type": "number",
-   "name": "var_p11_7",
-   "rect": [
-    648,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p11",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 7
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
    "name": "var_p11_17",
    "rect": [
     648,
@@ -39847,6 +36131,97 @@
     "row": 21,
     "first": 0
    }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_17",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 17
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p2",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p3",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "M",
+     "shape": "peak",
+     "colour": "@op4_line",
+     "freq": {
+      "param": "fx.var.p7",
+      "range": [
+       14,
+       54
+      ],
+      "table": "fx_values",
+      "row": 10,
+      "first": 14
+     },
+     "gain": {
+      "param": "fx.var.p8",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "q": {
+      "param": "fx.var.p9",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -39891,6 +36266,97 @@
     "row": 21,
     "first": 0
    }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_18",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 18
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p2",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p3",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "M",
+     "shape": "peak",
+     "colour": "@op4_line",
+     "freq": {
+      "param": "fx.var.p7",
+      "range": [
+       14,
+       54
+      ],
+      "table": "fx_values",
+      "row": 10,
+      "first": 14
+     },
+     "gain": {
+      "param": "fx.var.p8",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "q": {
+      "param": "fx.var.p9",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -39963,35 +36429,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p12_label_7",
-   "rect": [
-    742,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 7
    }
   },
   {
@@ -40155,48 +36592,85 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p12_7",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_5",
    "rect": [
-    742,
-    261,
-    88,
-    20
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p12",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 7
+    "equals": 5
    },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -40405,151 +36879,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p13_label_7",
-   "rect": [
-    836,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(5.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 7
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_20",
-   "rect": [
-    836,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(400)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_21",
-   "rect": [
-    836,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(400)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_22",
-   "rect": [
-    836,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(280)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_23",
-   "rect": [
-    836,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(355)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p13_label_25",
    "rect": [
     836,
@@ -40709,224 +37038,85 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p13_7",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_6",
    "rect": [
-    836,
-    261,
-    88,
-    20
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 7
+    "equals": 6
    },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p13_20",
-   "rect": [
-    836,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p13_21",
-   "rect": [
-    836,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p13_22",
-   "rect": [
-    836,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p13_23",
-   "rect": [
-    836,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -41135,35 +37325,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p14_label_7",
-   "rect": [
-    930,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 7
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p14_label_9",
    "rect": [
     930,
@@ -41189,122 +37350,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 9
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_20",
-   "rect": [
-    930,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_21",
-   "rect": [
-    930,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_22",
-   "rect": [
-    930,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(- 6)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_23",
-   "rect": [
-    930,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
    }
   },
   {
@@ -41468,48 +37513,85 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p14_7",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_3",
    "rect": [
-    930,
-    261,
-    88,
-    20
+    1024,
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 7
+    "equals": 3
    },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -41553,182 +37635,6 @@
     "table": "fx_values",
     "row": 30,
     "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p14_20",
-   "rect": [
-    930,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p14_21",
-   "rect": [
-    930,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p14_22",
-   "rect": [
-    930,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p14_23",
-   "rect": [
-    930,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
    }
   },
   {
@@ -41911,7 +37817,7 @@
    "type": "plate",
    "name": "var_p15_label_1",
    "rect": [
-    1024,
+    460,
     241,
     88,
     18
@@ -41940,7 +37846,7 @@
    "type": "plate",
    "name": "var_p15_label_2",
    "rect": [
-    1024,
+    460,
     241,
     88,
     18
@@ -41969,7 +37875,7 @@
    "type": "plate",
    "name": "var_p15_label_9",
    "rect": [
-    1024,
+    460,
     241,
     88,
     18
@@ -41998,7 +37904,7 @@
    "type": "plate",
    "name": "var_p15_label_13",
    "rect": [
-    1024,
+    460,
     241,
     88,
     18
@@ -42021,122 +37927,6 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p15_label_20",
-   "rect": [
-    1024,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p15_label_21",
-   "rect": [
-    1024,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p15_label_22",
-   "rect": [
-    1024,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p15_label_23",
-   "rect": [
-    1024,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
    }
   },
   {
@@ -42259,7 +38049,7 @@
    "type": "number",
    "name": "var_p15_1",
    "rect": [
-    1024,
+    460,
     261,
     88,
     20
@@ -42300,10 +38090,91 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_1",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 1
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p15_2",
    "rect": [
-    1024,
+    460,
     261,
     88,
     20
@@ -42344,10 +38215,91 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_2",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 2
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p15_9",
    "rect": [
-    1024,
+    460,
     261,
     88,
     20
@@ -42388,10 +38340,91 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_9",
+   "rect": [
+    1024,
+    193,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "var_p15_13",
    "rect": [
-    1024,
+    460,
     261,
     88,
     20
@@ -42432,180 +38465,120 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p15_20",
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_eq_13",
    "rect": [
     1024,
-    261,
-    88,
-    20
+    193,
+    182,
+    88
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "displays/op_screen"
    },
    "text": {
     "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
+    "font": "plot_tiny"
    },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p15",
    "showIf": {
     "param": "fx.var.type",
-    "equals": 20
+    "equals": 13
    },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p15_21",
-   "rect": [
-    1024,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p15",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p15_22",
-   "rect": [
-    1024,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p15",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p15_23",
-   "rect": [
-    1024,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p15",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "gain": {
+      "param": "fx.var.p1",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       8,
+       40
+      ],
+      "table": "fx_values",
+      "row": 34,
+      "first": 8
+     }
+    },
+    {
+     "label": "M",
+     "shape": "peak",
+     "colour": "@op4_line",
+     "freq": {
+      "param": "fx.var.p2",
+      "range": [
+       14,
+       54
+      ],
+      "table": "fx_values",
+      "row": 10,
+      "first": 14
+     },
+     "gain": {
+      "param": "fx.var.p3",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "q": {
+      "param": "fx.var.p4",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "gain": {
+      "param": "fx.var.p5",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "freq": {
+      "param": "fx.var.p7",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     }
+    }
+   ]
   },
   {
    "type": "number",
@@ -42781,298 +38754,6 @@
     "table": "fx_values",
     "row": 25,
     "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p16_label_20",
-   "rect": [
-    1118,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p16_label_21",
-   "rect": [
-    1118,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p16_label_22",
-   "rect": [
-    1118,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(- 1)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p16_label_23",
-   "rect": [
-    1118,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(- 2)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p16_20",
-   "rect": [
-    1118,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p16",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p16_21",
-   "rect": [
-    1118,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p16",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p16_22",
-   "rect": [
-    1118,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p16",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p16_23",
-   "rect": [
-    1118,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p16",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
    }
   },
   {
@@ -49505,6 +45186,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_eq_16",
+   "rect": [
+    1024,
+    321,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 16
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.rev.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.rev.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.rev.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.rev.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "plate",
    "name": "rev_p6_label_9",
    "rect": [
@@ -49972,6 +45734,87 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_eq_14",
+   "rect": [
+    1024,
+    321,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 14
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.rev.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.rev.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.rev.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.rev.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "rev_p6_15",
    "rect": [
@@ -50162,8 +46005,8 @@
    "type": "plate",
    "name": "rev_p7_label_13",
    "rect": [
-    1024,
-    321,
+    460,
+    369,
     88,
     18
    ],
@@ -50191,8 +46034,8 @@
    "type": "plate",
    "name": "rev_p7_label_15",
    "rect": [
-    1024,
-    321,
+    460,
+    369,
     88,
     18
    ],
@@ -50396,8 +46239,8 @@
    "type": "number",
    "name": "rev_p7_13",
    "rect": [
-    1024,
-    341,
+    460,
+    389,
     88,
     20
    ],
@@ -50437,11 +46280,92 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_eq_13",
+   "rect": [
+    1024,
+    321,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 13
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.rev.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.rev.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.rev.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.rev.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
+  },
+  {
    "type": "number",
    "name": "rev_p7_15",
    "rect": [
-    1024,
-    341,
+    460,
+    389,
     88,
     20
    ],
@@ -50627,8 +46551,8 @@
    "type": "plate",
    "name": "rev_p8_label_15",
    "rect": [
-    1118,
-    321,
+    554,
+    369,
     88,
     18
    ],
@@ -50832,8 +46756,8 @@
    "type": "number",
    "name": "rev_p8_15",
    "rect": [
-    1118,
-    341,
+    554,
+    389,
     88,
     20
    ],
@@ -50871,6 +46795,87 @@
     "row": 21,
     "first": 0
    }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_eq_15",
+   "rect": [
+    1024,
+    321,
+    182,
+    88
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 15
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.rev.p13",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.rev.p14",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.rev.p15",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.rev.p16",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ]
   },
   {
    "type": "plate",
@@ -53265,122 +49270,6 @@
    }
   },
   {
-   "type": "plate",
-   "name": "rev_p13_label_13",
-   "rect": [
-    836,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(400)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_14",
-   "rect": [
-    836,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(400)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_15",
-   "rect": [
-    836,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(280)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_16",
-   "rect": [
-    836,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Freq: 32~2.0k(355)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   }
-  },
-  {
    "type": "number",
    "name": "rev_p13_1",
    "rect": [
@@ -53909,182 +49798,6 @@
    }
   },
   {
-   "type": "number",
-   "name": "rev_p13_13",
-   "rect": [
-    836,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p13",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p13_14",
-   "rect": [
-    836,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p13",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p13_15",
-   "rect": [
-    836,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p13",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p13_16",
-   "rect": [
-    836,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p13",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   },
-   "range": [
-    4,
-    40
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 5,
-    "first": 4
-   }
-  },
-  {
    "type": "plate",
    "name": "rev_p14_label_1",
    "rect": [
@@ -54430,122 +50143,6 @@
    "showIf": {
     "param": "fx.rev.type",
     "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_13",
-   "rect": [
-    930,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_14",
-   "rect": [
-    930,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_15",
-   "rect": [
-    930,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(-6)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_16",
-   "rect": [
-    930,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Low Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Low Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
    }
   },
   {
@@ -55077,182 +50674,6 @@
    }
   },
   {
-   "type": "number",
-   "name": "rev_p14_13",
-   "rect": [
-    930,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p14_14",
-   "rect": [
-    930,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p14_15",
-   "rect": [
-    930,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p14_16",
-   "rect": [
-    930,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
    "type": "plate",
    "name": "rev_p15_label_1",
    "rect": [
@@ -55598,122 +51019,6 @@
    "showIf": {
     "param": "fx.rev.type",
     "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p15_label_13",
-   "rect": [
-    1024,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p15_label_14",
-   "rect": [
-    1024,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(4.0k)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p15_label_15",
-   "rect": [
-    1024,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p15_label_16",
-   "rect": [
-    1024,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Freq: 500~16.0k(6.3k)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
    }
   },
   {
@@ -56242,474 +51547,6 @@
     "table": "fx_values",
     "row": 25,
     "first": 1
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p15_13",
-   "rect": [
-    1024,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p15",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p15_14",
-   "rect": [
-    1024,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p15",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p15_15",
-   "rect": [
-    1024,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p15",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p15_16",
-   "rect": [
-    1024,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p15",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p16_label_13",
-   "rect": [
-    1118,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p16_label_14",
-   "rect": [
-    1118,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p16_label_15",
-   "rect": [
-    1118,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(-1)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p16_label_16",
-   "rect": [
-    1118,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "EQ Hi Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "EQ Hi Gain: -12~+12(- 2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p16_13",
-   "rect": [
-    1118,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p16",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p16_14",
-   "rect": [
-    1118,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p16",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p16_15",
-   "rect": [
-    1118,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p16",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p16_16",
-   "rect": [
-    1118,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p16",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
-   },
-   "range": [
-    52,
-    76
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 27,
-    "first": 52
    }
   },
   {

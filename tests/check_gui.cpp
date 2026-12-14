@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, times as BPM, an insertion's EQ plot, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, times as BPM, the EQ plots, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -554,18 +554,25 @@ int main() {
                     u.shot("fx_eq");
                 }
                 std::string under;
-                for (int t = 1; t <= 40; ++t) {
-                    u.set("fx.ins.type", t);
-                    u.run(2);
-                    Rect eq, w;
-                    if (!u.gui.widgetRect("pages/ins_eq_" + std::to_string(t), eq)) continue;
-                    for (int s = 1; s <= 16; ++s)
-                        for (const char* part : {"_", "_label_"})
-                            if (u.gui.widgetRect("pages/ins_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 && (w & eq).h > 0)
-                                under += " " + std::string(display::INSERTION[t].name) + " p" + std::to_string(s) + ",";
+                int plots = 0;
+                struct Block { const char* id; const display::EffectType* types; int count; };
+                for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
+                    const std::string type = std::string("fx.") + b.id + ".type";
+                    for (int t = 1; t < b.count; ++t) {
+                        u.set(type, t);
+                        u.run(2);
+                        Rect eq, w;
+                        if (!u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) continue;
+                        ++plots;
+                        for (int s = 1; s <= 16; ++s)
+                            for (const char* part : {"_", "_label_"})
+                                if (u.gui.widgetRect(std::string("pages/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
+                                    (w & eq).h > 0)
+                                    under += " " + std::string(b.types[t].name) + " p" + std::to_string(s) + ",";
+                    }
+                    u.set(type, 0);
                 }
-                CHECK(under.empty(), "numbers under an insertion EQ plot:%s", under.c_str());
-                u.set("fx.ins.type", 0);
+                CHECK(under.empty() && plots == 47, "%d EQ plots, not 47, or numbers under one:%s", plots, under.c_str());
                 u.settle();
                 u.click("tab_options");
             }
