@@ -51,12 +51,13 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
     std::unique_ptr<Processor> proc = createProcessor(*st);
     Gui gui{skin.get(), *st, nullptr};
     std::vector<float> l = std::vector<float>(512), r = std::vector<float>(512);
+    int block = 512;   // frames a process call, up to 512
     Ui() { proc->prepare(48000, 512); }
 
     void run(int n = 1) {
         float* out[2] = {l.data(), r.data()};
         for (int k = 0; k < n; ++k) {
-            proc->process(nullptr, out, 512);
+            proc->process(nullptr, out, block);
             gui.tick();
         }
         gui.pixels();   // paints what changed, so a paint that breaks shows up here
@@ -443,6 +444,10 @@ int main() {
                          : a >= 0x68 && a < 0x88 ? (a - 0x68) / 2 + 1 : a >= 0x88 && a < 0xA8 ? (a - 0x88) / 2 + 1 : 0;
                 };
                 struct Change { const char* block; const display::EffectType* types; int from, to; };
+                // At 44.1 kHz in blocks of 8 the engine renders its 256 samples once in some 30 process calls, so the
+                // worker reads the engine back between the type's change and that render: the defaults have to be there
+                u.proc->prepare(44100, 8);
+                u.block = 8;
                 for (const Change& c : {Change{"rev", display::REVERB, 13, 1}, Change{"var", display::VARIATION, 20, 1}, Change{"ins", display::INSERTION, 33, 1}}) {
                     const std::string b = std::string("fx.") + c.block + ".";
                     const display::EffectType& t = c.types[c.to];
@@ -460,6 +465,8 @@ int main() {
                     u.set(b + "type", c.to);
                     CHECK(u.until(loaded, 3000), "%s from %s kept the old type's parameters:%s", t.name, c.types[c.from].name, wrong.c_str());
                 }
+                u.proc->prepare(48000, 512);
+                u.block = 512;
                 // A slot shows a value its type does not take as the unit reads it, at the end of its range: Chorus's FB Level
                 // takes 1..127, Delay LCR's Cch Delay in the same slot 5000
                 u.click("tab_effects");
