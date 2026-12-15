@@ -587,8 +587,42 @@ int main() {
                     u.settle();
                     CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_H"), "a type without the band chosen shows no band's numbers, or two");
                 }
+                // Filters are dragged in the same plots: across the cutoff, up and down the resonance where there is one
+                u.set("fx.rev.type", 2);   // Hall 2: HPF p4, LPF p5, both thru
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.rev.p4", 0}, {"fx.rev.p5", 60}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("rev_filter_"); at.w) {
+                    const int zero = at.r.y + 9 + (at.r.h - 25) * 6 / 30, right = at.r.x + at.r.w - 10;   // 0 dB of -24 to 6
+                    u.drag(right, zero, -60, 10);
+                    const double cut = u.get("fx.rev.p5");
+                    CHECK(cut > 34 && cut < 60 && u.get("fx.rev.p4") == 0, "dragging the open LPF's dot left the LPF at %g and the HPF at %g", cut, u.get("fx.rev.p4"));
+                    u.gui.mouseMove(right - 60, zero, false);
+                    u.run(2);
+                    u.shot("fx_filter_rev");
+                    u.clickAt(right - 60, zero + 4, true);
+                    CHECK(u.get("fx.rev.p5") == 60, "a double-click on the LPF left it at %g, not 60 (thru)", u.get("fx.rev.p5"));
+                } else CHECK(false, "Hall 2 shows no filter plot");
+                u.set("fx.rev.type", 0);
+                u.set("fx.ins.type", 18);   // Wah + Dist + Delay: cutoff p12, resonance p13
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p12", 64}, {"fx.ins.p13", 10}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("ins_filter_"); at.w) {
+                    const int zero = at.r.y + 9 + (at.r.h - 25) * 24 / 42, x = at.r.x + at.r.w / 2 + 18;
+                    u.drag(x, zero, 20, -20);
+                    CHECK(u.get("fx.ins.p12") > 64 && u.get("fx.ins.p13") > 20, "dragging the wah's dot up and right left its cutoff at %g and resonance at %g",
+                          u.get("fx.ins.p12"), u.get("fx.ins.p13"));
+                    const double q = u.get("fx.ins.p13");
+                    u.gui.wheel(x + 20, zero - 20, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p13") == q - 1, "the wheel over the wah left its resonance at %g, not %g", u.get("fx.ins.p13"), q - 1);
+                    u.gui.mouseMove(x + 20, zero - 20, false);
+                    u.run(2);
+                    u.shot("fx_filter_wah");
+                } else CHECK(false, "Wah + Dist + Delay shows no filter plot");
                 std::string under, wrong;
-                int plots = 0;
+                int plots = 0, filters = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -596,16 +630,20 @@ int main() {
                         u.set(type, t);
                         u.run(2);
                         Rect eq, w;
-                        if (!u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) continue;
-                        ++plots;
+                        const Gui::Probe filter = find(std::string(b.id) + "_filter_");
+                        if (filter.w) eq = filter.r, ++filters;
+                        else if (u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
+                        else continue;
                         for (int s = 1; s <= 16; ++s)
                             for (const char* part : {"_", "_label_"})
                                 if (u.gui.widgetRect(std::string("pages/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
                                     (w & eq).h > 0)
                                     under += " " + std::string(b.types[t].name) + " p" + std::to_string(s) + ",";
+                        if (filter.w) continue;
                         // Each band's key brings the numbers of the params its dot moves, and nothing lies over anything
                         const std::string eqs = std::string(b.id) + "_eq_";
                         for (auto& band : find(eqs + std::to_string(t)).w->json["bands"].items) {
+                            if (!band.has("gain")) continue;   // a filter, whose numbers stay in the grid
                             press(eqs + "band_" + band["label"].str());
                             for (const char* f : {"freq", "gain", "q"}) {
                                 const Gui::Probe at = find(eqs + f + "_");
@@ -625,7 +663,8 @@ int main() {
                     }
                     u.set(type, 0);
                 }
-                CHECK(under.empty() && plots == 47, "%d EQ plots, not 47, or numbers under one:%s", plots, under.c_str());
+                CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
+                      under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
                 // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and
                 // the read-back of its own must draw it again though they are the values it drew last time it showed.

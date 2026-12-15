@@ -991,8 +991,8 @@
    "type": "plate",
    "name": "ins_p1_label_18",
    "rect": [
-    460,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -1020,8 +1020,8 @@
    "type": "plate",
    "name": "ins_p1_label_19",
    "rect": [
-    460,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -2713,8 +2713,8 @@
    "type": "number",
    "name": "ins_p1_18",
    "rect": [
-    460,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -2784,8 +2784,8 @@
    "type": "number",
    "name": "ins_p1_19",
    "rect": [
-    460,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -4444,8 +4444,8 @@
    "type": "plate",
    "name": "ins_p2_label_18",
    "rect": [
-    554,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -4473,8 +4473,8 @@
    "type": "plate",
    "name": "ins_p2_label_19",
    "rect": [
-    554,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -4734,7 +4734,7 @@
    "type": "plate",
    "name": "ins_p2_label_32",
    "rect": [
-    554,
+    648,
     65,
     88,
     18
@@ -5771,8 +5771,8 @@
    "type": "number",
    "name": "ins_p2_18",
    "rect": [
-    554,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -5815,8 +5815,8 @@
    "type": "number",
    "name": "ins_p2_19",
    "rect": [
-    554,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -6265,7 +6265,7 @@
    "type": "number",
    "name": "ins_p2_32",
    "rect": [
-    554,
+    648,
     85,
     88,
     20
@@ -7177,8 +7177,8 @@
    "type": "plate",
    "name": "ins_p3_label_18",
    "rect": [
-    648,
-    65,
+    836,
+    113,
     88,
     18
    ],
@@ -7206,8 +7206,8 @@
    "type": "plate",
    "name": "ins_p3_label_19",
    "rect": [
-    648,
-    65,
+    836,
+    113,
     88,
     18
    ],
@@ -7235,8 +7235,8 @@
    "type": "plate",
    "name": "ins_p3_label_20",
    "rect": [
-    648,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -7467,7 +7467,7 @@
    "type": "plate",
    "name": "ins_p3_label_32",
    "rect": [
-    648,
+    742,
     65,
     88,
     18
@@ -8388,8 +8388,8 @@
    "type": "number",
    "name": "ins_p3_18",
    "rect": [
-    648,
-    85,
+    836,
+    133,
     88,
     20
    ],
@@ -8432,8 +8432,8 @@
    "type": "number",
    "name": "ins_p3_19",
    "rect": [
-    648,
-    85,
+    836,
+    133,
     88,
     20
    ],
@@ -8476,8 +8476,8 @@
    "type": "number",
    "name": "ins_p3_20",
    "rect": [
-    648,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -8882,7 +8882,7 @@
    "type": "number",
    "name": "ins_p3_32",
    "rect": [
-    648,
+    742,
     85,
     88,
     20
@@ -9649,7 +9649,7 @@
    "type": "plate",
    "name": "ins_p4_label_18",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -9678,7 +9678,7 @@
    "type": "plate",
    "name": "ins_p4_label_19",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -9707,8 +9707,8 @@
    "type": "plate",
    "name": "ins_p4_label_20",
    "rect": [
-    742,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -9881,7 +9881,7 @@
    "type": "plate",
    "name": "ins_p4_label_28",
    "rect": [
-    742,
+    648,
     65,
     88,
     18
@@ -9939,7 +9939,7 @@
    "type": "plate",
    "name": "ins_p4_label_30",
    "rect": [
-    742,
+    648,
     65,
     88,
     18
@@ -9997,7 +9997,7 @@
    "type": "plate",
    "name": "ins_p4_label_32",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -10816,7 +10816,7 @@
    "type": "number",
    "name": "ins_p4_18",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -10860,7 +10860,7 @@
    "type": "number",
    "name": "ins_p4_19",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -10904,8 +10904,8 @@
    "type": "number",
    "name": "ins_p4_20",
    "rect": [
-    742,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -11168,7 +11168,7 @@
    "type": "number",
    "name": "ins_p4_28",
    "rect": [
-    742,
+    648,
     85,
     88,
     20
@@ -11256,7 +11256,7 @@
    "type": "number",
    "name": "ins_p4_30",
    "rect": [
-    742,
+    648,
     85,
     88,
     20
@@ -11344,7 +11344,7 @@
    "type": "number",
    "name": "ins_p4_32",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -11823,8 +11823,8 @@
    "type": "plate",
    "name": "ins_p5_label_18",
    "rect": [
-    836,
-    65,
+    930,
+    113,
     88,
     18
    ],
@@ -11852,8 +11852,8 @@
    "type": "plate",
    "name": "ins_p5_label_19",
    "rect": [
-    836,
-    65,
+    930,
+    113,
     88,
     18
    ],
@@ -11881,8 +11881,8 @@
    "type": "plate",
    "name": "ins_p5_label_20",
    "rect": [
-    836,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -12026,8 +12026,8 @@
    "type": "plate",
    "name": "ins_p5_label_28",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -12084,8 +12084,8 @@
    "type": "plate",
    "name": "ins_p5_label_30",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -12418,8 +12418,8 @@
    "type": "number",
    "name": "ins_p5_18",
    "rect": [
-    836,
-    85,
+    930,
+    133,
     88,
     20
    ],
@@ -12462,8 +12462,8 @@
    "type": "number",
    "name": "ins_p5_19",
    "rect": [
-    836,
-    85,
+    930,
+    133,
     88,
     20
    ],
@@ -12506,8 +12506,8 @@
    "type": "number",
    "name": "ins_p5_20",
    "rect": [
-    836,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -12726,8 +12726,8 @@
    "type": "number",
    "name": "ins_p5_28",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -12814,8 +12814,8 @@
    "type": "number",
    "name": "ins_p5_30",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -13254,8 +13254,8 @@
    "type": "plate",
    "name": "ins_p6_label_18",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13283,8 +13283,8 @@
    "type": "plate",
    "name": "ins_p6_label_19",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13312,8 +13312,8 @@
    "type": "plate",
    "name": "ins_p6_label_20",
    "rect": [
-    930,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -13544,8 +13544,8 @@
    "type": "plate",
    "name": "ins_p6_label_37",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13573,8 +13573,8 @@
    "type": "plate",
    "name": "ins_p6_label_38",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13602,8 +13602,8 @@
    "type": "plate",
    "name": "ins_p6_label_39",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13631,8 +13631,8 @@
    "type": "plate",
    "name": "ins_p6_label_40",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13660,8 +13660,8 @@
    "type": "number",
    "name": "ins_p6_18",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -13704,8 +13704,8 @@
    "type": "number",
    "name": "ins_p6_19",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -13748,8 +13748,8 @@
    "type": "number",
    "name": "ins_p6_20",
    "rect": [
-    930,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -14127,8 +14127,8 @@
    "type": "number",
    "name": "ins_p6_37",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -14171,8 +14171,8 @@
    "type": "number",
    "name": "ins_p6_38",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -14215,8 +14215,8 @@
    "type": "number",
    "name": "ins_p6_39",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -14259,8 +14259,8 @@
    "type": "number",
    "name": "ins_p6_40",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -14303,8 +14303,8 @@
    "type": "plate",
    "name": "ins_p7_label_18",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14332,8 +14332,8 @@
    "type": "plate",
    "name": "ins_p7_label_19",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14361,7 +14361,7 @@
    "type": "plate",
    "name": "ins_p7_label_20",
    "rect": [
-    1024,
+    648,
     65,
     88,
     18
@@ -14564,8 +14564,8 @@
    "type": "plate",
    "name": "ins_p7_label_37",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14593,8 +14593,8 @@
    "type": "plate",
    "name": "ins_p7_label_38",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14622,8 +14622,8 @@
    "type": "plate",
    "name": "ins_p7_label_39",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14651,8 +14651,8 @@
    "type": "plate",
    "name": "ins_p7_label_40",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14680,8 +14680,8 @@
    "type": "number",
    "name": "ins_p7_18",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -14724,8 +14724,8 @@
    "type": "number",
    "name": "ins_p7_19",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -14768,7 +14768,7 @@
    "type": "number",
    "name": "ins_p7_20",
    "rect": [
-    1024,
+    648,
     85,
     88,
     20
@@ -15103,8 +15103,8 @@
    "type": "number",
    "name": "ins_p7_37",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -15147,8 +15147,8 @@
    "type": "number",
    "name": "ins_p7_38",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -15191,8 +15191,8 @@
    "type": "number",
    "name": "ins_p7_39",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -15235,8 +15235,8 @@
    "type": "number",
    "name": "ins_p7_40",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -15279,7 +15279,7 @@
    "type": "plate",
    "name": "ins_p8_label_20",
    "rect": [
-    1118,
+    742,
     65,
     88,
     18
@@ -15395,7 +15395,7 @@
    "type": "number",
    "name": "ins_p8_20",
    "rect": [
-    1118,
+    742,
     85,
     88,
     20
@@ -16123,8 +16123,8 @@
    "type": "plate",
    "name": "ins_p10_label_18",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16152,8 +16152,8 @@
    "type": "plate",
    "name": "ins_p10_label_19",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16181,8 +16181,8 @@
    "type": "plate",
    "name": "ins_p10_label_20",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16297,7 +16297,7 @@
    "type": "plate",
    "name": "ins_p10_label_28",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -16355,7 +16355,7 @@
    "type": "plate",
    "name": "ins_p10_label_30",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -16413,7 +16413,7 @@
    "type": "plate",
    "name": "ins_p10_label_32",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -16529,8 +16529,8 @@
    "type": "plate",
    "name": "ins_p10_label_37",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16587,8 +16587,8 @@
    "type": "plate",
    "name": "ins_p10_label_38",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16616,8 +16616,8 @@
    "type": "plate",
    "name": "ins_p10_label_39",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16645,8 +16645,8 @@
    "type": "plate",
    "name": "ins_p10_label_40",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -17692,8 +17692,8 @@
    "type": "number",
    "name": "ins_p10_18",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -17736,8 +17736,8 @@
    "type": "number",
    "name": "ins_p10_19",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -17780,8 +17780,8 @@
    "type": "number",
    "name": "ins_p10_20",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -17956,7 +17956,7 @@
    "type": "number",
    "name": "ins_p10_28",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -18044,7 +18044,7 @@
    "type": "number",
    "name": "ins_p10_30",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -18132,7 +18132,7 @@
    "type": "number",
    "name": "ins_p10_32",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -18557,8 +18557,8 @@
    "type": "number",
    "name": "ins_p10_37",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -18728,8 +18728,8 @@
    "type": "number",
    "name": "ins_p10_38",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -18772,8 +18772,8 @@
    "type": "number",
    "name": "ins_p10_39",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -18816,8 +18816,8 @@
    "type": "number",
    "name": "ins_p10_40",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -19092,8 +19092,8 @@
    "type": "plate",
    "name": "ins_p11_label_18",
    "rect": [
-    648,
-    113,
+    460,
+    65,
     88,
     18
    ],
@@ -19121,8 +19121,8 @@
    "type": "plate",
    "name": "ins_p11_label_19",
    "rect": [
-    648,
-    113,
+    460,
+    65,
     88,
     18
    ],
@@ -19237,8 +19237,8 @@
    "type": "plate",
    "name": "ins_p11_label_28",
    "rect": [
-    648,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -19266,8 +19266,8 @@
    "type": "plate",
    "name": "ins_p11_label_30",
    "rect": [
-    648,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -19295,8 +19295,8 @@
    "type": "plate",
    "name": "ins_p11_label_32",
    "rect": [
-    648,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -19792,8 +19792,8 @@
    "type": "number",
    "name": "ins_p11_18",
    "rect": [
-    648,
-    133,
+    460,
+    85,
     88,
     20
    ],
@@ -19836,8 +19836,8 @@
    "type": "number",
    "name": "ins_p11_19",
    "rect": [
-    648,
-    133,
+    460,
+    85,
     88,
     20
    ],
@@ -20012,8 +20012,8 @@
    "type": "number",
    "name": "ins_p11_28",
    "rect": [
-    648,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -20140,17 +20140,35 @@
       "row": 33,
       "first": 10
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000
   },
   {
    "type": "number",
    "name": "ins_p11_30",
    "rect": [
-    648,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -20277,17 +20295,35 @@
       "row": 33,
       "first": 10
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000
   },
   {
    "type": "number",
    "name": "ins_p11_32",
    "rect": [
-    648,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -20709,8 +20745,8 @@
    "type": "plate",
    "name": "ins_p12_label_18",
    "rect": [
-    742,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -20738,8 +20774,8 @@
    "type": "plate",
    "name": "ins_p12_label_19",
    "rect": [
-    742,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -21444,8 +21480,8 @@
    "type": "number",
    "name": "ins_p12_18",
    "rect": [
-    742,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -21488,8 +21524,8 @@
    "type": "number",
    "name": "ins_p12_19",
    "rect": [
-    742,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -22014,8 +22050,8 @@
    "type": "plate",
    "name": "ins_p13_label_18",
    "rect": [
-    836,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -22043,8 +22079,8 @@
    "type": "plate",
    "name": "ins_p13_label_19",
    "rect": [
-    836,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -22622,8 +22658,8 @@
    "type": "number",
    "name": "ins_p13_18",
    "rect": [
-    836,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -22666,8 +22702,8 @@
    "type": "number",
    "name": "ins_p13_19",
    "rect": [
-    836,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -23221,8 +23257,8 @@
    "type": "plate",
    "name": "ins_p14_label_18",
    "rect": [
-    930,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -23250,8 +23286,8 @@
    "type": "plate",
    "name": "ins_p14_label_19",
    "rect": [
-    930,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -23792,8 +23828,8 @@
    "type": "number",
    "name": "ins_p14_18",
    "rect": [
-    930,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -23836,8 +23872,8 @@
    "type": "number",
    "name": "ins_p14_19",
    "rect": [
-    930,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -24877,10 +24913,57 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p14",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.ins.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 0
+     },
+     "q": {
+      "param": "fx.ins.p4",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000,
+   "db": [
+    -18,
+    24
+   ]
   },
   {
    "type": "number",
@@ -25004,10 +25087,57 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p14",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.ins.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 0
+     },
+     "q": {
+      "param": "fx.ins.p4",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000,
+   "db": [
+    -18,
+    24
+   ]
   },
   {
    "type": "number",
@@ -25391,10 +25521,28 @@
       "row": 33,
       "first": 10
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000
   },
   {
    "type": "plate",
@@ -25576,10 +25724,57 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p14",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.ins.p2",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 0
+     },
+     "q": {
+      "param": "fx.ins.p3",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000,
+   "db": [
+    -18,
+    24
+   ]
   },
   {
    "type": "number",
@@ -25703,10 +25898,57 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p14",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.ins.p2",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 0
+     },
+     "q": {
+      "param": "fx.ins.p3",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_ins_band"
+   "select": "fx_ins_band",
+   "rate": 48000,
+   "db": [
+    -18,
+    24
+   ]
   },
   {
    "type": "button",
@@ -29769,6 +30011,288 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "ins_filter_37",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.ins.p6",
+      "range": [
+       0,
+       52
+      ],
+      "table": "fx_values",
+      "row": 2,
+      "first": 0
+     }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p7",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "ins_filter_32",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    12
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p3",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": {
+      "param": "fx.ins.p2",
+      "range": [
+       0,
+       3
+      ],
+      "values": [
+       0.7,
+       1.5,
+       1.5,
+       0.7
+      ]
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "ins_filter_20",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag the filter's dot for its cutoff and resonance, the wheel for the resonance alone; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -18,
+    24
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.ins.p4",
+      "range": [
+       10,
+       60
+      ],
+      "table": "fx_values",
+      "row": 18,
+      "first": 10
+     },
+     "order": 2,
+     "q": {
+      "param": "fx.ins.p6",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "ins_filter_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag the wah's dot for its resting cutoff and resonance, the wheel for the resonance alone",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -18,
+    24
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.ins.p12",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 2
+     },
+     "q": {
+      "param": "fx.ins.p13",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   }
+  },
+  {
    "type": "plate",
    "name": "var_frame",
    "rect": [
@@ -32971,7 +33495,7 @@
    "type": "plate",
    "name": "var_p2_label_19",
    "rect": [
-    554,
+    648,
     193,
     88,
     18
@@ -34004,7 +34528,7 @@
    "type": "number",
    "name": "var_p2_19",
    "rect": [
-    554,
+    648,
     213,
     88,
     20
@@ -34931,7 +35455,7 @@
    "type": "plate",
    "name": "var_p3_label_19",
    "rect": [
-    648,
+    742,
     193,
     88,
     18
@@ -35945,10 +36469,40 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.var.p2",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 1
+     },
+     "q": {
+      "param": "fx.var.p3",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_var_band"
+   "select": "fx_var_band",
+   "db": [
+    -18,
+    24
+   ],
+   "rate": 48000
   },
   {
    "type": "number",
@@ -36086,7 +36640,7 @@
    "type": "number",
    "name": "var_p3_19",
    "rect": [
-    648,
+    742,
     213,
     88,
     20
@@ -36868,7 +37422,7 @@
    "type": "plate",
    "name": "var_p4_label_17",
    "rect": [
-    742,
+    648,
     193,
     88,
     18
@@ -36897,7 +37451,7 @@
    "type": "plate",
    "name": "var_p4_label_18",
    "rect": [
-    742,
+    648,
     193,
     88,
     18
@@ -36926,7 +37480,7 @@
    "type": "plate",
    "name": "var_p4_label_19",
    "rect": [
-    742,
+    836,
     193,
     88,
     18
@@ -37681,10 +38235,40 @@
       "row": 27,
       "first": 52
      }
+    },
+    {
+     "label": "Wah",
+     "shape": "bandpass",
+     "apart": true,
+     "colour": "@op7_line",
+     "freq": {
+      "param": "fx.var.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_wah_hz",
+      "row": 0
+     },
+     "q": {
+      "param": "fx.var.p4",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
     }
    ],
    "scale": true,
-   "select": "fx_var_band"
+   "select": "fx_var_band",
+   "db": [
+    -18,
+    24
+   ],
+   "rate": 48000
   },
   {
    "type": "number",
@@ -37778,7 +38362,7 @@
    "type": "number",
    "name": "var_p4_17",
    "rect": [
-    742,
+    648,
     213,
     88,
     20
@@ -37822,7 +38406,7 @@
    "type": "number",
    "name": "var_p4_18",
    "rect": [
-    742,
+    648,
     213,
     88,
     20
@@ -37866,7 +38450,7 @@
    "type": "number",
    "name": "var_p4_19",
    "rect": [
-    742,
+    836,
     213,
     88,
     20
@@ -38389,8 +38973,8 @@
    "type": "plate",
    "name": "var_p5_label_17",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -38418,8 +39002,8 @@
    "type": "plate",
    "name": "var_p5_label_18",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -38723,8 +39307,8 @@
    "type": "number",
    "name": "var_p5_17",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -38767,8 +39351,8 @@
    "type": "number",
    "name": "var_p5_18",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -40045,8 +40629,8 @@
    "type": "plate",
    "name": "var_p11_label_17",
    "rect": [
-    648,
-    241,
+    554,
+    193,
     88,
     18
    ],
@@ -40074,8 +40658,8 @@
    "type": "plate",
    "name": "var_p11_label_18",
    "rect": [
-    648,
-    241,
+    554,
+    193,
     88,
     18
    ],
@@ -40103,8 +40687,8 @@
    "type": "plate",
    "name": "var_p11_label_19",
    "rect": [
-    648,
-    241,
+    554,
+    193,
     88,
     18
    ],
@@ -40220,8 +40804,8 @@
    "type": "number",
    "name": "var_p11_17",
    "rect": [
-    648,
-    261,
+    554,
+    213,
     88,
     20
    ],
@@ -40348,17 +40932,35 @@
       "row": 33,
       "first": 10
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.var.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
     }
    ],
    "scale": true,
-   "select": "fx_var_band"
+   "select": "fx_var_band",
+   "rate": 48000
   },
   {
    "type": "number",
    "name": "var_p11_18",
    "rect": [
-    648,
-    261,
+    554,
+    213,
     88,
     20
    ],
@@ -40485,17 +41087,35 @@
       "row": 33,
       "first": 10
      }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.var.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": 0.7
     }
    ],
    "scale": true,
-   "select": "fx_var_band"
+   "select": "fx_var_band",
+   "rate": 48000
   },
   {
    "type": "number",
    "name": "var_p11_19",
    "rect": [
-    648,
-    261,
+    554,
+    213,
     88,
     20
    ],
@@ -40567,7 +41187,7 @@
    "type": "plate",
    "name": "var_p12_label_25",
    "rect": [
-    742,
+    460,
     241,
     88,
     18
@@ -40596,7 +41216,7 @@
    "type": "plate",
    "name": "var_p12_label_26",
    "rect": [
-    742,
+    460,
     241,
     88,
     18
@@ -40625,7 +41245,7 @@
    "type": "plate",
    "name": "var_p12_label_27",
    "rect": [
-    742,
+    460,
     241,
     88,
     18
@@ -40654,7 +41274,7 @@
    "type": "plate",
    "name": "var_p12_label_28",
    "rect": [
-    742,
+    460,
     241,
     88,
     18
@@ -40810,7 +41430,7 @@
    "type": "number",
    "name": "var_p12_25",
    "rect": [
-    742,
+    460,
     261,
     88,
     20
@@ -40854,7 +41474,7 @@
    "type": "number",
    "name": "var_p12_26",
    "rect": [
-    742,
+    460,
     261,
     88,
     20
@@ -40898,7 +41518,7 @@
    "type": "number",
    "name": "var_p12_27",
    "rect": [
-    742,
+    460,
     261,
     88,
     20
@@ -40942,7 +41562,7 @@
    "type": "number",
    "name": "var_p12_28",
    "rect": [
-    742,
+    460,
     261,
     88,
     20
@@ -41015,7 +41635,7 @@
    "type": "plate",
    "name": "var_p13_label_25",
    "rect": [
-    836,
+    554,
     241,
     88,
     18
@@ -41044,7 +41664,7 @@
    "type": "plate",
    "name": "var_p13_label_26",
    "rect": [
-    836,
+    554,
     241,
     88,
     18
@@ -41073,7 +41693,7 @@
    "type": "plate",
    "name": "var_p13_label_27",
    "rect": [
-    836,
+    554,
     241,
     88,
     18
@@ -41102,7 +41722,7 @@
    "type": "plate",
    "name": "var_p13_label_28",
    "rect": [
-    836,
+    554,
     241,
     88,
     18
@@ -41258,7 +41878,7 @@
    "type": "number",
    "name": "var_p13_25",
    "rect": [
-    836,
+    554,
     261,
     88,
     20
@@ -41302,7 +41922,7 @@
    "type": "number",
    "name": "var_p13_26",
    "rect": [
-    836,
+    554,
     261,
     88,
     20
@@ -41346,7 +41966,7 @@
    "type": "number",
    "name": "var_p13_27",
    "rect": [
-    836,
+    554,
     261,
     88,
     20
@@ -41390,7 +42010,7 @@
    "type": "number",
    "name": "var_p13_28",
    "rect": [
-    836,
+    554,
     261,
     88,
     20
@@ -41492,7 +42112,7 @@
    "type": "plate",
    "name": "var_p14_label_25",
    "rect": [
-    930,
+    648,
     241,
     88,
     18
@@ -41521,7 +42141,7 @@
    "type": "plate",
    "name": "var_p14_label_26",
    "rect": [
-    930,
+    648,
     241,
     88,
     18
@@ -41550,7 +42170,7 @@
    "type": "plate",
    "name": "var_p14_label_27",
    "rect": [
-    930,
+    648,
     241,
     88,
     18
@@ -41579,7 +42199,7 @@
    "type": "plate",
    "name": "var_p14_label_28",
    "rect": [
-    930,
+    648,
     241,
     88,
     18
@@ -41779,7 +42399,7 @@
    "type": "number",
    "name": "var_p14_25",
    "rect": [
-    930,
+    648,
     261,
     88,
     20
@@ -41823,7 +42443,7 @@
    "type": "number",
    "name": "var_p14_26",
    "rect": [
-    930,
+    648,
     261,
     88,
     20
@@ -41867,7 +42487,7 @@
    "type": "number",
    "name": "var_p14_27",
    "rect": [
-    930,
+    648,
     261,
     88,
     20
@@ -41911,7 +42531,7 @@
    "type": "number",
    "name": "var_p14_28",
    "rect": [
-    930,
+    648,
     261,
     88,
     20
@@ -42071,7 +42691,7 @@
    "type": "plate",
    "name": "var_p15_label_25",
    "rect": [
-    1024,
+    742,
     241,
     88,
     18
@@ -42100,7 +42720,7 @@
    "type": "plate",
    "name": "var_p15_label_26",
    "rect": [
-    1024,
+    742,
     241,
     88,
     18
@@ -42129,7 +42749,7 @@
    "type": "plate",
    "name": "var_p15_label_27",
    "rect": [
-    1024,
+    742,
     241,
     88,
     18
@@ -42158,7 +42778,7 @@
    "type": "plate",
    "name": "var_p15_label_28",
    "rect": [
-    1024,
+    742,
     241,
     88,
     18
@@ -42730,7 +43350,7 @@
    "type": "number",
    "name": "var_p15_25",
    "rect": [
-    1024,
+    742,
     261,
     88,
     20
@@ -42774,7 +43394,7 @@
    "type": "number",
    "name": "var_p15_26",
    "rect": [
-    1024,
+    742,
     261,
     88,
     20
@@ -42818,7 +43438,7 @@
    "type": "number",
    "name": "var_p15_27",
    "rect": [
-    1024,
+    742,
     261,
     88,
     20
@@ -42862,7 +43482,7 @@
    "type": "number",
    "name": "var_p15_28",
    "rect": [
-    1024,
+    742,
     261,
     88,
     20
@@ -45306,6 +45926,222 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_filter_25",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.var.p4",
+      "range": [
+       0,
+       52
+      ],
+      "table": "fx_values",
+      "row": 2,
+      "first": 0
+     }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.var.p5",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_filter_24",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.var.p3",
+      "range": [
+       0,
+       52
+      ],
+      "table": "fx_values",
+      "row": 2,
+      "first": 0
+     }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.var.p4",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 24
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "var_filter_19",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    12
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.var.p3",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     },
+     "order": 2,
+     "q": {
+      "param": "fx.var.p2",
+      "range": [
+       0,
+       3
+      ],
+      "values": [
+       0.7,
+       1.5,
+       1.5,
+       0.7
+      ]
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 19
+   }
+  },
+  {
    "type": "plate",
    "name": "rev_frame",
    "rect": [
@@ -45806,7 +46642,7 @@
    "type": "plate",
    "name": "rev_p1_label_9",
    "rect": [
-    460,
+    366,
     321,
     88,
     18
@@ -45835,7 +46671,7 @@
    "type": "plate",
    "name": "rev_p1_label_10",
    "rect": [
-    460,
+    366,
     321,
     88,
     18
@@ -45864,7 +46700,7 @@
    "type": "plate",
    "name": "rev_p1_label_11",
    "rect": [
-    460,
+    366,
     321,
     88,
     18
@@ -45893,7 +46729,7 @@
    "type": "plate",
    "name": "rev_p1_label_12",
    "rect": [
-    460,
+    366,
     321,
     88,
     18
@@ -46390,7 +47226,7 @@
    "type": "number",
    "name": "rev_p1_9",
    "rect": [
-    460,
+    366,
     341,
     88,
     20
@@ -46434,7 +47270,7 @@
    "type": "number",
    "name": "rev_p1_10",
    "rect": [
-    460,
+    366,
     341,
     88,
     20
@@ -46478,7 +47314,7 @@
    "type": "number",
    "name": "rev_p1_11",
    "rect": [
-    460,
+    366,
     341,
     88,
     20
@@ -46522,7 +47358,7 @@
    "type": "number",
    "name": "rev_p1_12",
    "rect": [
-    460,
+    366,
     341,
     88,
     20
@@ -47082,7 +47918,7 @@
    "type": "plate",
    "name": "rev_p2_label_9",
    "rect": [
-    554,
+    460,
     321,
     88,
     18
@@ -47111,7 +47947,7 @@
    "type": "plate",
    "name": "rev_p2_label_10",
    "rect": [
-    554,
+    460,
     321,
     88,
     18
@@ -47140,7 +47976,7 @@
    "type": "plate",
    "name": "rev_p2_label_11",
    "rect": [
-    554,
+    460,
     321,
     88,
     18
@@ -47169,7 +48005,7 @@
    "type": "plate",
    "name": "rev_p2_label_12",
    "rect": [
-    554,
+    460,
     321,
     88,
     18
@@ -47666,7 +48502,7 @@
    "type": "number",
    "name": "rev_p2_9",
    "rect": [
-    554,
+    460,
     341,
     88,
     20
@@ -47710,7 +48546,7 @@
    "type": "number",
    "name": "rev_p2_10",
    "rect": [
-    554,
+    460,
     341,
     88,
     20
@@ -47754,7 +48590,7 @@
    "type": "number",
    "name": "rev_p2_11",
    "rect": [
-    554,
+    460,
     341,
     88,
     20
@@ -47798,7 +48634,7 @@
    "type": "number",
    "name": "rev_p2_12",
    "rect": [
-    554,
+    460,
     341,
     88,
     20
@@ -48331,7 +49167,7 @@
    "type": "plate",
    "name": "rev_p3_label_9",
    "rect": [
-    648,
+    554,
     321,
     88,
     18
@@ -48360,7 +49196,7 @@
    "type": "plate",
    "name": "rev_p3_label_10",
    "rect": [
-    648,
+    554,
     321,
     88,
     18
@@ -48389,7 +49225,7 @@
    "type": "plate",
    "name": "rev_p3_label_11",
    "rect": [
-    648,
+    554,
     321,
     88,
     18
@@ -48418,7 +49254,7 @@
    "type": "plate",
    "name": "rev_p3_label_12",
    "rect": [
-    648,
+    554,
     321,
     88,
     18
@@ -48915,7 +49751,7 @@
    "type": "number",
    "name": "rev_p3_9",
    "rect": [
-    648,
+    554,
     341,
     88,
     20
@@ -48959,7 +49795,7 @@
    "type": "number",
    "name": "rev_p3_10",
    "rect": [
-    648,
+    554,
     341,
     88,
     20
@@ -49003,7 +49839,7 @@
    "type": "number",
    "name": "rev_p3_11",
    "rect": [
-    648,
+    554,
     341,
     88,
     20
@@ -49047,7 +49883,7 @@
    "type": "number",
    "name": "rev_p3_12",
    "rect": [
-    648,
+    554,
     341,
     88,
     20
@@ -49580,7 +50416,7 @@
    "type": "plate",
    "name": "rev_p4_label_9",
    "rect": [
-    742,
+    648,
     321,
     88,
     18
@@ -49609,7 +50445,7 @@
    "type": "plate",
    "name": "rev_p4_label_10",
    "rect": [
-    742,
+    648,
     321,
     88,
     18
@@ -49638,7 +50474,7 @@
    "type": "plate",
    "name": "rev_p4_label_11",
    "rect": [
-    742,
+    648,
     321,
     88,
     18
@@ -49667,7 +50503,7 @@
    "type": "plate",
    "name": "rev_p4_label_12",
    "rect": [
-    742,
+    648,
     321,
     88,
     18
@@ -50164,7 +51000,7 @@
    "type": "number",
    "name": "rev_p4_9",
    "rect": [
-    742,
+    648,
     341,
     88,
     20
@@ -50208,7 +51044,7 @@
    "type": "number",
    "name": "rev_p4_10",
    "rect": [
-    742,
+    648,
     341,
     88,
     20
@@ -50252,7 +51088,7 @@
    "type": "number",
    "name": "rev_p4_11",
    "rect": [
-    742,
+    648,
     341,
     88,
     20
@@ -50296,7 +51132,7 @@
    "type": "number",
    "name": "rev_p4_12",
    "rect": [
-    742,
+    648,
     341,
     88,
     20
@@ -50802,7 +51638,7 @@
    "type": "plate",
    "name": "rev_p5_label_9",
    "rect": [
-    836,
+    742,
     321,
     88,
     18
@@ -50831,7 +51667,7 @@
    "type": "plate",
    "name": "rev_p5_label_10",
    "rect": [
-    836,
+    742,
     321,
     88,
     18
@@ -50860,7 +51696,7 @@
    "type": "plate",
    "name": "rev_p5_label_11",
    "rect": [
-    836,
+    742,
     321,
     88,
     18
@@ -50889,7 +51725,7 @@
    "type": "plate",
    "name": "rev_p5_label_12",
    "rect": [
-    836,
+    742,
     321,
     88,
     18
@@ -51386,7 +52222,7 @@
    "type": "number",
    "name": "rev_p5_9",
    "rect": [
-    836,
+    742,
     341,
     88,
     20
@@ -51430,7 +52266,7 @@
    "type": "number",
    "name": "rev_p5_10",
    "rect": [
-    836,
+    742,
     341,
     88,
     20
@@ -51474,7 +52310,7 @@
    "type": "number",
    "name": "rev_p5_11",
    "rect": [
-    836,
+    742,
     341,
     88,
     20
@@ -51518,7 +52354,7 @@
    "type": "number",
    "name": "rev_p5_12",
    "rect": [
-    836,
+    742,
     341,
     88,
     20
@@ -51821,7 +52657,7 @@
    "type": "plate",
    "name": "rev_p6_label_9",
    "rect": [
-    930,
+    836,
     321,
     88,
     18
@@ -51850,7 +52686,7 @@
    "type": "plate",
    "name": "rev_p6_label_10",
    "rect": [
-    930,
+    836,
     321,
     88,
     18
@@ -51879,7 +52715,7 @@
    "type": "plate",
    "name": "rev_p6_label_11",
    "rect": [
-    930,
+    836,
     321,
     88,
     18
@@ -51908,7 +52744,7 @@
    "type": "plate",
    "name": "rev_p6_label_12",
    "rect": [
-    930,
+    836,
     321,
     88,
     18
@@ -52024,7 +52860,7 @@
    "type": "number",
    "name": "rev_p6_9",
    "rect": [
-    930,
+    836,
     341,
     88,
     20
@@ -52068,7 +52904,7 @@
    "type": "number",
    "name": "rev_p6_10",
    "rect": [
-    930,
+    836,
     341,
     88,
     20
@@ -52112,7 +52948,7 @@
    "type": "number",
    "name": "rev_p6_11",
    "rect": [
-    930,
+    836,
     341,
     88,
     20
@@ -52156,7 +52992,7 @@
    "type": "number",
    "name": "rev_p6_12",
    "rect": [
-    930,
+    836,
     341,
     88,
     20
@@ -52442,7 +53278,7 @@
    "type": "plate",
    "name": "rev_p7_label_9",
    "rect": [
-    1024,
+    930,
     321,
     88,
     18
@@ -52471,7 +53307,7 @@
    "type": "plate",
    "name": "rev_p7_label_10",
    "rect": [
-    1024,
+    930,
     321,
     88,
     18
@@ -52500,7 +53336,7 @@
    "type": "plate",
    "name": "rev_p7_label_11",
    "rect": [
-    1024,
+    930,
     321,
     88,
     18
@@ -52529,7 +53365,7 @@
    "type": "plate",
    "name": "rev_p7_label_12",
    "rect": [
-    1024,
+    930,
     321,
     88,
     18
@@ -52616,7 +53452,7 @@
    "type": "number",
    "name": "rev_p7_9",
    "rect": [
-    1024,
+    930,
     341,
     88,
     20
@@ -52660,7 +53496,7 @@
    "type": "number",
    "name": "rev_p7_10",
    "rect": [
-    1024,
+    930,
     341,
     88,
     20
@@ -52704,7 +53540,7 @@
    "type": "number",
    "name": "rev_p7_11",
    "rect": [
-    1024,
+    930,
     341,
     88,
     20
@@ -52748,7 +53584,7 @@
    "type": "number",
    "name": "rev_p7_12",
    "rect": [
-    1024,
+    930,
     341,
     88,
     20
@@ -52990,8 +53826,8 @@
    "type": "plate",
    "name": "rev_p8_label_9",
    "rect": [
-    1118,
-    321,
+    836,
+    369,
     88,
     18
    ],
@@ -53019,8 +53855,8 @@
    "type": "plate",
    "name": "rev_p8_label_10",
    "rect": [
-    1118,
-    321,
+    836,
+    369,
     88,
     18
    ],
@@ -53048,8 +53884,8 @@
    "type": "plate",
    "name": "rev_p8_label_11",
    "rect": [
-    1118,
-    321,
+    836,
+    369,
     88,
     18
    ],
@@ -53077,8 +53913,8 @@
    "type": "plate",
    "name": "rev_p8_label_12",
    "rect": [
-    1118,
-    321,
+    836,
+    369,
     88,
     18
    ],
@@ -53135,8 +53971,8 @@
    "type": "number",
    "name": "rev_p8_9",
    "rect": [
-    1118,
-    341,
+    836,
+    389,
     88,
     20
    ],
@@ -53179,8 +54015,8 @@
    "type": "number",
    "name": "rev_p8_10",
    "rect": [
-    1118,
-    341,
+    836,
+    389,
     88,
     20
    ],
@@ -53223,8 +54059,8 @@
    "type": "number",
    "name": "rev_p8_11",
    "rect": [
-    1118,
-    341,
+    836,
+    389,
     88,
     20
    ],
@@ -53267,8 +54103,8 @@
    "type": "number",
    "name": "rev_p8_12",
    "rect": [
-    1118,
-    341,
+    836,
+    389,
     88,
     20
    ],
@@ -53438,7 +54274,7 @@
    "type": "plate",
    "name": "rev_p9_label_9",
    "rect": [
-    460,
+    930,
     369,
     88,
     18
@@ -53467,7 +54303,7 @@
    "type": "plate",
    "name": "rev_p9_label_10",
    "rect": [
-    460,
+    930,
     369,
     88,
     18
@@ -53496,7 +54332,7 @@
    "type": "plate",
    "name": "rev_p9_label_11",
    "rect": [
-    460,
+    930,
     369,
     88,
     18
@@ -53525,7 +54361,7 @@
    "type": "plate",
    "name": "rev_p9_label_12",
    "rect": [
-    460,
+    930,
     369,
     88,
     18
@@ -53554,7 +54390,7 @@
    "type": "number",
    "name": "rev_p9_9",
    "rect": [
-    460,
+    930,
     389,
     88,
     20
@@ -53598,7 +54434,7 @@
    "type": "number",
    "name": "rev_p9_10",
    "rect": [
-    460,
+    930,
     389,
     88,
     20
@@ -53642,7 +54478,7 @@
    "type": "number",
    "name": "rev_p9_11",
    "rect": [
-    460,
+    930,
     389,
     88,
     20
@@ -53686,7 +54522,7 @@
    "type": "number",
    "name": "rev_p9_12",
    "rect": [
-    460,
+    930,
     389,
     88,
     20
@@ -53730,7 +54566,7 @@
    "type": "plate",
    "name": "rev_p11_label_1",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53759,7 +54595,7 @@
    "type": "plate",
    "name": "rev_p11_label_2",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53788,7 +54624,7 @@
    "type": "plate",
    "name": "rev_p11_label_3",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53817,7 +54653,7 @@
    "type": "plate",
    "name": "rev_p11_label_4",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53846,7 +54682,7 @@
    "type": "plate",
    "name": "rev_p11_label_5",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53875,7 +54711,7 @@
    "type": "plate",
    "name": "rev_p11_label_6",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53904,7 +54740,7 @@
    "type": "plate",
    "name": "rev_p11_label_7",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53933,7 +54769,7 @@
    "type": "plate",
    "name": "rev_p11_label_8",
    "rect": [
-    648,
+    460,
     369,
     88,
     18
@@ -53962,7 +54798,7 @@
    "type": "plate",
    "name": "rev_p11_label_9",
    "rect": [
-    648,
+    366,
     369,
     88,
     18
@@ -53991,7 +54827,7 @@
    "type": "plate",
    "name": "rev_p11_label_10",
    "rect": [
-    648,
+    366,
     369,
     88,
     18
@@ -54020,7 +54856,7 @@
    "type": "plate",
    "name": "rev_p11_label_11",
    "rect": [
-    648,
+    366,
     369,
     88,
     18
@@ -54049,7 +54885,7 @@
    "type": "plate",
    "name": "rev_p11_label_12",
    "rect": [
-    648,
+    366,
     369,
     88,
     18
@@ -54078,7 +54914,7 @@
    "type": "number",
    "name": "rev_p11_1",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54122,7 +54958,7 @@
    "type": "number",
    "name": "rev_p11_2",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54166,7 +55002,7 @@
    "type": "number",
    "name": "rev_p11_3",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54210,7 +55046,7 @@
    "type": "number",
    "name": "rev_p11_4",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54254,7 +55090,7 @@
    "type": "number",
    "name": "rev_p11_5",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54298,7 +55134,7 @@
    "type": "number",
    "name": "rev_p11_6",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54342,7 +55178,7 @@
    "type": "number",
    "name": "rev_p11_7",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54386,7 +55222,7 @@
    "type": "number",
    "name": "rev_p11_8",
    "rect": [
-    648,
+    460,
     389,
     88,
     20
@@ -54430,7 +55266,7 @@
    "type": "number",
    "name": "rev_p11_9",
    "rect": [
-    648,
+    366,
     389,
     88,
     20
@@ -54474,7 +55310,7 @@
    "type": "number",
    "name": "rev_p11_10",
    "rect": [
-    648,
+    366,
     389,
     88,
     20
@@ -54518,7 +55354,7 @@
    "type": "number",
    "name": "rev_p11_11",
    "rect": [
-    648,
+    366,
     389,
     88,
     20
@@ -54562,7 +55398,7 @@
    "type": "number",
    "name": "rev_p11_12",
    "rect": [
-    648,
+    366,
     389,
     88,
     20
@@ -54606,7 +55442,7 @@
    "type": "plate",
    "name": "rev_p12_label_1",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54635,7 +55471,7 @@
    "type": "plate",
    "name": "rev_p12_label_2",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54664,7 +55500,7 @@
    "type": "plate",
    "name": "rev_p12_label_3",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54693,7 +55529,7 @@
    "type": "plate",
    "name": "rev_p12_label_4",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54722,7 +55558,7 @@
    "type": "plate",
    "name": "rev_p12_label_5",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54751,7 +55587,7 @@
    "type": "plate",
    "name": "rev_p12_label_6",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54780,7 +55616,7 @@
    "type": "plate",
    "name": "rev_p12_label_7",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54809,7 +55645,7 @@
    "type": "plate",
    "name": "rev_p12_label_8",
    "rect": [
-    742,
+    554,
     369,
     88,
     18
@@ -54838,7 +55674,7 @@
    "type": "plate",
    "name": "rev_p12_label_9",
    "rect": [
-    742,
+    460,
     369,
     88,
     18
@@ -54867,7 +55703,7 @@
    "type": "plate",
    "name": "rev_p12_label_10",
    "rect": [
-    742,
+    460,
     369,
     88,
     18
@@ -54896,7 +55732,7 @@
    "type": "plate",
    "name": "rev_p12_label_11",
    "rect": [
-    742,
+    460,
     369,
     88,
     18
@@ -54925,7 +55761,7 @@
    "type": "plate",
    "name": "rev_p12_label_12",
    "rect": [
-    742,
+    460,
     369,
     88,
     18
@@ -54954,7 +55790,7 @@
    "type": "number",
    "name": "rev_p12_1",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -54998,7 +55834,7 @@
    "type": "number",
    "name": "rev_p12_2",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55042,7 +55878,7 @@
    "type": "number",
    "name": "rev_p12_3",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55086,7 +55922,7 @@
    "type": "number",
    "name": "rev_p12_4",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55130,7 +55966,7 @@
    "type": "number",
    "name": "rev_p12_5",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55174,7 +56010,7 @@
    "type": "number",
    "name": "rev_p12_6",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55218,7 +56054,7 @@
    "type": "number",
    "name": "rev_p12_7",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55262,7 +56098,7 @@
    "type": "number",
    "name": "rev_p12_8",
    "rect": [
-    742,
+    554,
     389,
     88,
     20
@@ -55306,7 +56142,7 @@
    "type": "number",
    "name": "rev_p12_9",
    "rect": [
-    742,
+    460,
     389,
     88,
     20
@@ -55350,7 +56186,7 @@
    "type": "number",
    "name": "rev_p12_10",
    "rect": [
-    742,
+    460,
     389,
     88,
     20
@@ -55394,7 +56230,7 @@
    "type": "number",
    "name": "rev_p12_11",
    "rect": [
-    742,
+    460,
     389,
     88,
     20
@@ -55438,7 +56274,7 @@
    "type": "number",
    "name": "rev_p12_12",
    "rect": [
-    742,
+    460,
     389,
     88,
     20
@@ -55482,7 +56318,7 @@
    "type": "plate",
    "name": "rev_p13_label_1",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55511,7 +56347,7 @@
    "type": "plate",
    "name": "rev_p13_label_2",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55540,7 +56376,7 @@
    "type": "plate",
    "name": "rev_p13_label_3",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55569,7 +56405,7 @@
    "type": "plate",
    "name": "rev_p13_label_4",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55598,7 +56434,7 @@
    "type": "plate",
    "name": "rev_p13_label_5",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55627,7 +56463,7 @@
    "type": "plate",
    "name": "rev_p13_label_6",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55656,7 +56492,7 @@
    "type": "plate",
    "name": "rev_p13_label_7",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55685,7 +56521,7 @@
    "type": "plate",
    "name": "rev_p13_label_8",
    "rect": [
-    836,
+    648,
     369,
     88,
     18
@@ -55714,7 +56550,7 @@
    "type": "plate",
    "name": "rev_p13_label_9",
    "rect": [
-    836,
+    554,
     369,
     88,
     18
@@ -55743,7 +56579,7 @@
    "type": "plate",
    "name": "rev_p13_label_10",
    "rect": [
-    836,
+    554,
     369,
     88,
     18
@@ -55772,7 +56608,7 @@
    "type": "plate",
    "name": "rev_p13_label_11",
    "rect": [
-    836,
+    554,
     369,
     88,
     18
@@ -55801,7 +56637,7 @@
    "type": "plate",
    "name": "rev_p13_label_12",
    "rect": [
-    836,
+    554,
     369,
     88,
     18
@@ -55830,7 +56666,7 @@
    "type": "number",
    "name": "rev_p13_1",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -55874,7 +56710,7 @@
    "type": "number",
    "name": "rev_p13_2",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -55918,7 +56754,7 @@
    "type": "number",
    "name": "rev_p13_3",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -55962,7 +56798,7 @@
    "type": "number",
    "name": "rev_p13_4",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -56006,7 +56842,7 @@
    "type": "number",
    "name": "rev_p13_5",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -56050,7 +56886,7 @@
    "type": "number",
    "name": "rev_p13_6",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -56094,7 +56930,7 @@
    "type": "number",
    "name": "rev_p13_7",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -56138,7 +56974,7 @@
    "type": "number",
    "name": "rev_p13_8",
    "rect": [
-    836,
+    648,
     389,
     88,
     20
@@ -56182,7 +57018,7 @@
    "type": "number",
    "name": "rev_p13_9",
    "rect": [
-    836,
+    554,
     389,
     88,
     20
@@ -56226,7 +57062,7 @@
    "type": "number",
    "name": "rev_p13_10",
    "rect": [
-    836,
+    554,
     389,
     88,
     20
@@ -56270,7 +57106,7 @@
    "type": "number",
    "name": "rev_p13_11",
    "rect": [
-    836,
+    554,
     389,
     88,
     20
@@ -56314,7 +57150,7 @@
    "type": "number",
    "name": "rev_p13_12",
    "rect": [
-    836,
+    554,
     389,
     88,
     20
@@ -56358,7 +57194,7 @@
    "type": "plate",
    "name": "rev_p14_label_1",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56387,7 +57223,7 @@
    "type": "plate",
    "name": "rev_p14_label_2",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56416,7 +57252,7 @@
    "type": "plate",
    "name": "rev_p14_label_3",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56445,7 +57281,7 @@
    "type": "plate",
    "name": "rev_p14_label_4",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56474,7 +57310,7 @@
    "type": "plate",
    "name": "rev_p14_label_5",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56503,7 +57339,7 @@
    "type": "plate",
    "name": "rev_p14_label_6",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56532,7 +57368,7 @@
    "type": "plate",
    "name": "rev_p14_label_7",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56561,7 +57397,7 @@
    "type": "plate",
    "name": "rev_p14_label_8",
    "rect": [
-    930,
+    742,
     369,
     88,
     18
@@ -56590,7 +57426,7 @@
    "type": "plate",
    "name": "rev_p14_label_9",
    "rect": [
-    930,
+    648,
     369,
     88,
     18
@@ -56619,7 +57455,7 @@
    "type": "plate",
    "name": "rev_p14_label_10",
    "rect": [
-    930,
+    648,
     369,
     88,
     18
@@ -56648,7 +57484,7 @@
    "type": "plate",
    "name": "rev_p14_label_11",
    "rect": [
-    930,
+    648,
     369,
     88,
     18
@@ -56677,7 +57513,7 @@
    "type": "plate",
    "name": "rev_p14_label_12",
    "rect": [
-    930,
+    648,
     369,
     88,
     18
@@ -56706,7 +57542,7 @@
    "type": "number",
    "name": "rev_p14_1",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56750,7 +57586,7 @@
    "type": "number",
    "name": "rev_p14_2",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56794,7 +57630,7 @@
    "type": "number",
    "name": "rev_p14_3",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56838,7 +57674,7 @@
    "type": "number",
    "name": "rev_p14_4",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56882,7 +57718,7 @@
    "type": "number",
    "name": "rev_p14_5",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56926,7 +57762,7 @@
    "type": "number",
    "name": "rev_p14_6",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -56970,7 +57806,7 @@
    "type": "number",
    "name": "rev_p14_7",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -57014,7 +57850,7 @@
    "type": "number",
    "name": "rev_p14_8",
    "rect": [
-    930,
+    742,
     389,
     88,
     20
@@ -57058,7 +57894,7 @@
    "type": "number",
    "name": "rev_p14_9",
    "rect": [
-    930,
+    648,
     389,
     88,
     20
@@ -57102,7 +57938,7 @@
    "type": "number",
    "name": "rev_p14_10",
    "rect": [
-    930,
+    648,
     389,
     88,
     20
@@ -57146,7 +57982,7 @@
    "type": "number",
    "name": "rev_p14_11",
    "rect": [
-    930,
+    648,
     389,
     88,
     20
@@ -57190,7 +58026,7 @@
    "type": "number",
    "name": "rev_p14_12",
    "rect": [
-    930,
+    648,
     389,
     88,
     20
@@ -57234,7 +58070,7 @@
    "type": "plate",
    "name": "rev_p15_label_1",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57263,7 +58099,7 @@
    "type": "plate",
    "name": "rev_p15_label_2",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57292,7 +58128,7 @@
    "type": "plate",
    "name": "rev_p15_label_3",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57321,7 +58157,7 @@
    "type": "plate",
    "name": "rev_p15_label_4",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57350,7 +58186,7 @@
    "type": "plate",
    "name": "rev_p15_label_5",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57379,7 +58215,7 @@
    "type": "plate",
    "name": "rev_p15_label_6",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57408,7 +58244,7 @@
    "type": "plate",
    "name": "rev_p15_label_7",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57437,7 +58273,7 @@
    "type": "plate",
    "name": "rev_p15_label_8",
    "rect": [
-    1024,
+    836,
     369,
     88,
     18
@@ -57466,7 +58302,7 @@
    "type": "plate",
    "name": "rev_p15_label_9",
    "rect": [
-    1024,
+    742,
     369,
     88,
     18
@@ -57495,7 +58331,7 @@
    "type": "plate",
    "name": "rev_p15_label_10",
    "rect": [
-    1024,
+    742,
     369,
     88,
     18
@@ -57524,7 +58360,7 @@
    "type": "plate",
    "name": "rev_p15_label_11",
    "rect": [
-    1024,
+    742,
     369,
     88,
     18
@@ -57553,7 +58389,7 @@
    "type": "plate",
    "name": "rev_p15_label_12",
    "rect": [
-    1024,
+    742,
     369,
     88,
     18
@@ -57582,7 +58418,7 @@
    "type": "number",
    "name": "rev_p15_1",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57626,7 +58462,7 @@
    "type": "number",
    "name": "rev_p15_2",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57670,7 +58506,7 @@
    "type": "number",
    "name": "rev_p15_3",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57714,7 +58550,7 @@
    "type": "number",
    "name": "rev_p15_4",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57758,7 +58594,7 @@
    "type": "number",
    "name": "rev_p15_5",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57802,7 +58638,7 @@
    "type": "number",
    "name": "rev_p15_6",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57846,7 +58682,7 @@
    "type": "number",
    "name": "rev_p15_7",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57890,7 +58726,7 @@
    "type": "number",
    "name": "rev_p15_8",
    "rect": [
-    1024,
+    836,
     389,
     88,
     20
@@ -57934,7 +58770,7 @@
    "type": "number",
    "name": "rev_p15_9",
    "rect": [
-    1024,
+    742,
     389,
     88,
     20
@@ -57978,7 +58814,7 @@
    "type": "number",
    "name": "rev_p15_10",
    "rect": [
-    1024,
+    742,
     389,
     88,
     20
@@ -58022,7 +58858,7 @@
    "type": "number",
    "name": "rev_p15_11",
    "rect": [
-    1024,
+    742,
     389,
     88,
     20
@@ -58066,7 +58902,7 @@
    "type": "number",
    "name": "rev_p15_12",
    "rect": [
-    1024,
+    742,
     389,
     88,
     20
@@ -58586,6 +59422,188 @@
      {
       "var": "fx_rev_band",
       "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_filter_1",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.rev.p4",
+      "range": [
+       0,
+       52
+      ],
+      "table": "fx_values",
+      "row": 2,
+      "first": 0
+     }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.rev.p5",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "name": "rev_filter_9",
+   "rect": [
+    1024,
+    313,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.rev.p4",
+      "range": [
+       0,
+       52
+      ],
+      "table": "fx_values",
+      "row": 2,
+      "first": 0
+     }
+    },
+    {
+     "label": "LPF",
+     "shape": "lowpass",
+     "colour": "@op8_line",
+     "freq": {
+      "param": "fx.rev.p5",
+      "range": [
+       34,
+       60
+      ],
+      "table": "fx_values",
+      "row": 3,
+      "first": 34
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
      }
     ]
    }
