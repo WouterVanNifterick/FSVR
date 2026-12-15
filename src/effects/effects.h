@@ -36,3 +36,13 @@ private:
     uint16_t select = 0;                         // the register latch
     uint16_t slot[128][2] = {};                  // the delay slots' offsets as written, high and low
 };
+
+namespace fsvr::vop3host {
+// Ours, for a plot (click.cpp): what the effect in one block (0 reverb, 1 variation, 2 insertion) of a performance's
+// common bytes makes of a click, from its own program on its own two inputs. The first `ms` milliseconds as n points,
+// each the sample nearest it that is furthest from zero, 1 the click itself: peaks[(2 * from + to) * n + i], from 0 the
+// click in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. A delay type's EQ, which
+// comes before its taps and its dry sound alike, is flat. False for no effect, and for the reverbs, which run in the
+// base program as well.
+bool clickResponse(const uint8_t* common, int block, double ms, int n, float* peaks);
+}

@@ -629,24 +629,41 @@ int main() {
                 u.settle();
                 for (auto [id, v] : {std::pair{"fx.rev.p1", 1000}, {"fx.rev.p2", 2000}, {"fx.rev.p3", 3000}, {"fx.rev.p4", 4000}, {"fx.rev.p5", 96}, {"fx.rev.p6", 90}}) u.set(id, v);
                 u.settle();
-                if (const Gui::Probe at = find("rev_taps_"); at.w) {   // 0 to 1000 ms over the plot's inside, in four lanes
-                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, lane = 19;
-                    u.drag(x0 + wide * 3 / 10, y0 + 2 * lane - 10, 25, -6);
+                if (const Gui::Probe at = find("rev_taps_"); at.w) {   // 0 to 1000 ms over the plot's inside: left, right and feedback
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, fbY = y0 + 64;
+                    u.drag(x0 + wide * 3 / 10, y0 + 39, 25, -6);   // C, heard on both sides, by its dot on the right
                     CHECK(std::fabs(u.get("fx.rev.p3") - 4000) < 150 && u.get("fx.rev.p6") > 90 && u.get("fx.rev.p1") == 1000 && u.get("fx.rev.p2") == 2000,
                           "dragging the C tap 100 ms later and up left it at %g, level %g (L %g, R %g)", u.get("fx.rev.p3"), u.get("fx.rev.p6"), u.get("fx.rev.p1"),
                           u.get("fx.rev.p2"));
                     u.set("fx.rev.p3", 3000);   // the axis back to 1000 ms
                     u.settle();
-                    u.drag(x0 + wide * 4 / 10, y0 + 4 * lane - 9, 0, -4);
+                    u.drag(x0 + wide * 4 / 10, fbY, 0, -4);
                     CHECK(u.get("fx.rev.p5") > 96 && u.get("fx.rev.p4") == 4000, "dragging the feedback up left it at %g, at %g", u.get("fx.rev.p5"),
                           u.get("fx.rev.p4"));
                     const double fb = u.get("fx.rev.p5");
-                    u.gui.wheel(x0 + wide * 4 / 10, y0 + 4 * lane - 12, -1, false);
+                    u.gui.wheel(x0 + wide * 4 / 10, fbY - 4, -1, false);
                     u.run(2);
                     CHECK(u.get("fx.rev.p5") == fb - 1, "the wheel over the feedback left it at %g, not %g", u.get("fx.rev.p5"), fb - 1);
-                    u.gui.mouseMove(x0 + wide * 4 / 10, y0 + 4 * lane - 12, false);
+                    u.gui.mouseMove(x0 + wide * 4 / 10, fbY - 4, false);
                     u.run(2);
                     u.shot("fx_taps");
+                    // A bar is in the colours of the inputs it came from: Delay LCR adds both up, Echo keeps them apart
+                    auto blueOnTheRight = [&] {
+                        int n = 0;
+                        for (int y = y0 + 27; y < y0 + 49; ++y)
+                            for (int x = x0 + 2; x < x0 + wide; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                n += int(p & 255) > int(p >> 16 & 255) + 60;
+                            }
+                        return n;
+                    };
+                    const int mixed = blueOnTheRight();
+                    u.set("fx.rev.type", 15);
+                    u.settle();
+                    const int apart = blueOnTheRight();
+                    u.set("fx.rev.type", 13);
+                    u.settle();
+                    CHECK(mixed > 10 && apart == 0, "the left input's colour on the right output: %d pixels in Delay LCR, %d in Echo", mixed, apart);
                     press("rev_view_eq_");
                     CHECK(shows("rev_eq_13") && !shows("rev_taps_"), "the EQ key did not bring Delay LCR's EQ in place of its taps");
                     press("rev_view_taps_");
@@ -667,6 +684,8 @@ int main() {
                         if (find(view).w) press(view + "taps_");
                         if (const Gui::Probe taps = find(std::string(b.id) + "_taps_"); taps.w) {
                             ++delays;
+                            u.settle();                      // the type's own defaults, read back
+                            u.shot((std::string("fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
                             for (auto& x : u.gui.probes())
                                 if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
                                     !(x.r & taps.r).empty())

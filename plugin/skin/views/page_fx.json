@@ -30349,7 +30349,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -30363,18 +30363,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
-    },
-    {
-     "label": "C",
-     "colour": "@op4_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -30383,6 +30404,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -30395,7 +30417,24 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
      "label": "C",
      "time": {
       "param": "fx.ins.p3",
@@ -30414,23 +30453,11 @@
       "scale": 0.00787401574803,
       "power": 2
      }
-    },
-    {
-     "lane": 2,
-     "label": "R",
-     "time": {
-      "param": "fx.ins.p2",
-      "range": [
-       1,
-       13650
-      ],
-      "scale": 0.1
-     }
     }
    ],
    "loops": [
     {
-     "lane": 3,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.ins.p4",
@@ -30481,7 +30508,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -30495,14 +30522,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -30511,6 +30563,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -30523,6 +30576,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R",
      "time": {
@@ -30615,7 +30669,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -30629,14 +30683,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -30645,6 +30724,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -30657,6 +30737,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -30678,6 +30759,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -30690,6 +30772,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -30793,7 +30876,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -30807,14 +30890,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -30823,6 +30931,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -30842,6 +30951,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -30861,6 +30971,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -30893,12 +31004,12 @@
      "when": {
       "param": "fx.ins.p4",
       "values": [
-       0,
-       2
+       0
       ]
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -30931,8 +31042,7 @@
      "when": {
       "param": "fx.ins.p4",
       "values": [
-       1,
-       2
+       1
       ]
      }
     }
@@ -31371,7 +31481,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -31385,10 +31495,40 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
-     "label": "L R",
-     "colour": "@op7_line"
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -31397,15 +31537,11 @@
    ],
    "taps": [
     {
-     "lane": 0,
-     "label": "Dry",
-     "colour": "#ffffff70",
-     "time": 0,
-     "handle": false,
-     "once": true
-    },
-    {
-     "lane": 0,
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
      "label": "Delay",
      "time": {
       "param": "fx.ins.p1",
@@ -31428,7 +31564,7 @@
    ],
    "loops": [
     {
-     "lane": 1,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.ins.p1",
@@ -31479,7 +31615,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -31493,10 +31629,40 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
-     "label": "L R",
-     "colour": "@op7_line"
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -31505,15 +31671,11 @@
    ],
    "taps": [
     {
-     "lane": 0,
-     "label": "Dry",
-     "colour": "#ffffff70",
-     "time": 0,
-     "handle": false,
-     "once": true
-    },
-    {
-     "lane": 0,
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
      "label": "Delay",
      "time": {
       "param": "fx.ins.p1",
@@ -31536,7 +31698,7 @@
    ],
    "loops": [
     {
-     "lane": 1,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.ins.p1",
@@ -31701,7 +31863,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -31715,14 +31877,40 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -31731,22 +31919,7 @@
    ],
    "taps": [
     {
-     "lane": 0,
-     "label": "Dry",
-     "colour": "#ffffff70",
-     "time": 0,
-     "handle": false,
-     "once": true
-    },
-    {
-     "lane": 1,
-     "label": "Dry",
-     "colour": "#ffffff70",
-     "time": 0,
-     "handle": false,
-     "once": true
-    },
-    {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -31768,6 +31941,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R",
      "time": {
@@ -47731,7 +47905,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -47745,18 +47919,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
-    },
-    {
-     "label": "C",
-     "colour": "@op4_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -47765,6 +47960,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -47777,7 +47973,24 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
      "label": "C",
      "time": {
       "param": "fx.var.p3",
@@ -47796,23 +48009,11 @@
       "scale": 0.00787401574803,
       "power": 2
      }
-    },
-    {
-     "lane": 2,
-     "label": "R",
-     "time": {
-      "param": "fx.var.p2",
-      "range": [
-       1,
-       13650
-      ],
-      "scale": 0.1
-     }
     }
    ],
    "loops": [
     {
-     "lane": 3,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.var.p4",
@@ -47863,7 +48064,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -47877,14 +48078,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -47893,6 +48119,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -47905,6 +48132,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R",
      "time": {
@@ -47997,7 +48225,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -48011,14 +48239,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -48027,6 +48280,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -48039,6 +48293,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -48060,6 +48315,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -48072,6 +48328,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -48175,7 +48432,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -48189,14 +48446,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -48205,6 +48487,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -48224,6 +48507,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -48243,6 +48527,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -48275,12 +48560,12 @@
      "when": {
       "param": "fx.var.p4",
       "values": [
-       0,
-       2
+       0
       ]
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -48313,8 +48598,7 @@
      "when": {
       "param": "fx.var.p4",
       "values": [
-       1,
-       2
+       1
       ]
      }
     }
@@ -48753,7 +49037,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -48767,10 +49051,40 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "fit": true,
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
    "lanes": [
     {
-     "label": "L R",
-     "colour": "@op7_line"
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -48779,7 +49093,11 @@
    ],
    "taps": [
     {
-     "lane": 0,
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
      "label": "Delay",
      "time": {
       "param": "fx.var.p1",
@@ -48795,7 +49113,7 @@
    ],
    "loops": [
     {
-     "lane": 1,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.var.p1",
@@ -62437,7 +62755,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -62451,18 +62769,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
-    },
-    {
-     "label": "C",
-     "colour": "@op4_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -62471,6 +62810,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -62483,7 +62823,24 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.rev.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
      "label": "C",
      "time": {
       "param": "fx.rev.p3",
@@ -62502,23 +62859,11 @@
       "scale": 0.00787401574803,
       "power": 2
      }
-    },
-    {
-     "lane": 2,
-     "label": "R",
-     "time": {
-      "param": "fx.rev.p2",
-      "range": [
-       1,
-       13650
-      ],
-      "scale": 0.1
-     }
     }
    ],
    "loops": [
     {
-     "lane": 3,
+     "lane": 2,
      "label": "FB",
      "time": {
       "param": "fx.rev.p4",
@@ -62569,7 +62914,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -62583,14 +62928,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -62599,6 +62969,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L",
      "time": {
@@ -62611,6 +62982,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R",
      "time": {
@@ -62703,7 +63075,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -62717,14 +63089,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -62733,6 +63130,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -62745,6 +63143,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -62766,6 +63165,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -62778,6 +63178,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -62881,7 +63282,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "Drag a tap's dot for its time and, where it has one, its level, which the wheel steps too; FB is what comes back round",
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "ring": "#25292cff",
@@ -62895,14 +63296,39 @@
      "unit": "BPM"
     }
    },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
    "lanes": [
     {
      "label": "L",
-     "colour": "@op1_line"
+     "colour": "@op1_line",
+     "out": 0
     },
     {
      "label": "R",
-     "colour": "@op6_line"
+     "colour": "@op6_line",
+     "out": 1
     },
     {
      "label": "FB",
@@ -62911,6 +63337,7 @@
    ],
    "taps": [
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -62930,6 +63357,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -62949,6 +63377,7 @@
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -62981,12 +63410,12 @@
      "when": {
       "param": "fx.rev.p4",
       "values": [
-       0,
-       2
+       0
       ]
      }
     },
     {
+     "colour": "#eef3f4ff",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -63019,8 +63448,7 @@
      "when": {
       "param": "fx.rev.p4",
       "values": [
-       1,
-       2
+       1
       ]
      }
     }

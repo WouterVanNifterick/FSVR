@@ -174,6 +174,21 @@ struct Field {
     }
 };
 
+// A param's entry in data/fs1r_sysex.json; false when its address is in none of the areas.
+static bool readField(const Json& j, double min, Field& f) {
+    f.h = j["a"][0].integer();
+    f.m = j["a"][1].integer();
+    f.l = j["a"][2].integer();
+    f.shift = j["s"].integer();
+    f.width = j["w"].integer();
+    f.wide = j["wide"].flag();
+    f.k = j["k"].integer();
+    f.x = j["x"].num();
+    for (auto& r : j["raw"].items) f.raw.push_back(r.integer());
+    f.min = min;
+    return f.locate();
+}
+
 static const char* const kCorner[4] = {"tl", "tr", "bl", "br"};   // A to D, the morph_edit values 0..3
 
 // ---- the EG plots' curves ---------------------------------------------------------------------------
@@ -207,6 +222,45 @@ static const bool kEgModels = [] {
     hollow::registerStageModel("fsvr.aeg", model(egview::AMP));
     hollow::registerStageModel("fsvr.peg", model(egview::PITCH));
     hollow::registerStageModel("fsvr.feg", model(egview::FILTER));
+    return true;
+}();
+
+// The delay plots' bars, see "Effects" in docs/editor.md: the params as the performance's common bytes, and
+// fsvr::Device::effectClick runs the effect itself on them. That takes 5 to 60 ms, so each block keeps its last answer.
+static const bool kClickModel = [] {
+    hollow::registerClickModel("fsvr.fx_click", [](const hollow::State& st, int type, double ms, int n, std::vector<float>& out) {
+        static const std::vector<std::pair<int, Field>> common = [&] {   // the same params in every instance
+            std::vector<std::pair<int, Field>> all;
+            Json table;
+            if (!hollow::parseJson(skinFile("data/fs1r_sysex.json"), table)) return all;
+            for (auto& m : table.members) {
+                const int i = st.indexOf(m.first);
+                Field f;
+                if (i >= 0 && m.first.rfind("fx.", 0) == 0 && readField(m.second, st.def((size_t)i).min, f) && f.area == Performance &&
+                    f.off + (f.wide ? 1 : 0) < 192)
+                    all.push_back({i, f});
+            }
+            return all;
+        }();
+        int block = -1;
+        for (int b = 0; b < 3; b++)
+            if (type >= 0 && type == st.indexOf(std::array{"fx.rev.type", "fx.var.type", "fx.ins.type"}[(size_t)b])) block = b;
+        if (block < 0) return false;
+        const std::string own = std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block];
+        std::array<uint8_t, 192> bytes{};                                // this block's alone, so the others' edits cost nothing
+        for (auto& [i, f] : common)
+            if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
+        struct Last { std::array<uint8_t, 192> bytes{}; double ms = 0; int n = 0; bool ok = false; std::vector<float> out; };
+        static thread_local Last last[3];
+        Last& l = last[block];
+        if (l.bytes != bytes || l.ms != ms || l.n != n) {
+            l.bytes = bytes, l.ms = ms, l.n = n;
+            l.out.resize(6 * (size_t)n);
+            l.ok = fsvr::Device::effectClick(bytes.data(), block, ms, n, l.out.data());
+        }
+        out = l.out;
+        return l.ok;
+    });
     return true;
 }();
 
@@ -430,19 +484,8 @@ private:
         for (auto& m : table.members) {
             const int i = st.indexOf(m.first);
             if (i < 0) continue;
-            const Json& j = m.second;
             Field f;
-            f.h = j["a"][0].integer();
-            f.m = j["a"][1].integer();
-            f.l = j["a"][2].integer();
-            f.shift = j["s"].integer();
-            f.width = j["w"].integer();
-            f.wide = j["wide"].flag();
-            f.k = j["k"].integer();
-            f.x = j["x"].num();
-            for (auto& r : j["raw"].items) f.raw.push_back(r.integer());
-            f.min = st.def((size_t)i).min;
-            if (!f.locate()) continue;
+            if (!readField(m.second, st.def((size_t)i).min, f)) continue;
             if (f.area == Voice) {
                 // Switches and choices come from the nearest corner, amounts blend (docs/editor.md, The morph square).
                 const std::string& id = m.first;

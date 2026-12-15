@@ -11,6 +11,7 @@ The FS1R's effect section: reverb, variation, insertion and the mixer, as plain 
 | `dly_mNN.cpp` | the reverb delay window's programs |
 | `var_mNN.cpp` | the variation window's programs (`var_m07.cpp` the 3-band EQ, hand-written) |
 | `ins_mNN.cpp` | the insertion window's programs |
+| `click.cpp` | `clickResponse`: one block's program run alone on a click, for the editor's delay plots. **Ours**; the section does not use it |
 | `host/` | the effect host (**Matches the FS1R**): performance bytes into parameters, LFOs and coefficients. `effect_host.h` is its interface, `fx_*.cpp` one file per effect family |
 
 Each program file's header names the effect types that load it. `NN` is the FS1R's program number in its window; the `*_m11`/`*_m14` programs are the clear programs that silence a window. A clear program's body is a run of writes that zero its window's registers, and the host loads it to silence a window while it reprograms it; the FS1R's chip runs it for as long as the upload takes, so `Effects::load` runs it once, an upload costing no samples here.

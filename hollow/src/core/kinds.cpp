@@ -2144,6 +2144,13 @@ static std::map<std::string, StageModel>& stageModels() {
 
 void registerStageModel(const std::string& name, StageModel model) { stageModels()[name] = std::move(model); }
 
+static std::map<std::string, ClickModel>& clickModels() {
+    static std::map<std::string, ClickModel> m;
+    return m;
+}
+
+void registerClickModel(const std::string& name, ClickModel model) { clickModels()[name] = std::move(model); }
+
 static const StageModel* stageModel(const Widget& w) {
     auto it = stageModels().find(w.json["model"].str());
     return it == stageModels().end() ? nullptr : &it->second;
@@ -3705,13 +3712,20 @@ static void messageBoxDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
 
 // ---- taps: a delay's taps and repeats over time, a lane a channel, each tap dragged by its dot --------
 
-// Fields: "lanes", each { "label", "colour" }, from the top; "taps", each { "lane", "label", "time", "level" }, and "loops",
+// Fields: "lanes", each { "label", "colour" }, from the top; "taps", each { "lane" (or a list), "label", "time", "level" }, and "loops",
 // the feedback, each { "lane", "label", "time", "level", "repeats" }, where "lane" draws the loop's own bar and "repeats"
 // lists the lanes whose taps it repeats (all, without it). A time is in ms. A time or a level is a number, a value as an
 // EQ band's, or a list of them, the times added up and the levels multiplied; a drag moves the last param in it. A tap
 // may have "when" ({ "param", "values" }: there only at those plain values), "handle": false, "once": true (no loop
 // repeats it) and its own "colour", as a loop may. "valueText" with an "alt" reads the times another way while its "if"
 // holds, "unit" beside its "reciprocal" naming that unit. Colours grid, zero (time 0), ring and handle as the EQ's.
+//
+// With "model" ({ "name", "type", "reads" }) naming a model the product registered (registerClickModel, hollow.h) the bars
+// are what the effect itself makes of a click: a lane with "out" (0 left, 1 right) draws that output, a bar's parts in the
+// colours of the lanes whose inputs they came from, and a dot stands on the bar at its tap's time. "type" is a param the
+// model is told, "reads" the params it depends on, and "fit" scales the loudest bar to the lane's height and leaves out
+// which way up a bar is. The taps and loops then place the dots and draw nothing but the loops' own bars. A lane with "out"
+// has a key in its colour beside its label. With "db" a bar's height is its level in dB, from that many below full up.
 //
 // A bar is as tall as its tap is loud, one turned over by negative feedback hanging from the lane's top. The axis
 // holds two and a half times the longest time, and stays put during a drag. The text font draws the lanes' names, the scale, and the
@@ -3727,7 +3741,7 @@ struct TapsState : SigState {
 
 struct Tap {
     const Json* j;
-    int lane = 0;
+    int lane = 0;          // a tap heard in two lanes is an item in each
     double t = 0, g = 1;
     bool loop = false, handle = true, once = false;
     uint32_t colour = 0xffffffff;
@@ -3738,12 +3752,28 @@ struct TapsGeo {
     int lanes = 1;
     double end = 1000, step = 200;
     std::vector<Tap> items;   // the taps, then the loops
+    std::vector<int> out;     // each lane's output, -1 for none
+    std::vector<float> heard; // the model's answer, a point a pixel column of `in`; empty without a model
+    double scale = 1;         // what turns its values into levels
+    double db = 0;            // the dB a lane's height spans, 0 for a level as it is
+    double at(int from, int to, int i) const { return heard[(size_t)((2 * from + to) * in.w + i)] * scale; }
+    double level(const Tap& t) const {   // how loud a tap is: what is heard at its time, or what its "level" says
+        if (heard.empty() || out[(size_t)t.lane] < 0) return t.g;
+        double most = 0;
+        for (int i = std::max(0, (int)X(t.t) - in.x - 1); i < std::min(in.w, (int)X(t.t) - in.x + 2); ++i)
+            if (const double v = at(2, out[(size_t)t.lane], i); std::fabs(v) > std::fabs(most)) most = v;
+        return most;
+    }
     double X(double t) const { return in.x + t / end * (in.w - 1) + 0.5; }
     double T(double x) const { return std::clamp((x - in.x - 0.5) / std::max(1, in.w - 1), 0.0, 1.0) * end; }
+    double height(double g) const {        // of the lane, 0 to 1
+        g = std::min(std::fabs(g), 1.0);
+        return db > 0 ? std::max(0.0, 1 + 20 * std::log10(std::max(g, 1e-9)) / db) : g;
+    }
     double top(int lane) const { return in.y + double(in.h) * lane / lanes + 3; }
     double base(int lane) const { return in.y + double(in.h) * (lane + 1) / lanes - 1; }
     double Y(int lane, double g) const {   // where a bar ends
-        const double h = (base(lane) - top(lane)) * std::min(std::fabs(g), 1.0);
+        const double h = (base(lane) - top(lane)) * height(g);
         return g < 0 ? top(lane) + h : base(lane) - h;
     }
 };
@@ -3785,6 +3815,7 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
     TapsGeo e;
     e.in = plotInside(g, g.wid(h), r, true);
     e.lanes = std::max(1, (int)j["lanes"].items.size());
+    e.db = j["db"].num(0);
     double longest = 100;
     for (bool loop : {false, true})
         for (auto& tj : j[loop ? "loops" : "taps"].items) {
@@ -3796,17 +3827,30 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
             Tap t;
             t.j = &tj;
             t.loop = loop;
-            t.lane = std::clamp(tj["lane"].integer(), 0, e.lanes - 1);
             t.t = tapsValue(g, h, tj["time"], false, 0);
             t.g = tapsValue(g, h, tj["level"], true, 1);
             t.handle = tj["handle"].flag(true);
             t.once = tj["once"].flag();
-            t.colour = g.colour(*h.node, (tj.has("colour") ? tj : j["lanes"][(size_t)t.lane])["colour"].str(), 0xffffffff);
             longest = std::max(longest, t.t);
-            e.items.push_back(t);
+            const std::vector<Json> one{tj["lane"]};
+            for (auto& lane : tj["lane"].type == Json::Array ? tj["lane"].items : one) {
+                t.lane = std::clamp(lane.integer(), 0, e.lanes - 1);
+                t.colour = g.colour(*h.node, (tj.has("colour") ? tj : j["lanes"][(size_t)t.lane])["colour"].str(), 0xffffffff);
+                e.items.push_back(t);
+            }
         }
+    for (int i = 0; i < e.lanes; ++i) e.out.push_back(std::min(1, j["lanes"][(size_t)i]["out"].integer(-1)));
     const TapsState& st = kindState<TapsState>(g, h);
     tapsAxis(e, st.drag >= 0 ? st.end : 2.5 * longest);
+    if (auto it = clickModels().find(j["model"]["name"].str()); it != clickModels().end() && e.in.w > 1) {
+        if (!it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.end, e.in.w, e.heard)) e.heard.clear();
+        if (j["model"]["fit"].flag()) {
+            double most = 1e-9;
+            for (auto& v : e.heard) v = std::fabs(v);
+            for (size_t i = 4 * (size_t)e.in.w; i < e.heard.size(); ++i) most = std::max(most, (double)e.heard[i]);
+            e.scale = 1 / most;
+        }
+    }
     return e;
 }
 
@@ -3815,7 +3859,7 @@ static int tapsNearest(const TapsGeo& e, int x, int y) {
     double bestD = 1e300;
     for (size_t i = 0; i < e.items.size(); ++i) {
         const Tap& t = e.items[i];
-        const double d = std::hypot(x - e.X(t.t), y - e.Y(t.lane, t.g));
+        const double d = std::hypot(x - e.X(t.t), y - e.Y(t.lane, e.level(t)));
         if (t.handle && d < bestD) bestD = d, best = (int)i;
     }
     return best;
@@ -3851,15 +3895,34 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     if (f) label(unit, {r.x + 4 * dp, e.in.y + e.in.h, r.w, f->height}, 0);
     for (int i = 0; i < e.lanes; ++i) {
         hline(c, e.in.x, (int)e.base(i), e.in.w, grid);
-        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - g.skin().dp(3), f->height}, 2);
+        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - g.skin().dp(e.heard.empty() || e.out[(size_t)i] < 0 ? 3 : 8), f->height}, 2);
     }
     auto bar = [&](int lane, double t, double level, uint32_t col) {
         const double y = e.Y(lane, level);
         const int y0 = (int)std::lround(level < 0 ? e.top(lane) : y), y1 = (int)std::lround(level < 0 ? y : e.base(lane));
         if (t <= e.end && y1 > y0) fillRect(c, {(int)e.X(t) - dp / 2, y0, std::max(2, 2 * dp), y1 - y0}, col);
     };
+    for (int i = 0; i < e.lanes && !e.heard.empty(); ++i) {   // what is heard: each column its own height, a peak as wide as a bar
+        if (e.out[(size_t)i] < 0) continue;
+        uint32_t from[2] = {};   // the inputs' colours: the lanes' of the same side
+        for (int k = 0; k < e.lanes; ++k)
+            if (e.out[(size_t)k] >= 0) from[e.out[(size_t)k]] = g.colour(*h.node, w.json["lanes"][(size_t)k]["colour"].str(), 0xffffffff);
+        fillRect(c, {e.in.x - 5 * dp, (int)std::lround((e.top(i) + e.base(i)) / 2) - 2 * dp, 3 * dp, 4 * dp}, from[e.out[(size_t)i]]);
+        auto level = [&](int x) { return x < 0 || x >= e.in.w ? 0 : e.at(2, e.out[(size_t)i], x); };
+        for (int x = 0; x < e.in.w; ++x) {
+            const double all = level(x), l = std::fabs(e.at(0, e.out[(size_t)i], x)), rr = std::fabs(e.at(1, e.out[(size_t)i], x));
+            const int top = (int)e.top(i), base = (int)e.base(i);
+            const int y = (int)std::lround(e.Y(i, all)), tall = all < 0 ? y - top : base - y;
+            if (tall < 1 || l + rr <= 0) continue;
+            const bool peak = std::fabs(all) > std::fabs(level(x - 1)) && std::fabs(all) >= std::fabs(level(x + 1));
+            const int wide = peak ? std::max(2, 2 * dp) : 1, left = e.in.x + x - (peak ? dp / 2 : 0);
+            const int split = (int)std::lround(tall * l / (l + rr));   // the left input's part, then the right's
+            if (all < 0) fillRect(c, {left, top, wide, split}, from[0]), fillRect(c, {left, top + split, wide, tall - split}, from[1]);
+            else fillRect(c, {left, base - split, wide, split}, from[0]), fillRect(c, {left, base - tall, wide, tall - split}, from[1]);
+        }
+    }
     for (auto& t : e.items) {
-        if (t.loop) continue;
+        if (t.loop || !e.heard.empty()) continue;
         const Tap* loops[2] = {};
         int n = 0;
         for (auto& l : e.items)
@@ -3877,15 +3940,21 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
             }
         }
     }
-    for (auto& t : e.items) bar(t.lane, t.t, t.g, t.colour);
+    for (auto& t : e.items)
+        if (t.loop || e.heard.empty()) bar(t.lane, t.t, t.g, t.colour);
     for (size_t i = 0; i < e.items.size(); ++i)
-        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.t) + dp / 2.0, e.Y(t.lane, t.g), t.colour, ring, st.drag == (int)i);
+        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.t) + dp / 2.0, e.Y(t.lane, e.level(t)), t.colour, ring, st.drag == (int)i);
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (f && shown >= 0 && shown < (int)e.items.size()) {   // the readout, at the right, where the repeats are faintest
         const Tap& t = e.items[(size_t)shown];
         char s[96];
         int at = std::snprintf(s, sizeof s, "%s %.1f %s", (*t.j)["label"].str().c_str(), k > 0 ? k / std::max(t.t, 1e-3) : t.t, unit.c_str());
-        if ((*t.j).has("level") && at > 0 && at < (int)sizeof s) std::snprintf(s + at, sizeof s - (size_t)at, " %.0f%%", t.g * 100);
+        if (((*t.j).has("level") || (!t.loop && !e.heard.empty())) && at > 0 && at < (int)sizeof s) {
+            const double level = std::fabs(e.level(t));
+            if (e.db <= 0) std::snprintf(s + at, sizeof s - (size_t)at, " %.0f%%", e.level(t) * 100);
+            else if (level > 1e-5) std::snprintf(s + at, sizeof s - (size_t)at, " %.1f dB", 20 * std::log10(level));
+            else std::snprintf(s + at, sizeof s - (size_t)at, " off");
+        }
         const int tw = std::min(e.in.w, f->width(s) + g.skin().dp(4));
         fillRect(c, {e.in.x + e.in.w - tw, e.in.y, tw, f->height}, ring);
         label(s, {e.in.x + e.in.w - tw, e.in.y, tw - g.skin().dp(2), f->height}, 2);
@@ -3918,7 +3987,8 @@ static void tapsDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
         const double at = y + st.grabY, to = std::clamp((st.below ? at - top : base - at) / std::max(1.0, base - top), 0.0, 1.0);
         double best = now, bestD = 1e300;
         for (double v = m.lo; v <= m.hi + m.step / 2; v += m.step) {
-            const double got = tapsValue(g, h, level, true, 1, m.p, v), d = std::fabs((st.below ? -got : got) - to) + 1e-6 * std::fabs(v - now);
+            const double got = tapsValue(g, h, level, true, 1, m.p, v), tall = (got < 0) == st.below ? e.height(got) : -e.height(got);
+            const double d = std::fabs(tall - to) + 1e-6 * std::fabs(v - now);
             if (d < bestD) bestD = d, best = v;
         }
         put(m, best);
