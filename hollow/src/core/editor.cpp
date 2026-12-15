@@ -973,12 +973,13 @@ static double altBack(const Widget::ValueText::Alt& a, double y) {
     return a.multiply != 0 ? y / a.multiply : y;
 }
 
-// A table cell or typed text as a number: "4.0k" is 4000. False when it does not start with one.
+// A table cell, a label or typed text as a number: "4.0k" and "4.0 kHz" are 4000. False when it does not start with one.
 static bool cellNumber(const std::string& s, double& x) {
     const char* p = s.c_str();
     const char* end = p + s.size();
     while (p < end && *p == ' ') ++p;
     if (!parseNumber(p, end, x)) return false;
+    while (p < end && *p == ' ') ++p;
     if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
     return true;
 }
@@ -989,13 +990,21 @@ bool Gui::altShown(const Node& n, int i) const {
 }
 
 // Typed text back into the widget's value through its "valueText": the alt reading undone, then the scale, or
-// while an alt reading shows, the table's cell nearest it by number among the values the widget takes. False
-// otherwise, and the text is the plain value.
+// among the values the widget takes the table's cell that reads the same, else the nearest by number. A param
+// whose labels are all numbers reads the same way. False otherwise, and the text is the plain value.
 bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) const {
     const Widget& w = n.view->widgets[i];
     const Widget::ValueText& vt = w.valueText;
     const bool alt = altShown(n, i);
-    if (vt.scale == 0 && (vt.table.empty() || !alt)) return false;
+    const ParamDef* labelled = vt.scale == 0 && vt.table.empty() && w.format.empty() && n.w[i].param >= 0 ? &state_.def(n.w[i].param) : nullptr;
+    if (labelled) {
+        double y;
+        if (labelled->labels.empty() || labelled->max - labelled->min != labelled->steps) return false;
+        for (auto& l : labelled->labels)
+            if (!cellNumber(l, y)) return false;
+    } else if (vt.scale == 0 && vt.table.empty()) {
+        return false;
+    }
     double x = 0;
     const bool number = cellNumber(t, x);
     if (alt) {
@@ -1012,16 +1021,34 @@ bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) cons
     }
     bool found = false;
     double best = 0;
-    for (double c = std::ceil(lo); c <= hi && number; c += 1) {
-        const Json& cell = valueCell(n, i, c);
+    for (double c = std::ceil(lo); c <= hi; c += 1) {
+        const size_t k = labelled ? (size_t)(c - labelled->min) : 0;
+        const std::string cell = !labelled ? valueCell(n, i, c).str() : k < labelled->labels.size() ? labelled->labels[k] : "";
         double y;
-        if (cell.type == Json::String && cellNumber(cell.s, y) && (!found || std::fabs(y - x) < best)) {
+        if (!alt && !t.empty() && cell == t) {
+            v = c;
+            return true;
+        }
+        if (number && cellNumber(cell, y) && (!found || std::fabs(y - x) < best)) {
             best = std::fabs(y - x);
             v = c;
             found = true;
         }
     }
     return found;
+}
+
+// A dial's "arc": its value as a lit stretch of the knob's rim, from 0 where the range holds it, else the minimum.
+static void drawArc(Canvas& c, Rect r, const Widget& w, double lo, double hi, double v, uint32_t col) {
+    const double from = lo < 0 && hi > 0 ? -lo / (hi - lo) : 0, sweep = w.json["arcSweep"].num(270) * 3.14159265358979 / 180;
+    const double width = std::max(2.0, r.w * 0.07), radius = std::min(r.w, r.h) / 2.0 - width / 2;
+    const int steps = (int)std::ceil(std::fabs(v - from) * sweep * radius / 3);   // a joint every three pixels
+    std::vector<std::pair<double, double>> pts;
+    for (int k = 0; k <= steps && steps > 0; ++k) {
+        const double a = (from + (v - from) * k / steps - 0.5) * sweep;
+        pts.emplace_back(r.x + r.w / 2.0 + radius * std::sin(a), r.y + r.h / 2.0 - radius * std::cos(a));
+    }
+    drawPolyline(c, pts, col, width);
 }
 
 std::string Gui::numberText(const Node& n, int i) const {
@@ -1129,6 +1156,8 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
             int tile = w.floorFrames ? std::min((int)std::floor(v * img.tiles), img.tiles - 1)
                                      : (int)std::lround(v * (img.tiles - 1));
             drawImage(c, img, tile, r, false, surf());
+            if (w.kind == Kind::Dial && w.json.has("arc")) drawArc(c, r, w, s.param >= 0 ? state_.def(s.param).min : w.rangeMin,
+                                                                   s.param >= 0 ? state_.def(s.param).max : w.rangeMax, v, colour(n, w.json["arc"].str(), 0));
         } else if (w.kind == Kind::Meter) {   // no image: its fill, then a bar in "colour", up from the bottom or ("vertical": false) from the left
             drawFill(c, fill, r, 0);
             const uint32_t ink = colour(n, w.json["colour"].str(), 0xffffffff);

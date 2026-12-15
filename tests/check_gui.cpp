@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, times as BPM, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, times as BPM, the EQ plots, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -523,6 +523,206 @@ int main() {
                 CHECK(text("ins_p1_1").find('.') != std::string::npos && std::atof(text("ins_p1_1").c_str()) < 3,
                       "back in ms and Hz, LFO Freq reads \"%s\"", text("ins_p1_1").c_str());
                 u.set("fx.ins.type", 0);
+                u.settle();
+                u.click("tab_options");
+            }
+            // An insertion type's EQ is a plot in place of its numbers: a band's dot drags its frequency across and its
+            // gain up, a double-click puts the gain back to 0 dB, the wheel steps the mid band's Q, and no number of any
+            // type stands under its plot
+            {
+                u.click("tab_effects");
+                u.set("fx.ins.type", 1);   // Chorus: L p6 p7, M p11 p12 Q p13, H p8 p9
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p6", 4}, {"fx.ins.p7", 64}, {"fx.ins.p8", 58}, {"fx.ins.p9", 64}, {"fx.ins.p11", 34}, {"fx.ins.p12", 64}, {"fx.ins.p13", 10}})
+                    u.set(id, v);
+                u.settle();
+                auto find = [&](const std::string& prefix) {   // the first widget shown whose name starts so; a caption has no param
+                    Gui::Probe at{"", nullptr, {}, -1};
+                    for (auto& x : u.gui.probes())
+                        if (!at.w && x.path.rfind("pages/" + prefix, 0) == 0 && x.w->kind != Kind::Plate) at = x;
+                    return at;
+                };
+                auto shows = [&](const char* prefix) { return find(prefix).w != nullptr; };
+                auto press = [&](const std::string& prefix) {
+                    const Gui::Probe at = find(prefix);
+                    CHECK(at.w, "no %s to press", prefix.c_str());
+                    u.clickAt(at.r.x + at.r.w / 2, at.r.y + at.r.h / 2);
+                };
+                auto typeNumber = [&](const char* prefix, const char* text) {
+                    const Gui::Probe at = find(prefix);
+                    CHECK(at.w, "no %s to type into", prefix);
+                    u.clickAt(at.r.x + at.r.w / 2, at.r.y + at.r.h / 2, true);
+                    u.type(text);
+                };
+                Rect r;
+                if (u.rect("pages/ins_eq_1", r)) {
+                    const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
+                    u.drag(left, mid, 40, -20);
+                    CHECK(u.get("fx.ins.p6") > 4 && u.get("fx.ins.p7") > 64 && u.get("fx.ins.p12") == 64,
+                          "dragging the low band's dot left it at %g, gain %g (the mid band's %g)", u.get("fx.ins.p6"), u.get("fx.ins.p7"), u.get("fx.ins.p12"));
+                    u.set("fx.ins.p7", 70);   // +6 dB
+                    u.settle();
+                    u.clickAt(left + 40, mid - 20, true);
+                    CHECK(u.get("fx.ins.p7") == 64, "a double-click on the low band left its gain at %g, not 64 (0 dB)", u.get("fx.ins.p7"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p13") == 11, "the wheel over the mid band left its Q at %g, not 11", u.get("fx.ins.p13"));
+                    u.gui.mouseMove(r.x + r.w / 2, mid, false);   // the mid band's readout
+                    u.run(2);
+                    u.shot("fx_eq");
+                    // The numbers beside the plot are one band's: the band last pressed there, or on its key
+                    CHECK(shows("ins_eq_q_M") && !shows("ins_eq_freq_L"), "the wheel over the mid band did not bring its numbers");
+                    u.clickAt(left, mid);
+                    CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_M") && !shows("ins_eq_q"), "pressing the low band did not bring its numbers");
+                    press("ins_eq_band_M");
+                    typeNumber("ins_eq_gain_M", "-6");
+                    typeNumber("ins_eq_q_M", "2.0");
+                    CHECK(u.get("fx.ins.p12") == 58 && u.get("fx.ins.p13") == 20, "-6 and 2.0 typed for the mid band left its gain at %g and its Q at %g, not 58 and 20",
+                          u.get("fx.ins.p12"), u.get("fx.ins.p13"));
+                    typeNumber("ins_eq_freq_M", "2500");   // the table's 2.5k, and 1.2k as it reads
+                    const double typed = u.get("fx.ins.p11");
+                    typeNumber("ins_eq_freq_M", "1.2k");
+                    CHECK(typed == 42 && u.get("fx.ins.p11") == 36, "2500 and 1.2k typed for the mid band set %g and %g, not 42 and 36", typed, u.get("fx.ins.p11"));
+                    u.set("fx.ins.type", 5);   // Phaser 1 has no mid band: its first band's numbers
+                    u.settle();
+                    CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_H"), "a type without the band chosen shows no band's numbers, or two");
+                }
+                std::string under, wrong;
+                int plots = 0;
+                struct Block { const char* id; const display::EffectType* types; int count; };
+                for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
+                    const std::string type = std::string("fx.") + b.id + ".type";
+                    for (int t = 1; t < b.count; ++t) {
+                        u.set(type, t);
+                        u.run(2);
+                        Rect eq, w;
+                        if (!u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) continue;
+                        ++plots;
+                        for (int s = 1; s <= 16; ++s)
+                            for (const char* part : {"_", "_label_"})
+                                if (u.gui.widgetRect(std::string("pages/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
+                                    (w & eq).h > 0)
+                                    under += " " + std::string(b.types[t].name) + " p" + std::to_string(s) + ",";
+                        // Each band's key brings the numbers of the params its dot moves, and nothing lies over anything
+                        const std::string eqs = std::string(b.id) + "_eq_";
+                        for (auto& band : find(eqs + std::to_string(t)).w->json["bands"].items) {
+                            press(eqs + "band_" + band["label"].str());
+                            for (const char* f : {"freq", "gain", "q"}) {
+                                const Gui::Probe at = find(eqs + f + "_");
+                                if ((at.w ? at.param : -1) != (band.has(f) ? u.at(band[f]["param"].str()) : -1))
+                                    wrong += " " + std::string(b.types[t].name) + " " + band["label"].str() + " " + f + ",";
+                            }
+                            const auto all = u.gui.probes();
+                            auto inGrid = [&](const std::string& path) {   // the type's numbers, the band's and the plot
+                                const std::string block = "pages/" + std::string(b.id) + "_";
+                                return path.rfind(block + "eq_", 0) == 0 || (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
+                            };
+                            for (size_t i = 0; i < all.size(); ++i)
+                                for (size_t k = i + 1; k < all.size(); ++k)
+                                    if (inGrid(all[i].path) && inGrid(all[k].path) && !(all[i].r & all[k].r).empty())
+                                        wrong += " " + all[i].path + " over " + all[k].path + ",";
+                        }
+                    }
+                    u.set(type, 0);
+                }
+                CHECK(under.empty() && plots == 47, "%d EQ plots, not 47, or numbers under one:%s", plots, under.c_str());
+                CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
+                // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and
+                // the read-back of its own must draw it again though they are the values it drew last time it showed.
+                // In that order, as a window has it: the pick painted, the read-back, then the editor's tick.
+                {
+                    auto pick = [&](const char* label) {
+                        const double was = u.get("fx.ins.p2");
+                        u.click("pages/ins_type");
+                        CHECK(u.gui.chooseMenu(label), "no insertion type \"%s\" to pick", label);
+                        u.gui.pixels();
+                        float* out[2] = {u.l.data(), u.r.data()};
+                        u.proc->process(nullptr, out, u.block);
+                        for (int k = 0; k < 200 && u.get("fx.ins.p2") == was; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                        u.settle();
+                    };
+                    auto plot = [&] {
+                        std::vector<uint32_t> px;
+                        if (u.gui.widgetRect("pages/ins_eq_25", r))
+                            for (int y = r.y; y < r.y + r.h; ++y) {
+                                const uint32_t* row = &u.gui.pixels()[(size_t)y * u.gui.width() + r.x];
+                                px.insert(px.end(), row, row + r.w);
+                            }
+                        return px;
+                    };
+                    pick("Comp + Distortion");
+                    pick("Comp + Dist + Delay");
+                    pick("Comp + Distortion");
+                    const std::vector<uint32_t> shown = plot();
+                    u.click("tab_options");
+                    u.click("tab_effects");
+                    CHECK(!shown.empty() && shown == plot(), "Comp + Distortion picked again kept the EQ drawn with Comp + Dist + Delay's values");
+                    u.set("fx.ins.type", 0);
+                    u.settle();
+                }
+                // The master EQ's plot: its frequencies are its params' labels, its Q steps by the param's 0.1, and a
+                // shelf takes no Q from the wheel until its shape is Peaking
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 0.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 30.0}, {"fx.eq.high_gain", 0.0}})
+                    u.set(id, v);
+                u.settle();
+                if (u.rect("pages/eq_master", r)) {
+                    const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
+                    u.drag(left, mid, 30, -15);
+                    CHECK(u.get("fx.eq.low_freq") > 0 && u.get("fx.eq.low_gain") > 0, "dragging the master EQ's low band left it at %g, gain %g",
+                          u.get("fx.eq.low_freq"), u.get("fx.eq.low_gain"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.mid_q") - 1.1) < 1e-6, "the wheel over the master EQ's mid band left its Q at %g, not 1.1", u.get("fx.eq.mid_q"));
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.eq.low_q") == 1.0, "the wheel over the low shelf moved its Q to %g", u.get("fx.eq.low_q"));
+                    u.set("fx.eq.low_shape", 1);
+                    u.settle();
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.low_q") - 1.1) < 1e-6, "the wheel over the low band made Peaking left its Q at %g, not 1.1", u.get("fx.eq.low_q"));
+                    // Its knobs: the shape's keys free and hold Q, a notch is a step, a gain is typed in dB, and the rim lights to the value
+                    auto wheelOn = [&](const char* knob) {
+                        Rect k;
+                        CHECK(u.rect(std::string("pages/") + knob, k), "no %s", knob);
+                        u.gui.wheel(k.x + k.w / 2, k.y + k.h / 2, 1, false);
+                        u.run(2);
+                    };
+                    u.click("pages/eq_low_shape_shelf");
+                    const double held = u.get("fx.eq.low_q");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 0 && u.get("fx.eq.low_q") == held, "Shelf left the low shape at %g, or its Q knob live", u.get("fx.eq.low_shape"));
+                    u.click("pages/eq_low_shape_peak");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 1 && std::fabs(u.get("fx.eq.low_q") - held - 0.1) < 1e-6, "Peak left the low shape at %g, and a notch its Q at %g",
+                          u.get("fx.eq.low_shape"), u.get("fx.eq.low_q"));
+                    const double hz = u.get("fx.eq.mid_freq");
+                    wheelOn("eq_mid_freq");
+                    CHECK(u.get("fx.eq.mid_freq") == hz + 1, "a notch on the Mid Freq knob moved it from %g to %g", hz, u.get("fx.eq.mid_freq"));
+                    typeNumber("eq_high_gain_value", "-6");
+                    CHECK(u.get("fx.eq.high_gain") == -6 && u.gui.textOf("pages/eq_high_gain_value") == "-6 dB", "-6 typed for the high gain set %g, reading \"%s\"",
+                          u.get("fx.eq.high_gain"), u.gui.textOf("pages/eq_high_gain_value").c_str());
+                    typeNumber("eq_mid_freq_value", "1200");   // as near to 1.1 as to 1.3 kHz; then a label as it reads
+                    const std::string typed = u.gui.textOf("pages/eq_mid_freq_value");
+                    typeNumber("eq_mid_freq_value", "2.3 kHz");
+                    CHECK(typed == "1.1 kHz" || typed == "1.3 kHz", "1200 typed for the mid frequency reads \"%s\"", typed.c_str());
+                    CHECK(u.gui.textOf("pages/eq_mid_freq_value") == "2.3 kHz", "2.3 kHz typed for the mid frequency reads \"%s\"", u.gui.textOf("pages/eq_mid_freq_value").c_str());
+                    auto lit = [&] {   // the High Gain knob's rim, left of its top: lit while the gain is below 0
+                        Rect k;
+                        u.rect("pages/eq_high_gain", k);
+                        const uint32_t px = u.gui.pixels()[(size_t)(k.y + k.h / 2 - (int)(k.h * 0.4)) * u.gui.width() + k.x + k.w / 2 - (int)(k.w * 0.23)];
+                        return (int)(px >> 16 & 255) - (int)(px >> 8 & 255) > 60;
+                    };
+                    const bool below = lit();
+                    u.set("fx.eq.high_gain", 6);
+                    u.settle();
+                    CHECK(below && !lit(), "the High Gain knob's rim does not light from 0 down to -6");
+                    u.shot("fx_eq_master");
+                }
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 28.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 4.0}})
+                    u.set(id, v);
                 u.settle();
                 u.click("tab_options");
             }
