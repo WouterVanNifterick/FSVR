@@ -253,6 +253,11 @@ struct Widget {
         std::string table, rowParam, colParam, format;
         int row = -1, col = -1;  // a fixed row or column; -1: the param named, else the widget's value less first
         double first = 0, scale = 0;
+        struct Alt {             // "alt": another reading of the same number while "if" holds
+            Cond when;
+            double reciprocal = 0, multiply = 0;   // k / x, or x * k, of the number shown otherwise
+            std::string format;
+        } alt;
     } valueText;
     enum Reset { ResetDefault, ResetZero, ResetNone } reset = ResetDefault;
     int margin = 0, steps = 0;
@@ -747,6 +752,8 @@ private:
     std::string sourceValue(const Widget& w) const;
     std::string numberText(const Node& n, int i) const;
     const Json& valueCell(const Node& n, int i, double v) const;     // "valueText": the table's cell for value v
+    bool altShown(const Node& n, int i) const;                        // "valueText" "alt": its "if" holds
+    bool typedValue(const Node& n, int i, const std::string& t, double& v) const;   // typed text back through "valueText"
     Hit hit(Node& n, int x, int y);
     Hit tipAt(Node& n, int x, int y);
     Hit hit(int x, int y) { return hit(root_, x, y); }

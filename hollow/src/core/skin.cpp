@@ -322,6 +322,10 @@ static void readValueText(const Json& vt, Widget::ValueText& out) {
     out.first = vt["first"].num(0);
     out.scale = vt["scale"].num(0);
     out.format = vt["format"].str();
+    const Json& alt = vt["alt"];
+    out.alt.reciprocal = alt["reciprocal"].num(0);
+    out.alt.multiply = alt["multiply"].num(0);
+    out.alt.format = alt["format"].str();
 }
 
 const Json& Skin::table(const std::string& key) const {
@@ -872,6 +876,7 @@ struct Loader {
         w.hasRange = j.has("range");
         w.clampShown = j["clampShown"].flag();
         readValueText(j["valueText"], w.valueText);
+        w.valueText.alt.when = cond(j["valueText"]["alt"]["if"]);
         w.steps = std::max(0, j["steps"].integer());
         w.def = j["default"].num(w.rangeMin);
         std::string midi = j["midi"].str();
