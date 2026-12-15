@@ -9,7 +9,10 @@
   "browse": "perf",
   "knobs": "tone",
   "alg_grid": "3",
-  "fx_time": "ms"
+  "fx_time": "ms",
+  "fx_ins_band": "L",
+  "fx_var_band": "L",
+  "fx_rev_band": "L"
  },
  "colours": {
   "op1": "#5e8fe0ff",

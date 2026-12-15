@@ -989,13 +989,13 @@ bool Gui::altShown(const Node& n, int i) const {
 }
 
 // Typed text back into the widget's value through its "valueText": the alt reading undone, then the scale, or
-// while an alt reading shows, the table's cell nearest it by number among the values the widget takes. False
+// among the values the widget takes the table's cell that reads the same, else the nearest by number. False
 // otherwise, and the text is the plain value.
 bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) const {
     const Widget& w = n.view->widgets[i];
     const Widget::ValueText& vt = w.valueText;
     const bool alt = altShown(n, i);
-    if (vt.scale == 0 && (vt.table.empty() || !alt)) return false;
+    if (vt.scale == 0 && vt.table.empty()) return false;
     double x = 0;
     const bool number = cellNumber(t, x);
     if (alt) {
@@ -1012,10 +1012,14 @@ bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) cons
     }
     bool found = false;
     double best = 0;
-    for (double c = std::ceil(lo); c <= hi && number; c += 1) {
+    for (double c = std::ceil(lo); c <= hi; c += 1) {
         const Json& cell = valueCell(n, i, c);
         double y;
-        if (cell.type == Json::String && cellNumber(cell.s, y) && (!found || std::fabs(y - x) < best)) {
+        if (!alt && cell.type == Json::String && !t.empty() && cell.s == t) {
+            v = c;
+            return true;
+        }
+        if (number && cell.type == Json::String && cellNumber(cell.s, y) && (!found || std::fabs(y - x) < best)) {
             best = std::fabs(y - x);
             v = c;
             found = true;

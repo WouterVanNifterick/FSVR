@@ -1137,7 +1137,7 @@
    "name": "ins_p1_label_25",
    "rect": [
     460,
-    65,
+    113,
     88,
     18
    ],
@@ -2988,7 +2988,7 @@
    "name": "ins_p1_25",
    "rect": [
     460,
-    85,
+    133,
     88,
     20
    ],
@@ -9765,8 +9765,8 @@
    "type": "plate",
    "name": "ins_p4_label_25",
    "rect": [
-    742,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -10611,10 +10611,10 @@
    "kind": "eq",
    "name": "ins_eq_12",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -10720,7 +10720,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -10990,8 +10992,8 @@
    "type": "number",
    "name": "ins_p4_25",
    "rect": [
-    742,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -11908,8 +11910,8 @@
    "type": "plate",
    "name": "ins_p5_label_25",
    "rect": [
-    836,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -12024,8 +12026,8 @@
    "type": "plate",
    "name": "ins_p5_label_28",
    "rect": [
-    836,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -12082,8 +12084,8 @@
    "type": "plate",
    "name": "ins_p5_label_30",
    "rect": [
-    836,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -12140,8 +12142,8 @@
    "type": "plate",
    "name": "ins_p5_label_34",
    "rect": [
-    836,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -12169,8 +12171,8 @@
    "type": "plate",
    "name": "ins_p5_label_33",
    "rect": [
-    836,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -12198,8 +12200,8 @@
    "type": "plate",
    "name": "ins_p5_label_35",
    "rect": [
-    836,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -12256,8 +12258,8 @@
    "type": "plate",
    "name": "ins_p5_label_36",
    "rect": [
-    836,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -12548,8 +12550,8 @@
    "type": "number",
    "name": "ins_p5_25",
    "rect": [
-    836,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -12724,8 +12726,8 @@
    "type": "number",
    "name": "ins_p5_28",
    "rect": [
-    836,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -12812,8 +12814,8 @@
    "type": "number",
    "name": "ins_p5_30",
    "rect": [
-    836,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -12900,8 +12902,8 @@
    "type": "number",
    "name": "ins_p5_34",
    "rect": [
-    836,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -12944,8 +12946,8 @@
    "type": "number",
    "name": "ins_p5_33",
    "rect": [
-    836,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -12988,8 +12990,8 @@
    "type": "number",
    "name": "ins_p5_35",
    "rect": [
-    836,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -13076,8 +13078,8 @@
    "type": "number",
    "name": "ins_p5_36",
    "rect": [
-    836,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -13455,8 +13457,8 @@
    "type": "plate",
    "name": "ins_p6_label_34",
    "rect": [
-    930,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -13484,8 +13486,8 @@
    "type": "plate",
    "name": "ins_p6_label_33",
    "rect": [
-    930,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -13513,8 +13515,8 @@
    "type": "plate",
    "name": "ins_p6_label_35",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13966,8 +13968,8 @@
    "type": "number",
    "name": "ins_p6_34",
    "rect": [
-    930,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -14010,8 +14012,8 @@
    "type": "number",
    "name": "ins_p6_33",
    "rect": [
-    930,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -14054,8 +14056,8 @@
    "type": "number",
    "name": "ins_p6_35",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -14533,7 +14535,7 @@
    "type": "plate",
    "name": "ins_p7_label_35",
    "rect": [
-    460,
+    554,
     113,
     88,
     18
@@ -15030,7 +15032,7 @@
    "type": "number",
    "name": "ins_p7_35",
    "rect": [
-    460,
+    554,
     133,
     88,
     20
@@ -16005,8 +16007,8 @@
    "type": "plate",
    "name": "ins_p10_label_14",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16034,8 +16036,8 @@
    "type": "plate",
    "name": "ins_p10_label_15",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16063,8 +16065,8 @@
    "type": "plate",
    "name": "ins_p10_label_16",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16092,8 +16094,8 @@
    "type": "plate",
    "name": "ins_p10_label_17",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16208,8 +16210,8 @@
    "type": "plate",
    "name": "ins_p10_label_25",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16498,8 +16500,8 @@
    "type": "plate",
    "name": "ins_p10_label_35",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16849,10 +16851,10 @@
    "kind": "eq",
    "name": "ins_eq_4",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -16958,7 +16960,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -17141,10 +17145,10 @@
    "kind": "eq",
    "name": "ins_eq_8",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -17215,7 +17219,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -17266,10 +17272,10 @@
    "kind": "eq",
    "name": "ins_eq_9",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -17375,7 +17381,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -17426,10 +17434,10 @@
    "kind": "eq",
    "name": "ins_eq_13",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -17500,14 +17508,16 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p10_14",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -17550,8 +17560,8 @@
    "type": "number",
    "name": "ins_p10_15",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -17594,8 +17604,8 @@
    "type": "number",
    "name": "ins_p10_16",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -17638,8 +17648,8 @@
    "type": "number",
    "name": "ins_p10_17",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -17814,8 +17824,8 @@
    "type": "number",
    "name": "ins_p10_25",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -18211,10 +18221,10 @@
    "kind": "eq",
    "name": "ins_eq_34",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -18285,7 +18295,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -18336,10 +18348,10 @@
    "kind": "eq",
    "name": "ins_eq_33",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -18410,14 +18422,16 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p10_35",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -18462,9 +18476,9 @@
    "name": "ins_eq_35",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -18535,7 +18549,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -18630,10 +18646,10 @@
    "kind": "eq",
    "name": "ins_eq_36",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -18704,7 +18720,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -18958,7 +18976,7 @@
    "type": "plate",
    "name": "ins_p11_label_14",
    "rect": [
-    648,
+    460,
     113,
     88,
     18
@@ -18987,7 +19005,7 @@
    "type": "plate",
    "name": "ins_p11_label_15",
    "rect": [
-    648,
+    460,
     113,
     88,
     18
@@ -19016,7 +19034,7 @@
    "type": "plate",
    "name": "ins_p11_label_16",
    "rect": [
-    648,
+    460,
     113,
     88,
     18
@@ -19045,7 +19063,7 @@
    "type": "plate",
    "name": "ins_p11_label_17",
    "rect": [
-    648,
+    460,
     113,
     88,
     18
@@ -19132,7 +19150,7 @@
    "type": "plate",
    "name": "ins_p11_label_25",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -19598,7 +19616,7 @@
    "type": "number",
    "name": "ins_p11_14",
    "rect": [
-    648,
+    460,
     133,
     88,
     20
@@ -19642,7 +19660,7 @@
    "type": "number",
    "name": "ins_p11_15",
    "rect": [
-    648,
+    460,
     133,
     88,
     20
@@ -19686,7 +19704,7 @@
    "type": "number",
    "name": "ins_p11_16",
    "rect": [
-    648,
+    460,
     133,
     88,
     20
@@ -19730,7 +19748,7 @@
    "type": "number",
    "name": "ins_p11_17",
    "rect": [
-    648,
+    460,
     133,
     88,
     20
@@ -19862,7 +19880,7 @@
    "type": "number",
    "name": "ins_p11_25",
    "rect": [
-    648,
+    554,
     133,
     88,
     20
@@ -20039,10 +20057,10 @@
    "kind": "eq",
    "name": "ins_eq_28",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -20123,7 +20141,9 @@
       "first": 10
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -20174,10 +20194,10 @@
    "kind": "eq",
    "name": "ins_eq_30",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -20258,7 +20278,9 @@
       "first": 10
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -20571,7 +20593,7 @@
    "type": "plate",
    "name": "ins_p12_label_14",
    "rect": [
-    742,
+    554,
     113,
     88,
     18
@@ -20600,7 +20622,7 @@
    "type": "plate",
    "name": "ins_p12_label_15",
    "rect": [
-    742,
+    554,
     113,
     88,
     18
@@ -20629,7 +20651,7 @@
    "type": "plate",
    "name": "ins_p12_label_16",
    "rect": [
-    742,
+    554,
     113,
     88,
     18
@@ -20658,7 +20680,7 @@
    "type": "plate",
    "name": "ins_p12_label_17",
    "rect": [
-    742,
+    554,
     113,
     88,
     18
@@ -20745,8 +20767,8 @@
    "type": "plate",
    "name": "ins_p12_label_25",
    "rect": [
-    742,
-    113,
+    460,
+    65,
     88,
     18
    ],
@@ -20993,10 +21015,10 @@
    "kind": "eq",
    "name": "ins_eq_5",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -21067,7 +21089,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -21162,10 +21186,10 @@
    "kind": "eq",
    "name": "ins_eq_10",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -21236,13 +21260,15 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p12_14",
    "rect": [
-    742,
+    554,
     133,
     88,
     20
@@ -21286,7 +21312,7 @@
    "type": "number",
    "name": "ins_p12_15",
    "rect": [
-    742,
+    554,
     133,
     88,
     20
@@ -21330,7 +21356,7 @@
    "type": "number",
    "name": "ins_p12_16",
    "rect": [
-    742,
+    554,
     133,
     88,
     20
@@ -21374,7 +21400,7 @@
    "type": "number",
    "name": "ins_p12_17",
    "rect": [
-    742,
+    554,
     133,
     88,
     20
@@ -21506,8 +21532,8 @@
    "type": "number",
    "name": "ins_p12_25",
    "rect": [
-    742,
-    133,
+    460,
+    85,
     88,
     20
    ],
@@ -21814,7 +21840,7 @@
    "type": "plate",
    "name": "ins_p13_label_6",
    "rect": [
-    836,
+    742,
     113,
     88,
     18
@@ -21872,7 +21898,7 @@
    "type": "plate",
    "name": "ins_p13_label_14",
    "rect": [
-    836,
+    648,
     113,
     88,
     18
@@ -21901,7 +21927,7 @@
    "type": "plate",
    "name": "ins_p13_label_15",
    "rect": [
-    836,
+    648,
     113,
     88,
     18
@@ -21930,7 +21956,7 @@
    "type": "plate",
    "name": "ins_p13_label_16",
    "rect": [
-    836,
+    648,
     113,
     88,
     18
@@ -21959,7 +21985,7 @@
    "type": "plate",
    "name": "ins_p13_label_17",
    "rect": [
-    836,
+    648,
     113,
     88,
     18
@@ -22046,8 +22072,8 @@
    "type": "plate",
    "name": "ins_p13_label_25",
    "rect": [
-    836,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -22249,7 +22275,7 @@
    "type": "number",
    "name": "ins_p13_6",
    "rect": [
-    836,
+    742,
     133,
     88,
     20
@@ -22294,10 +22320,10 @@
    "kind": "eq",
    "name": "ins_eq_6",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -22368,7 +22394,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -22418,7 +22446,7 @@
    "type": "number",
    "name": "ins_p13_14",
    "rect": [
-    836,
+    648,
     133,
     88,
     20
@@ -22462,7 +22490,7 @@
    "type": "number",
    "name": "ins_p13_15",
    "rect": [
-    836,
+    648,
     133,
     88,
     20
@@ -22506,7 +22534,7 @@
    "type": "number",
    "name": "ins_p13_16",
    "rect": [
-    836,
+    648,
     133,
     88,
     20
@@ -22550,7 +22578,7 @@
    "type": "number",
    "name": "ins_p13_17",
    "rect": [
-    836,
+    648,
     133,
     88,
     20
@@ -22682,8 +22710,8 @@
    "type": "number",
    "name": "ins_p13_25",
    "rect": [
-    836,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -22990,7 +23018,7 @@
    "type": "plate",
    "name": "ins_p14_label_3",
    "rect": [
-    930,
+    648,
     113,
     88,
     18
@@ -23048,7 +23076,7 @@
    "type": "plate",
    "name": "ins_p14_label_11",
    "rect": [
-    930,
+    554,
     113,
     88,
     18
@@ -23077,7 +23105,7 @@
    "type": "plate",
    "name": "ins_p14_label_14",
    "rect": [
-    930,
+    742,
     113,
     88,
     18
@@ -23106,7 +23134,7 @@
    "type": "plate",
    "name": "ins_p14_label_15",
    "rect": [
-    930,
+    742,
     113,
     88,
     18
@@ -23135,7 +23163,7 @@
    "type": "plate",
    "name": "ins_p14_label_16",
    "rect": [
-    930,
+    742,
     113,
     88,
     18
@@ -23164,7 +23192,7 @@
    "type": "plate",
    "name": "ins_p14_label_17",
    "rect": [
-    930,
+    742,
     113,
     88,
     18
@@ -23251,8 +23279,8 @@
    "type": "plate",
    "name": "ins_p14_label_25",
    "rect": [
-    930,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -23338,7 +23366,7 @@
    "type": "number",
    "name": "ins_p14_3",
    "rect": [
-    930,
+    648,
     133,
     88,
     20
@@ -23383,10 +23411,10 @@
    "kind": "eq",
    "name": "ins_eq_3",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -23492,7 +23520,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -23542,7 +23572,7 @@
    "type": "number",
    "name": "ins_p14_11",
    "rect": [
-    930,
+    554,
     133,
     88,
     20
@@ -23586,7 +23616,7 @@
    "type": "number",
    "name": "ins_p14_14",
    "rect": [
-    930,
+    742,
     133,
     88,
     20
@@ -23630,7 +23660,7 @@
    "type": "number",
    "name": "ins_p14_15",
    "rect": [
-    930,
+    742,
     133,
     88,
     20
@@ -23674,7 +23704,7 @@
    "type": "number",
    "name": "ins_p14_16",
    "rect": [
-    930,
+    742,
     133,
     88,
     20
@@ -23718,7 +23748,7 @@
    "type": "number",
    "name": "ins_p14_17",
    "rect": [
-    930,
+    742,
     133,
     88,
     20
@@ -23850,8 +23880,8 @@
    "type": "number",
    "name": "ins_p14_25",
    "rect": [
-    930,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -24069,7 +24099,7 @@
    "type": "plate",
    "name": "ins_p15_label_14",
    "rect": [
-    460,
+    836,
     113,
     88,
     18
@@ -24098,7 +24128,7 @@
    "type": "plate",
    "name": "ins_p15_label_15",
    "rect": [
-    460,
+    836,
     113,
     88,
     18
@@ -24127,7 +24157,7 @@
    "type": "plate",
    "name": "ins_p15_label_16",
    "rect": [
-    460,
+    836,
     113,
     88,
     18
@@ -24156,7 +24186,7 @@
    "type": "plate",
    "name": "ins_p15_label_17",
    "rect": [
-    460,
+    836,
     113,
     88,
     18
@@ -24214,8 +24244,8 @@
    "type": "plate",
    "name": "ins_p15_label_25",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -24288,10 +24318,10 @@
    "kind": "eq",
    "name": "ins_eq_1",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -24397,7 +24427,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -24448,10 +24480,10 @@
    "kind": "eq",
    "name": "ins_eq_2",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -24557,7 +24589,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -24608,10 +24642,10 @@
    "kind": "eq",
    "name": "ins_eq_11",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -24717,13 +24751,15 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p15_14",
    "rect": [
-    460,
+    836,
     133,
     88,
     20
@@ -24769,9 +24805,9 @@
    "name": "ins_eq_14",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -24842,13 +24878,15 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p15_15",
    "rect": [
-    460,
+    836,
     133,
     88,
     20
@@ -24894,9 +24932,9 @@
    "name": "ins_eq_15",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -24967,13 +25005,15 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p15_16",
    "rect": [
-    460,
+    836,
     133,
     88,
     20
@@ -25017,7 +25057,7 @@
    "type": "number",
    "name": "ins_p15_17",
    "rect": [
-    460,
+    836,
     133,
     88,
     20
@@ -25106,10 +25146,10 @@
    "kind": "eq",
    "name": "ins_eq_21",
    "rect": [
-    1024,
-    65,
-    182,
-    88
+    930,
+    57,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -25215,14 +25255,16 @@
       "first": 28
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
    "name": "ins_p15_25",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -25267,9 +25309,9 @@
    "name": "ins_eq_25",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -25350,7 +25392,9 @@
       "first": 10
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "plate",
@@ -25460,9 +25504,9 @@
    "name": "ins_eq_16",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -25533,7 +25577,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
   },
   {
    "type": "number",
@@ -25585,9 +25631,9 @@
    "name": "ins_eq_17",
    "rect": [
     1024,
-    65,
-    182,
-    88
+    57,
+    191,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -25658,7 +25704,4069 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_ins_band"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_L_1",
+   "rect": [
+    836,
+    61,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "L"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_M_1",
+   "rect": [
+    866,
+    61,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "M",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "M"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "M"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     }
+    ]
+   },
+   "tip": "The mid band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_H_1",
+   "rect": [
+    896,
+    61,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     }
+    ]
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_freq_label_1",
+   "rect": [
+    836,
+    85,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_gain_label_1",
+   "rect": [
+    836,
+    109,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_q_label_1",
+   "rect": [
+    836,
+    133,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Q",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 21
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_L_5",
+   "rect": [
+    836,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "notEquals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_H_5",
+   "rect": [
+    881,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     }
+    ]
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_freq_label_5",
+   "rect": [
+    836,
+    85,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_gain_label_5",
+   "rect": [
+    836,
+    109,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_L_14",
+   "rect": [
+    930,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "notEquals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_H_14",
+   "rect": [
+    975,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     }
+    ]
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_freq_label_14",
+   "rect": [
+    930,
+    85,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_gain_label_14",
+   "rect": [
+    930,
+    109,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_L_28",
+   "rect": [
+    836,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "notEquals": "M"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 28
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 30
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_M_28",
+   "rect": [
+    881,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "M",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "M"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "M"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 28
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 30
+     }
+    ]
+   },
+   "tip": "The mid band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_freq_label_28",
+   "rect": [
+    836,
+    85,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 28
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_gain_label_28",
+   "rect": [
+    836,
+    109,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 28
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 30
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_q_label_28",
+   "rect": [
+    836,
+    133,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Q",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_L_25",
+   "rect": [
+    930,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "notEquals": "M"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 25
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "ins_eq_band_M_25",
+   "rect": [
+    975,
+    61,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "M",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_band": "M"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_band",
+    "equals": "M"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 25
+   },
+   "tip": "The mid band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_freq_label_25",
+   "rect": [
+    930,
+    85,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 25
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_gain_label_25",
+   "rect": [
+    930,
+    109,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 25
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_eq_q_label_25",
+   "rect": [
+    930,
+    133,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Q",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_1",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_1",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_M_1",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p11",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_M_1",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p12",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_q_M_1",
+   "rect": [
+    868,
+    133,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_1",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_1",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_8",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p11",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_8",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p12",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_8",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_8",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_5",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 13
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_5",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 13
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_5",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 13
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_5",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 13
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_33",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 33
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 34
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 36
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_33",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 33
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 34
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 36
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_33",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p15",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 33
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 34
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 36
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_33",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p16",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 33
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 34
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 36
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_35",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_35",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_35",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p15",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_35",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p16",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_28",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p2",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_28",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_M_28",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_M_28",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_q_M_28",
+   "rect": [
+    868,
+    133,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 28
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 30
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_14",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 16
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 17
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_14",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 16
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 17
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_14",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 16
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 17
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_14",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 16
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 17
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_21",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    8,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 34,
+    "first": 8
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_21",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p1",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_M_21",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p2",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_M_21",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_q_M_21",
+   "rect": [
+    868,
+    133,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p4",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_H_21",
+   "rect": [
+    868,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_H_21",
+   "rect": [
+    868,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p5",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_L_25",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p2",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_L_25",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_freq_M_25",
+   "rect": [
+    962,
+    85,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_gain_M_25",
+   "rect": [
+    962,
+    109,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_eq_q_M_25",
+   "rect": [
+    962,
+    133,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 25
+     },
+     {
+      "var": "fx_ins_band",
+      "equals": "M"
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -29506,10 +33614,10 @@
    "kind": "eq",
    "name": "var_eq_8",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -29580,7 +33688,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -31288,10 +35398,10 @@
    "kind": "eq",
    "name": "var_eq_4",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -31362,7 +35472,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -31501,10 +35613,10 @@
    "kind": "eq",
    "name": "var_eq_7",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -31575,7 +35687,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -31758,10 +35872,10 @@
    "kind": "eq",
    "name": "var_eq_12",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -31832,7 +35946,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -33365,10 +37481,10 @@
    "kind": "eq",
    "name": "var_eq_10",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -33439,7 +37555,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -33490,10 +37608,10 @@
    "kind": "eq",
    "name": "var_eq_11",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -33564,7 +37682,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -34269,8 +38389,8 @@
    "type": "plate",
    "name": "var_p5_label_17",
    "rect": [
-    836,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -34298,8 +38418,8 @@
    "type": "plate",
    "name": "var_p5_label_18",
    "rect": [
-    836,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -34327,8 +38447,8 @@
    "type": "plate",
    "name": "var_p5_label_20",
    "rect": [
-    836,
-    193,
+    554,
+    241,
     88,
     18
    ],
@@ -34356,8 +38476,8 @@
    "type": "plate",
    "name": "var_p5_label_21",
    "rect": [
-    836,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -34385,8 +38505,8 @@
    "type": "plate",
    "name": "var_p5_label_22",
    "rect": [
-    836,
-    193,
+    648,
+    241,
     88,
     18
    ],
@@ -34414,8 +38534,8 @@
    "type": "plate",
    "name": "var_p5_label_23",
    "rect": [
-    836,
-    193,
+    460,
+    241,
     88,
     18
    ],
@@ -34603,8 +38723,8 @@
    "type": "number",
    "name": "var_p5_17",
    "rect": [
-    836,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -34647,8 +38767,8 @@
    "type": "number",
    "name": "var_p5_18",
    "rect": [
-    836,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -34691,8 +38811,8 @@
    "type": "number",
    "name": "var_p5_20",
    "rect": [
-    836,
-    213,
+    554,
+    261,
     88,
     20
    ],
@@ -34735,8 +38855,8 @@
    "type": "number",
    "name": "var_p5_21",
    "rect": [
-    836,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -34779,8 +38899,8 @@
    "type": "number",
    "name": "var_p5_22",
    "rect": [
-    836,
-    213,
+    648,
+    261,
     88,
     20
    ],
@@ -34823,8 +38943,8 @@
    "type": "number",
    "name": "var_p5_23",
    "rect": [
-    836,
-    213,
+    460,
+    261,
     88,
     20
    ],
@@ -34868,10 +38988,10 @@
    "kind": "eq",
    "name": "var_eq_23",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -34942,7 +39062,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -35124,8 +39246,8 @@
    "type": "plate",
    "name": "var_p6_label_20",
    "rect": [
-    930,
-    193,
+    648,
+    241,
     88,
     18
    ],
@@ -35153,8 +39275,8 @@
    "type": "plate",
    "name": "var_p6_label_21",
    "rect": [
-    930,
-    193,
+    554,
+    241,
     88,
     18
    ],
@@ -35182,8 +39304,8 @@
    "type": "plate",
    "name": "var_p6_label_22",
    "rect": [
-    930,
-    193,
+    742,
+    241,
     88,
     18
    ],
@@ -35211,8 +39333,8 @@
    "type": "number",
    "name": "var_p6_20",
    "rect": [
-    930,
-    213,
+    648,
+    261,
     88,
     20
    ],
@@ -35255,8 +39377,8 @@
    "type": "number",
    "name": "var_p6_21",
    "rect": [
-    930,
-    213,
+    554,
+    261,
     88,
     20
    ],
@@ -35300,10 +39422,10 @@
    "kind": "eq",
    "name": "var_eq_21",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -35374,14 +39496,16 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
    "name": "var_p6_22",
    "rect": [
-    930,
-    213,
+    742,
+    261,
     88,
     20
    ],
@@ -35554,10 +39678,10 @@
    "kind": "eq",
    "name": "var_eq_20",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -35628,7 +39752,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -35779,10 +39905,10 @@
    "kind": "eq",
    "name": "var_eq_22",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -35853,7 +39979,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "plate",
@@ -36137,10 +40265,10 @@
    "kind": "eq",
    "name": "var_eq_17",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -36221,7 +40349,9 @@
       "first": 10
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -36272,10 +40402,10 @@
    "kind": "eq",
    "name": "var_eq_18",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -36356,7 +40486,9 @@
       "first": 10
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -36596,10 +40728,10 @@
    "kind": "eq",
    "name": "var_eq_5",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -36670,7 +40802,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -36852,7 +40986,7 @@
    "type": "plate",
    "name": "var_p13_label_6",
    "rect": [
-    836,
+    742,
     241,
     88,
     18
@@ -36997,7 +41131,7 @@
    "type": "number",
    "name": "var_p13_6",
    "rect": [
-    836,
+    742,
     261,
     88,
     20
@@ -37042,10 +41176,10 @@
    "kind": "eq",
    "name": "var_eq_6",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -37116,7 +41250,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -37298,7 +41434,7 @@
    "type": "plate",
    "name": "var_p14_label_3",
    "rect": [
-    930,
+    460,
     241,
     88,
     18
@@ -37327,7 +41463,7 @@
    "type": "plate",
    "name": "var_p14_label_9",
    "rect": [
-    930,
+    554,
     241,
     88,
     18
@@ -37472,7 +41608,7 @@
    "type": "number",
    "name": "var_p14_3",
    "rect": [
-    930,
+    460,
     261,
     88,
     20
@@ -37517,10 +41653,10 @@
    "kind": "eq",
    "name": "var_eq_3",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -37591,13 +41727,15 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
    "name": "var_p14_9",
    "rect": [
-    930,
+    554,
     261,
     88,
     20
@@ -38094,10 +42232,10 @@
    "kind": "eq",
    "name": "var_eq_1",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -38168,7 +42306,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -38219,10 +42359,10 @@
    "kind": "eq",
    "name": "var_eq_2",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -38293,7 +42433,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -38344,10 +42486,10 @@
    "kind": "eq",
    "name": "var_eq_9",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -38418,7 +42560,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -38469,10 +42613,10 @@
    "kind": "eq",
    "name": "var_eq_13",
    "rect": [
-    1024,
-    193,
-    182,
-    88
+    930,
+    185,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -38578,7 +42722,9 @@
       "first": 28
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_var_band"
   },
   {
    "type": "number",
@@ -38754,6 +42900,2409 @@
     "table": "fx_values",
     "row": 25,
     "first": 1
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_L_1",
+   "rect": [
+    836,
+    189,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "notEquals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_H_1",
+   "rect": [
+    881,
+    189,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     }
+    ]
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_freq_label_1",
+   "rect": [
+    836,
+    213,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_gain_label_1",
+   "rect": [
+    836,
+    237,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_L_17",
+   "rect": [
+    836,
+    189,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "notEquals": "M"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 18
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_M_17",
+   "rect": [
+    881,
+    189,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "M",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "M"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "equals": "M"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 18
+     }
+    ]
+   },
+   "tip": "The mid band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_freq_label_17",
+   "rect": [
+    836,
+    213,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 18
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_gain_label_17",
+   "rect": [
+    836,
+    237,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 17
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 18
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_q_label_17",
+   "rect": [
+    836,
+    261,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Q",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_L_13",
+   "rect": [
+    836,
+    189,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "L"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_var_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_M_13",
+   "rect": [
+    866,
+    189,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "M",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "M"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "equals": "M"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   },
+   "tip": "The mid band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "var_eq_band_H_13",
+   "rect": [
+    896,
+    189,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_freq_label_13",
+   "rect": [
+    836,
+    213,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_gain_label_13",
+   "rect": [
+    836,
+    237,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_eq_q_label_13",
+   "rect": [
+    836,
+    261,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Q",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_L_1",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 8
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_L_1",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 8
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_H_1",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 8
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_H_1",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 8
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_L_7",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p11",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_L_7",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p12",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_H_7",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p13",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_H_7",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_L_20",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p13",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 20
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 21
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 22
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 23
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_L_20",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 20
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 21
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 22
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 23
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_H_20",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p15",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 20
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 21
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 22
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 23
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_H_20",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p16",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 20
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 21
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 22
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 23
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_L_17",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p2",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_L_17",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_M_17",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p7",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_M_17",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p8",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_q_M_17",
+   "rect": [
+    868,
+    261,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p9",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 17
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 18
+       }
+      ]
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_L_13",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p6",
+   "range": [
+    8,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 34,
+    "first": 8
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_L_13",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p1",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "M"
+     },
+     {
+      "var": "fx_var_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_M_13",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p2",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_M_13",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_q_M_13",
+   "rect": [
+    868,
+    261,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p4",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "M"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_freq_H_13",
+   "rect": [
+    868,
+    213,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p7",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_eq_gain_H_13",
+   "rect": [
+    868,
+    237,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p5",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_var_band",
+      "equals": "H"
+     }
+    ]
    }
   },
   {
@@ -44369,8 +50918,8 @@
    "type": "plate",
    "name": "rev_p5_label_13",
    "rect": [
-    836,
-    321,
+    554,
+    369,
     88,
     18
    ],
@@ -44398,8 +50947,8 @@
    "type": "plate",
    "name": "rev_p5_label_14",
    "rect": [
-    836,
-    321,
+    460,
+    369,
     88,
     18
    ],
@@ -44427,8 +50976,8 @@
    "type": "plate",
    "name": "rev_p5_label_15",
    "rect": [
-    836,
-    321,
+    648,
+    369,
     88,
     18
    ],
@@ -44456,8 +51005,8 @@
    "type": "plate",
    "name": "rev_p5_label_16",
    "rect": [
-    836,
-    321,
+    460,
+    369,
     88,
     18
    ],
@@ -45013,8 +51562,8 @@
    "type": "number",
    "name": "rev_p5_13",
    "rect": [
-    836,
-    341,
+    554,
+    389,
     88,
     20
    ],
@@ -45057,8 +51606,8 @@
    "type": "number",
    "name": "rev_p5_14",
    "rect": [
-    836,
-    341,
+    460,
+    389,
     88,
     20
    ],
@@ -45101,8 +51650,8 @@
    "type": "number",
    "name": "rev_p5_15",
    "rect": [
-    836,
-    341,
+    648,
+    389,
     88,
     20
    ],
@@ -45145,8 +51694,8 @@
    "type": "number",
    "name": "rev_p5_16",
    "rect": [
-    836,
-    341,
+    460,
+    389,
     88,
     20
    ],
@@ -45190,10 +51739,10 @@
    "kind": "eq",
    "name": "rev_eq_16",
    "rect": [
-    1024,
-    321,
-    182,
-    88
+    930,
+    313,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -45264,7 +51813,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_rev_band"
   },
   {
    "type": "plate",
@@ -45386,8 +51937,8 @@
    "type": "plate",
    "name": "rev_p6_label_13",
    "rect": [
-    930,
-    321,
+    648,
+    369,
     88,
     18
    ],
@@ -45415,8 +51966,8 @@
    "type": "plate",
    "name": "rev_p6_label_14",
    "rect": [
-    930,
-    321,
+    554,
+    369,
     88,
     18
    ],
@@ -45444,8 +51995,8 @@
    "type": "plate",
    "name": "rev_p6_label_15",
    "rect": [
-    930,
-    321,
+    742,
+    369,
     88,
     18
    ],
@@ -45649,8 +52200,8 @@
    "type": "number",
    "name": "rev_p6_13",
    "rect": [
-    930,
-    341,
+    648,
+    389,
     88,
     20
    ],
@@ -45693,8 +52244,8 @@
    "type": "number",
    "name": "rev_p6_14",
    "rect": [
-    930,
-    341,
+    554,
+    389,
     88,
     20
    ],
@@ -45738,10 +52289,10 @@
    "kind": "eq",
    "name": "rev_eq_14",
    "rect": [
-    1024,
-    321,
-    182,
-    88
+    930,
+    313,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -45812,14 +52363,16 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_rev_band"
   },
   {
    "type": "number",
    "name": "rev_p6_15",
    "rect": [
-    930,
-    341,
+    742,
+    389,
     88,
     20
    ],
@@ -46284,10 +52837,10 @@
    "kind": "eq",
    "name": "rev_eq_13",
    "rect": [
-    1024,
-    321,
-    182,
-    88
+    930,
+    313,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -46358,7 +52911,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_rev_band"
   },
   {
    "type": "number",
@@ -46801,10 +53356,10 @@
    "kind": "eq",
    "name": "rev_eq_15",
    "rect": [
-    1024,
-    321,
-    182,
-    88
+    930,
+    313,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -46875,7 +53430,9 @@
       "first": 52
      }
     }
-   ]
+   ],
+   "scale": true,
+   "select": "fx_rev_band"
   },
   {
    "type": "plate",
@@ -51550,6 +58107,490 @@
    }
   },
   {
+   "type": "button",
+   "name": "rev_eq_band_L_13",
+   "rect": [
+    836,
+    317,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_band": "L"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_band",
+    "notEquals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     }
+    ]
+   },
+   "tip": "The low band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "button",
+   "name": "rev_eq_band_H_13",
+   "rect": [
+    881,
+    317,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "H",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_band": "H"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_band",
+    "equals": "H"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     }
+    ]
+   },
+   "tip": "The high band's numbers, as pressing its dot in the plot shows them"
+  },
+  {
+   "type": "plate",
+   "name": "rev_eq_freq_label_13",
+   "rect": [
+    836,
+    341,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_eq_gain_label_13",
+   "rect": [
+    836,
+    365,
+    32,
+    20
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Gain",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_eq_freq_L_13",
+   "rect": [
+    868,
+    341,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p13",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 13
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 16
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_eq_gain_L_13",
+   "rect": [
+    868,
+    365,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p14",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 13
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 16
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_band",
+      "notEquals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_eq_freq_H_13",
+   "rect": [
+    868,
+    341,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p15",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 13
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 16
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_eq_gain_H_13",
+   "rect": [
+    868,
+    365,
+    56,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p16",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 13
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 14
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 15
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 16
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_band",
+      "equals": "H"
+     }
+    ]
+   }
+  },
+  {
    "type": "plate",
    "name": "fx_title",
    "rect": [
@@ -51689,10 +58730,10 @@
    "kind": "eq",
    "name": "eq_master",
    "rect": [
-    1024,
-    449,
-    182,
-    88
+    930,
+    441,
+    285,
+    102
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -51766,13 +58807,14 @@
       ]
      }
     }
-   ]
+   ],
+   "scale": true
   },
   {
    "type": "plate",
    "name": "eq_low_shape_label",
    "rect": [
-    460,
+    366,
     449,
     88,
     18
@@ -51796,7 +58838,7 @@
    "type": "dropdown",
    "name": "eq_low_shape",
    "rect": [
-    460,
+    366,
     469,
     88,
     18
@@ -51836,7 +58878,7 @@
    "type": "plate",
    "name": "eq_low_freq_label",
    "rect": [
-    554,
+    460,
     449,
     88,
     18
@@ -51860,7 +58902,7 @@
    "type": "number",
    "name": "eq_low_freq",
    "rect": [
-    554,
+    460,
     469,
     88,
     20
@@ -51889,7 +58931,7 @@
    "type": "plate",
    "name": "eq_low_gain_label",
    "rect": [
-    460,
+    366,
     497,
     88,
     18
@@ -51913,7 +58955,7 @@
    "type": "number",
    "name": "eq_low_gain",
    "rect": [
-    460,
+    366,
     517,
     88,
     20
@@ -51942,7 +58984,7 @@
    "type": "plate",
    "name": "eq_low_q_label",
    "rect": [
-    554,
+    460,
     497,
     88,
     18
@@ -51970,7 +59012,7 @@
    "type": "number",
    "name": "eq_low_q",
    "rect": [
-    554,
+    460,
     517,
     88,
     20
@@ -52003,7 +59045,7 @@
    "type": "plate",
    "name": "eq_mid_freq_label",
    "rect": [
-    742,
+    648,
     449,
     88,
     18
@@ -52027,7 +59069,7 @@
    "type": "number",
    "name": "eq_mid_freq",
    "rect": [
-    742,
+    648,
     469,
     88,
     20
@@ -52056,7 +59098,7 @@
    "type": "plate",
    "name": "eq_mid_gain_label",
    "rect": [
-    648,
+    554,
     497,
     88,
     18
@@ -52080,7 +59122,7 @@
    "type": "number",
    "name": "eq_mid_gain",
    "rect": [
-    648,
+    554,
     517,
     88,
     20
@@ -52109,7 +59151,7 @@
    "type": "plate",
    "name": "eq_mid_q_label",
    "rect": [
-    742,
+    648,
     497,
     88,
     18
@@ -52133,7 +59175,7 @@
    "type": "number",
    "name": "eq_mid_q",
    "rect": [
-    742,
+    648,
     517,
     88,
     20
@@ -52162,7 +59204,7 @@
    "type": "plate",
    "name": "eq_high_shape_label",
    "rect": [
-    836,
+    742,
     449,
     88,
     18
@@ -52186,7 +59228,7 @@
    "type": "dropdown",
    "name": "eq_high_shape",
    "rect": [
-    836,
+    742,
     469,
     88,
     18
@@ -52226,7 +59268,7 @@
    "type": "plate",
    "name": "eq_high_freq_label",
    "rect": [
-    930,
+    836,
     449,
     88,
     18
@@ -52250,7 +59292,7 @@
    "type": "number",
    "name": "eq_high_freq",
    "rect": [
-    930,
+    836,
     469,
     88,
     20
@@ -52279,7 +59321,7 @@
    "type": "plate",
    "name": "eq_high_gain_label",
    "rect": [
-    836,
+    742,
     497,
     88,
     18
@@ -52303,7 +59345,7 @@
    "type": "number",
    "name": "eq_high_gain",
    "rect": [
-    836,
+    742,
     517,
     88,
     20
@@ -52332,7 +59374,7 @@
    "type": "plate",
    "name": "eq_high_q_label",
    "rect": [
-    930,
+    836,
     497,
     88,
     18
@@ -52360,7 +59402,7 @@
    "type": "number",
    "name": "eq_high_q",
    "rect": [
-    930,
+    836,
     517,
     88,
     20

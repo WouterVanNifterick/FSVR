@@ -3242,7 +3242,9 @@ static void velUp(Gui& g, const Hit& h, Rect r, int, int) {
 // where each of the last three is a number (fixed) or { "param", "range": [min, max] (default the param's), and
 // how its plain value reads: "table", "row", "first" (that table's cell, as a number: "4.0k" is 4000), or
 // "offset" and "scale" ((plain + offset) * scale) }. "db" (default 15) is the axis's top and bottom, "hz"
-// ([20, 20000]) its ends. Colours grid, zero, curve, glow, area (the wash at the plot's top and bottom; clear at
+// ([20, 20000]) its ends; "scale" labels both axes in the text font, in margins of their own, with thinner lines at
+// 2 and 5 of each decade. "select" names a skin-wide var that holds the chosen band's label: a press, the wheel or a
+// double-click on a band sets it, its dot is haloed, and any other value is the first band. Colours grid, zero, curve, glow, area (the wash at the plot's top and bottom; clear at
 // 0 dB), ring and handle (a band without its own colour). The text font draws the band under the pointer, or
 // held, as its label, frequency, gain and Q. A handle drags its band's frequency across and gain up and down,
 // the wheel over the plot its Q, and a double-click puts its gain back to 0 dB, each on the band nearest the
@@ -3263,6 +3265,7 @@ struct EqGeo {
     Rect in;
     double lf0 = std::log10(20.0), lf1 = std::log10(20000.0), db = 15;
     std::vector<EqBand> bands;
+    int chosen = -1;   // the band the "select" var names
     double X(double f) const { return in.x + 0.5 + (std::log10(std::max(f, 1.0)) - lf0) / (lf1 - lf0) * (in.w - 1); }
     double F(double x) const { return std::pow(10.0, lf0 + (x - in.x - 0.5) / std::max(1, in.w - 1) * (lf1 - lf0)); }
     double Y(double d) const { return in.y + 0.5 + (db - std::clamp(d, -db, db)) / (2 * db) * (in.h - 1); }
@@ -3351,6 +3354,11 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
     EqGeo e;
     const int pad = g.skin().dp(6);
     e.in = {r.x + pad, r.y + pad, r.w - 2 * pad, r.h - 2 * pad};
+    if (const int font = g.wid(h).text.font; j["scale"].flag() && font >= 0) {   // the labels' margins, left and below
+        const Font& f = g.skin().fonts[(size_t)font];
+        const int left = f.width("+12") + g.skin().dp(2);
+        e.in = {e.in.x + left, e.in.y, e.in.w - left, e.in.h - f.height + pad / 2};
+    }
     e.db = j["db"].num(15);
     if (j["hz"].type == Json::Array) e.lf0 = std::log10(std::max(1.0, j["hz"][0].num(20))), e.lf1 = std::log10(std::max(2.0, j["hz"][1].num(20000)));
     int n = 0;
@@ -3371,7 +3379,21 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
         b.colour = bj.has("colour") ? g.colour(*h.node, bj["colour"].str(), 0xffffffff) : numberedColour(g, h, "handle", ++n, 0xffffffff);
         e.bands.push_back(b);
     }
+    if (j.has("select") && !e.bands.empty()) {
+        const std::string now = g.subst(*h.node, "{" + j["select"].str() + "}");
+        e.chosen = 0;
+        for (size_t i = 0; i < e.bands.size(); ++i)
+            if (e.bands[i].label == now) e.chosen = (int)i;
+    }
     return e;
+}
+
+static void eqSelect(Gui& g, const Hit& h, const EqGeo& e, int band) {
+    if (e.chosen < 0 || band == e.chosen) return;
+    Action a;
+    a.type = Action::Set;
+    a.vars = {{g.wid(h).json["select"].str(), e.bands[(size_t)band].label}};
+    g.runAction(*h.node, h.i, a);
 }
 
 static int eqNearest(const EqGeo& e, int x, int y) {
@@ -3404,10 +3426,25 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
                    curve = colourField(g, h, "curve", 0xff000000), area = colourField(g, h, "area", 0x40000000);
     Rect saved = c.clip;
     c.clip = c.clip & r;
-    for (double f : {100.0, 1000.0, 10000.0})
-        if (double x = e.X(f); x > e.in.x && x < e.in.x + e.in.w - 1) vline(c, (int)x, e.in.y, e.in.h, grid);
-    for (double d : {-12.0, -6.0, 6.0, 12.0})
-        if (std::fabs(d) < e.db) hline(c, e.in.x, (int)e.Y(d), e.in.w, grid);
+    const Font* scale = w.json["scale"].flag() && w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
+    const uint32_t thin = (grid >> 24) / 2 << 24 | (grid & 0xffffff);
+    for (double decade : {10.0, 100.0, 1000.0, 10000.0})
+        for (int k : {1, 2, 5}) {
+            const double x = e.X(decade * k);
+            if (x <= e.in.x || x >= e.in.x + e.in.w - 1 || (k > 1 && !scale)) continue;
+            vline(c, (int)x, e.in.y, e.in.h, k > 1 ? thin : grid);
+            if (k > 1 || !scale) continue;
+            const std::string s = decade < 1000 ? std::to_string((int)decade) : std::to_string((int)decade / 1000) + "k";
+            const int tw = scale->width(s);
+            drawText(c, *scale, s, {(int)std::lround(x - tw / 2.0), e.in.y + e.in.h, tw + 1, scale->height}, 0, 0, false);
+        }
+    for (int d : {-12, -6, 0, 6, 12}) {
+        if (std::abs(d) >= e.db) continue;
+        const int y = (int)e.Y(d);
+        if (d) hline(c, e.in.x, y, e.in.w, grid);
+        const std::string s = (d > 0 ? "+" : "") + std::to_string(d);
+        if (scale) drawText(c, *scale, s, {r.x, y - scale->height / 2, e.in.x - r.x - g.skin().dp(3), scale->height}, 2, 0, false);
+    }
     const int z = (int)e.Y(0), top = e.in.y, bottom = e.in.y + e.in.h - 1;
     std::vector<std::pair<double, double>> pts;
     for (int x = e.in.x; x < e.in.x + e.in.w; ++x) {   // the wash between the curve and 0 dB, clear on the line
@@ -3428,7 +3465,7 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     }
     drawCurve(g, c, pts, curve, colourField(g, h, "glow", 0), w.json["width"].num(1));
     const uint32_t ring = colourField(g, h, "ring", 0);
-    for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, st.drag == (int)i);
+    for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, (st.drag >= 0 ? st.drag : e.chosen) == (int)i);
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (shown >= 0 && shown < (int)e.bands.size() && w.text.font >= 0) {   // the readout, on the side away from its handle
         const Font& f = g.skin().fonts[w.text.font];
@@ -3463,6 +3500,7 @@ static bool eqDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
     EqState& st = kindState<EqState>(g, h);
     st.drag = eqNearest(e, x, y);
     if (st.drag < 0) return false;
+    eqSelect(g, h, e, st.drag);
     const Json& bj = *e.bands[(size_t)st.drag].j;
     g.beginParams({eqMap(g, h, bj["freq"]).p, eqMap(g, h, bj["gain"]).p});
     eqDrag(g, h, r, x, y, shift);
@@ -3478,6 +3516,7 @@ static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest
     EqGeo e = eqGeo(g, h, r);
     int i = eqNearest(e, x, y);
     if (i < 0) return;
+    eqSelect(g, h, e, i);
     if (EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["gain"]); m.p >= 0) g.setParam(m.p, m.nearest(g, 0, false));
     g.invalidate(r);
 }
@@ -3497,6 +3536,7 @@ static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, 
     if (i < 0 || e.bands[(size_t)i].shape != 1) return;
     EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["q"]);
     if (m.p < 0) return;
+    eqSelect(g, h, e, i);
     double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
     if (v != g.state().get(m.p)) g.setParam(m.p, v);
     g.invalidate(r);
