@@ -22,9 +22,11 @@
 #include <time.h>
 #include <unistd.h>
 #include <algorithm>
+#include <cerrno>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -125,12 +127,18 @@ static bool open_seq() {
 }
 
 // A UART or a raw MIDI node. 38400 baud is what the Pi's midi-uart overlays turn into MIDI's 31250.
+// A serial port that takes no settings has no UART behind it, as /dev/ttyS0 on a Pi without enable_uart=1.
 static int open_raw(const char* path) {
     int fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
     if (fd < 0) fd = open(path, O_RDONLY | O_NOCTTY | O_NONBLOCK);
+    if (fd < 0) return fd;
     termios t;
-    if (fd >= 0 && tcgetattr(fd, &t) == 0) { cfmakeraw(&t); cfsetspeed(&t, B38400); t.c_cflag |= CLOCAL | CREAD; tcsetattr(fd, TCSANOW, &t); }
-    return fd;
+    if (tcgetattr(fd, &t) == 0) {
+        cfmakeraw(&t); cfsetspeed(&t, B38400); t.c_cflag |= CLOCAL | CREAD;
+        if (tcsetattr(fd, TCSANOW, &t) == 0) return fd;
+    } else if (errno == ENOTTY) return fd;         // a raw MIDI node or a pipe: nothing to set
+    int why = errno; close(fd); errno = why;
+    return -1;
 }
 
 // ------------------------------------------------------------------------------------------ the MIDI thread
@@ -274,7 +282,7 @@ int main(int argc, char** argv) {
 
     if (!seq) printf("no ALSA sequencer (modprobe snd-seq)\n");
     if (midiIn && midiIn[0] == '/') {
-        if ((g_raw = open_raw(midiIn)) < 0) { printf("cannot open %s\n", midiIn); return 1; }
+        if ((g_raw = open_raw(midiIn)) < 0) { printf("cannot open %s: %s\n", midiIn, strerror(errno)); return 1; }
         printf("MIDI in: %s, raw\n", midiIn);
     } else if (seq && midiIn) {
         snd_seq_addr_t a;
