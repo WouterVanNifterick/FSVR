@@ -28,9 +28,8 @@ constexpr auto kIdle = 20ms;
 constexpr size_t kLongest = 1 << 16;   // no sysex of an FS1R's is longer: an Fseq of 512 frames is 25,643 bytes
 constexpr size_t kInbox = 1024;        // messages the worker has not asked for yet; past it they are dropped
 
-bool fs1r(const uint8_t* b, size_t n) { return n >= 8 && b[0] == 0xF0 && b[1] == 0x43 && b[3] == 0x5E; }
-bool bulk(const std::vector<uint8_t>& m) { return m.size() >= 11 && fs1r(m.data(), m.size()) && (m[2] & 0xF0) == 0x00; }
-bool change(const std::vector<uint8_t>& m) { return m.size() >= 10 && fs1r(m.data(), m.size()) && (m[2] & 0xF0) == 0x10; }
+bool bulk(const std::vector<uint8_t>& m) { return m.size() >= 11 && fs1rKind(m.data(), m.size()) == 0x00; }
+bool change(const std::vector<uint8_t>& m) { return m.size() >= 10 && fs1rKind(m.data(), m.size()) == 0x10; }
 
 // The memory a parameter change writes, as the address high byte of that memory's bulk: a part's bytes are
 // the performance's, an operator's its voice's.
@@ -39,9 +38,16 @@ int memory(const std::vector<uint8_t>& m) {
     return h >= 0x30 && h <= 0x33 ? 0x10 : h >= 0x60 && h <= 0x63 ? 0x40 + (h - 0x60) : h;
 }
 
+// With m queued, q is not worth sending: an older parameter change or bulk for the same address, or a parameter
+// change of the memory a bulk carries whole.
+bool replaces(const std::vector<uint8_t>& m, const std::vector<uint8_t>& q) {
+    if (bulk(m)) return (bulk(q) && std::equal(q.begin() + 6, q.begin() + 9, m.begin() + 6)) || (change(q) && memory(q) == m[6]);
+    return change(m) && change(q) && std::equal(q.begin() + 4, q.begin() + 7, m.begin() + 4);
+}
+
 // The output a search's question or answer belongs to, -1 for any other message.
 int probed(const uint8_t* b, size_t n, int kind) {
-    if (!fs1r(b, n) || (b[2] & 0xF0) != kind || b[4] != 0 || b[5] != 0) return -1;
+    if (fs1rKind(b, n) != kind || b[4] != 0 || b[5] != 0) return -1;
     return b[6] >= kProbeBase && b[6] < kProbeBase + kProbes ? b[6] - kProbeBase : -1;
 }
 
@@ -50,22 +56,22 @@ int probed(const uint8_t* b, size_t n, int kind) {
 // ---- MidiRing ------------------------------------------------------------------------------------------
 
 bool MidiRing::push(const uint8_t* bytes, size_t size) {
-    const size_t t = tail.load(std::memory_order_relaxed), n = buf.size();
-    if (t - head.load(std::memory_order_acquire) + size + 4 > n) return false;
+    const size_t t = tail.load(std::memory_order_relaxed), mask = buf.size() - 1;
+    if (t - head.load(std::memory_order_acquire) + size + 4 > buf.size()) return false;
     const uint32_t len = (uint32_t)size;
-    for (size_t i = 0; i < 4; ++i) buf[(t + i) % n] = (uint8_t)(len >> (8 * i));
-    for (size_t i = 0; i < size; ++i) buf[(t + 4 + i) % n] = bytes[i];
+    for (size_t i = 0; i < 4; ++i) buf[(t + i) & mask] = (uint8_t)(len >> (8 * i));
+    for (size_t i = 0; i < size; ++i) buf[(t + 4 + i) & mask] = bytes[i];
     tail.store(t + 4 + size, std::memory_order_release);
     return true;
 }
 
 bool MidiRing::pop(std::vector<uint8_t>& out) {
-    const size_t h = head.load(std::memory_order_relaxed), n = buf.size();
+    const size_t h = head.load(std::memory_order_relaxed), mask = buf.size() - 1;
     if (h == tail.load(std::memory_order_acquire)) return false;
     uint32_t len = 0;
-    for (size_t i = 0; i < 4; ++i) len |= (uint32_t)buf[(h + i) % n] << (8 * i);
+    for (size_t i = 0; i < 4; ++i) len |= (uint32_t)buf[(h + i) & mask] << (8 * i);
     out.resize(len);
-    for (size_t i = 0; i < len; ++i) out[i] = buf[(h + 4 + i) % n];
+    for (size_t i = 0; i < len; ++i) out[i] = buf[(h + 4 + i) & mask];
     head.store(h + 4 + len, std::memory_order_release);
     return true;
 }
@@ -79,35 +85,35 @@ MidiLink::~MidiLink() {
 }
 
 MidiPorts* MidiLink::system() {
-    if (!ports && makeMidiPorts) ports = makeMidiPorts();
+    if (!ports) ports = makeMidiPorts();
     return ports.get();
 }
 
 std::vector<std::string> MidiLink::inputs() { return system() ? ports->inputs() : std::vector<std::string>(); }
 std::vector<std::string> MidiLink::outputs() { return system() ? ports->outputs() : std::vector<std::string>(); }
 
-bool MidiLink::open(const std::string& outName, const std::string& inName, std::string& failed) {
-    failed.clear();
-    if (outName != outOpen || (!out && !outName.empty())) {
+std::string MidiLink::open(const std::string& outName, const std::string& inName) {
+    std::string failed;
+    if (outName != outOpen) {
         shutOut();
-        outOpen = outName;
         if (!outName.empty() && system()) out = ports->openOut(outName);
         if (out) {
+            outOpen = outName;
             std::vector<uint8_t> stale;
             while (played.pop(stale)) {}   // what the audio thread left when the port last closed
             sending = true;
             sender = std::thread([this] { run(); });
-        } else if (!outName.empty()) {
+        } else {
             failed = outName;
         }
     }
-    if (inName != inOpen || (!in && !inName.empty())) {
+    if (inName != inOpen) {
         shutIn();
-        inOpen = inName;
         if (!inName.empty() && system()) in = ports->openIn(inName, [this](const uint8_t* b, size_t n) { take(b, n); });
-        if (!in && !inName.empty() && failed.empty()) failed = inName;
+        if (in) inOpen = inName;
+        else if (failed.empty()) failed = inName;
     }
-    return failed.empty();
+    return failed;
 }
 
 void MidiLink::shutOut() {
@@ -141,16 +147,7 @@ void MidiLink::send(std::vector<uint8_t> m) {
     std::unique_lock<std::mutex> g(lock);
     // The newest for an address goes to the back, so what was queued after the one it replaces still comes
     // before it: a part's voice follows the bank byte that makes the FS1R load one of its own.
-    if (bulk(m)) {
-        const int mem = m[6];
-        queue.erase(std::remove_if(queue.begin(), queue.end(), [&](const std::vector<uint8_t>& q) {
-            return (bulk(q) && std::equal(q.begin() + 6, q.begin() + 9, m.begin() + 6)) || (change(q) && memory(q) == mem);
-        }), queue.end());
-    } else if (change(m)) {
-        queue.erase(std::remove_if(queue.begin(), queue.end(), [&](const std::vector<uint8_t>& q) {
-            return change(q) && std::equal(q.begin() + 4, q.begin() + 7, m.begin() + 4);
-        }), queue.end());
-    }
+    queue.erase(std::remove_if(queue.begin(), queue.end(), [&](const std::vector<uint8_t>& q) { return replaces(m, q); }), queue.end());
     queue.push_back(std::move(m));
     g.unlock();
     wake.notify_one();
@@ -165,7 +162,7 @@ void MidiLink::run() {
     auto clear = Clock::now();   // when the cable has carried what was sent
     bool notes = false;
     auto put = [&](bool gap) {
-        if (fs1r(m.data(), m.size())) m[2] = (uint8_t)((m[2] & 0xF0) | device.load());
+        if (fs1rKind(m.data(), m.size()) >= 0) m[2] = (uint8_t)((m[2] & 0xF0) | device.load());
         const auto t0 = Clock::now();
         out->send(m.data(), m.size());
         ++sentCount;
@@ -176,7 +173,6 @@ void MidiLink::run() {
             notes |= (m[0] & 0xF0) == 0x90;
             put(false);
         }
-        m.clear();
         {
             std::unique_lock<std::mutex> g(lock);
             const auto now = Clock::now();
@@ -236,18 +232,14 @@ void MidiLink::search() {
     overheard = -1;
     busy = true;
     finder = std::thread([this] {
-        Search r = seek();
-        std::lock_guard<std::mutex> g(lock);
-        result = std::move(r);
-        ended = true;
+        result = seek();
         busy = false;
     });
 }
 
 bool MidiLink::searched(Search& r) {
-    std::lock_guard<std::mutex> g(lock);
-    if (!ended) return false;
-    ended = false;
+    if (searching() || !finder.joinable()) return false;
+    finder.join();   // it has ended, and left its result
     r = result;
     return true;
 }
@@ -262,7 +254,7 @@ bool MidiLink::probe(const uint8_t* b, size_t n) {
 
 MidiLink::Search MidiLink::seek() {
     Search r;
-    const std::unique_ptr<MidiPorts> all = makeMidiPorts ? makeMidiPorts() : nullptr;
+    const std::unique_ptr<MidiPorts> all = makeMidiPorts();
     if (!all) return r;
     const std::vector<std::string> outs = all->outputs(), ins = all->inputs();
     std::mutex m;

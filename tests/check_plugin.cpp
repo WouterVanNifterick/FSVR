@@ -90,24 +90,17 @@ struct Studio {
         std::lock_guard<std::mutex> g(lock);
         if (port != unitIn) { strays += !(n == 8 && b[0] == 0xF0 && (b[2] & 0xF0) == 0x30); return; }
         got.emplace_back(b, b + n);
-        if (n == 76 + 11 && b[0] == 0xF0 && (b[2] & 0xF0) == 0x00 && b[6] == 0x00) {   // the engine takes no system bulk, as the FS1R does
-            for (int k = 0; k < 76; ++k) {
-                const uint8_t c[10] = {0xF0, 0x43, (uint8_t)(0x10 | (b[2] & 15)), 0x5E, 0x00, 0x00, (uint8_t)k, 0x00, b[9 + k], 0xF7};
-                unit.sendMidi(c, sizeof c);
-            }
-        } else {
-            unit.sendMidi(b, n);
-        }
+        unit.sendMidi(b, n);
         float l[64], r[64];
         unit.process(l, r, 64);   // a new effect type's parameters reach the performance as the engine renders
         std::vector<uint8_t> m;
         while (unit.nextMidiOut(m)) emit(m);
     }
-    // The unit's panel: a change it makes to itself and sends, as its knobs and keys do.
-    void panel(std::vector<uint8_t> m) {
+    // The unit's panel: a change it makes to itself and sends, as its knobs and keys do, or keeps to itself.
+    void panel(std::vector<uint8_t> m, bool sends = true) {
         std::lock_guard<std::mutex> g(lock);
         unit.sendMidi(m.data(), m.size());
-        emit(m);
+        if (sends) emit(m);
     }
     int count(int kind) {   // the sysex of a kind the unit got: 0x00 bulks, 0x10 parameter changes, 0x20 dump requests; -1 everything
         std::lock_guard<std::mutex> g(lock);
@@ -133,19 +126,6 @@ struct Studio {
         return outsOpen == outsWanted && open.size() == insWanted;
     }
 };
-
-// An engine's performance and four voices out of its dump, which is all the link keeps in step.
-static std::vector<uint8_t> memoryOf(const std::vector<uint8_t>& dump) {
-    std::vector<uint8_t> out;
-    for (size_t i = 0; i + 11 < dump.size();) {
-        size_t j = i + 1;
-        while (j < dump.size() && dump[j] != 0xF7) ++j;
-        const int ah = dump[i + 6];
-        if (ah == 0x10 || (ah >= 0x40 && ah <= 0x43)) out.insert(out.end(), dump.begin() + (long)i + 9, dump.begin() + (long)j - 1);
-        i = j + 1;
-    }
-    return out;
-}
 
 struct Wires final : fsvr::MidiPorts {
     Studio& s;
@@ -1353,22 +1333,28 @@ int main() {
     // sends of its own accord is taken without going back to it.
     {
         Studio& s = studio;
-        const auto memory = [&](Rig& x) { x.run(2); x.proc->saving(); return memoryOf(unb64(x.data("fsvr.engine"))); };
-        const auto unitMemory = [&] { std::vector<uint8_t> d; s.unit.getState(d); return memoryOf(d); };
-        const auto same = [&](Rig& x) { return x.until([&] { return memory(x) == unitMemory(); }); };
-        const auto follows = [&](Rig& x, const std::function<void()>& act) {   // what act changes here reaches the unit
-            const std::vector<uint8_t> was = memory(x);
-            act();
-            return x.until([&] { return memory(x) != was; }) && same(x);
-        };
         const auto status = [](Rig& x) { return x.data("live.midi.status"); };
         const auto sent = [&] { return s.count(0x00) + s.count(0x10); };
         const auto idle = [&](Rig& x) {   // until the cable has been quiet for half a second: the link sends at MIDI's pace
-            for (int was = -1, now = (int)s.count(-1); now != was; was = now, now = (int)s.count(-1)) x.until([] { return false; }, 500);
+            for (int was = -1, now = s.count(-1); now != was; was = now, now = s.count(-1)) x.until([] { return false; }, 500);
         };
-        s.unit.sendMidi(std::vector<uint8_t>{0xF0, 0x43, 0x10, 0x5E, 0x00, 0x00, 0x49, 0x00, 0x05, 0xF7}.data(), 10);   // the unit answers to device number 6
+        s.panel({0xF0, 0x43, 0x10, 0x5E, 0x00, 0x00, 0x49, 0x00, 0x05, 0xF7}, false);   // the unit answers to device number 6
 
         Rig x;
+        // An engine's performance and four voices, which is all the link keeps in step: FSVR's, and the unit's.
+        const auto memoryOf = [&](const std::vector<uint8_t>& dump) {
+            auto m = bulks(dump);
+            m.erase(std::remove_if(m.begin(), m.end(), [](const auto& b) { return b.first == 0x60; }), m.end());
+            return m;
+        };
+        const auto memory = [&] { x.run(2); x.proc->saving(); return memoryOf(unb64(x.data("fsvr.engine"))); };
+        const auto unitMemory = [&] { std::vector<uint8_t> d; s.unit.getState(d); return memoryOf(d); };
+        const auto agree = [&] { return x.until([&] { return memory() == unitMemory(); }); };
+        const auto follows = [&](const std::function<void()>& act) {   // what act changes here reaches the unit
+            const auto was = memory();
+            act();
+            return x.until([&] { return memory() != was; }) && agree();
+        };
         const auto nudge = [&](const char* id) {
             const double v = x.get(id);
             x.set(id, v < x.st->def((size_t)x.at(id)).max ? v + 1 : v - 1);
@@ -1392,21 +1378,21 @@ int main() {
         // an edit made while connected goes as it is made; Send takes the rest
         x.set("part.volume.p1", 77);
         CHECK(x.until([&] { return s.has({0xF0, 0x43, 0x15, 0x5E, 0x30, 0x00, 0x0B, 0x00, 77, 0xF7}); }), "part 1's volume did not go as a parameter change under device number 6");
-        CHECK(memory(x) != unitMemory(), "one edit made the FS1R's performance FSVR's");
+        CHECK(memory() != unitMemory(), "one edit made the FS1R's performance FSVR's");
         x.st->setData("midi.request", "send.perf");
-        CHECK(same(x), "Send Performance left the FS1R with another performance or voice (%s)", status(x).c_str());
+        CHECK(agree(), "Send Performance left the FS1R with another performance or voice (%s)", status(x).c_str());
 
         // edits go as parameter changes, a two-byte one whole, and a new effect type ahead of the parameters it resets
         const int bulksThen = s.count(0x00);
-        CHECK(follows(x, [&] { nudge("part.pan.p2"); nudge("fx.rev.p1"); nudge("op.2.v.eg_l3.p1"); }), "a part's, an effect's and a voice's edit did not reach the FS1R");
-        CHECK(follows(x, [&] { nudge("fx.ins.type"); }), "a new insertion type left the FS1R with other parameters");
+        CHECK(follows([&] { nudge("part.pan.p2"); nudge("fx.rev.p1"); nudge("op.2.v.eg_l3.p1"); }), "a part's, an effect's and a voice's edit did not reach the FS1R");
+        CHECK(follows([&] { nudge("fx.ins.type"); }), "a new insertion type left the FS1R with other parameters");
         CHECK(s.count(0x00) == bulksThen, "%d edits went as bulks", s.count(0x00) - bulksThen);
         // a load goes as bulks: a performance, a part's voice, and a program change the FS1R never hears
-        CHECK(follows(x, [&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");
-        CHECK(follows(x, [&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");
-        CHECK(follows(x, [&] { x.midi({0xC0, 7}); }), "a program change's performance did not reach the FS1R");
+        CHECK(follows([&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");
+        CHECK(follows([&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");
+        CHECK(follows([&] { x.midi({0xC0, 7}); }), "a program change's performance did not reach the FS1R");
         CHECK(!s.has({0xC0, 7}), "the FS1R heard the program change, and would load a performance of its own");
-        CHECK(follows(x, [&] { x.midi({0xF0, 0x43, 0x10, 0x5E, 0x31, 0x00, 0x02, 0x00, 0x09, 0xF7}); }), "a part's voice number from the host's sysex did not reach the FS1R");
+        CHECK(follows([&] { x.midi({0xF0, 0x43, 0x10, 0x5E, 0x31, 0x00, 0x02, 0x00, 0x09, 0xF7}); }), "a part's voice number from the host's sysex did not reach the FS1R");
         CHECK(s.count(0x00) > bulksThen, "three loads sent no bulk");
 
         // what FSVR is played with goes on, while Thru is on
@@ -1422,25 +1408,25 @@ int main() {
         x.set("midi.thru", 1);
 
         // Receive brings the FS1R's memory, and none of it goes back
-        s.unit.sendMidi(std::vector<uint8_t>{0xF0, 0x43, 0x15, 0x5E, 0x31, 0x00, 0x0B, 0x00, 33, 0xF7}.data(), 10);   // part 2's volume, set at the unit and not sent
+        s.panel({0xF0, 0x43, 0x15, 0x5E, 0x31, 0x00, 0x0B, 0x00, 33, 0xF7}, false);   // part 2's volume, set at the unit and not sent
         idle(x);
         int sentThen = sent();
         x.st->setData("midi.request", "get.perf");
-        CHECK(x.until([&] { return x.is("part.volume.p2", 33); }) && same(x), "Receive Performance left part 2's volume at %g", x.get("part.volume.p2"));
+        CHECK(x.until([&] { return x.is("part.volume.p2", 33); }) && agree(), "Receive Performance left part 2's volume at %g", x.get("part.volume.p2"));
         idle(x);
         CHECK(sent() == sentThen, "Receive sent the FS1R %d messages of its own memory back, the last %s", sent() - sentThen, s.last().c_str());
 
         // the unit's own panel: FSVR follows, and says nothing back
         s.panel({0xF0, 0x43, 0x15, 0x5E, 0x32, 0x00, 0x0B, 0x00, 44, 0xF7});
-        CHECK(x.until([&] { return x.is("part.volume.p3", 44); }) && same(x), "an edit at the FS1R left part 3's volume at %g", x.get("part.volume.p3"));
+        CHECK(x.until([&] { return x.is("part.volume.p3", 44); }) && agree(), "an edit at the FS1R left part 3's volume at %g", x.get("part.volume.p3"));
         idle(x);
         CHECK(sent() == sentThen, "an edit at the FS1R went back to it (%s)", s.last().c_str());
 
         // the unit moved to device number 9: whatever it sends says so, and FSVR addresses it by that
-        s.unit.sendMidi(std::vector<uint8_t>{0xF0, 0x43, 0x15, 0x5E, 0x00, 0x00, 0x49, 0x00, 0x08, 0xF7}.data(), 10);
+        s.panel({0xF0, 0x43, 0x15, 0x5E, 0x00, 0x00, 0x49, 0x00, 0x08, 0xF7}, false);
         s.panel({0xF0, 0x43, 0x18, 0x5E, 0x33, 0x00, 0x0B, 0x00, 55, 0xF7});
         CHECK(x.until([&] { return x.is("midi.device", 9) && x.is("part.volume.p4", 55); }), "the FS1R's new device number left ours at %g", x.get("midi.device"));
-        CHECK(follows(x, [&] { nudge("part.pan.p1"); }), "an edit did not reach the FS1R under its new device number");
+        CHECK(follows([&] { nudge("part.pan.p1"); }), "an edit did not reach the FS1R under its new device number");
 
         // the system goes when sent, and keeps the unit's own device number
         nudge("sys.tune");
@@ -1461,8 +1447,7 @@ int main() {
         {
             std::vector<uint8_t> d;
             s.unit.getState(d);
-            const uint8_t flip[10] = {0xF0, 0x43, 0x18, 0x5E, 0x00, 0x00, 0x12, 0x00, (uint8_t)!d[9 + 0x12], 0xF7};   // bank select receive, set at the unit
-            s.unit.sendMidi(flip, sizeof flip);
+            s.panel({0xF0, 0x43, 0x18, 0x5E, 0x00, 0x00, 0x12, 0x00, (uint8_t)!d[9 + 0x12], 0xF7}, false);   // bank select receive, set at the unit
         }
         x.st->setData("midi.request", "get.system");
         CHECK(sameSystem(), "Receive System left FSVR with other system settings, or the FS1R's device number");

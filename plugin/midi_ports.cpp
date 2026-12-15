@@ -10,7 +10,7 @@ namespace {
 // that is all the link needs to know.
 void quiet(RtMidiError::Type, const std::string&, void*) {}
 
-template <class Midi> std::vector<std::string> names(Midi& midi) {
+std::vector<std::string> names(RtMidi& midi) {
     std::vector<std::string> out;
     for (unsigned i = 0, n = midi.getPortCount(); i < n; ++i) {
         const std::string name = midi.getPortName(i);
@@ -21,7 +21,7 @@ template <class Midi> std::vector<std::string> names(Midi& midi) {
     return out;
 }
 
-template <class Midi> bool openNamed(Midi& midi, const std::string& name) {
+bool openNamed(RtMidi& midi, const std::string& name) {
     const std::vector<std::string> all = names(midi);
     const auto it = std::find(all.begin(), all.end(), name);
     if (it == all.end()) return false;

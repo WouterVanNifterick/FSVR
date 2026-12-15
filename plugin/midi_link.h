@@ -14,10 +14,14 @@
 
 namespace fsvr {
 
+// An FS1R sysex's kind: 0x00 a bulk, 0x10 a parameter change, 0x20 a dump request, 0x30 a parameter request;
+// -1 for any other message.
+inline int fs1rKind(const uint8_t* b, size_t n) { return n >= 8 && b[0] == 0xF0 && b[1] == 0x43 && b[3] == 0x5E ? b[2] & 0xF0 : -1; }
+
 // Whole messages from one thread to one other without a lock, each behind its length.
 class MidiRing {
 public:
-    explicit MidiRing(size_t bytes) : buf(bytes) {}
+    explicit MidiRing(size_t bytes) : buf(bytes) {}   // a power of two
     bool push(const uint8_t* bytes, size_t size);   // false when it does not fit, and the message is dropped
     bool pop(std::vector<uint8_t>& out);
     bool empty() const { return head.load(std::memory_order_acquire) == tail.load(std::memory_order_acquire); }
@@ -35,8 +39,8 @@ public:
     std::vector<std::string> inputs();    // the system's ports now, by name; none where it has no MIDI
     std::vector<std::string> outputs();
     // Opens the two ports, "" for none, in place of what was open; a port open under that name already stays
-    // as it is. False with the name of the one that did not open; the other is open all the same.
-    bool open(const std::string& out, const std::string& in, std::string& failed);
+    // as it is. The name of one that did not open, the other being open all the same; "" when none failed.
+    std::string open(const std::string& out, const std::string& in);
     void close();                         // both ports, and the system's MIDI with them
     bool sends() const { return sending.load(std::memory_order_relaxed); }
     bool hears() const { return in != nullptr; }
@@ -58,7 +62,7 @@ public:
     };
     void search();                        // closes the ports and starts looking, on a thread of its own; nothing while one runs
     bool searching() const { return busy.load(std::memory_order_relaxed); }
-    bool searched(Search& result);        // true once, when a search has ended
+    bool searched(Search& result);        // true once, when a search has ended, with what it found
 
     // ---- the audio thread's side: never waits -----------------------------------------------------
 
@@ -76,14 +80,14 @@ private:
     std::unique_ptr<MidiPorts> ports;
     std::unique_ptr<MidiPorts::Out> out;
     std::unique_ptr<MidiPorts::In> in;
-    std::string outOpen, inOpen;          // the names asked for last, so asking again leaves an open port alone
+    std::string outOpen, inOpen;          // the open ports' names, so asking for them again leaves them alone
     std::atomic<int> device{0};
     std::atomic<unsigned> sentCount{0}, heardCount{0};
 
     std::thread sender;
     std::atomic<bool> sending{false};
     MidiRing played{1 << 16};             // from the audio thread
-    std::mutex lock;                      // the queue, the inbox and the search's result
+    std::mutex lock;                      // the queue and the inbox
     std::condition_variable wake;         // the sender's: something was played or queued, or the port is closing
     std::deque<std::vector<uint8_t>> queue, inbox;
     std::vector<uint8_t> partial;         // the input thread's: a sysex still arriving
@@ -91,8 +95,7 @@ private:
     std::thread finder;
     std::atomic<bool> busy{false}, leaving{false};   // leaving: the link is going, and a search gives up at its next step
     std::atomic<int> overheard{-1};       // a search's answer that came with the host's MIDI: output * 16 + device number
-    bool ended = false;
-    Search result;
+    Search result;                        // the finder's, read once it has ended
 
     MidiPorts* system();
     void shutOut();
