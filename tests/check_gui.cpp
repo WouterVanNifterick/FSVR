@@ -42,6 +42,12 @@
 using namespace hollow;
 namespace fs = std::filesystem;
 
+// Windows refuses to look at a file while another thread writes or deletes it, and exists() without an error code throws
+static bool there(const fs::path& p) {
+    std::error_code ec;
+    return fs::exists(p, ec);
+}
+
 static int fails = 0;
 #define CHECK(c, ...) do { if (!(c)) { std::printf("check_gui: FAIL line %d: ", __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); ++fails; } } while (0)
 
@@ -834,10 +840,10 @@ int main() {
             u.set("perf.program", 4);
             CHECK(u.until([&] { return u.data("perf.name") == "Snow Decay"; }), "A005 did not load");
             u.click("pages/list/startup/init_set");
-            CHECK(u.until([&] { return fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
+            CHECK(u.until([&] { return there(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
                   "Use Current did not make Snow Decay the Init Patch (\"%s\")", u.data("opt.init_name").c_str());
             u.click("pages/list/startup/init_clear");
-            CHECK(u.until([&] { return !fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
+            CHECK(u.until([&] { return !there(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
             // Init Current Patch asks first, then loads the Init Patch and leaves the system settings alone
             u.set("sys.pgm_mode", 1);
             u.set("perf.program", 2);
@@ -2294,7 +2300,7 @@ int main() {
         CHECK(press(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }),
               "Delete on the bank's row asked about \"%s\"", u.data("bank.name").c_str());
         press(KeyEnter);
-        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && fs::exists(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
+        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
               "Delete Bank did not move the bank to Deleted");
 
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window
@@ -2303,7 +2309,7 @@ int main() {
         {
             const fs::path unit = tmp / "unit.syx", fs1 = tmp / "Dropped.fs1", second = tmp / "Second.fs1", loose = tmp / "Loose.syx", wav = tmp / "Dropped.wav";
             u.st->setData("sysex.export", unit.u8string());
-            CHECK(u.until([&] { return fs::exists(unit) && fs::file_size(unit) > 0; }), "Export SysEx wrote nothing");
+            CHECK(u.until([&] { return there(unit) && fs::file_size(unit, ec) > 0 && !ec; }), "Export SysEx wrote nothing");
             u.settle();
             std::ifstream in(unit, std::ios::binary);
             const std::vector<uint8_t> dump((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
