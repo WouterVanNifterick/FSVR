@@ -58812,104 +58812,148 @@
   },
   {
    "type": "plate",
-   "name": "eq_low_shape_label",
+   "name": "eq_low_head",
    "rect": [
-    366,
-    449,
-    88,
-    18
+    72,
+    441,
+    272,
+    22
    ],
+   "layer": 1,
    "fill": {
-    "colour": "@caption"
+    "colour": "@op1_line/40"
    },
    "text": {
-    "text": "Low Shape",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "dropdown",
-   "name": "eq_low_shape",
-   "rect": [
-    366,
-    469,
-    88,
-    18
-   ],
-   "fill": {
-    "image": "buttons/dropdown_small"
-   },
-   "text": {
-    "text": "...",
+    "text": "Low",
     "font": "value_dark_12",
+    "align": "left",
     "valign": "middle"
    },
    "pad": [
-    11,
+    8,
+    1,
     2,
-    21,
+    1
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "eq_low_line",
+   "rect": [
+    72,
+    463,
+    272,
     2
    ],
+   "layer": 1,
+   "fill": {
+    "colour": "@op1_line"
+   }
+  },
+  {
+   "type": "button",
+   "name": "eq_low_shape_shelf",
+   "rect": [
+    242,
+    443,
+    50,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Shelf",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
    "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.eq.low_shape",
+   "action": {
+    "value": 0
+   },
+   "tip": "Low shelving: the gain holds to the end of the range"
+  },
+  {
+   "type": "button",
+   "name": "eq_low_shape_peak",
+   "rect": [
+    293,
+    443,
+    50,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Peak",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
     2,
     2
    ],
-   "items": [
-    {
-     "label": "Shelving",
-     "value": 0
-    },
-    {
-     "label": "Peaking",
-     "value": 1
-    }
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
    ],
-   "captionFromItem": true,
-   "param": "fx.eq.low_shape"
+   "param": "fx.eq.low_shape",
+   "action": {
+    "value": 1
+   },
+   "tip": "Low peaking: a bell around the frequency, as wide as Q makes it"
   },
   {
    "type": "plate",
    "name": "eq_low_freq_label",
    "rect": [
-    460,
-    449,
-    88,
+    77,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Low Freq",
+    "text": "Freq",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_low_freq",
+   "name": "eq_low_freq_value",
    "rect": [
-    460,
-    469,
-    88,
-    20
+    81,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -58917,10 +58961,10 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
@@ -58928,41 +58972,54 @@
    "param": "fx.eq.low_freq"
   },
   {
+   "type": "dial",
+   "name": "eq_low_freq",
+   "rect": [
+    95,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op1_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.02778,
+   "reset": "default",
+   "param": "fx.eq.low_freq"
+  },
+  {
    "type": "plate",
    "name": "eq_low_gain_label",
    "rect": [
-    366,
-    497,
-    88,
+    168,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Low Gain",
+    "text": "Gain",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_low_gain",
+   "name": "eq_low_gain_value",
    "rect": [
-    366,
-    517,
-    88,
-    20
+    172,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -58970,38 +59027,56 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
    "editable": true,
+   "param": "fx.eq.low_gain",
+   "format": "%+.0f dB",
+   "zeroText": "0 dB"
+  },
+  {
+   "type": "dial",
+   "name": "eq_low_gain",
+   "rect": [
+    186,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op1_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.04167,
+   "reset": "default",
    "param": "fx.eq.low_gain"
   },
   {
    "type": "plate",
    "name": "eq_low_q_label",
    "rect": [
-    460,
-    497,
-    88,
+    258,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Low Q",
+    "text": "Q",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ],
    "enableIf": {
     "param": "fx.eq.low_shape",
@@ -59010,16 +59085,13 @@
   },
   {
    "type": "number",
-   "name": "eq_low_q",
+   "name": "eq_low_q_value",
    "rect": [
-    460,
-    517,
-    88,
-    20
+    262,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59027,10 +59099,10 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
@@ -59042,41 +59114,98 @@
    }
   },
   {
+   "type": "dial",
+   "name": "eq_low_q",
+   "rect": [
+    276,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op1_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.0084,
+   "reset": "default",
+   "param": "fx.eq.low_q",
+   "enableIf": {
+    "param": "fx.eq.low_shape",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "eq_mid_head",
+   "rect": [
+    356,
+    441,
+    272,
+    22
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@op4_line/40"
+   },
+   "text": {
+    "text": "Mid",
+    "font": "value_dark_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    8,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "eq_mid_line",
+   "rect": [
+    356,
+    463,
+    272,
+    2
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@op4_line"
+   }
+  },
+  {
    "type": "plate",
    "name": "eq_mid_freq_label",
    "rect": [
-    648,
-    449,
-    88,
+    361,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Mid Freq",
+    "text": "Freq",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_mid_freq",
+   "name": "eq_mid_freq_value",
    "rect": [
-    648,
-    469,
-    88,
-    20
+    365,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59084,10 +59213,10 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
@@ -59095,41 +59224,54 @@
    "param": "fx.eq.mid_freq"
   },
   {
+   "type": "dial",
+   "name": "eq_mid_freq",
+   "rect": [
+    379,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op4_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.025,
+   "reset": "default",
+   "param": "fx.eq.mid_freq"
+  },
+  {
    "type": "plate",
    "name": "eq_mid_gain_label",
    "rect": [
-    554,
-    497,
-    88,
+    452,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Mid Gain",
+    "text": "Gain",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_mid_gain",
+   "name": "eq_mid_gain_value",
    "rect": [
-    554,
-    517,
-    88,
-    20
+    456,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59137,52 +59279,67 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
    "editable": true,
+   "param": "fx.eq.mid_gain",
+   "format": "%+.0f dB",
+   "zeroText": "0 dB"
+  },
+  {
+   "type": "dial",
+   "name": "eq_mid_gain",
+   "rect": [
+    470,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op4_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.04167,
+   "reset": "default",
    "param": "fx.eq.mid_gain"
   },
   {
    "type": "plate",
    "name": "eq_mid_q_label",
    "rect": [
-    648,
-    497,
-    88,
+    542,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Mid Q",
+    "text": "Q",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_mid_q",
+   "name": "eq_mid_q_value",
    "rect": [
-    648,
-    517,
-    88,
-    20
+    546,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59190,10 +59347,10 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
@@ -59201,105 +59358,166 @@
    "param": "fx.eq.mid_q"
   },
   {
-   "type": "plate",
-   "name": "eq_high_shape_label",
+   "type": "dial",
+   "name": "eq_mid_q",
    "rect": [
-    742,
-    449,
-    88,
-    18
+    560,
+    484,
+    44,
+    44
    ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Shape",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
+   "image": "knobs/rotary_small",
+   "arc": "@op4_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.0084,
+   "reset": "default",
+   "param": "fx.eq.mid_q"
   },
   {
-   "type": "dropdown",
-   "name": "eq_high_shape",
+   "type": "plate",
+   "name": "eq_high_head",
    "rect": [
-    742,
-    469,
-    88,
-    18
+    640,
+    441,
+    272,
+    22
    ],
+   "layer": 1,
    "fill": {
-    "image": "buttons/dropdown_small"
+    "colour": "@op6_line/40"
    },
    "text": {
-    "text": "...",
+    "text": "High",
     "font": "value_dark_12",
+    "align": "left",
     "valign": "middle"
    },
    "pad": [
-    11,
+    8,
+    1,
     2,
-    21,
+    1
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "eq_high_line",
+   "rect": [
+    640,
+    463,
+    272,
     2
    ],
+   "layer": 1,
+   "fill": {
+    "colour": "@op6_line"
+   }
+  },
+  {
+   "type": "button",
+   "name": "eq_high_shape_shelf",
+   "rect": [
+    810,
+    443,
+    50,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Shelf",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
    "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.eq.high_shape",
+   "action": {
+    "value": 0
+   },
+   "tip": "High shelving: the gain holds to the end of the range"
+  },
+  {
+   "type": "button",
+   "name": "eq_high_shape_peak",
+   "rect": [
+    861,
+    443,
+    50,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Peak",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
     2,
     2
    ],
-   "items": [
-    {
-     "label": "Shelving",
-     "value": 0
-    },
-    {
-     "label": "Peaking",
-     "value": 1
-    }
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
    ],
-   "captionFromItem": true,
-   "param": "fx.eq.high_shape"
+   "param": "fx.eq.high_shape",
+   "action": {
+    "value": 1
+   },
+   "tip": "High peaking: a bell around the frequency, as wide as Q makes it"
   },
   {
    "type": "plate",
    "name": "eq_high_freq_label",
    "rect": [
-    836,
-    449,
-    88,
+    645,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "High Freq",
+    "text": "Freq",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_high_freq",
+   "name": "eq_high_freq_value",
    "rect": [
-    836,
-    469,
-    88,
-    20
+    649,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59307,10 +59525,10 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
@@ -59318,41 +59536,54 @@
    "param": "fx.eq.high_freq"
   },
   {
+   "type": "dial",
+   "name": "eq_high_freq",
+   "rect": [
+    663,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op6_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.03333,
+   "reset": "default",
+   "param": "fx.eq.high_freq"
+  },
+  {
    "type": "plate",
    "name": "eq_high_gain_label",
    "rect": [
-    742,
-    497,
-    88,
+    736,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "High Gain",
+    "text": "Gain",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ]
   },
   {
    "type": "number",
-   "name": "eq_high_gain",
+   "name": "eq_high_gain_value",
    "rect": [
-    742,
-    517,
-    88,
-    20
+    740,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59360,38 +59591,56 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
    "editable": true,
+   "param": "fx.eq.high_gain",
+   "format": "%+.0f dB",
+   "zeroText": "0 dB"
+  },
+  {
+   "type": "dial",
+   "name": "eq_high_gain",
+   "rect": [
+    754,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op6_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.04167,
+   "reset": "default",
    "param": "fx.eq.high_gain"
   },
   {
    "type": "plate",
    "name": "eq_high_q_label",
    "rect": [
-    836,
-    497,
-    88,
+    826,
+    466,
+    80,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "High Q",
+    "text": "Q",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
     1,
-    2
+    2,
+    1
    ],
    "enableIf": {
     "param": "fx.eq.high_shape",
@@ -59400,16 +59649,13 @@
   },
   {
    "type": "number",
-   "name": "eq_high_q",
+   "name": "eq_high_q_value",
    "rect": [
-    836,
-    517,
-    88,
-    20
+    830,
+    528,
+    74,
+    15
    ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
    "text": {
     "text": "",
     "font": "value_dark_12",
@@ -59417,14 +59663,35 @@
     "valign": "middle"
    },
    "pad": [
-    2,
-    2,
-    2,
-    2
+    0,
+    0,
+    0,
+    0
    ],
    "fine": 0.2,
    "reset": false,
    "editable": true,
+   "param": "fx.eq.high_q",
+   "enableIf": {
+    "param": "fx.eq.high_shape",
+    "equals": 1
+   }
+  },
+  {
+   "type": "dial",
+   "name": "eq_high_q",
+   "rect": [
+    844,
+    484,
+    44,
+    44
+   ],
+   "image": "knobs/rotary_small",
+   "arc": "@op6_line",
+   "sensitivity": 1.61111,
+   "fine": 0.2,
+   "wheel": 0.0084,
+   "reset": "default",
    "param": "fx.eq.high_q",
    "enableIf": {
     "param": "fx.eq.high_shape",

@@ -682,6 +682,43 @@ int main() {
                     u.gui.wheel(left + 30, mid - 15, 1, false);
                     u.run(2);
                     CHECK(std::fabs(u.get("fx.eq.low_q") - 1.1) < 1e-6, "the wheel over the low band made Peaking left its Q at %g, not 1.1", u.get("fx.eq.low_q"));
+                    // Its knobs: the shape's keys free and hold Q, a notch is a step, a gain is typed in dB, and the rim lights to the value
+                    auto wheelOn = [&](const char* knob) {
+                        Rect k;
+                        CHECK(u.rect(std::string("pages/") + knob, k), "no %s", knob);
+                        u.gui.wheel(k.x + k.w / 2, k.y + k.h / 2, 1, false);
+                        u.run(2);
+                    };
+                    u.click("pages/eq_low_shape_shelf");
+                    const double held = u.get("fx.eq.low_q");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 0 && u.get("fx.eq.low_q") == held, "Shelf left the low shape at %g, or its Q knob live", u.get("fx.eq.low_shape"));
+                    u.click("pages/eq_low_shape_peak");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 1 && std::fabs(u.get("fx.eq.low_q") - held - 0.1) < 1e-6, "Peak left the low shape at %g, and a notch its Q at %g",
+                          u.get("fx.eq.low_shape"), u.get("fx.eq.low_q"));
+                    const double hz = u.get("fx.eq.mid_freq");
+                    wheelOn("eq_mid_freq");
+                    CHECK(u.get("fx.eq.mid_freq") == hz + 1, "a notch on the Mid Freq knob moved it from %g to %g", hz, u.get("fx.eq.mid_freq"));
+                    typeNumber("eq_high_gain_value", "-6");
+                    CHECK(u.get("fx.eq.high_gain") == -6 && u.gui.textOf("pages/eq_high_gain_value") == "-6 dB", "-6 typed for the high gain set %g, reading \"%s\"",
+                          u.get("fx.eq.high_gain"), u.gui.textOf("pages/eq_high_gain_value").c_str());
+                    typeNumber("eq_mid_freq_value", "1200");   // as near to 1.1 as to 1.3 kHz; then a label as it reads
+                    const std::string typed = u.gui.textOf("pages/eq_mid_freq_value");
+                    typeNumber("eq_mid_freq_value", "2.3 kHz");
+                    CHECK(typed == "1.1 kHz" || typed == "1.3 kHz", "1200 typed for the mid frequency reads \"%s\"", typed.c_str());
+                    CHECK(u.gui.textOf("pages/eq_mid_freq_value") == "2.3 kHz", "2.3 kHz typed for the mid frequency reads \"%s\"", u.gui.textOf("pages/eq_mid_freq_value").c_str());
+                    auto lit = [&] {   // the High Gain knob's rim, left of its top: lit while the gain is below 0
+                        Rect k;
+                        u.rect("pages/eq_high_gain", k);
+                        const uint32_t px = u.gui.pixels()[(size_t)(k.y + k.h / 2 - (int)(k.h * 0.4)) * u.gui.width() + k.x + k.w / 2 - (int)(k.w * 0.23)];
+                        return (int)(px >> 16 & 255) - (int)(px >> 8 & 255) > 60;
+                    };
+                    const bool below = lit();
+                    u.set("fx.eq.high_gain", 6);
+                    u.settle();
+                    CHECK(below && !lit(), "the High Gain knob's rim does not light from 0 down to -6");
+                    u.shot("fx_eq_master");
                 }
                 for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 28.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
                                      {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 4.0}})

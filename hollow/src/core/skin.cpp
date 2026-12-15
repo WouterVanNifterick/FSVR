@@ -953,7 +953,7 @@ struct Loader {
                 }
             for (const char* f : {"image", "image2", "track", "thumb"}) image(j[f].str());
         }
-        if (w.kind == Kind::List || w.kind == Kind::Plot || w.kind == Kind::Meter) w.json = j;   // a chooser list's "values", "first" and "set"; a plot's width, glow and colours; a meter's bar colour
+        if (w.kind == Kind::List || w.kind == Kind::Plot || w.kind == Kind::Meter || (w.kind == Kind::Dial && j.has("arc"))) w.json = j;   // a chooser list's "values", "first" and "set"; a plot's width, glow and colours; a meter's bar colour; a dial's arc
         return w;
     }
 
