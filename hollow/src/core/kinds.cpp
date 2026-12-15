@@ -2048,6 +2048,8 @@ static void fieldValues(Gui& g, const Hit& h, const Json& j, std::vector<double>
 }
 
 // Redraws when any param a field names changes (the kinds below read params by their own fields).
+// The values are the ones the widget was drawn with, kept by sigDraw: a paint can come between ticks (a
+// menu pick shows a widget at once), and values kept by the tick would then miss what it drew.
 template <class T> static void sigTick(Gui& g, const Hit& h, Rect r) {
     std::vector<double> v;
     fieldValues(g, h, g.wid(h).json, v);
@@ -2056,6 +2058,18 @@ template <class T> static void sigTick(Gui& g, const Hit& h, Rect r) {
         st.sig = v;
         g.invalidate(r);
     }
+}
+
+template <class T, void (*Draw)(Gui&, Canvas&, const Hit&, Rect)> static void sigDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
+    std::vector<double> v;
+    fieldValues(g, h, g.wid(h).json, v);
+    T& st = kindState<T>(g, h);
+    if (v != st.sig) {
+        const Rect d = r & c.clip;
+        if (d.x == r.x && d.y == r.y && d.w == r.w && d.h == r.h) st.sig = v;
+        else st.sig.clear();   // only part of it drawn with these: the next tick draws the rest
+    }
+    Draw(g, c, h, r);
 }
 
 static StageVal stageVal(Gui& g, const Hit& h, const Json& j) {
@@ -3576,6 +3590,10 @@ static void messageBoxDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
 // ---- the table ------------------------------------------------------------------------------------
 
 const KindOps* findKind(const std::string& kind) {
+    using Draw = void (*)(Gui&, Canvas&, const Hit&, Rect);   // the kinds that redraw by sigTick keep what they drew
+    static const Draw fseqDrawn = sigDraw<SigState, fseqDraw>, levelScaleDrawn = sigDraw<SigState, levelScaleDraw>,
+                      keyRangeDrawn = sigDraw<KeyRangeState, keyRangeDraw>, velDrawn = sigDraw<VelState, velDraw>,
+                      eqDrawn = sigDraw<EqState, eqDraw>;
     //                                     draw              down       drag       up       dbl         hover    right     tick
     static const KindOps pad          = {padDraw,          padDown,   padDrag,   padUp,   padReset,   nullptr, nullptr,  nullptr};
     static const KindOps morph        = {morphDraw,        morphDown, morphDrag, padUp,   morphReset, nullptr, nullptr,  morphTick};
@@ -3588,13 +3606,13 @@ const KindOps* findKind(const std::string& kind) {
     static const KindOps envelope     = {envDraw,          envDown,   envDrag,   envUp,   envFit,     nullptr, envRight, envTick};
     static const KindOps keyscale     = {ksDraw,           ksDown,    ksDrag,    ksUp,    ksFit,      nullptr, ksRight,  ksTick};
     static const KindOps stage        = {stageDraw,        stageDown, stageDrag, stageUp, stageDbl,   nullptr, nullptr,  stageTick, stageWheel};
-    static const KindOps fseq         = {fseqDraw,         nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  sigTick<SigState>};
-    static const KindOps levelScale   = {levelScaleDraw,   nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  sigTick<SigState>};
-    static const KindOps keyRange     = {keyRangeDraw, keyRangeDown, keyRangeDrag, keyRangeUp, keyRangeDbl, nullptr, nullptr, sigTick<KeyRangeState>};
-    static const KindOps velocity     = {velDraw,          velDown,   velDrag,   velUp,   nullptr,    nullptr, nullptr,  sigTick<VelState>};
+    static const KindOps fseq         = {fseqDrawn,        nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  sigTick<SigState>};
+    static const KindOps levelScale   = {levelScaleDrawn,  nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  sigTick<SigState>};
+    static const KindOps keyRange     = {keyRangeDrawn, keyRangeDown, keyRangeDrag, keyRangeUp, keyRangeDbl, nullptr, nullptr, sigTick<KeyRangeState>};
+    static const KindOps velocity     = {velDrawn,         velDown,   velDrag,   velUp,   nullptr,    nullptr, nullptr,  sigTick<VelState>};
     static const KindOps rating       = {ratingDraw,       ratingDown, nullptr,  nullptr, ratingDbl,  nullptr, ratingRight, nullptr};
     static const KindOps messageBox   = {messageBoxDraw,   nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  nullptr};
-    static const KindOps eq           = {eqDraw,           eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
+    static const KindOps eq           = {eqDrawn,          eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
     if (kind == "pad") return &pad;
     if (kind == "morph_pad") return &morph;
     if (kind == "piano") return &piano;

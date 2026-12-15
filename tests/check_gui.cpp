@@ -573,6 +573,39 @@ int main() {
                     u.set(type, 0);
                 }
                 CHECK(under.empty() && plots == 47, "%d EQ plots, not 47, or numbers under one:%s", plots, under.c_str());
+                // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and
+                // the read-back of its own must draw it again though they are the values it drew last time it showed.
+                // In that order, as a window has it: the pick painted, the read-back, then the editor's tick.
+                {
+                    auto pick = [&](const char* label) {
+                        const double was = u.get("fx.ins.p2");
+                        u.click("pages/ins_type");
+                        CHECK(u.gui.chooseMenu(label), "no insertion type \"%s\" to pick", label);
+                        u.gui.pixels();
+                        float* out[2] = {u.l.data(), u.r.data()};
+                        u.proc->process(nullptr, out, u.block);
+                        for (int k = 0; k < 200 && u.get("fx.ins.p2") == was; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                        u.settle();
+                    };
+                    auto plot = [&] {
+                        std::vector<uint32_t> px;
+                        if (u.gui.widgetRect("pages/ins_eq_25", r))
+                            for (int y = r.y; y < r.y + r.h; ++y) {
+                                const uint32_t* row = &u.gui.pixels()[(size_t)y * u.gui.width() + r.x];
+                                px.insert(px.end(), row, row + r.w);
+                            }
+                        return px;
+                    };
+                    pick("Comp + Distortion");
+                    pick("Comp + Dist + Delay");
+                    pick("Comp + Distortion");
+                    const std::vector<uint32_t> shown = plot();
+                    u.click("tab_options");
+                    u.click("tab_effects");
+                    CHECK(!shown.empty() && shown == plot(), "Comp + Distortion picked again kept the EQ drawn with Comp + Dist + Delay's values");
+                    u.set("fx.ins.type", 0);
+                    u.settle();
+                }
                 // The master EQ's plot: its frequencies are its params' labels, its Q steps by the param's 0.1, and a
                 // shelf takes no Q from the wheel until its shape is Peaking
                 for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 0.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
