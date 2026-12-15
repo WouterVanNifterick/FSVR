@@ -609,6 +609,7 @@ public:
     int held = -1;                               // what the current press holds (the piano's key)
     std::map<std::string, double> kindData;      // values kinds share across widgets and pages (a selection by data key)
     bool loaded = false;                         // during the tick in which the host loaded a state
+    bool altShown(const Node& n, int i) const;   // "valueText" "alt": its "if" holds
 
 private:
     struct Menu {                                // one open skinned menu (a submenu follows its parent)
@@ -752,7 +753,6 @@ private:
     std::string sourceValue(const Widget& w) const;
     std::string numberText(const Node& n, int i) const;
     const Json& valueCell(const Node& n, int i, double v) const;     // "valueText": the table's cell for value v
-    bool altShown(const Node& n, int i) const;                        // "valueText" "alt": its "if" holds
     bool typedValue(const Node& n, int i, const std::string& t, double& v) const;   // typed text back through "valueText"
     Hit hit(Node& n, int x, int y);
     Hit tipAt(Node& n, int x, int y);

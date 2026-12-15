@@ -608,6 +608,7 @@ int main() {
                 u.settle();
                 for (auto [id, v] : {std::pair{"fx.ins.p12", 64}, {"fx.ins.p13", 10}}) u.set(id, v);
                 u.settle();
+                press("ins_view_eq_");   // it opens on its delay's taps
                 if (const Gui::Probe at = find("ins_filter_"); at.w) {
                     const int zero = at.r.y + 9 + (at.r.h - 25) * 24 / 42, x = at.r.x + at.r.w / 2 + 18;
                     u.drag(x, zero, 20, -20);
@@ -621,8 +622,40 @@ int main() {
                     u.run(2);
                     u.shot("fx_filter_wah");
                 } else CHECK(false, "Wah + Dist + Delay shows no filter plot");
+                press("ins_view_taps_");
+                // A delay's taps: a dot dragged across sets its time and up its level, the axis holding still under it, the
+                // repeats' dot sets the feedback, and the keys under the band's numbers bring the EQ in its place
+                u.set("fx.rev.type", 13);   // Delay LCR: L p1, R p2, C p3 at level p6, feedback p4 at p5
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.rev.p1", 1000}, {"fx.rev.p2", 2000}, {"fx.rev.p3", 3000}, {"fx.rev.p4", 4000}, {"fx.rev.p5", 96}, {"fx.rev.p6", 90}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("rev_taps_"); at.w) {   // 0 to 1000 ms over the plot's inside, in four lanes
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, lane = 19;
+                    u.drag(x0 + wide * 3 / 10, y0 + 2 * lane - 10, 25, -6);
+                    CHECK(std::fabs(u.get("fx.rev.p3") - 4000) < 150 && u.get("fx.rev.p6") > 90 && u.get("fx.rev.p1") == 1000 && u.get("fx.rev.p2") == 2000,
+                          "dragging the C tap 100 ms later and up left it at %g, level %g (L %g, R %g)", u.get("fx.rev.p3"), u.get("fx.rev.p6"), u.get("fx.rev.p1"),
+                          u.get("fx.rev.p2"));
+                    u.set("fx.rev.p3", 3000);   // the axis back to 1000 ms
+                    u.settle();
+                    u.drag(x0 + wide * 4 / 10, y0 + 4 * lane - 9, 0, -4);
+                    CHECK(u.get("fx.rev.p5") > 96 && u.get("fx.rev.p4") == 4000, "dragging the feedback up left it at %g, at %g", u.get("fx.rev.p5"),
+                          u.get("fx.rev.p4"));
+                    const double fb = u.get("fx.rev.p5");
+                    u.gui.wheel(x0 + wide * 4 / 10, y0 + 4 * lane - 12, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.rev.p5") == fb - 1, "the wheel over the feedback left it at %g, not %g", u.get("fx.rev.p5"), fb - 1);
+                    u.gui.mouseMove(x0 + wide * 4 / 10, y0 + 4 * lane - 12, false);
+                    u.run(2);
+                    u.shot("fx_taps");
+                    press("rev_view_eq_");
+                    CHECK(shows("rev_eq_13") && !shows("rev_taps_"), "the EQ key did not bring Delay LCR's EQ in place of its taps");
+                    press("rev_view_taps_");
+                    CHECK(!shows("rev_eq_13") && shows("rev_taps_"), "the Delay key did not bring the taps back");
+                } else CHECK(false, "Delay LCR shows no taps");
+                u.set("fx.rev.type", 0);
+                u.settle();
                 std::string under, wrong;
-                int plots = 0, filters = 0;
+                int plots = 0, filters = 0, delays = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -630,6 +663,16 @@ int main() {
                         u.set(type, t);
                         u.run(2);
                         Rect eq, w;
+                        const std::string view = std::string(b.id) + "_view_";
+                        if (find(view).w) press(view + "taps_");
+                        if (const Gui::Probe taps = find(std::string(b.id) + "_taps_"); taps.w) {
+                            ++delays;
+                            for (auto& x : u.gui.probes())
+                                if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
+                                    !(x.r & taps.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s taps,";
+                            if (find(view).w) press(view + "eq_");
+                        }
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
                         if (filter.w) eq = filter.r, ++filters;
                         else if (u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
@@ -653,7 +696,8 @@ int main() {
                             const auto all = u.gui.probes();
                             auto inGrid = [&](const std::string& path) {   // the type's numbers, the band's and the plot
                                 const std::string block = "pages/" + std::string(b.id) + "_";
-                                return path.rfind(block + "eq_", 0) == 0 || (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
+                                return path.rfind(block + "eq_", 0) == 0 || path.rfind(block + "view_", 0) == 0 ||
+                                       (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
                             };
                             for (size_t i = 0; i < all.size(); ++i)
                                 for (size_t k = i + 1; k < all.size(); ++k)
@@ -663,6 +707,7 @@ int main() {
                     }
                     u.set(type, 0);
                 }
+                CHECK(delays == 19, "%d types with a delay's taps, not 19", delays);
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());

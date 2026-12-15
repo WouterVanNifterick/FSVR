@@ -3344,10 +3344,14 @@ struct EqMap {
             return open > 0;
         }
         out = (v + j["offset"].num(0)) * j["scale"].num(1);
+        if (j.has("power")) out = std::pow(std::max(out, 0.0), j["power"].num(1));
         return true;
     }
     // The plain value whose reading is nearest x, by ratio when log (frequencies and Qs), else by difference.
     double nearest(Gui& g, double x, bool log) const {
+        const Json& j = *m;
+        if (double k = j["scale"].num(1); !log && k != 0 && !j.has("values") && !j.has("labels") && !j.has("table") && !j.has("power"))
+            return std::clamp(lo + std::round((x / k - j["offset"].num(0) - lo) / step) * step, lo, hi);
         double best = lo, bestD = 1e300;
         for (double v = lo; v <= hi + step / 2; v += step) {
             double y;
@@ -3384,16 +3388,20 @@ static double eqValue(Gui& g, const Hit& h, const Json& m, double def) {
     return e.p >= 0 && e.read(g, std::clamp(g.state().get(e.p), e.lo, e.hi), out) ? out : def;
 }
 
+// A plot's inside: its rect less a pad, and with "scale" the labels' margins, left and below.
+static Rect plotInside(Gui& g, const Widget& w, Rect r, bool scale) {
+    const int pad = g.skin().dp(6);
+    const Rect in{r.x + pad, r.y + pad, r.w - 2 * pad, r.h - 2 * pad};
+    if (!scale || w.text.font < 0) return in;
+    const Font& f = g.skin().fonts[(size_t)w.text.font];
+    const int left = f.width("+12") + g.skin().dp(2);
+    return {in.x + left, in.y, in.w - left, in.h - f.height + pad / 2};
+}
+
 static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
     const Json& j = g.wid(h).json;
     EqGeo e;
-    const int pad = g.skin().dp(6);
-    e.in = {r.x + pad, r.y + pad, r.w - 2 * pad, r.h - 2 * pad};
-    if (const int font = g.wid(h).text.font; j["scale"].flag() && font >= 0) {   // the labels' margins, left and below
-        const Font& f = g.skin().fonts[(size_t)font];
-        const int left = f.width("+12") + g.skin().dp(2);
-        e.in = {e.in.x + left, e.in.y, e.in.w - left, e.in.h - f.height + pad / 2};
-    }
+    e.in = plotInside(g, g.wid(h), r, j["scale"].flag());
     if (j["db"].type == Json::Array) e.lo = j["db"][0].num(-15), e.hi = std::max(e.lo + 1, j["db"][1].num(15));
     else e.hi = std::max(1.0, j["db"].num(15)), e.lo = -e.hi;
     e.rate = j["rate"].num(0);
@@ -3695,13 +3703,277 @@ static void messageBoxDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     drawText(c, f, s, {b.x + pad, b.y, b.w - 2 * pad, b.h}, 0, 1, false);
 }
 
+// ---- taps: a delay's taps and repeats over time, a lane a channel, each tap dragged by its dot --------
+
+// Fields: "lanes", each { "label", "colour" }, from the top; "taps", each { "lane", "label", "time", "level" }, and "loops",
+// the feedback, each { "lane", "label", "time", "level", "repeats" }, where "lane" draws the loop's own bar and "repeats"
+// lists the lanes whose taps it repeats (all, without it). A time is in ms. A time or a level is a number, a value as an
+// EQ band's, or a list of them, the times added up and the levels multiplied; a drag moves the last param in it. A tap
+// may have "when" ({ "param", "values" }: there only at those plain values), "handle": false, "once": true (no loop
+// repeats it) and its own "colour", as a loop may. "valueText" with an "alt" reads the times another way while its "if"
+// holds, "unit" beside its "reciprocal" naming that unit. Colours grid, zero (time 0), ring and handle as the EQ's.
+//
+// A bar is as tall as its tap is loud, one turned over by negative feedback hanging from the lane's top. The axis
+// holds two and a half times the longest time, and stays put during a drag. The text font draws the lanes' names, the scale, and the
+// tap under the pointer, or held, as its label, time and level. The wheel steps its level.
+
+struct TapsState : SigState {
+    int drag = -1, hover = -1;
+    bool below = false;   // the held bar hangs from the top
+    bool alt = false;
+    double end = 0;       // the axis's, held during a drag
+    double grabX = 0, grabY = 0;   // the dot minus the pointer, at the press: up or down alone keeps the time as it was
+};
+
+struct Tap {
+    const Json* j;
+    int lane = 0;
+    double t = 0, g = 1;
+    bool loop = false, handle = true, once = false;
+    uint32_t colour = 0xffffffff;
+};
+
+struct TapsGeo {
+    Rect in;
+    int lanes = 1;
+    double end = 1000, step = 200;
+    std::vector<Tap> items;   // the taps, then the loops
+    double X(double t) const { return in.x + t / end * (in.w - 1) + 0.5; }
+    double T(double x) const { return std::clamp((x - in.x - 0.5) / std::max(1, in.w - 1), 0.0, 1.0) * end; }
+    double top(int lane) const { return in.y + double(in.h) * lane / lanes + 3; }
+    double base(int lane) const { return in.y + double(in.h) * (lane + 1) / lanes - 1; }
+    double Y(int lane, double g) const {   // where a bar ends
+        const double h = (base(lane) - top(lane)) * std::min(std::fabs(g), 1.0);
+        return g < 0 ? top(lane) + h : base(lane) - h;
+    }
+};
+
+// A time or a level: the sum or the product of what its list reads, with param p (if any) read as v instead.
+static double tapsValue(Gui& g, const Hit& h, const Json& j, bool product, double def, int p = -1, double v = 0) {
+    if (j.type == Json::Null) return def;
+    double out = product ? 1 : 0;
+    auto add = [&](const Json& part) {
+        double x = 0;
+        EqMap m = eqMap(g, h, part);
+        if (m.p >= 0 && m.p == p) m.read(g, v, x);
+        else x = eqValue(g, h, part, 0);
+        out = product ? out * x : out + x;
+    };
+    if (j.type == Json::Array)
+        for (auto& part : j.items) add(part);
+    else add(j);
+    return out;
+}
+
+static EqMap tapsHandle(Gui& g, const Hit& h, const Json& j) {   // the param a drag moves: the list's last
+    EqMap last;
+    if (j.type != Json::Array) return eqMap(g, h, j);
+    for (auto& part : j.items)
+        if (EqMap m = eqMap(g, h, part); m.p >= 0) last = m;
+    return last;
+}
+
+static void tapsAxis(TapsGeo& e, double span) {
+    e.step = 1;
+    for (double k : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0})
+        if (e.step = k; span <= 5 * k) break;
+    e.end = std::ceil(span / e.step - 1e-9) * e.step;
+}
+
+static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
+    const Json& j = g.wid(h).json;
+    TapsGeo e;
+    e.in = plotInside(g, g.wid(h), r, true);
+    e.lanes = std::max(1, (int)j["lanes"].items.size());
+    double longest = 100;
+    for (bool loop : {false, true})
+        for (auto& tj : j[loop ? "loops" : "taps"].items) {
+            if (const Json& when = tj["when"]; when.type == Json::Object) {
+                const int p = g.paramOf(h, when["param"].str());
+                const double now = p >= 0 ? g.state().get(p) : 0;
+                if (std::none_of(when["values"].items.begin(), when["values"].items.end(), [&](const Json& v) { return v.num() == now; })) continue;
+            }
+            Tap t;
+            t.j = &tj;
+            t.loop = loop;
+            t.lane = std::clamp(tj["lane"].integer(), 0, e.lanes - 1);
+            t.t = tapsValue(g, h, tj["time"], false, 0);
+            t.g = tapsValue(g, h, tj["level"], true, 1);
+            t.handle = tj["handle"].flag(true);
+            t.once = tj["once"].flag();
+            t.colour = g.colour(*h.node, (tj.has("colour") ? tj : j["lanes"][(size_t)t.lane])["colour"].str(), 0xffffffff);
+            longest = std::max(longest, t.t);
+            e.items.push_back(t);
+        }
+    const TapsState& st = kindState<TapsState>(g, h);
+    tapsAxis(e, st.drag >= 0 ? st.end : 2.5 * longest);
+    return e;
+}
+
+static int tapsNearest(const TapsGeo& e, int x, int y) {
+    int best = -1;
+    double bestD = 1e300;
+    for (size_t i = 0; i < e.items.size(); ++i) {
+        const Tap& t = e.items[i];
+        const double d = std::hypot(x - e.X(t.t), y - e.Y(t.lane, t.g));
+        if (t.handle && d < bestD) bestD = d, best = (int)i;
+    }
+    return best;
+}
+
+static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    TapsState& st = kindState<TapsState>(g, h);
+    const TapsGeo e = tapsGeo(g, h, r);
+    const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
+    const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
+    const Json& alt = w.json["valueText"]["alt"];
+    st.alt = g.altShown(*h.node, h.i);
+    const double k = st.alt ? alt["reciprocal"].num(0) : 0;   // a time t reads as k / t
+    const std::string unit = k > 0 ? alt["unit"].str() : "ms";
+    const int dp = std::max(1, g.skin().dp(1));
+    const Rect saved = c.clip;
+    c.clip = c.clip & r;
+    auto label = [&](const std::string& s, Rect at, int align) {
+        if (f) drawText(c, *f, s, at, align, 0, false);
+    };
+    int free = r.x + r.w;   // where the label to the right begins: the axis's end keeps its own, one too close is left out
+    for (double t = e.end; t > -1e-6; t -= e.step) {
+        const int x = std::min((int)e.X(t), e.in.x + e.in.w - 1);
+        vline(c, x, e.in.y, e.in.h, t == 0 ? zero : grid);
+        if (!f || (t == 0 && k > 0)) continue;
+        const std::string s = std::to_string(std::lround(k > 0 ? k / t : t));
+        const int tw = f->width(s), left = std::min(x - tw / 2, r.x + r.w - tw - 3 * dp);
+        if (left + tw + 3 * dp > free) continue;
+        label(s, {left, e.in.y + e.in.h, tw + 1, f->height}, 0);
+        free = left;
+    }
+    if (f) label(unit, {r.x + 4 * dp, e.in.y + e.in.h, r.w, f->height}, 0);
+    for (int i = 0; i < e.lanes; ++i) {
+        hline(c, e.in.x, (int)e.base(i), e.in.w, grid);
+        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - g.skin().dp(3), f->height}, 2);
+    }
+    auto bar = [&](int lane, double t, double level, uint32_t col) {
+        const double y = e.Y(lane, level);
+        const int y0 = (int)std::lround(level < 0 ? e.top(lane) : y), y1 = (int)std::lround(level < 0 ? y : e.base(lane));
+        if (t <= e.end && y1 > y0) fillRect(c, {(int)e.X(t) - dp / 2, y0, std::max(2, 2 * dp), y1 - y0}, col);
+    };
+    for (auto& t : e.items) {
+        if (t.loop) continue;
+        const Tap* loops[2] = {};
+        int n = 0;
+        for (auto& l : e.items)
+            if (const auto& to = (*l.j)["repeats"].items; l.loop && l.t > 0 && n < 2 && !t.once &&
+                                                          (to.empty() || std::any_of(to.begin(), to.end(), [&](const Json& v) { return v.integer() == t.lane; })))
+                loops[n++] = &l;
+        // Round the first loop i times and the second m times, in any order: (i + m over m) ways
+        const uint32_t faint = (t.colour & 0xffffff) | (t.colour >> 24) * 5 / 9 << 24;
+        double first = t.g;
+        for (int i = 0; i == 0 || (n > 0 && i < 500 && t.t + i * loops[0]->t <= e.end); ++i, first *= n > 0 ? loops[0]->g : 0) {
+            double level = first;
+            for (int m = 0; m == 0 || (n > 1 && m < 500 && t.t + i * loops[0]->t + m * loops[1]->t <= e.end); ++m) {
+                if (m > 0) level *= loops[1]->g * (i + m) / m;
+                if (i + m > 0) bar(t.lane, t.t + (n > 0 ? i * loops[0]->t : 0) + (m > 0 ? m * loops[1]->t : 0), level, faint);
+            }
+        }
+    }
+    for (auto& t : e.items) bar(t.lane, t.t, t.g, t.colour);
+    for (size_t i = 0; i < e.items.size(); ++i)
+        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.t) + dp / 2.0, e.Y(t.lane, t.g), t.colour, ring, st.drag == (int)i);
+    const int shown = st.drag >= 0 ? st.drag : st.hover;
+    if (f && shown >= 0 && shown < (int)e.items.size()) {   // the readout, at the right, where the repeats are faintest
+        const Tap& t = e.items[(size_t)shown];
+        char s[96];
+        int at = std::snprintf(s, sizeof s, "%s %.1f %s", (*t.j)["label"].str().c_str(), k > 0 ? k / std::max(t.t, 1e-3) : t.t, unit.c_str());
+        if ((*t.j).has("level") && at > 0 && at < (int)sizeof s) std::snprintf(s + at, sizeof s - (size_t)at, " %.0f%%", t.g * 100);
+        const int tw = std::min(e.in.w, f->width(s) + g.skin().dp(4));
+        fillRect(c, {e.in.x + e.in.w - tw, e.in.y, tw, f->height}, ring);
+        label(s, {e.in.x + e.in.w - tw, e.in.y, tw - g.skin().dp(2), f->height}, 2);
+    }
+    c.clip = saved;
+}
+
+static void tapsTick(Gui& g, const Hit& h, Rect r) {
+    TapsState& st = kindState<TapsState>(g, h);
+    if (g.altShown(*h.node, h.i) != st.alt) g.invalidate(r);   // the units changed since it was drawn
+    sigTick<TapsState>(g, h, r);
+}
+
+static void tapsDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    TapsState& st = kindState<TapsState>(g, h);
+    const TapsGeo e = tapsGeo(g, h, r);
+    if (st.drag < 0 || st.drag >= (int)e.items.size()) return;
+    const Tap& t = e.items[(size_t)st.drag];
+    auto put = [&](const EqMap& m, double v) {
+        if (v != g.state().get(m.p)) g.editParam(m.p, v);
+    };
+    if (EqMap m = tapsHandle(g, h, (*t.j)["time"]); m.p >= 0) {
+        double own = 0;
+        m.read(g, std::clamp(g.state().get(m.p), m.lo, m.hi), own);
+        put(m, m.nearest(g, e.T(x + st.grabX) - (t.t - own), false));
+    }
+    const Json& level = (*t.j)["level"];
+    if (EqMap m = tapsHandle(g, h, level); m.p >= 0) {   // the value that brings the bar's end to the pointer, on the side it was
+        const double base = e.base(t.lane), top = e.top(t.lane), now = g.state().get(m.p);
+        const double at = y + st.grabY, to = std::clamp((st.below ? at - top : base - at) / std::max(1.0, base - top), 0.0, 1.0);
+        double best = now, bestD = 1e300;
+        for (double v = m.lo; v <= m.hi + m.step / 2; v += m.step) {
+            const double got = tapsValue(g, h, level, true, 1, m.p, v), d = std::fabs((st.below ? -got : got) - to) + 1e-6 * std::fabs(v - now);
+            if (d < bestD) bestD = d, best = v;
+        }
+        put(m, best);
+    }
+    g.invalidate(r);
+}
+
+static bool tapsDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
+    const TapsGeo e = tapsGeo(g, h, r);
+    TapsState& st = kindState<TapsState>(g, h);
+    const int i = tapsNearest(e, x, y);
+    if (i < 0) return false;
+    const Tap& t = e.items[(size_t)i];
+    st.end = e.end;
+    st.drag = i;
+    st.below = t.g < 0;
+    st.grabX = e.X(t.t) - x;
+    st.grabY = e.Y(t.lane, t.g) - y;
+    g.beginParams({tapsHandle(g, h, (*t.j)["time"]).p, tapsHandle(g, h, (*t.j)["level"]).p});
+    tapsDrag(g, h, r, x, y, shift);
+    return true;
+}
+
+static void tapsUp(Gui& g, const Hit& h, Rect r, int, int) {
+    kindState<TapsState>(g, h).drag = -1;
+    g.invalidate(r);
+}
+
+static void tapsHover(Gui& g, const Hit& h, Rect r, int x, int y) {
+    TapsState& st = kindState<TapsState>(g, h);
+    const int i = r.contains(x, y) ? tapsNearest(tapsGeo(g, h, r), x, y) : -1;
+    if (i != st.hover) {
+        st.hover = i;
+        g.invalidate(r);
+    }
+}
+
+static void tapsWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {
+    const TapsGeo e = tapsGeo(g, h, r);
+    const int i = tapsNearest(e, x, y);
+    if (i < 0) return;
+    EqMap m = tapsHandle(g, h, (*e.items[(size_t)i].j)["level"]);
+    if (m.p < 0) return;
+    const double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
+    if (v != g.state().get(m.p)) g.setParam(m.p, v);
+    g.invalidate(r);
+}
+
 // ---- the table ------------------------------------------------------------------------------------
 
 const KindOps* findKind(const std::string& kind) {
     using Draw = void (*)(Gui&, Canvas&, const Hit&, Rect);   // the kinds that redraw by sigTick keep what they drew
     static const Draw fseqDrawn = sigDraw<SigState, fseqDraw>, levelScaleDrawn = sigDraw<SigState, levelScaleDraw>,
                       keyRangeDrawn = sigDraw<KeyRangeState, keyRangeDraw>, velDrawn = sigDraw<VelState, velDraw>,
-                      eqDrawn = sigDraw<EqState, eqDraw>;
+                      eqDrawn = sigDraw<EqState, eqDraw>, tapsDrawn = sigDraw<TapsState, tapsDraw>;
     //                                     draw              down       drag       up       dbl         hover    right     tick
     static const KindOps pad          = {padDraw,          padDown,   padDrag,   padUp,   padReset,   nullptr, nullptr,  nullptr};
     static const KindOps morph        = {morphDraw,        morphDown, morphDrag, padUp,   morphReset, nullptr, nullptr,  morphTick};
@@ -3721,6 +3993,7 @@ const KindOps* findKind(const std::string& kind) {
     static const KindOps rating       = {ratingDraw,       ratingDown, nullptr,  nullptr, ratingDbl,  nullptr, ratingRight, nullptr};
     static const KindOps messageBox   = {messageBoxDraw,   nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  nullptr};
     static const KindOps eq           = {eqDrawn,          eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
+    static const KindOps taps         = {tapsDrawn,        tapsDown,  tapsDrag,  tapsUp,  nullptr,    tapsHover, nullptr, tapsTick, tapsWheel};
     if (kind == "pad") return &pad;
     if (kind == "morph_pad") return &morph;
     if (kind == "piano") return &piano;
@@ -3739,6 +4012,7 @@ const KindOps* findKind(const std::string& kind) {
     if (kind == "rating") return &rating;
     if (kind == "message_box") return &messageBox;
     if (kind == "eq") return &eq;
+    if (kind == "taps") return &taps;
     return nullptr;   // "fx_chain" and unknown kinds: the fill only
 }
 

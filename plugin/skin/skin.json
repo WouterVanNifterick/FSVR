@@ -12,7 +12,10 @@
   "fx_time": "ms",
   "fx_ins_band": "L",
   "fx_var_band": "L",
-  "fx_rev_band": "L"
+  "fx_rev_band": "L",
+  "fx_ins_view": "taps",
+  "fx_var_view": "taps",
+  "fx_rev_view": "taps"
  },
  "colours": {
   "op1": "#5e8fe0ff",
