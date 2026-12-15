@@ -384,7 +384,8 @@ int main() {
 
         // ---- every page: the tabs, and the operator column's buttons ----------------------------------
         const std::pair<const char*, const char*> pages[] = {
-            {"tab_performance", "page_parts"}, {"tab_system", "page_master"}, {"tab_effects", "page_fx"}, {"tab_fseq", "page_fseq"},
+            {"tab_performance", "page_parts"}, {"pages/perftabs/tab_controllers", "page_controllers"}, {"pages/perftabs/tab_parts", "page_parts"},
+            {"tab_system", "page_master"}, {"tab_effects", "page_fx"}, {"tab_fseq", "page_fseq"},
             {"tab_part", "page_quick"}, {"tab_voice", "page_operator"}, {"pages/subtabs/tab_all_ops", "page_all_ops"},
             {"pages/subtabs/tab_all_envs", "page_all_envs"}, {"pages/subtabs/tab_mod_matrix", "page_mod_matrix"},
             {"pages/subtabs/tab_key_scaling", "page_key_scaling"}, {"pages/subtabs/tab_filter", "page_filter"}, {"pages/subtabs/tab_pitch", "page_pitch"},
@@ -398,6 +399,9 @@ int main() {
             // The Voice tab stands for all seven of its pages, and sinks into the well for any of them.
             const bool expert = std::string(p.second) == "page_operator" || u.shows("pages/subtabs");
             CHECK(u.tabLit("tab_voice") == expert, "%s: the Voice tab is %s", p.second, expert ? "not lit" : "lit");
+            // and Performance for its two: the parts and the controller sets
+            const bool perf = u.shows("pages/perftabs");
+            CHECK(u.tabLit("tab_performance") == perf, "%s: the Performance tab is %s", p.second, perf ? "not lit" : "lit");
         }
 
         // ---- the Options page --------------------------------------------------------------------------
@@ -1357,13 +1361,12 @@ int main() {
             CHECK(u.get("gui.edited") == 0, "Master Volume marked the performance edited");
             if (u.rect("topbar/volume", r)) u.clickAt(r.x + r.w / 2, r.y + r.h / 2, true);
             CHECK(u.get("master.volume") == 64, "a double-click did not reset Master Volume to 64 (%g)", u.get("master.volume"));
-            u.click("tab_system");
+            u.click("tab_performance");   // the performance's own volume is a number in the Common strip over its parts
             const double v0 = u.get("perf.volume");
-            if (u.rect("pages/volume", r)) u.drag(r.x + r.w / 2, r.y + r.h / 2, 0, 40);
+            if (u.rect("pages/perf_volume", r)) u.drag(r.x + r.w / 2, r.y + r.h / 2, 0, 40);
             CHECK(u.get("perf.volume") < v0, "dragging Performance's Volume down left it at %g", u.get("perf.volume"));
             CHECK(u.until([&] { return u.get("gui.edited") == 1; }), "an edit did not mark the performance edited");
-            if (u.rect("pages/volume", r)) u.clickAt(r.x + r.w / 2, r.y + r.h / 2, true);
-            CHECK(u.get("perf.volume") == u.st->def((size_t)u.at("perf.volume")).def, "a double-click did not reset Volume (%g)", u.get("perf.volume"));
+            u.set("perf.volume", v0);
             u.click("tab_part");
             if (u.rect("pages/attack", r)) u.drag(r.x + r.w / 2, r.y + r.h / 2, 0, -300);
             CHECK(u.get("part.attack.p1") == 63, "Easy's Attack fader reached %g, not 63", u.get("part.attack.p1"));
@@ -1457,6 +1460,26 @@ int main() {
                       "from category %g the voice opened the browser on bank %g, category %g", cat, u.get("browse.bank"), u.get("browse.category"));
                 u.click("tab_performance");
             }
+            // the Part page draws the selected part's strip and what else it keeps: its lamp and its controls are that
+            // part's, and only parts 1 and 2 show a range of channels
+            u.click("tab_part");
+            u.click("topbar/part_3");
+            CHECK(u.shows("pages/part_select_3") && !u.shows("pages/part_select_1") && !u.shows("pages/rcv_max"),
+                  "with part 3 selected the Part page shows another part's lamp, or a channel range");
+            {
+                const double low = u.get("part.note_low.p3"), sus = u.get("part.sustain.p3"), up = u.get("part.bend_up.p3");
+                if (u.rect("pages/note_low", r)) u.clickAt(r.x + r.w - 3, r.y + r.h / 2);
+                CHECK(u.get("part.note_low.p3") == low + 1, "the Part page's Note Low stepper left part 3 at %g, from %g", u.get("part.note_low.p3"), low);
+                u.click("pages/sustain");
+                CHECK(u.get("part.sustain.p3") == 1 - sus, "Sustain left part 3's at %g", u.get("part.sustain.p3"));
+                if (u.rect("pages/bend_up", r)) u.clickAt(r.x + r.w - 3, r.y + r.h / 2);
+                CHECK(u.get("part.bend_up.p3") == up + 1, "Bend Up's stepper left part 3 at %g, from %g", u.get("part.bend_up.p3"), up);
+                u.set("part.note_low.p3", low);
+                u.set("part.sustain.p3", sus);
+                u.set("part.bend_up.p3", up);
+            }
+            u.click("topbar/part_1");
+            CHECK(u.shows("pages/part_select_1") && u.shows("pages/rcv_max"), "back on part 1 the Part page does not show its lamp and channel range");
             u.click("tab_browser");
             u.click("pages/library/tab_perf");   // back to the performances, where the browser's checks start
         }

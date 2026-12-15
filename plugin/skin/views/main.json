@@ -89,7 +89,19 @@
     "param": "gui.hide_editor",
     "equals": 0
    },
-   "tip": "The performance: its own settings, its four parts and its controller sets"
+   "tip": "The performance: its own settings, its four parts and its controller sets",
+   "onIf": {
+    "any": [
+     {
+      "stack": "pages",
+      "view": "page_parts"
+     },
+     {
+      "stack": "pages",
+      "view": "page_controllers"
+     }
+    ]
+   }
   },
   {
    "type": "button",

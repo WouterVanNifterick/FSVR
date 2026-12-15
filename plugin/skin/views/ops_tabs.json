@@ -24,7 +24,7 @@
    "rect": [
     16,
     11,
-    78,
+    82,
     23
    ],
    "text": {
@@ -186,7 +186,7 @@
    "rect": [
     578,
     11,
-    66,
+    70,
     23
    ],
    "text": {
@@ -301,11 +301,137 @@
     2,
     0
    ],
-   "tip": "LFOs, Formant and FM control, controller sets",
+   "tip": "The voice's LFOs and its Formant and FM control",
    "action": {
     "goto": "page_mod_matrix",
     "stack": "pages"
    }
+  },
+  {
+   "type": "plate",
+   "name": "whose_part_1",
+   "rect": [
+    978,
+    11,
+    52,
+    23
+   ],
+   "text": {
+    "text": "Part 1",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "var": "part",
+    "equals": "p1"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "whose_part_2",
+   "rect": [
+    978,
+    11,
+    52,
+    23
+   ],
+   "text": {
+    "text": "Part 2",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "var": "part",
+    "equals": "p2"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "whose_part_3",
+   "rect": [
+    978,
+    11,
+    52,
+    23
+   ],
+   "text": {
+    "text": "Part 3",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "var": "part",
+    "equals": "p3"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "whose_part_4",
+   "rect": [
+    978,
+    11,
+    52,
+    23
+   ],
+   "text": {
+    "text": "Part 4",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "var": "part",
+    "equals": "p4"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "whose_voice",
+   "rect": [
+    1034,
+    11,
+    180,
+    23
+   ],
+   "text": {
+    "text": "{data:part.voice.{part}|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
   }
  ]
 }
