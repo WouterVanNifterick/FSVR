@@ -164,6 +164,10 @@ static void midi_thread() {
             if (n > 0) fromSeq.feed(buf, n);
         }
         for (ssize_t n; g_raw >= 0 && (n = read(g_raw, buf, sizeof buf)) > 0;) fromRaw.feed(buf, n);
+        if (g_raw >= 0 && (fds.back().revents & (POLLERR | POLLHUP | POLLNVAL))) {     // unplugged: poll would wait no more
+            printf("MIDI in: the raw device is gone\n");
+            close(g_raw); g_raw = -1; fds.pop_back();
+        }
 
         if (at == out.size()) {
             out.clear(); at = 0;
