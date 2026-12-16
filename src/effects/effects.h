@@ -60,4 +60,16 @@ bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int 
 // found by moving that byte a step and looking which of the host's designs moves, and read from that design's words. A
 // wah is heard at rest, all wet, by itself. False when no filter follows the byte.
 bool filterResponse(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
+
+// Ours, for a plot (drive.cpp): what a compressor, gate, distortion or amp simulator in block 1 or 2 makes of a 500 Hz
+// sine held at each of n levels in dB, 0 a full-scale word's peak: the level that comes out of the left, and when wanted
+// into `wave` two periods of the sine at level `at` as it goes in and then as it comes out, DRIVE_WAVE samples each, 1
+// full scale. The delay some end in is left out. False for any other type.
+constexpr int DRIVE_PERIOD = 96, DRIVE_WAVE = 2 * DRIVE_PERIOD;
+bool driveResponse(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave);
+
+// Ours, for a plot (drive.cpp): how fast the gain of the same types follows a tone that steps from far below any threshold
+// to full scale, the first n of db, and back, the next n: the gain in dB, -60 at the least, over the first ms[0] and
+// ms[1] milliseconds, which it chooses to show the change.
+bool dynamicsResponse(const uint8_t* common, int block, int n, double ms[2], double* db);
 }

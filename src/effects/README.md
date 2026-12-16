@@ -13,6 +13,7 @@ The FS1R's effect section: reverb, variation, insertion and the mixer, as plain 
 | `ins_mNN.cpp` | the insertion window's programs |
 | `click.cpp` | `clickResponse`: one block's program run alone on a click, for the editor's delay plots. **Ours**; the section does not use it |
 | `sweep.cpp` | `sweepResponse`: the same at moments along a modulation effect's LFO, for the editor's LFO plots. **Ours**; the section does not use it |
+| `drive.cpp` | `driveResponse` and `dynamicsResponse`: how loud a tone comes out of a compressor, gate, distortion or amp simulator at each level, its wave, and how fast the gain follows, from the block's own program, for the editor's drive plots. **Ours**; the section does not use it |
 | `filter.cpp` | `filterResponse`: how loud one filter of an effect or the master EQ leaves each tone, from the words the host designs, or a wah's own program, for the editor's EQ plots. **Ours**; the section does not use it |
 | `host/` | the effect host (**Matches the FS1R**): performance bytes into parameters, LFOs and coefficients. `effect_host.h` is its interface, `fx_*.cpp` one file per effect family. `designWords` (`fx_design.cpp`) is a filter's words alone, which `designFilter` stores and `filter.cpp` reads (`EffectHost::designs` lists the designs a load makes) |
 

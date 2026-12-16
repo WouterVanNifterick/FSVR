@@ -100,6 +100,11 @@ public:
     // The level in dB of n tones after one filter of an effect or the master EQ, for a plot: `at` is the common byte of its
     // gain or cutoff, the first of two when wide, see filterResponse in effects/effects.h.
     static bool effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
+    // What a compressor, gate, distortion or amp simulator (block 1 or 2) makes of a tone, for a plot: how loud it comes
+    // out at each of n levels, its wave at one (wave holds 2 * 192, or is null), and how fast the gain follows a step up
+    // and one down (db holds 2 * n), see driveResponse and dynamicsResponse in effects/effects.h.
+    static bool effectDrive(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave);
+    static bool effectDynamics(const uint8_t* common, int block, int n, double ms[2], double* db);
     void forceChannel(int channel);            // -1 = parts use their own receive channels
 
     // Which lane kernels the engine runs on this CPU: scalar, sse2, avx2 or neon (src/kernel/README.md).
