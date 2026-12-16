@@ -2151,6 +2151,13 @@ static std::map<std::string, ClickModel>& clickModels() {
 
 void registerClickModel(const std::string& name, ClickModel model) { clickModels()[name] = std::move(model); }
 
+static std::map<std::string, SweepModel>& sweepModels() {
+    static std::map<std::string, SweepModel> m;
+    return m;
+}
+
+void registerSweepModel(const std::string& name, SweepModel model) { sweepModels()[name] = std::move(model); }
+
 static const StageModel* stageModel(const Widget& w) {
     auto it = stageModels().find(w.json["model"].str());
     return it == stageModels().end() ? nullptr : &it->second;
@@ -3803,11 +3810,37 @@ static EqMap tapsHandle(Gui& g, const Hit& h, const Json& j) {   // the param a 
     return last;
 }
 
-static void tapsAxis(TapsGeo& e, double span) {
-    e.step = 1;
-    for (double k : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0})
-        if (e.step = k; span <= 5 * k) break;
-    e.end = std::ceil(span / e.step - 1e-9) * e.step;
+// An axis from 0 that holds `span` ms in at most five steps of 1, 2 or 5
+static void timeAxis(double span, double& end, double& step) {
+    for (double k : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0})
+        if (step = k; span <= 5 * k) break;
+    end = std::ceil(span / step - 1e-9) * step;
+}
+
+// Its lines and labels, in ms, in s when it is long and the widget's "seconds" says so, or as the "valueText"'s "alt" reads
+// a time: the k of k / time is returned, 0 without it, and `shown` is whether it is.
+static double drawTimeAxis(Gui& g, Canvas& c, const Hit& h, Rect r, Rect in, double end, double step, bool& shown) {
+    const Widget& w = g.wid(h);
+    const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
+    const Json& alt = w.json["valueText"]["alt"];
+    shown = g.altShown(*h.node, h.i);
+    const double k = shown ? alt["reciprocal"].num(0) : 0;
+    const bool seconds = k <= 0 && end >= 1000 && w.json["seconds"].flag();
+    const int dp = std::max(1, g.skin().dp(1));
+    int free = r.x + r.w;   // where the label to the right begins: the axis's end keeps its own, one too close is left out
+    for (double t = end; t > -1e-6; t -= step) {
+        const int x = std::min((int)(in.x + t / end * (in.w - 1) + 0.5), in.x + in.w - 1);
+        vline(c, x, in.y, in.h, colourField(g, h, t < 1e-6 ? "zero" : "grid", t < 1e-6 ? 0x80000000 : 0x30000000));
+        if (!f || (t < 1e-6 && k > 0)) continue;
+        char s[24];
+        std::snprintf(s, sizeof s, "%.*f", seconds && std::fmod(t + 1, 1000) > 2 ? 1 : 0, k > 0 ? k / t : seconds ? t / 1000 : t);
+        const int tw = f->width(s), left = std::min(x - tw / 2, r.x + r.w - tw - 3 * dp);
+        if (left + tw + 3 * dp > free) continue;
+        drawText(c, *f, s, {left, in.y + in.h, tw + 1, f->height}, 0, 0, false);
+        free = left;
+    }
+    if (f) drawText(c, *f, k > 0 ? alt["unit"].str() : seconds ? "s" : "ms", {r.x + 4 * dp, in.y + in.h, r.w, f->height}, 0, 0, false);
+    return k;
 }
 
 static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
@@ -3841,7 +3874,7 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
         }
     for (int i = 0; i < e.lanes; ++i) e.out.push_back(std::min(1, j["lanes"][(size_t)i]["out"].integer(-1)));
     const TapsState& st = kindState<TapsState>(g, h);
-    tapsAxis(e, st.drag >= 0 ? st.end : 2.5 * longest);
+    timeAxis(st.drag >= 0 ? st.end : 2.5 * longest, e.end, e.step);
     if (auto it = clickModels().find(j["model"]["name"].str()); it != clickModels().end() && e.in.w > 1) {
         if (!it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.end, e.in.w, e.heard)) e.heard.clear();
         if (j["model"]["fit"].flag()) {
@@ -3869,30 +3902,16 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const Widget& w = g.wid(h);
     TapsState& st = kindState<TapsState>(g, h);
     const TapsGeo e = tapsGeo(g, h, r);
-    const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
+    const uint32_t grid = colourField(g, h, "grid", 0x30000000), ring = colourField(g, h, "ring", 0);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
-    const Json& alt = w.json["valueText"]["alt"];
-    st.alt = g.altShown(*h.node, h.i);
-    const double k = st.alt ? alt["reciprocal"].num(0) : 0;   // a time t reads as k / t
-    const std::string unit = k > 0 ? alt["unit"].str() : "ms";
     const int dp = std::max(1, g.skin().dp(1));
     const Rect saved = c.clip;
     c.clip = c.clip & r;
     auto label = [&](const std::string& s, Rect at, int align) {
         if (f) drawText(c, *f, s, at, align, 0, false);
     };
-    int free = r.x + r.w;   // where the label to the right begins: the axis's end keeps its own, one too close is left out
-    for (double t = e.end; t > -1e-6; t -= e.step) {
-        const int x = std::min((int)e.X(t), e.in.x + e.in.w - 1);
-        vline(c, x, e.in.y, e.in.h, t == 0 ? zero : grid);
-        if (!f || (t == 0 && k > 0)) continue;
-        const std::string s = std::to_string(std::lround(k > 0 ? k / t : t));
-        const int tw = f->width(s), left = std::min(x - tw / 2, r.x + r.w - tw - 3 * dp);
-        if (left + tw + 3 * dp > free) continue;
-        label(s, {left, e.in.y + e.in.h, tw + 1, f->height}, 0);
-        free = left;
-    }
-    if (f) label(unit, {r.x + 4 * dp, e.in.y + e.in.h, r.w, f->height}, 0);
+    const double k = drawTimeAxis(g, c, h, r, e.in, e.end, e.step, st.alt);   // a time t reads as k / t
+    const std::string unit = k > 0 ? w.json["valueText"]["alt"]["unit"].str() : "ms";
     for (int i = 0; i < e.lanes; ++i) {
         hline(c, e.in.x, (int)e.base(i), e.in.w, grid);
         if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - g.skin().dp(e.heard.empty() || e.out[(size_t)i] < 0 ? 3 : 8), f->height}, 2);
@@ -4037,13 +4056,234 @@ static void tapsWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches
     g.invalidate(r);
 }
 
+// ---- sweep: what an effect's LFO does to the sound over time, a lane an output --------------------------
+
+// Fields: "model" ({ "name", "type", "reads" }) names a model the product registered (registerSweepModel, hollow.h), "type"
+// is a param it is told and "reads" are those it depends on. "show" is what a lane's height is: "delay", from 0 up to what
+// the delays need; "tone", from "hz" [low, high]; or "level", the loudness as a filled curve, the loudest moment full up.
+// In the first two brightness is loudness, in dB down to "db" below the loudest. "lanes", from the top, each { "label",
+// "colour", "out" (0 left, 1 right) }; a colour says which input the sound came in by, mixed as the two are.
+//
+// "freq" (in Hz) and "depth" are values as an EQ band's, and the one handle's: it stands where a cycle ends, as high as
+// the depth. A press anywhere in the plot takes it, the wheel steps the depth. The axis holds two cycles or a little
+// more, and stays put during a drag. Over the plot the text font reads what is under the pointer, and the handle's
+// values near or on it; "valueText" with an "alt" reads times another way, as a taps plot's. Colours grid, zero, ring
+// and handle as the EQ's.
+
+struct SweepState : SigState {
+    bool held = false, over = false, alt = false;
+    int x = 0, y = 0;              // the pointer, while over the plot
+    double end = 0;                // the axis's, held during a drag
+    double grabX = 0, grabY = 0;   // the handle minus the pointer, at the press
+};
+
+struct SweepGeo {
+    Rect in;
+    int dp = 1, dot = 1;           // a column and a row of the picture are `dot` pixels
+    int lanes = 1, tall = 1;       // a lane's rows
+    double end = 1000, step = 200; // ms
+    EqMap freq, depth;
+    double hz = 0, deep = 0;       // the depth, 0 to 1 of its range
+    SweepView view;
+    std::vector<int> out;
+    std::vector<float> heard;      // the model's answer, empty without one
+    double loudest = 1e-9;
+    int top(int lane) const { return base(lane) - tall * dot; }
+    int base(int lane) const { return in.y + in.h * (lane + 1) / lanes - 1; }
+    double at(int from, int to, int row, int column) const { return heard[(size_t)(((2 * from + to) * view.rows + row) * view.columns + column)]; }
+    double X(double ms) const { return in.x + std::min(ms / end, 1.0) * (in.w - 1) + 0.5; }
+    double T(double x) const { return std::clamp((x - in.x - 0.5) / std::max(1, in.w - 1), 1e-3, 1.0) * end; }
+    double handleX() const { return X(hz > 0 ? 1000 / hz : end); }
+    double handleY() const { return in.y + 4 * dp + (1 - deep) * (in.h - 8 * dp); }
+};
+
+static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    const Json& j = w.json;
+    SweepGeo e;
+    e.in = plotInside(g, w, r, true);
+    e.dp = std::max(1, g.skin().dp(1));
+    if (j["show"].str() == "delay" && w.text.font >= 0) {   // the margin is an EQ's, and "20ms" is wider than "+12"
+        const int more = std::max(0, g.skin().fonts[(size_t)w.text.font].width("100ms") + 3 * e.dp - (e.in.x - r.x));
+        e.in.x += more, e.in.w -= more;
+    }
+    e.dot = 1 + e.in.w / 320;      // the model's work grows with the columns
+    e.lanes = std::max(1, (int)j["lanes"].items.size());
+    for (int i = 0; i < e.lanes; ++i) e.out.push_back(std::clamp(j["lanes"][(size_t)i]["out"].integer(i), 0, 1));
+    e.freq = eqMap(g, h, j["freq"]), e.depth = eqMap(g, h, j["depth"]);
+    if (e.freq.p >= 0) e.freq.read(g, std::clamp(g.state().get(e.freq.p), e.freq.lo, e.freq.hi), e.hz);
+    if (e.depth.p >= 0) e.deep = std::clamp((g.state().get(e.depth.p) - e.depth.lo) / std::max(1e-9, e.depth.hi - e.depth.lo), 0.0, 1.0);
+    const SweepState& st = kindState<SweepState>(g, h);
+    timeAxis(st.held ? st.end : e.hz > 0 ? 2000 / e.hz : 1000, e.end, e.step);
+    e.view.show = j["show"].str("level");
+    e.view.ms = e.end;
+    e.view.columns = e.in.w / e.dot;
+    e.tall = std::max(1, (e.in.h / e.lanes - 2 * e.dp) / e.dot);
+    e.view.rows = e.view.show == "level" ? 1 : e.tall;
+    if (e.view.show == "tone") e.view.lo = std::max(1.0, j["hz"][0].num(40)), e.view.hi = std::max(e.view.lo * 2, j["hz"][1].num(16000));
+    const auto it = sweepModels().find(j["model"]["name"].str());
+    if (it == sweepModels().end() || e.view.columns < 1 || !it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view, e.heard)) e.heard.clear();
+    for (size_t i = e.heard.size() * 2 / 3; i < e.heard.size(); ++i) e.loudest = std::max(e.loudest, (double)e.heard[i]);
+    return e;
+}
+
+// What the plot says: the handle's values while it is held or near the pointer, else what is under the pointer
+static std::string sweepReadout(Gui& g, const Hit& h, const SweepGeo& e, const SweepState& st, double k) {
+    const Json& j = g.wid(h).json;
+    char s[96] = "";
+    auto time = [&](double ms) {
+        char t[32];
+        if (k > 0) std::snprintf(t, sizeof t, "%.1f %s", k / std::max(ms, 1e-3), j["valueText"]["alt"]["unit"].str().c_str());
+        else std::snprintf(t, sizeof t, ms < 1000 ? "%.0f ms" : "%.2f s", ms < 1000 ? ms : ms / 1000);
+        return std::string(t);
+    };
+    if (e.freq.p >= 0 && (st.held || std::hypot(st.x - e.handleX(), st.y - e.handleY()) < 8 * e.dp)) {
+        const int depth = e.depth.p >= 0 ? (int)std::lround(g.state().get(e.depth.p)) : 0;
+        if (e.hz <= 0) std::snprintf(s, sizeof s, "stopped  depth %d", depth);
+        else if (k > 0) std::snprintf(s, sizeof s, "%s  depth %d", time(1000 / e.hz).c_str(), depth);
+        else std::snprintf(s, sizeof s, "%.2f Hz  %s  depth %d", e.hz, time(1000 / e.hz).c_str(), depth);
+        return s;
+    }
+    const int column = (st.x - e.in.x) / e.dot;
+    if (e.heard.empty() || st.x < e.in.x || column >= e.view.columns) return "";
+    for (int i = 0; i < e.lanes; ++i) {
+        const int row = (e.base(i) - st.y) / e.dot;
+        if (st.y >= e.base(i) || row >= e.tall) continue;
+        const double up = (row + 0.5) / e.tall, v = e.at(2, e.out[(size_t)i], std::min(row, e.view.rows - 1), column);
+        char where[32] = "", loud[16] = "silent";
+        if (e.view.show == "delay") std::snprintf(where, sizeof where, "%.1f ms  ", e.view.lo + up * (e.view.hi - e.view.lo));
+        else if (e.view.show == "tone") std::snprintf(where, sizeof where, "%.0f Hz  ", e.view.lo * std::pow(e.view.hi / e.view.lo, up));
+        if (v > 1e-4) std::snprintf(loud, sizeof loud, "%.1f dB", 20 * std::log10(v));
+        std::snprintf(s, sizeof s, "%s  %s  %s%s", j["lanes"][(size_t)i]["label"].str().c_str(), time(e.T(st.x)).c_str(), where, loud);
+    }
+    return s;
+}
+
+static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    SweepState& st = kindState<SweepState>(g, h);
+    const SweepGeo e = sweepGeo(g, h, r);
+    const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
+    const uint32_t handle = colourField(g, h, "handle", 0xffffffff);
+    const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
+    const bool level = e.view.show == "level", tone = e.view.show == "tone";
+    const double db = std::max(1.0, w.json["db"].num(30));
+    const Rect saved = c.clip;
+    c.clip = c.clip & r;
+    auto label = [&](const std::string& s, Rect at, int align) {
+        if (f) drawText(c, *f, s, at, align, 0, false);
+    };
+    const double k = drawTimeAxis(g, c, h, r, e.in, e.end, e.step, st.alt);
+    uint32_t from[2] = {};   // the inputs' colours: the lanes' of the same side
+    for (int i = 0; i < e.lanes; ++i) from[e.out[(size_t)i]] = g.colour(*h.node, w.json["lanes"][(size_t)i]["colour"].str(), 0xffffffff);
+    for (int i = 0; i < e.lanes; ++i) {
+        const int to = e.out[(size_t)i], top = e.top(i), base = e.base(i), tall = base - top;
+        for (int x = 0; x < e.view.columns && !e.heard.empty(); ++x) {
+            const int left = e.in.x + x * e.dot;
+            if (level) {   // the left input's part, then the right's
+                const double l = e.at(0, to, 0, x), rr = e.at(1, to, 0, x);
+                const int all = (int)std::lround(tall * e.at(2, to, 0, x) / e.loudest);
+                const int split = l + rr > 0 ? (int)std::lround(all * l / (l + rr)) : 0;
+                fillRect(c, {left, base - split, e.dot, split}, from[0]);
+                fillRect(c, {left, base - all, e.dot, all - split}, from[1]);
+                continue;
+            }
+            for (int row = 0; row < e.view.rows; ++row) {
+                const double bright = 1 + 20 * std::log10(std::max(e.at(2, to, row, x) / e.loudest, 1e-9)) / db;
+                if (bright <= 0) continue;
+                const double l = e.at(0, to, row, x), rr = e.at(1, to, row, x);
+                const uint32_t col = mixColour(from[0], from[1], l + rr > 0 ? rr / (l + rr) : 0.5);
+                fillRect(c, {left, base - (row + 1) * e.dot, e.dot, e.dot}, (col & 0xffffff) | (uint32_t)std::lround(std::min(bright, 1.0) * (col >> 24)) << 24);
+            }
+        }
+        hline(c, e.in.x, base, e.in.w, zero);
+        const int mid = (top + base) / 2;
+        fillRect(c, {e.in.x - 5 * e.dp, mid - 2 * e.dp, 3 * e.dp, 4 * e.dp}, from[to]);
+        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, mid - f->height / 2, e.in.x - r.x - g.skin().dp(8), f->height}, 2);
+        auto mark = [&](const std::string& s, int y) {   // what a height stands for, clear of the lane's name
+            if (f && std::abs(y - mid) >= f->height - e.dp) label(s, {r.x, std::clamp(y - f->height / 2, top, base + e.dp - f->height), e.in.x - r.x - 2 * e.dp, f->height}, 2);
+        };
+        if (e.view.show == "delay" && !e.heard.empty()) mark(std::to_string(std::lround(e.view.hi)) + "ms", top);
+        for (double hz = 100; tone && hz < e.view.hi; hz *= 10) {
+            if (hz <= e.view.lo) continue;
+            const int y = base - (int)std::lround(tall * std::log(hz / e.view.lo) / std::log(e.view.hi / e.view.lo));
+            hline(c, e.in.x, y, e.in.w, grid);
+            mark(hz < 1000 ? std::to_string(std::lround(hz)) : std::to_string(std::lround(hz / 1000)) + "k", y);
+        }
+    }
+    if (e.freq.p >= 0) {
+        vline(c, (int)e.handleX(), e.in.y, e.in.h, (handle & 0xffffff) | (handle >> 24) / 3 << 24);
+        handleDot(g, c, e.handleX(), e.handleY(), handle, ring, st.held);
+    }
+    const std::string said = f && (st.held || st.over) ? sweepReadout(g, h, e, st, k) : "";
+    if (!said.empty()) {
+        const int tw = std::min(e.in.w, f->width(said) + g.skin().dp(4));
+        fillRect(c, {e.in.x + e.in.w - tw, e.in.y, tw, f->height}, ring);
+        label(said, {e.in.x + e.in.w - tw, e.in.y, tw - g.skin().dp(2), f->height}, 2);
+    }
+    c.clip = saved;
+}
+
+static void sweepTick(Gui& g, const Hit& h, Rect r) {
+    SweepState& st = kindState<SweepState>(g, h);
+    if (g.altShown(*h.node, h.i) != st.alt) g.invalidate(r);   // the units changed since it was drawn
+    sigTick<SweepState>(g, h, r);
+}
+
+static void sweepDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    const SweepState& st = kindState<SweepState>(g, h);
+    const SweepGeo e = sweepGeo(g, h, r);
+    auto put = [&](const EqMap& m, double v) {
+        if (m.p >= 0 && v != g.state().get(m.p)) g.editParam(m.p, v);
+    };
+    if (x + st.grabX != e.handleX()) put(e.freq, e.freq.nearest(g, 1000 / e.T(x + st.grabX), true));
+    const double up = 1 - std::clamp((y + st.grabY - e.in.y - 4 * e.dp) / std::max(1, e.in.h - 8 * e.dp), 0.0, 1.0);
+    put(e.depth, e.depth.lo + std::round(up * (e.depth.hi - e.depth.lo) / e.depth.step) * e.depth.step);
+    g.invalidate(r);
+}
+
+static bool sweepDown(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    const SweepGeo e = sweepGeo(g, h, r);
+    if (e.freq.p < 0) return false;
+    SweepState& st = kindState<SweepState>(g, h);
+    st.held = true;
+    st.end = e.end;
+    st.grabX = e.handleX() - x;
+    st.grabY = e.handleY() - y;
+    g.beginParams({e.freq.p, e.depth.p});
+    g.invalidate(r);
+    return true;
+}
+
+static void sweepUp(Gui& g, const Hit& h, Rect r, int, int) {
+    kindState<SweepState>(g, h).held = false;
+    g.invalidate(r);
+}
+
+static void sweepHover(Gui& g, const Hit& h, Rect r, int x, int y) {
+    SweepState& st = kindState<SweepState>(g, h);
+    const bool over = r.contains(x, y);
+    if (!over && !st.over) return;
+    st.over = over, st.x = x, st.y = y;
+    g.invalidate(r);
+}
+
+static void sweepWheel(Gui& g, const Hit& h, Rect r, int, int, double notches, bool) {
+    const EqMap m = sweepGeo(g, h, r).depth;
+    if (m.p < 0) return;
+    const double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
+    if (v != g.state().get(m.p)) g.setParam(m.p, v);
+    g.invalidate(r);
+}
+
 // ---- the table ------------------------------------------------------------------------------------
 
 const KindOps* findKind(const std::string& kind) {
     using Draw = void (*)(Gui&, Canvas&, const Hit&, Rect);   // the kinds that redraw by sigTick keep what they drew
     static const Draw fseqDrawn = sigDraw<SigState, fseqDraw>, levelScaleDrawn = sigDraw<SigState, levelScaleDraw>,
                       keyRangeDrawn = sigDraw<KeyRangeState, keyRangeDraw>, velDrawn = sigDraw<VelState, velDraw>,
-                      eqDrawn = sigDraw<EqState, eqDraw>, tapsDrawn = sigDraw<TapsState, tapsDraw>;
+                      eqDrawn = sigDraw<EqState, eqDraw>, tapsDrawn = sigDraw<TapsState, tapsDraw>,
+                      sweepDrawn = sigDraw<SweepState, sweepDraw>;
     //                                     draw              down       drag       up       dbl         hover    right     tick
     static const KindOps pad          = {padDraw,          padDown,   padDrag,   padUp,   padReset,   nullptr, nullptr,  nullptr};
     static const KindOps morph        = {morphDraw,        morphDown, morphDrag, padUp,   morphReset, nullptr, nullptr,  morphTick};
@@ -4064,6 +4304,7 @@ const KindOps* findKind(const std::string& kind) {
     static const KindOps messageBox   = {messageBoxDraw,   nullptr,   nullptr,   nullptr, nullptr,    nullptr, nullptr,  nullptr};
     static const KindOps eq           = {eqDrawn,          eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
     static const KindOps taps         = {tapsDrawn,        tapsDown,  tapsDrag,  tapsUp,  nullptr,    tapsHover, nullptr, tapsTick, tapsWheel};
+    static const KindOps sweep        = {sweepDrawn,       sweepDown, sweepDrag, sweepUp, nullptr,    sweepHover, nullptr, sweepTick, sweepWheel};
     if (kind == "pad") return &pad;
     if (kind == "morph_pad") return &morph;
     if (kind == "piano") return &piano;
@@ -4083,6 +4324,7 @@ const KindOps* findKind(const std::string& kind) {
     if (kind == "message_box") return &messageBox;
     if (kind == "eq") return &eq;
     if (kind == "taps") return &taps;
+    if (kind == "sweep") return &sweep;
     return nullptr;   // "fx_chain" and unknown kinds: the fill only
 }
 

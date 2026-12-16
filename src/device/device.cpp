@@ -208,6 +208,9 @@ int Device::fseqLevel(double gain) { return gain > 0 ? clampi((int)lround(-20 * 
 bool Device::effectClick(const uint8_t* common, int block, double ms, int n, float* peaks) {
     return vop3host::clickResponse(common, block, ms, n, peaks);
 }
+bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels) {
+    return vop3host::sweepResponse(common, block, vop3host::Sweep(show), ms, columns, rows, lo, hi, levels);
+}
 int Device::activeVoices() const {
     std::lock_guard<std::mutex> lk(p->s.mtx);
     return p->s.active_chans();

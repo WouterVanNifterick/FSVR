@@ -94,6 +94,9 @@ public:
     // What one effect block (0 reverb, 1 variation, 2 insertion) makes of a click, for a plot: its own program run on
     // it. `common` is a performance's 192 common bytes; peaks holds 6 * n, see clickResponse in effects/effects.h.
     static bool effectClick(const uint8_t* common, int block, double ms, int n, float* peaks);
+    // What the LFO of a modulation effect (block 1 or 2) does over time, for a plot: show 0 the delays, 1 the tones, 2
+    // the level; levels holds 6 * rows * columns, see sweepResponse in effects/effects.h.
+    static bool effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels);
     void forceChannel(int channel);            // -1 = parts use their own receive channels
 
     // Which lane kernels the engine runs on this CPU: scalar, sse2, avx2 or neon (src/kernel/README.md).

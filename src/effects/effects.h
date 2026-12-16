@@ -45,4 +45,13 @@ namespace fsvr::vop3host {
 // comes before its taps and its dry sound alike, is flat. False for no effect, and for the reverbs, which run in the
 // base program as well.
 bool clickResponse(const uint8_t* common, int block, double ms, int n, float* peaks);
+
+// Ours, for a plot (sweep.cpp): what a modulation effect's LFO does over time, from the program of block 1 or 2 run on
+// clicks let in at moments along the LFO. The first `ms` milliseconds after a load as columns, each row a level, 1 the
+// sound as it goes in: levels[((2 * from + to) * rows + row) * columns + column], from and to as above. Row 0 is the
+// lowest: of the delays between lo and hi ms (a sound's moment is when it comes out; the EQ is flat; hi 0 is set to
+// what the delays need), of the tones between lo and hi Hz, or the one row there is, the level of a pink noise. False for a
+// type no LFO moves. The distortion behind a wah is heard as it treats a quiet sound.
+enum class Sweep { Delay, Tone, Level };
+bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int columns, int rows, double& lo, double& hi, float* levels);
 }

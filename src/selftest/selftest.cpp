@@ -163,6 +163,78 @@ int selftest(Synth& S) {
         ck("Delay LCR adds its inputs up", V::clickResponse(c, 0, 50, 64, p.data()) && std::fabs(loud(0, 0) - 0.5) < 0.01 && std::fabs(loud(1, 0) - 0.5) < 0.01);
         ck("a reverb has no click of its own", (c[V::REVERB_TYPE] = 1, !V::clickResponse(c, 0, 50, 64, p.data())));
     }
+    // An LFO plot's picture (sweepResponse) is the section's own too: the click let in 60000 samples after the load, where
+    // the LFO has got to by then, comes out of the whole section the same
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{1, 1, "Chorus"}, {1, 4, "Symphonic"}, {1, 5, "Phaser 1"}, {1, 6, "Phaser 2"}, {1, 8, "Rotary Speaker"}, {1, 9, "Tremolo"},
+                              {1, 10, "Auto Pan"}, {1, 11, "Auto Wah"}, {2, 1, "Chorus"}, {2, 3, "Flanger"}, {2, 5, "Phaser 1"}, {2, 6, "Phaser 2"},
+                              {2, 10, "2-Way Rotary"}, {2, 11, "Tremolo"}, {2, 12, "Auto Pan"}, {2, 14, "Auto Wah + Dist"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            uint8_t* params = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+            for (int gain : {6, 8, 11})          // its EQ flat, as a delay view has it
+                if (gain < 11 || (q.block == 2 && (q.type < 5 || q.type == 11 || q.type == 12))) params[2 * gain] = 0, params[2 * gain + 1] = 64;
+            const int columns = 8, rows = 24, column = 2, at = 60000;   // a column is half a second: this one's middle is `at`
+            double lo = 0, hi = 2;                                      // of 2 ms, 4 samples a row
+            std::vector<float> levels(6 * rows * columns);
+            bool same = V::sweepResponse(c, q.block, V::Sweep::Delay, 4000, columns, rows, lo, hi, levels.data());
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int reg;
+            reg = in;
+            double worst = 0, loudest = 0;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = put[0], s.r[reg + 1] = put[1]; };
+                const double bus[8] = {};
+                double l, r;
+                std::vector<double> got[2];
+                for (int i = 0; i < at + 4 * rows + 1; i++) {
+                    put[0] = i == at && from != 1 ? 1.0 / 1024 : 0, put[1] = i == at && from != 0 ? 1.0 / 1024 : 0;
+                    whole->run(bus, l, r);
+                    for (int to = 0; to < 2; to++)
+                        if (i >= at) got[to].push_back(whole->state.r[out + to] * 1024);
+                }
+                for (int to = 0; to < 2; to++)
+                    for (int row = 0; row < rows; row++) {
+                        double most = 0;
+                        for (int i = 4 * row; i < 4 * row + 4; i++) most = std::fmax(most, std::fabs(got[to][i] + got[to][i + 1]));
+                        worst = std::fmax(worst, std::fabs(most - levels[((2 * from + to) * rows + row) * columns + column]));
+                        loudest = std::fmax(loudest, most);
+                    }
+            }
+            // The chorus and the flanger may have nothing within 2 ms at that moment but their dry sound
+            same = same && worst < 1e-5 * std::fmax(1, loudest) && (loudest > 0.01 || q.type < 5);
+            if (!same) printf("  %s, block %d: off by %g of %g\n", q.name, q.block, worst, loudest);
+            ck((std::string("the LFO of ") + q.name + " alone moves it as the whole section does").c_str(), same);
+        }
+        // With no depth a tremolo is as loud at every moment, and the three pictures agree on how loud
+        uint8_t c[V::COMMON_BYTES] = {};
+        auto fx = std::make_unique<Effects>();
+        fx->load(c);
+        c[V::INSERTION_TYPE] = 11;
+        fx->sync(c);
+        uint8_t* params = c + V::INSERTION_PARAM_BYTES;
+        params[3] = params[5] = 0;                                      // AM and PM Depth
+        for (int gain : {6, 8, 11}) params[2 * gain] = 0, params[2 * gain + 1] = 64;
+        std::vector<float> delay(6 * 8 * 16), tone(6 * 8 * 16), level(6 * 16);
+        double lo = 0, hi = 2, f0 = 100, f1 = 4000, l0 = 0, l1 = 0;
+        bool flat = V::sweepResponse(c, 2, V::Sweep::Delay, 2000, 16, 8, lo, hi, delay.data()) && V::sweepResponse(c, 2, V::Sweep::Tone, 2000, 16, 8, f0, f1, tone.data()) &&
+                    V::sweepResponse(c, 2, V::Sweep::Level, 2000, 16, 1, l0, l1, level.data());
+        for (int k = 0; k < 16; k++) flat = flat && std::fabs(tone[3 * 16 + k] - delay[k]) < 0.01 && std::fabs(level[k] - delay[k]) < 0.01 && delay[k] > 0.1;
+        ck("a tremolo of no depth is flat, in every picture of it", flat);
+        params[3] = 127;
+        V::sweepResponse(c, 2, V::Sweep::Level, 2000, 16, 1, l0, l1, level.data());
+        ck("and swings with depth", *std::max_element(level.begin(), level.begin() + 16) > 4 * *std::min_element(level.begin(), level.begin() + 16));
+        c[V::INSERTION_TYPE] = 33;
+        ck("a delay has no LFO", !V::sweepResponse(c, 2, V::Sweep::Delay, 2000, 16, 8, lo, hi, delay.data()));
+    }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);
     // A new effect type's defaults are in the performance as soon as the type is: a dump or a parameter request
