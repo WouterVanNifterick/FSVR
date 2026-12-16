@@ -24,6 +24,7 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <tuple>
 
 namespace hollow {   // the factory banks, embedded by plugin/CMakeLists.txt
 extern const EmbeddedFile kFactoryFiles[];
@@ -225,31 +226,42 @@ static const bool kEgModels = [] {
     return true;
 }();
 
-// The delay plots' bars, see "Effects" in docs/editor.md: the params as the performance's common bytes, and
-// fsvr::Device::effectClick runs the effect itself on them. That takes 5 to 60 ms, so each block keeps its last answer.
+// The delay and LFO plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and
+// fsvr::Device::effectClick or effectSweep runs the effect itself on them. That takes 5 to 60 ms, so each block keeps
+// its last answer.
+
+// One block's params as common bytes, the others' left 0 so that their edits cost nothing: which block has this type
+// param (0 reverb, 1 variation, 2 insertion), -1 for none.
+static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192>& bytes) {
+    static const std::vector<std::pair<int, Field>> common = [&] {   // the same params in every instance
+        std::vector<std::pair<int, Field>> all;
+        Json table;
+        if (!hollow::parseJson(skinFile("data/fs1r_sysex.json"), table)) return all;
+        for (auto& m : table.members) {
+            const int i = st.indexOf(m.first);
+            Field f;
+            if (i >= 0 && m.first.rfind("fx.", 0) == 0 && readField(m.second, st.def((size_t)i).min, f) && f.area == Performance &&
+                f.off + (f.wide ? 1 : 0) < 192)
+                all.push_back({i, f});
+        }
+        return all;
+    }();
+    bytes.fill(0);
+    int block = -1;
+    for (int b = 0; b < 3; b++)
+        if (type >= 0 && type == st.indexOf(std::array{"fx.rev.type", "fx.var.type", "fx.ins.type"}[(size_t)b])) block = b;
+    if (block < 0) return block;
+    const std::string own = std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block];
+    for (auto& [i, f] : common)
+        if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
+    return block;
+}
+
 static const bool kClickModel = [] {
     hollow::registerClickModel("fsvr.fx_click", [](const hollow::State& st, int type, double ms, int n, std::vector<float>& out) {
-        static const std::vector<std::pair<int, Field>> common = [&] {   // the same params in every instance
-            std::vector<std::pair<int, Field>> all;
-            Json table;
-            if (!hollow::parseJson(skinFile("data/fs1r_sysex.json"), table)) return all;
-            for (auto& m : table.members) {
-                const int i = st.indexOf(m.first);
-                Field f;
-                if (i >= 0 && m.first.rfind("fx.", 0) == 0 && readField(m.second, st.def((size_t)i).min, f) && f.area == Performance &&
-                    f.off + (f.wide ? 1 : 0) < 192)
-                    all.push_back({i, f});
-            }
-            return all;
-        }();
-        int block = -1;
-        for (int b = 0; b < 3; b++)
-            if (type >= 0 && type == st.indexOf(std::array{"fx.rev.type", "fx.var.type", "fx.ins.type"}[(size_t)b])) block = b;
+        std::array<uint8_t, 192> bytes;
+        const int block = blockBytes(st, type, bytes);
         if (block < 0) return false;
-        const std::string own = std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block];
-        std::array<uint8_t, 192> bytes{};                                // this block's alone, so the others' edits cost nothing
-        for (auto& [i, f] : common)
-            if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
         struct Last { std::array<uint8_t, 192> bytes{}; double ms = 0; int n = 0; bool ok = false; std::vector<float> out; };
         static thread_local Last last[3];
         Last& l = last[block];
@@ -258,6 +270,24 @@ static const bool kClickModel = [] {
             l.out.resize(6 * (size_t)n);
             l.ok = fsvr::Device::effectClick(bytes.data(), block, ms, n, l.out.data());
         }
+        out = l.out;
+        return l.ok;
+    });
+    hollow::registerSweepModel("fsvr.fx_sweep", [](const hollow::State& st, int type, hollow::SweepView& view, std::vector<float>& out) {
+        std::array<uint8_t, 192> bytes;
+        const int block = blockBytes(st, type, bytes);
+        if (block < 1) return false;
+        struct Last { std::array<uint8_t, 192> bytes{}; hollow::SweepView asked; double lo = 0, hi = 0; bool ok = false; std::vector<float> out; };
+        static thread_local Last last[3];
+        Last& l = last[block];
+        const auto asks = [](const hollow::SweepView& v) { return std::tie(v.show, v.ms, v.columns, v.rows, v.lo, v.hi); };
+        if (l.bytes != bytes || asks(l.asked) != asks(view)) {
+            l.bytes = bytes, l.asked = view, l.lo = view.lo, l.hi = view.hi;
+            l.out.resize(6 * (size_t)view.rows * (size_t)view.columns);
+            l.ok = fsvr::Device::effectSweep(bytes.data(), block, view.show == "delay" ? 0 : view.show == "tone" ? 1 : 2, view.ms, view.columns, view.rows,
+                                             l.lo, l.hi, l.out.data());
+        }
+        view.lo = l.lo, view.hi = l.hi;
         out = l.out;
         return l.ok;
     });

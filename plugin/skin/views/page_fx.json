@@ -10624,8 +10624,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 12
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -16864,8 +16872,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 4
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -17285,8 +17301,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 9
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -21096,8 +21120,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 5
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -21267,8 +21299,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 10
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -22401,8 +22441,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 6
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -23492,8 +23540,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 3
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -24399,8 +24455,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 1
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -24561,8 +24625,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 2
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -24723,8 +24795,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 11
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -24885,8 +24965,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 14
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -25059,8 +25147,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 15
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -32000,6 +32096,2290 @@
    }
   },
   {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_1",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_1",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 1
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_1",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 1
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_2",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_2",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 2
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_2",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 2
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_3",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 3
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_3",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 3
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_3",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 3
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_4",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 4
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_4",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_4",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_9",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 9
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_9",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 9
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_9",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 9
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_5",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 5
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_5",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 5
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_5",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 5
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_6",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 6
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_6",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 6
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_6",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 6
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_14",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_14",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 14
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_14",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 14
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_15",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_15",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 15
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_15",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 15
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_10",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "level",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 10
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_10",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 10
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_10",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 10
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_11",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "level",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 11
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_11",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_11",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_lfo_12",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "level",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_12",
+   "rect": [
+    742,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_12",
+   "rect": [
+    787,
+    133,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "The EQ's curve"
+  },
+  {
    "type": "plate",
    "name": "var_frame",
    "rect": [
@@ -35858,8 +38238,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 8
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -37642,8 +40030,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 4
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -39755,8 +42151,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 10
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -39882,8 +42286,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 11
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -43100,8 +45512,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 5
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -43548,8 +45968,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 6
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -44025,8 +46453,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 3
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -44604,8 +47040,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 1
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -44731,8 +47175,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 2
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -44858,8 +47310,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 9
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -49238,6 +51698,1908 @@
     "equals": 24
    },
    "tip": "The filter's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_1",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_1",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 1
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_1",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 1
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_2",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_2",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 2
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_2",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 2
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_3",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 3
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_3",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 3
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_3",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 3
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_4",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 4
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_4",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 4
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_4",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 4
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_8",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 8
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_8",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 8
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_8",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 8
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_5",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 5
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_5",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 5
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_5",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 5
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_6",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 6
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_6",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 6
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_6",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 6
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_11",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "tone",
+   "db": 30,
+   "hz": [
+    40,
+    16000
+   ],
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 11
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_11",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_11",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_9",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "level",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 9
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_9",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_9",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_lfo_10",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "level",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "freq": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 7,
+    "first": 0
+   },
+   "depth": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     127
+    ]
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 10
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_10",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "LFO",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "What the LFO does over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_10",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "The EQ's curve"
   },
   {
    "type": "plate",

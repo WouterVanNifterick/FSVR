@@ -183,6 +183,19 @@ void registerStageModel(const std::string& name, StageModel model);
 using ClickModel = std::function<bool(const State& state, int type, double ms, int n, std::vector<float>& out)>;
 void registerClickModel(const std::string& name, ClickModel model);
 
+// What an effect's LFO does to the sound over time, for a "sweep" widget: the first `ms` milliseconds as columns, each
+// `rows` levels, 1 the sound as it goes in, from the bottom up: of the delays from lo to hi ms ("delay"; hi comes as 0,
+// for the model to set), of the tones from lo to hi Hz ("tone"), or the one row of the whole sound ("level").
+// out[((2 * from + to) * rows + row) * columns + column], from and to as a click model's. The rest is as there, too.
+struct SweepView {
+    std::string show;
+    double ms = 0;
+    int columns = 0, rows = 0;
+    double lo = 0, hi = 0;
+};
+using SweepModel = std::function<bool(const State& state, int type, SweepView& view, std::vector<float>& out)>;
+void registerSweepModel(const std::string& name, SweepModel model);
+
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------
 
 const Info& pluginInfo();

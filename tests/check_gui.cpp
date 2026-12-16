@@ -561,6 +561,7 @@ int main() {
                     u.type(text);
                 };
                 Rect r;
+                press("ins_view_eq_");   // it opens on its LFO
                 if (u.rect("pages/ins_eq_1", r)) {
                     const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
                     u.drag(left, mid, 40, -20);
@@ -676,9 +677,58 @@ int main() {
                     CHECK(!shows("rev_eq_13") && shows("rev_taps_"), "the Delay key did not bring the taps back");
                 } else CHECK(false, "Delay LCR shows no taps");
                 u.set("fx.rev.type", 0);
+                // An LFO's picture: its dot, where a cycle ends, sets the frequency across and the depth up, the axis holding
+                // still under it, and what is drawn is what the effect does
+                u.set("fx.ins.type", 11);   // Tremolo: frequency p1, AM depth p2
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p1", 20}, {"fx.ins.p2", 64}, {"fx.ins.p14", 64}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("ins_lfo_"); at.w) {   // 0.92 Hz: a cycle is 1092 ms, of 2500 over the plot's inside
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, x = x0 + wide * 1092 / 2500, y = y0 + 42;
+                    auto lit = [&](int column, int lane) {   // how high the curve stands there
+                        int n = 0;
+                        for (int row = y0 + 43 * lane; row < y0 + 43 * (lane + 1) - 2; ++row) {
+                            const uint32_t p = u.gui.pixels()[(size_t)row * u.gui.width() + x0 + column];
+                            n += std::abs(int(p & 255) - int(p >> 16 & 255)) > 60;
+                        }
+                        return n;
+                    };
+                    auto swing = [&] {
+                        int low = 1000, high = 0;
+                        for (int c = 2; c < wide * 1092 / 2500 - 4; ++c) low = std::min(low, lit(c, 1)), high = std::max(high, lit(c, 1));
+                        return high - low;
+                    };
+                    const int some = swing();
+                    u.drag(x, y, 0, -20);
+                    CHECK(u.get("fx.ins.p1") == 20 && u.get("fx.ins.p2") > 84, "dragging the LFO's dot straight up left its frequency at %g, not 20, and its depth at %g",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p2"));
+                    u.gui.mouseMove(5, 5, false);
+                    u.run(2);
+                    const int more = swing();
+                    CHECK(some > 8 && more > some, "the tremolo swings %d pixels at depth 64 and %d at %g", some, more, u.get("fx.ins.p2"));
+                    const double deep = u.get("fx.ins.p2");
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p2") == deep - 1, "the wheel over the LFO left its depth at %g, not %g", u.get("fx.ins.p2"), deep - 1);
+                    u.drag(x, y - 20, -wide * 546 / 2500, 0);   // half the cycle: twice the frequency
+                    CHECK(std::fabs(u.get("fx.ins.p1") - 40) < 2, "dragging the LFO's dot to half its time left its frequency at %g, not 40", u.get("fx.ins.p1"));
+                    u.gui.mouseMove(x, y0 + 20, false);   // the level under the pointer
+                    u.run(2);
+                    u.shot("fx_lfo");
+                    u.click("pages/fx_time_bpm");
+                    if (const Gui::Probe dot = find("ins_lfo_"); dot.w) u.gui.mouseMove(dot.r.x + 123, dot.r.y + 27, false);   // the dot
+                    u.run(2);
+                    u.shot("fx_lfo_bpm");
+                    u.click("pages/fx_time_ms");
+                    press("ins_view_eq_");
+                    CHECK(shows("ins_eq_11") && !shows("ins_lfo_"), "the EQ key did not bring the tremolo's EQ in place of its LFO");
+                    press("ins_view_taps_");
+                    CHECK(!shows("ins_eq_11") && shows("ins_lfo_"), "the LFO key did not bring the LFO back");
+                } else CHECK(false, "Tremolo shows no LFO");
+                u.set("fx.ins.type", 0);
                 u.settle();
                 std::string under, wrong;
-                int plots = 0, filters = 0, delays = 0;
+                int plots = 0, filters = 0, delays = 0, lfos = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -688,14 +738,15 @@ int main() {
                         Rect eq, w;
                         const std::string view = std::string(b.id) + "_view_";
                         if (find(view).w) press(view + "taps_");
-                        if (const Gui::Probe taps = find(std::string(b.id) + "_taps_"); taps.w) {
-                            ++delays;
+                        const bool lfo = find(std::string(b.id) + "_lfo_").w;
+                        if (const Gui::Probe taps = find(std::string(b.id) + (lfo ? "_lfo_" : "_taps_")); taps.w) {
+                            ++(lfo ? lfos : delays);
                             u.settle();                      // the type's own defaults, read back
-                            u.shot((std::string("fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
+                            u.shot((std::string(lfo ? "fx_lfo_" : "fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
                             for (auto& x : u.gui.probes())
                                 if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
                                     !(x.r & taps.r).empty())
-                                    under += " " + x.path + " over " + b.types[t].name + "'s taps,";
+                                    under += " " + x.path + " over " + b.types[t].name + (lfo ? "'s LFO," : "'s taps,");
                             if (find(view).w) press(view + "eq_");
                         }
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
@@ -732,7 +783,7 @@ int main() {
                     }
                     u.set(type, 0);
                 }
-                CHECK(delays == 19, "%d types with a delay's taps, not 19", delays);
+                CHECK(delays == 19 && lfos == 22, "%d types with a delay's taps, not 19, or %d with an LFO, not 22", delays, lfos);
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
