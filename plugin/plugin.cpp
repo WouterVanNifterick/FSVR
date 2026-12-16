@@ -226,13 +226,12 @@ static const bool kEgModels = [] {
     return true;
 }();
 
-// The delay and LFO plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and
-// fsvr::Device::effectClick or effectSweep runs the effect itself on them. That takes 5 to 60 ms, so each block keeps
-// its last answer.
+// The effects' plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and fsvr::Device
+// runs the effect itself on them (effectClick, effectSweep), or reads a filter as the engine designs it (effectFilter).
+// The first two take 5 to 60 ms, so each block keeps its last answer, and so does each filter.
 
-// One block's params as common bytes, the others' left 0 so that their edits cost nothing: which block has this type
-// param (0 reverb, 1 variation, 2 insertion), -1 for none.
-static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192>& bytes) {
+// The effect params, each with its place in the common bytes
+static const std::vector<std::pair<int, Field>>& effectFields(const hollow::State& st) {
     static const std::vector<std::pair<int, Field>> common = [&] {   // the same params in every instance
         std::vector<std::pair<int, Field>> all;
         Json table;
@@ -246,18 +245,45 @@ static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192
         }
         return all;
     }();
+    return common;
+}
+
+// The params whose ids start so as common bytes, the others' left 0 so that their edits cost nothing
+static void effectBytes(const hollow::State& st, const std::string& own, std::array<uint8_t, 192>& bytes) {
     bytes.fill(0);
+    for (auto& [i, f] : effectFields(st))
+        if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
+}
+
+// The bytes of the block that has this type param: 0 reverb, 1 variation, 2 insertion, -1 for none.
+static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192>& bytes) {
     int block = -1;
     for (int b = 0; b < 3; b++)
         if (type >= 0 && type == st.indexOf(std::array{"fx.rev.type", "fx.var.type", "fx.ins.type"}[(size_t)b])) block = b;
     if (block < 0) return block;
-    const std::string own = std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block];
-    for (auto& [i, f] : common)
-        if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
+    effectBytes(st, std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block], bytes);
     return block;
 }
 
-static const bool kClickModel = [] {
+static const bool kEffectModels = [] {
+    hollow::registerEqModel("fsvr.fx_filter", [](const hollow::State& st, int param, const double* hz, int n, double* db) {
+        const Field* at = nullptr;
+        for (auto& [i, f] : effectFields(st))
+            if (i == param) at = &f;
+        if (!at) return false;
+        const std::string& id = st.def((size_t)param).id;
+        std::array<uint8_t, 192> bytes;
+        effectBytes(st, id.substr(0, id.rfind('.') + 1), bytes);
+        struct Last { std::array<uint8_t, 192> bytes{}; std::vector<double> hz, db; bool ok = false; };
+        static thread_local std::map<int, Last> last;
+        Last& l = last[param];
+        if (l.bytes != bytes || !std::equal(hz, hz + n, l.hz.begin(), l.hz.end())) {
+            l.bytes = bytes, l.hz.assign(hz, hz + n), l.db.resize((size_t)n);
+            l.ok = fsvr::Device::effectFilter(bytes.data(), at->off, at->wide, hz, n, l.db.data());
+        }
+        std::copy(l.db.begin(), l.db.end(), db);
+        return l.ok;
+    });
     hollow::registerClickModel("fsvr.fx_click", [](const hollow::State& st, int type, double ms, int n, std::vector<float>& out) {
         std::array<uint8_t, 192> bytes;
         const int block = blockBytes(st, type, bytes);

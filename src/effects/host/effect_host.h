@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <iterator>
+#include <vector>
 
 #include "fs1r/rom_tables.h"
 #include "dsp/sink.h"
@@ -86,6 +87,14 @@ struct Window {
 };
 extern const Window WINDOWS[5];
 
+// The words designFilter writes, in the order of its steps: b0, b1, -a1 (n 3, order 1) or b0, b1, b2, -a1, -a2 (n 5),
+// each its rounded value over `scale`, 2048 * (16 >> its scale); the chip takes -a1 whole and the others as
+// sixteen-bit words. A display reads a filter's response from them (effects/filter.cpp).
+struct FilterWords { int n = 0; float w[5] = {}; float scale = 1; };
+FilterWords designWords(int order, int scale, int kind, int freq, int gain, int q);
+// The arguments of one designFilter call, for a display to find which filter a parameter designs
+struct FilterDesign { int order, scale, kind, freq, gain, q; };
+
 // A pair of shelving filters, a low and a high one, and the other channel's copies of their words
 struct Shelves { const uint16_t *low, *lowCopy, *high, *highCopy; int order = 1, highScale = 2; };
 
@@ -130,6 +139,7 @@ struct EffectHost : ChipHost {
     uint8_t  perf[COMMON_BYTES] = {};    // the performance's common bytes
     uint32_t posted         = 0;     // what was posted to the effect task and not handled yet
     bool     hold           = false; // while set, changes go to the shadows and nothing is written to the chip
+    std::vector<FilterDesign>* designs = nullptr;   // when set, every designFilter call is added to it (a display's probe)
     uint16_t coef[512]      = {};    // each step's COEF
     int32_t  delay[128]     = {};    // each delay slot's offset inside its area
     TypeCode code[5]        = {};    // each window's type

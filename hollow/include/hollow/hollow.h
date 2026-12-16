@@ -175,6 +175,11 @@ struct StageCurve {
 using StageModel = std::function<StageCurve(const std::map<std::string, double>& in)>;
 void registerStageModel(const std::string& name, StageModel model);
 
+// What one band of an "eq" widget does to n tones, in dB, for a widget with "model": `param` is its gain's, or a
+// filter's frequency's. False draws the band's usual shape. Called at every paint and mouse move over the plot.
+using EqModel = std::function<bool(const State& state, int param, const double* hz, int n, double* db)>;
+void registerEqModel(const std::string& name, EqModel model);
+
 // What an effect makes of a click, for a "taps" widget ("model" in docs/skin-format.md): the first `ms` milliseconds as
 // n points, each the output furthest from zero there, 1 the click itself. out[(2 * from + to) * n + i]: from 0 the click
 // in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. `type` is the param the widget's
