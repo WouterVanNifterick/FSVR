@@ -1258,7 +1258,7 @@ int main() {
             u.run(2);
         }
         {   // A control the operator's form or frequency mode leaves unread takes no input, and is drawn faded
-            const char* const keep[] = {"op.6.v.form.p1", "op.6.v.mode.p1", "op.6.u.mode.p1", "op.6.v.fseq_sw.p1"};
+            const char* const keep[] = {"op.6.v.form.p1", "op.6.v.mode.p1", "op.6.u.mode.p1", "op.6.v.fseq_sw.p1", "voice.alg.p1"};
             double was[std::size(keep)];
             for (size_t k = 0; k < std::size(keep); ++k) was[k] = u.get(keep[k]);
             auto moves = [&](const std::string& path, const std::string& id) {
@@ -1299,6 +1299,14 @@ int main() {
                 u.run(2);
                 CHECK(moves("pages/sens_fseq_track", "op.6.v.fseq_track.p1") == (sw == 1), "Fseq Trk %s with the operator's Fseq switch %s",
                       sw ? "does not move" : "moves", sw ? "on" : "off");
+            }
+            for (int alg : {1, 4, 37}) {   // operator 6 is a carrier in 1 and 4, a modulator in 37; 4 has no feedback
+                u.set("voice.alg.p1", alg);
+                u.run(2);
+                CHECK(moves("pages/amp_v_value", "op.6.v.carrier_corr.p1") == (alg != 37), "OP Att of operator 6 %s in algorithm %d",
+                      alg != 37 ? "does not move" : "moves", alg);
+                CHECK(moves("pages/fm_matrix/feedback_pot", "voice.feedback.p1") == (alg != 4), "Feedback %s in algorithm %d",
+                      alg != 4 ? "does not move" : "moves", alg);
             }
             Rect r;   // the same value, drawn live and faded, differs
             if (u.rect("pages/osc_skirt", r)) {
