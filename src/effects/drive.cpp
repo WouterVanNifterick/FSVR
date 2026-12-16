@@ -33,8 +33,8 @@ public:
         uint8_t c[COMMON_BYTES];
         std::copy(common, common + COMMON_BYTES, c);
         if (block == 2 && delays(type)) {        // the delay has a plot of its own: its mix and its feedback none
-            uint8_t* const mix = c + INSERTION_PARAM_BYTES + 2, * const feedback = mix + 2;
-            mix[0] = feedback[0] = 0, mix[1] = 0, feedback[1] = 64;
+            uint8_t* const feedback = c + INSERTION_PARAM_BYTES + 2 * (type < 28 ? 1 : 3), * const mix = feedback + 2;
+            feedback[0] = mix[0] = 0, feedback[1] = 64, mix[1] = 0;
         }
         fx->load(c);
         program = fx->stage[block + 2];

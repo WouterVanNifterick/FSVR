@@ -444,6 +444,23 @@ int selftest(Synth& S) {
         params[1] = 19, params[3] = 15;
         timed = V::dynamicsResponse(c, 2, 8, slow, gain);
         ck("and takes longer with Attack and Release up", timed && slow[0] > 4 * fast[0] && slow[1] > 4 * fast[1]);
+        // The delay behind a distortion has a plot of its own: nothing of it bends this one
+        for (auto [type, feedback] : {std::pair{26, 1}, {27, 1}, {29, 3}, {31, 3}}) {
+            uint8_t d[V::COMMON_BYTES] = {};
+            auto with = std::make_unique<Effects>();
+            with->load(d);
+            d[V::INSERTION_TYPE] = (uint8_t)type;
+            with->sync(d);
+            const double db[3] = {-50, -24, -3};
+            double loud[3], none[3], worst = 0;
+            uint8_t* own = d + V::INSERTION_PARAM_BYTES + 2 * feedback;   // FB Level, Delay Mix
+            own[1] = 110, own[3] = 127;
+            V::driveResponse(d, 2, db, 3, loud, 0, nullptr);
+            own[1] = 64, own[3] = 0;
+            V::driveResponse(d, 2, db, 3, none, 0, nullptr);
+            for (int k = 0; k < 3; k++) worst = std::fmax(worst, std::fabs(loud[k] - none[k]));
+            ck(("the delay of insertion " + std::to_string(type) + " stays out of its drive").c_str(), worst < 1e-9);
+        }
         c[V::INSERTION_TYPE] = 33;
         ck("a delay has no drive", !V::driveResponse(c, 2, gain, 1, gain, 0, nullptr) && !V::dynamicsResponse(c, 2, 8, fast, gain));
     }
