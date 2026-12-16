@@ -53,9 +53,19 @@ struct Probe {
     const Effects& rest;
     const int block;
     effects::State s;
+    int ran = 0;                                 // samples the last click ran for
     std::vector<float> out[2][2];                // by input, by output
 
-    Probe(const Effects& fx, int b) : rest(fx), block(b), s(fx.state) {}
+    Probe(const Effects& fx, int b) : rest(fx), block(b), s(fx.state) { std::fill(s.ram.begin(), s.ram.end(), 0.0); }
+
+    // Takes the last click out of the delay memory again: its slots each wrote a word a sample, round the ring. The whole
+    // ring is 2 MB, and clearing that took most of a plot's time.
+    void forget()
+    {
+        for (int slot = block == 1 ? 0x56 : 0x68, end = block == 1 ? 0x68 : 0x80; slot < end; slot++)   // the window's steps, four a slot
+            for (int i = 1; i <= ran; i++) s.ram[s.at(slot, i)] = 0;
+        ran = 0;
+    }
 
     void run(int64_t at, int samples)
     {
@@ -65,7 +75,8 @@ struct Probe {
             std::copy(rest.state.r, rest.state.r + 128, s.r);
             std::copy(rest.state.m, rest.state.m + 64, s.m);
             std::copy(rest.state.t, rest.state.t + 16, s.t);
-            std::fill(s.ram.begin(), s.ram.end(), 0.0);
+            forget();
+            ran = samples;
             Modulators mod = rest.mod;
             for (int n = 0; n < 16; n++) mod.phase[n] += uint32_t(at) * (uint32_t(mod.lfoReg[n][0] & 0x3ff) << 12);   // Modulators::step, `at` times
             for (auto& o : out[from]) o.resize(samples);
@@ -86,7 +97,7 @@ struct Probe {
 template <class Work>
 void each(const Effects& fx, int block, int count, Work work)
 {
-    const int threads = std::clamp(int(std::thread::hardware_concurrency()), 1, 8);
+    const int threads = std::clamp(int(std::thread::hardware_concurrency()) / 2, 1, 16);   // the other half is the synth's
     std::vector<std::future<void>> all;
     for (int t = 0; t < threads; t++)
         all.push_back(std::async(std::launch::async, [&, t] {

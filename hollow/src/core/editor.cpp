@@ -1988,6 +1988,7 @@ void Gui::mouseMove(int x, int y, bool shift) {
         return;
     }
     if (live(press_)) {
+        wantFrames();
         const Widget& w = wid(press_);
         if (w.kind == Kind::Dial || (w.kind == Kind::Number && !stepDir_)) {
             drag(press_, x, y, shift, false);
@@ -3460,16 +3461,17 @@ void Gui::invalidateStatus(Node& n) {
 
 // ---- ticks: automation, sources, kinds, MIDI, repeats, tooltips, caret, animation, live reload ------
 
-void Gui::checkValues(Node& n) {
+void Gui::checkValues(Node& n, bool frame) {
     if (!n.view) return;
     for (size_t i = 0; i < n.w.size(); ++i) {
         const Widget& w = n.view->widgets[i];
         Inst& s = n.w[i];
         if (!visible(s)) continue;
         if (s.child) {
-            checkValues(*s.child);
+            checkValues(*s.child, frame);
             continue;
         }
+        if (frame && (w.source == Widget::LevelL || w.source == Widget::LevelR)) continue;   // they fall a step a tick
         Rect r = rectOf(n, (int)i);
         if ((r & n.clip).empty()) continue;
         bool changed = (s.param >= 0 && state_.get(s.param) != s.drawn) || (s.param2 >= 0 && state_.get(s.param2) != s.drawn2) ||
@@ -3529,6 +3531,17 @@ void Gui::checkValues(Node& n) {
     }
 }
 
+void Gui::wantFrames() {
+    framesAsked_ = true;
+    if (framesOn_) return;
+    framesOn_ = true;
+    if (window) platformFrames(window, true);
+}
+
+void Gui::frame() {
+    if (framesOn_) checkValues(root_, true);
+}
+
 void Gui::tick() {
     ++ticks_;
     auto now = Clock::now();
@@ -3571,7 +3584,12 @@ void Gui::tick() {
         closing_ = true;
         platformCloseApp(window);
     }
+    framesAsked_ = live(press_);   // a drag, and a kind that asks in its tick
     checkValues(root_);
+    if (framesOn_ != framesAsked_) {
+        framesOn_ = framesAsked_;
+        if (window) platformFrames(window, framesOn_);
+    }
     loaded = false;
     update();
     if (live(focus_) && !focusable(focus_)) {   // the focused control was hidden or disabled

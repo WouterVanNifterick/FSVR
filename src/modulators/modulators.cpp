@@ -13,10 +13,11 @@ bool Modulators::write(uint32_t reg, int step, uint16_t v)
     switch (reg) {
         case LFO_RESET:     // to the start phase, LFO_WAVE's low 5 bits
             for (int n = 0; n < 16; n++) if (v >> n & 1) phase[n] = (uint32_t)(lfoReg[n][1] & 0x1f) << 27;
+            written |= v;
             return true;
         case EG_STATUS:     enable = v; return true;
         case LFO_SPEED: case LFO_WAVE: case LFO_DEPTH:
-        case LFO_DIRECTION: lfoReg[step & 15][reg - LFO_SPEED] = v; return true;
+        case LFO_DIRECTION: lfoReg[step & 15][reg - LFO_SPEED] = v; written |= 1u << (step & 15); return true;
         case EG_RATE: case EG_TARGET:
         case EG_AIM:        if (step < 16) egWrite(step, reg, v); return true;
         default:            return false;
@@ -96,7 +97,10 @@ void Modulators::step()
         }
         egOut[n] = g.level * (128.0 / 512);
     }
+    const uint16_t fresh = written;
+    written = 0;
     for (int n = 0; n < 16; n++) {
+        if (!(lfoReg[n][0] & 0x3ff) && !(fresh >> n & 1)) continue;   // stopped, as most are: its level holds
         const uint32_t was = phase[n];
         phase[n] = was + ((uint32_t)(lfoReg[n][0] & 0x3ff) << 12);
         if (((lfoReg[n][1] >> 5) & 7) == SAMPLE_HOLD && phase[n] < was) {

@@ -17,7 +17,9 @@ namespace fsvr::vop3host {
 namespace {
 const double PI2     = 6.283185307179586;
 const int    PERIODS = 8;                        // what a level is the mean of
-const int    SETTLE  = SR / 2;                   // what a detector gets before that
+const int    SETTLE  = SR / 2;                   // what a detector gets before that, at the most:
+const int    STILL   = 4;                        // it has settled when so many means in a row
+const double SAME_DB = 0.002;                    // are within this of the one before
 
 // The types with such a curve, and those of them that end in a delay
 bool bends(int block, int type) { return block == 1 ? type >= 15 && type <= 19 : block == 2 && type >= 23 && type <= 32; }
@@ -73,15 +75,20 @@ bool driveResponse(const uint8_t* common, int block, const double* db, int n, do
     if (!first) return false;
     // The tone at one level, from silence: the level that comes out, and into `keep` the last periods of both
     auto play = [](Bench& b, double level, float* keep) {
-        const int heard = SETTLE / DRIVE_PERIOD * DRIVE_PERIOD, total = heard + PERIODS * DRIVE_PERIOD, kept = total - DRIVE_WAVE;
-        double power = 0;
+        const int mean = PERIODS * DRIVE_PERIOD, kept = mean - DRIVE_WAVE;
+        double was = 0, now = 0;
         b.silence();
-        for (int i = 0; i < total; i++) {
-            const double x = gain(level) * tone(i, DRIVE_PERIOD), y = b.play(x);
-            if (i >= heard) power += y * y;
-            if (keep && i >= kept) keep[i - kept] = float(x), keep[DRIVE_WAVE + i - kept] = float(y);
+        for (int k = 0, still = 0; k <= SETTLE / mean && still < STILL; k++, was = now) {
+            double power = 0;
+            for (int i = 0; i < mean; i++) {
+                const double x = gain(level) * tone(i, DRIVE_PERIOD), y = b.play(x);
+                power += y * y;
+                if (keep && i >= kept) keep[i - kept] = float(x), keep[DRIVE_WAVE + i - kept] = float(y);
+            }
+            now = decibels(2 * power / mean);
+            still = k && std::fabs(now - was) < SAME_DB ? still + 1 : 0;
         }
-        return decibels(2 * power / (PERIODS * DRIVE_PERIOD));
+        return now;
     };
     const int jobs = n + (wave ? 1 : 0), threads = std::min(jobs, std::clamp(int(std::thread::hardware_concurrency()), 1, 8));
     auto work = [&](int from) {
@@ -105,27 +112,31 @@ bool dynamicsResponse(const uint8_t* common, int block, int n, double ms[2], dou
     const tuning::NoDenormals fast;
     const int PERIOD = 24, HOP = 12, WINDOW = 48;   // 2 kHz, its level every quarter millisecond over the next one
     const bool gate = common[block == 1 ? VARIATION_TYPE : INSERTION_TYPE] == (block == 1 ? 15 : 23);
-    const int HOPS[2] = {4 * 250, 4 * (gate ? 5000 : 2500)};   // how long each level is held: past the slowest attack and release
+    const int HOPS[2] = {4 * 250, 4 * (gate ? 5000 : 2500)};   // how long each level is held at the most: past the slowest attack and release
+    const int HOLDS = 4 * 400;                      // and until the gain has moved, then held still this long
     const double LEVEL[2] = {0, -80};               // above every threshold, and below
-    const double FLOOR = -60, SAME = 0.5, NICE[] = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
+    const double FLOOR = -60, SAME = 0.5, STILL = 0.01, NICE[] = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
     int t = 0;
+    std::vector<float> y;
     auto hold = [&](double level, int samples) {
-        std::vector<float> y;
         for (int i = 0; i < samples; i++, t++) y.push_back(float(b.play(gain(level) * tone(t, PERIOD))));
-        return y;
     };
     b.silence();
     hold(LEVEL[1], SETTLE / PERIOD * PERIOD);
     for (int k = 0; k < 2; k++) {
-        const std::vector<float> y = hold(LEVEL[k], (HOPS[k] + 1) * HOP + WINDOW);
+        y.clear();
+        hold(LEVEL[k], WINDOW);
         std::vector<double> g;
         std::complex<double> before;
-        for (int h = 0; h <= HOPS[k]; h++) {        // a raised cosine, and the mean of two half a period apart, keep out
+        for (int h = 0, since = 0; h <= HOPS[k] && since < HOLDS; h++) {   // a raised cosine, and the mean of two half a period apart, keep out
+            hold(LEVEL[k], HOP);
             std::complex<double> now;               // the tail a step leaves in the filters
             for (int i = 0, at = h * HOP; i < WINDOW; i++, at++)
                 now += y[size_t(at)] * (1 - std::cos(PI2 * i / WINDOW)) * std::polar(1.0, PI2 * (at % PERIOD) / PERIOD);
             if (h) g.push_back(std::max(FLOOR, decibels(std::norm(now + before) / (WINDOW * WINDOW)) - LEVEL[k]));
             before = now;
+            if (h && std::abs(g.back() - g[g.size() - 1 - size_t(since)]) > STILL) since = 0;
+            else if (since || (h && std::abs(g.back() - g.front()) > SAME)) since++;
         }
         size_t end = g.size();                      // when it has arrived
         while (end > 1 && std::abs(g[end - 1] - g.back()) < SAME) end--;

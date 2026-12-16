@@ -809,6 +809,25 @@ int main() {
                     CHECK(first == 0, "the longest reverb was drawn before the editor went on: %d pixels", first);
                     CHECK(u.until([&] { return late() > 50; }), "the longest reverb's curve did not come by itself: %d pixels", late());
                     u.shot("fx_decay_long");
+                    {   // while something is held the frame clock runs, and a late picture comes by its frames alone
+                        const int x = at.r.x + at.r.w / 2, y = at.r.y + at.r.h / 2;
+                        u.settle();
+                        CHECK(!u.gui.framing(), "the frame clock runs with nothing held and nothing late");
+                        u.gui.mouseMove(x, y, false);
+                        u.gui.mouseDown(x, y, false, false, false);
+                        u.gui.mouseMove(x - 20, y, false);
+                        CHECK(u.gui.framing(), "a drag did not start the frame clock");
+                        const auto before = u.gui.pixels();
+                        bool drawn = false;
+                        for (int i = 0; i < 300 && !drawn; ++i) {
+                            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                            u.gui.frame();
+                            drawn = u.gui.pixels() != before;
+                        }
+                        CHECK(drawn, "the curve of a drag did not come by the frames");
+                        u.gui.mouseUp(x - 20, y, false);
+                        CHECK(u.until([&] { return !u.gui.framing(); }), "the frame clock still runs after the drag");
+                    }
                     {   // an instance closed while its curve is still being worked out takes that with it
                         Ui other;
                         other.until([&] { return other.data("live.lcd.perf") == "A001 Zap !"; });
