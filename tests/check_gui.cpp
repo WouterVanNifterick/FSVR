@@ -528,6 +528,11 @@ int main() {
                 u.click("pages/fx_time_ms");
                 CHECK(text("ins_p1_1").find('.') != std::string::npos && std::atof(text("ins_p1_1").c_str()) < 3,
                       "back in ms and Hz, LFO Freq reads \"%s\"", text("ins_p1_1").c_str());
+                u.set("fx.ins.type", 24);   // Compressor: its Release counts from 0 where a wah's does from 52
+                CHECK(u.until([&] { return text("ins_p2_24") == "25"; }, 3000), "the compressor comes with Release at %g, which reads \"%s\", not 25 ms",
+                      u.get("fx.ins.p2"), text("ins_p2_24").c_str());
+                typeInto("ins_p2_24", "680");
+                CHECK(u.get("fx.ins.p2") == 15, "680 typed into the compressor's Release set %g, not 15", u.get("fx.ins.p2"));
                 u.set("fx.ins.type", 0);
                 u.settle();
                 u.click("tab_options");

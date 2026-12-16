@@ -5977,14 +5977,14 @@
     "equals": 23
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -6065,14 +6065,14 @@
     "equals": 24
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -21727,14 +21727,14 @@
     "equals": 26
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -21771,14 +21771,14 @@
     "equals": 27
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -22870,14 +22870,14 @@
     "equals": 25
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -38594,14 +38594,14 @@
     "equals": 15
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
@@ -38638,14 +38638,14 @@
     "equals": 16
    },
    "range": [
-    52,
-    67
+    0,
+    15
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
     "row": 12,
-    "first": 52
+    "first": 0
    }
   },
   {
