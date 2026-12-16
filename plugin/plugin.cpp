@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <future>
 #include <map>
 #include <mutex>
 #include <thread>
@@ -228,8 +229,8 @@ static const bool kEgModels = [] {
 
 // The effects' plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and fsvr::Device
 // runs the effect itself on them (effectClick, effectTail, effectSweep, effectDrive, effectDynamics), or reads a filter as the engine
-// designs it (effectFilter). All but the last take 5 to 80 ms, and a reverb of many seconds more, so each block keeps its
-// last answer, and so does each filter.
+// designs it (effectFilter). Each block keeps its last answer, and so does each filter; the ones that can take longer than a
+// frame or two, up to a second for the longest reverb, are worked out beside the editor (SlowPlots).
 
 // The effect params, each with its place in the common bytes
 static const std::vector<std::pair<int, Field>>& effectFields(const hollow::State& st) {
@@ -265,6 +266,72 @@ static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192
     effectBytes(st, std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block], bytes);
     return block;
 }
+
+// What a slow plot asks: a block's type, the numbers its axes hang on, where the pointer is, and the block's bytes.
+struct PlotAsk {
+    double type = 0, at = 0;
+    std::vector<double> axes;
+    std::array<uint8_t, 192> bytes{};
+    bool fits(const PlotAsk& o) const { return type == o.type && axes == o.axes; }   // an answer to the one can stand in for the other's
+    bool operator==(const PlotAsk& o) const { return fits(o) && at == o.at && bytes == o.bytes; }
+};
+
+// The plots that take up to a second, each block's worked out on a thread of its own: a drag shows the last answer until the
+// next is there. An instance forgets its own before it goes, so no thread outlives the library it runs in.
+template <class Got> class SlowPlots {
+public:
+    // work(ask, had, got) fills got and says whether there is anything; had is the last answer if only the pointer moved since
+    template <class Work> hollow::Answer get(const hollow::State& st, int block, const PlotAsk& ask, Got& out, Work work) {
+        const int SOON = 8, OPENING = 150;       // ms to wait: so as not to hold up a drag, and where the plot would stand empty
+        std::lock_guard<std::mutex> g(lock);
+        Slot& s = all[{&st, block}];
+        s.take(0);
+        if (!(s.has && s.ask == ask) && !s.job.valid()) {
+            const bool fits = s.has && s.ask.fits(ask);
+            const bool same = fits && s.ok && s.ask.bytes == ask.bytes;
+            std::packaged_task<std::pair<bool, Got>()> task([ask, work, same, had = same ? s.got : Got{}] {
+                std::pair<bool, Got> r;
+                r.first = work(ask, same ? &had : nullptr, r.second);
+                return r;
+            });
+            s.asked = ask;
+            s.job = task.get_future();
+            s.thread = std::thread(std::move(task));
+            s.take(fits ? SOON : OPENING);
+        }
+        const bool now = s.has && s.ask == ask;
+        if (now && !s.ok) return hollow::Answer::None;
+        out = s.has && s.ok && s.ask.fits(ask) ? s.got : Got{};
+        return now ? hollow::Answer::Ready : hollow::Answer::Late;
+    }
+    void forget(const hollow::State& st) {
+        std::lock_guard<std::mutex> g(lock);
+        for (int block = 0; block < 3; ++block) all.erase({&st, block});
+    }
+
+private:
+    struct Slot {
+        PlotAsk ask, asked;                      // what got answers, and what the thread is on
+        Got got;
+        bool has = false, ok = false;
+        std::future<std::pair<bool, Got>> job;
+        std::thread thread;
+        void take(int ms) {
+            if (!job.valid() || job.wait_for(std::chrono::milliseconds(ms)) != std::future_status::ready) return;
+            std::tie(ok, got) = job.get();
+            thread.join();
+            ask = asked, has = true;
+        }
+        ~Slot() { if (thread.joinable()) thread.join(); }
+    };
+    std::mutex lock;
+    std::map<std::pair<const hollow::State*, int>, Slot> all;
+};
+struct Sweep { double lo = 0, hi = 0; std::vector<float> levels; };
+struct Tail { double ms = 1; std::vector<double> db; };
+static SlowPlots<Sweep> sweepPlots;
+static SlowPlots<Tail> tailPlots;
+static SlowPlots<hollow::DriveView> drivePlots;
 
 static const bool kEffectModels = [] {
     hollow::registerEqModel("fsvr.fx_filter", [](const hollow::State& st, int param, const double* hz, int n, double* db) {
@@ -308,60 +375,66 @@ static const bool kEffectModels = [] {
         return l.ok;
     });
     hollow::registerSweepModel("fsvr.fx_sweep", [](const hollow::State& st, int type, hollow::SweepView& view, std::vector<float>& out) {
-        std::array<uint8_t, 192> bytes;
-        const int block = blockBytes(st, type, bytes);
-        if (block < 1) return false;
-        struct Last { std::array<uint8_t, 192> bytes{}; hollow::SweepView asked; double lo = 0, hi = 0; bool ok = false; std::vector<float> out; };
-        static thread_local Last last[3];
-        Last& l = last[block];
-        const auto asks = [](const hollow::SweepView& v) { return std::tie(v.show, v.ms, v.columns, v.rows, v.lo, v.hi); };
-        if (l.bytes != bytes || asks(l.asked) != asks(view)) {
-            l.bytes = bytes, l.asked = view, l.lo = view.lo, l.hi = view.hi;
-            l.out.resize(6 * (size_t)view.rows * (size_t)view.columns);
-            l.ok = fsvr::Device::effectSweep(bytes.data(), block, view.show == "delay" ? 0 : view.show == "tone" ? 1 : 2, view.ms, view.columns, view.rows,
-                                             l.lo, l.hi, l.out.data());
-        }
-        view.lo = l.lo, view.hi = l.hi;
-        out = l.out;
-        return l.ok;
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 1) return hollow::Answer::None;
+        const int show = view.show == "delay" ? 0 : view.show == "tone" ? 1 : 2;
+        ask.type = st.get((size_t)type);
+        ask.axes = {(double)show, view.ms, (double)view.columns, (double)view.rows, view.lo, view.hi};
+        Sweep sweep;
+        const hollow::Answer answer = sweepPlots.get(st, block, ask, sweep, [=, v = view](const PlotAsk& a, const Sweep*, Sweep& s) {
+            s.lo = v.lo, s.hi = v.hi;
+            s.levels.resize(6 * (size_t)v.rows * (size_t)v.columns);
+            return fsvr::Device::effectSweep(a.bytes.data(), block, show, v.ms, v.columns, v.rows, s.lo, s.hi, s.levels.data());
+        });
+        if (!sweep.levels.empty()) view.lo = sweep.lo, view.hi = sweep.hi;
+        out = std::move(sweep.levels);
+        return answer;
     });
     hollow::registerDecayModel("fsvr.fx_tail", [](const hollow::State& st, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left) {
-        std::array<uint8_t, 192> bytes;
-        const int block = blockBytes(st, type, bytes);
-        if (block < 0) return false;
-        struct Last { std::array<uint8_t, 192> bytes{}; double ms = 0; std::vector<double> hz, left; bool ok = false; };
-        static thread_local Last last[3];
-        Last& l = last[block];
-        if (l.bytes != bytes || l.ms != ms || l.hz != hz || l.left.size() != hz.size() * (size_t)n) {
-            l.bytes = bytes, l.ms = ms, l.hz = hz;
-            l.left.resize(hz.size() * (size_t)n);
-            l.ok = fsvr::Device::effectTail(bytes.data(), block, ms, n, hz.data(), (int)hz.size(), l.left.data());
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 0) return hollow::Answer::None;
+        ask.type = st.get((size_t)type);
+        ask.axes = hz;                           // and not the time: the whole of it is kept
+        const size_t moments = 4096;
+        Tail tail;
+        const hollow::Answer answer = tailPlots.get(st, block, ask, tail, [=](const PlotAsk& a, const Tail*, Tail& t) {
+            t.db.resize(hz.size() * moments);
+            return fsvr::Device::effectTail(a.bytes.data(), block, (int)moments, hz.data(), (int)hz.size(), t.db.data(), t.ms);
+        });
+        left.assign(tail.db.empty() ? 0 : hz.size() * (size_t)n, -120);   // silence where it is over
+        for (size_t i = 0; i < left.size(); ++i) {
+            const double at = (double)(i % (size_t)n) / n * ms / tail.ms * moments;
+            const size_t k = (size_t)at;
+            const double* db = tail.db.data() + i / (size_t)n * moments;
+            if (k + 1 < moments) left[i] = db[k] + (at - k) * (db[k + 1] - db[k]);
         }
-        left = l.left;
-        return l.ok;
+        return answer;
     });
     hollow::registerDriveModel("fsvr.fx_drive", [](const hollow::State& st, int type, hollow::DriveView& view) {
-        std::array<uint8_t, 192> bytes;
-        const int block = blockBytes(st, type, bytes);
-        if (block < 1) return false;
-        struct Last { std::array<uint8_t, 192> bytes{}; hollow::DriveView view; bool ok = false; };
-        static thread_local Last last[3];
-        Last& l = last[block];
-        const bool same = l.bytes == bytes && l.view.in == view.in && l.view.time == view.time && l.view.n == view.n;
-        if (!same || l.view.at != view.at) {
-            if (!same) l.view = view, l.bytes = bytes, l.view.out.resize(view.in.size());
-            l.view.at = view.at;
-            l.view.wave.resize(view.time ? 0 : 2 * 192);
-            // only the wave is new while the pointer moves
-            l.ok = fsvr::Device::effectDrive(bytes.data(), block, view.in.data(), same ? 0 : (int)view.in.size(), l.view.out.data(), view.at,
-                                             view.time ? nullptr : l.view.wave.data());
-            if (view.time && !same) {
-                l.view.gain.resize(2 * (size_t)view.n);
-                l.ok = l.ok && fsvr::Device::effectDynamics(bytes.data(), block, view.n, l.view.ms, l.view.gain.data());
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 1) return hollow::Answer::None;
+        ask.type = st.get((size_t)type);
+        ask.axes = view.in;
+        ask.axes.insert(ask.axes.end(), {(double)view.time, (double)view.n});
+        ask.at = view.time ? 0 : view.at;
+        hollow::DriveView got;
+        const hollow::Answer answer = drivePlots.get(st, block, ask, got, [block, v = view](const PlotAsk& a, const hollow::DriveView* had, hollow::DriveView& d) {
+            d = had ? *had : v;                  // the curve holds while only the pointer moved: the wave alone is new
+            d.at = v.at;
+            d.out.resize(d.in.size());
+            d.wave.resize(d.time ? 0 : 2 * 192);
+            bool ok = fsvr::Device::effectDrive(a.bytes.data(), block, d.in.data(), had ? 0 : (int)d.in.size(), d.out.data(), d.at, d.time ? nullptr : d.wave.data());
+            if (d.time && !had) {
+                d.gain.resize(2 * (size_t)d.n);
+                ok = ok && fsvr::Device::effectDynamics(a.bytes.data(), block, d.n, d.ms, d.gain.data());
             }
-        }
-        view = l.view;
-        return l.ok;
+            return ok;
+        });
+        if (!got.out.empty()) view = std::move(got);
+        return answer;
     });
     return true;
 }();
@@ -409,6 +482,7 @@ public:
     }
 
     ~Fsvr() override {
+        sweepPlots.forget(st), tailPlots.forget(st), drivePlots.forget(st);
         {
             std::lock_guard<std::mutex> g(wakeLock);
             quit = true;

@@ -189,6 +189,10 @@ void registerEqModel(const std::string& name, EqModel model);
 using ClickModel = std::function<bool(const State& state, int type, double ms, int n, std::vector<float>& out)>;
 void registerClickModel(const std::string& name, ClickModel model);
 
+// What the models below answer. One that takes long works on a thread of its own and says Late until it is done, with its
+// last answer if that fits the same axes, else with an empty one: the widget draws that and asks again at the next tick.
+enum class Answer { None, Ready, Late };   // nothing to draw, what was asked, not yet
+
 // What an effect's LFO does to the sound over time, for a "sweep" widget: the first `ms` milliseconds as columns, each
 // `rows` levels, 1 the sound as it goes in, from the bottom up: of the delays from lo to hi ms ("delay"; hi comes as 0,
 // for the model to set), of the tones from lo to hi Hz ("tone"), or the one row of the whole sound ("level").
@@ -199,7 +203,7 @@ struct SweepView {
     int columns = 0, rows = 0;
     double lo = 0, hi = 0;
 };
-using SweepModel = std::function<bool(const State& state, int type, SweepView& view, std::vector<float>& out)>;
+using SweepModel = std::function<Answer(const State& state, int type, SweepView& view, std::vector<float>& out)>;
 void registerSweepModel(const std::string& name, SweepModel model);
 
 // What a drive or a dynamics effect makes of a tone, for a "drive" widget: the levels in dB that come out for those going
@@ -215,13 +219,13 @@ struct DriveView {
     double ms[2] = {};
     std::vector<double> gain;      // after the step up, then after the one down
 };
-using DriveModel = std::function<bool(const State& state, int type, DriveView& view)>;
+using DriveModel = std::function<Answer(const State& state, int type, DriveView& view)>;
 void registerDriveModel(const std::string& name, DriveModel model);
 
 // How a reverb dies away, for a "decay" widget: how much of the sound in the octave around each of the hz is still to
 // come, in dB below all of it, at n moments over the first `ms` milliseconds: left[tone * n + i]. The rest is as a click
 // model's.
-using DecayModel = std::function<bool(const State& state, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left)>;
+using DecayModel = std::function<Answer(const State& state, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left)>;
 void registerDecayModel(const std::string& name, DecayModel model);
 
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------

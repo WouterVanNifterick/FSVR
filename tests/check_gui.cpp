@@ -712,7 +712,7 @@ int main() {
                     CHECK(u.get("fx.ins.p1") == 20 && u.get("fx.ins.p2") > 84, "dragging the LFO's dot straight up left its frequency at %g, not 20, and its depth at %g",
                           u.get("fx.ins.p1"), u.get("fx.ins.p2"));
                     u.gui.mouseMove(5, 5, false);
-                    u.run(2);
+                    u.settle();   // the new curve is worked out beside the editor
                     const int more = swing();
                     CHECK(some > 8 && more > some, "the tremolo swings %d pixels at depth 64 and %d at %g", some, more, u.get("fx.ins.p2"));
                     const double deep = u.get("fx.ins.p2");
@@ -788,6 +788,37 @@ int main() {
                     u.gui.wheel(at.r.x + 100, at.r.y + 40, 1, false);
                     u.run(2);
                     CHECK(u.get("fx.rev.p1") == now + 1, "the wheel over the decay left Reverb Time at step %g, not %g", u.get("fx.rev.p1"), now + 1);
+                    // The longest reverb takes half a second to run out: the editor goes on with the last curve, and draws the
+                    // new one by itself when it is there
+                    auto late = [&] {   // how much of the lines stands in the later half of the plot
+                        int n = 0;
+                        for (int y = at.r.y + 20; y < at.r.y + at.r.h - 14; ++y)
+                            for (int x = at.r.x + at.r.w / 2; x < at.r.x + at.r.w - 2; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                const int a = p & 255, b = p >> 8 & 255, c = p >> 16 & 255;
+                                n += std::max({a, b, c}) - std::min({a, b, c}) > 60;
+                            }
+                        return n;
+                    };
+                    u.settle();
+                    u.set("fx.rev.p1", 69);
+                    const auto start = std::chrono::steady_clock::now();
+                    u.run();
+                    const int first = late();
+                    std::printf("check_gui: the longest reverb held the editor up for %.0f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+                    CHECK(first == 0, "the longest reverb was drawn before the editor went on: %d pixels", first);
+                    CHECK(u.until([&] { return late() > 50; }), "the longest reverb's curve did not come by itself: %d pixels", late());
+                    u.shot("fx_decay_long");
+                    {   // an instance closed while its curve is still being worked out takes that with it
+                        Ui other;
+                        other.until([&] { return other.data("live.lcd.perf") == "A001 Zap !"; });
+                        other.click("tab_effects");
+                        other.set("fx.rev.type", 1);
+                        other.settle();
+                        other.set("fx.rev.p1", 69);
+                        other.run();
+                        CHECK(other.shows("pages/both/rev_decay_1"), "the second instance shows no decay");
+                    }
                 } else CHECK(false, "Hall 1 shows no decay");
                 u.set("fx.rev.p1", 17);
                 press("rev_view_early_");

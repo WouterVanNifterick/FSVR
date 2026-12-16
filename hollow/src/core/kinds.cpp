@@ -1995,6 +1995,8 @@ struct StageGeo {
 
 struct SigState : KindState {
     std::vector<double> sig;   // the values of every param the widget's fields name, at the last draw
+    bool late = false;         // what a model answered since then was not yet what was asked
+    bool drawn(Answer a) { late = late || a == Answer::Late; return a != Answer::None; }
 };
 
 using StageIn = std::map<std::string, double>;
@@ -2054,7 +2056,7 @@ template <class T> static void sigTick(Gui& g, const Hit& h, Rect r) {
     std::vector<double> v;
     fieldValues(g, h, g.wid(h).json, v);
     T& st = kindState<T>(g, h);
-    if (v != st.sig) {
+    if (v != st.sig || st.late) {
         st.sig = v;
         g.invalidate(r);
     }
@@ -2064,11 +2066,12 @@ template <class T, void (*Draw)(Gui&, Canvas&, const Hit&, Rect)> static void si
     std::vector<double> v;
     fieldValues(g, h, g.wid(h).json, v);
     T& st = kindState<T>(g, h);
-    if (v != st.sig) {
+    if (v != st.sig || st.late) {
         const Rect d = r & c.clip;
         if (d.x == r.x && d.y == r.y && d.w == r.w && d.h == r.h) st.sig = v;
         else st.sig.clear();   // only part of it drawn with these: the next tick draws the rest
     }
+    st.late = false;
     Draw(g, c, h, r);
 }
 
@@ -4188,7 +4191,8 @@ static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r) {
     e.view.rows = e.view.show == "level" ? 1 : e.tall;
     if (e.view.show == "tone") e.view.lo = std::max(1.0, j["hz"][0].num(40)), e.view.hi = std::max(e.view.lo * 2, j["hz"][1].num(16000));
     const auto it = sweepModels().find(j["model"]["name"].str());
-    if (it == sweepModels().end() || e.view.columns < 1 || !it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view, e.heard)) e.heard.clear();
+    if (it == sweepModels().end() || e.view.columns < 1 ||
+        !kindState<SweepState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view, e.heard))) e.heard.clear();
     for (size_t i = e.heard.size() * 2 / 3; i < e.heard.size(); ++i) e.loudest = std::max(e.loudest, (double)e.heard[i]);
     return e;
 }
@@ -4396,7 +4400,8 @@ static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r) {
     e.view.at = j["at"].num(-12);
     if (st.over && !st.held && e.in.contains(st.x, st.y)) e.view.at = std::round(e.L(st.x));
     const auto it = driveModels().find(j["model"]["name"].str());
-    e.known = it != driveModels().end() && e.view.n > 1 && it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view);
+    e.known = it != driveModels().end() && e.view.n > 1 &&
+              kindState<DriveState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view)) && !e.view.out.empty();
     if (e.across.p >= 0) {
         const double v = std::clamp(g.state().get(e.across.p), e.across.lo, e.across.hi);
         double db;
@@ -4595,7 +4600,8 @@ static DecayGeo decayGeo(Gui& g, const Hit& h, Rect r) {
     timeAxis(st.held ? st.end : 1100 * e.seconds, e.end, e.step);
     for (auto& t : j["tones"].items) e.hz.push_back(t["hz"].num(1000));
     const auto it = decayModels().find(j["model"]["name"].str());
-    if (it == decayModels().end() || e.in.w < 2 || !it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.end, e.in.w, e.hz, e.left)) e.left.clear();
+    if (it == decayModels().end() || e.in.w < 2 ||
+        !kindState<DecayState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.end, e.in.w, e.hz, e.left))) e.left.clear();
     return e;
 }
 

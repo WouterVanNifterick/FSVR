@@ -147,32 +147,33 @@ double reflectionsLast(const uint8_t* common)
     return fx->host.reflectionsLast() * 1000.0 / SR;
 }
 
-bool tailResponse(const uint8_t* common, int block, double ms, int n, const double* hz, int bands, double* db)
+bool tailResponse(const uint8_t* common, int block, int n, const double* hz, int bands, double* db, double& ms)
 {
-    if (n < 1 || ms <= 0 || (block == 0 ? common[REVERB_TYPE] > 12 : block != 1 || common[VARIATION_TYPE] < 25)) return false;
+    if (n < 1 || (block == 0 ? common[REVERB_TYPE] > 12 : block != 1 || common[VARIATION_TYPE] < 25)) return false;
     const tuning::NoDenormals fast;
     Probe probe;
     if (!probe.load(common, block)) return false;
     // Until what is left is below -70 dB, a quarter again as long as the reverb time and its delays before that
     const int total = int((rom::RT60_SECONDS[probe.fx->host.param[block == 0 ? REVERB : VARIATION][0]] * 1.25 + 0.35) * SR);
+    ms = total * 1000.0 / SR;
     std::vector<Octave> filter;
     for (int b = 0; b < bands; b++)
         for (int ch = 0; ch < 2; ch++) filter.emplace_back(hz[b]);
-    std::vector<double> energy(size_t(bands) * (n + 1));   // of each point's time, and after the last point
+    std::vector<double> energy(size_t(bands) * n);         // of each point's time
     for (int i = 0; i < total; i++) {
         double heard[2];
         const double in = i == 0 ? probe.click : 0;
         probe.sample(probe.fx->state, probe.fx->mod, in, in, heard, i >= PASSED);
-        const int at = std::min(n, int(i * 1000.0 / SR / ms * n));
+        const size_t at = size_t(int64_t(i) * n / total);
         for (int b = 0; b < bands; b++)
             for (int ch = 0; ch < 2; ch++) {
                 const double v = filter[2 * b + ch].run(heard[ch]);
-                energy[size_t(b) * (n + 1) + at] += v * v;
+                energy[size_t(b) * n + at] += v * v;
             }
     }
     for (int b = 0; b < bands; b++) {                      // what is still to come, from each point on
-        double* e = energy.data() + size_t(b) * (n + 1);
-        for (int i = n; i-- > 0;) e[i] += e[i + 1];
+        double* e = energy.data() + size_t(b) * n;
+        for (int i = n - 1; i-- > 0;) e[i] += e[i + 1];
         for (int i = 0; i < n; i++) db[b * n + i] = e[0] > 0 ? 10 * std::log10(e[i] / e[0] + 1e-12) : -120;
     }
     return true;
