@@ -259,17 +259,20 @@ int selftest(Synth& S) {
         struct Case { int block, type; const char* name; };
         for (const Case& q : {Case{1, 1, "Chorus"}, {1, 4, "Symphonic"}, {1, 5, "Phaser 1"}, {1, 6, "Phaser 2"}, {1, 8, "Rotary Speaker"}, {1, 9, "Tremolo"},
                               {1, 10, "Auto Pan"}, {1, 11, "Auto Wah"}, {2, 1, "Chorus"}, {2, 3, "Flanger"}, {2, 5, "Phaser 1"}, {2, 6, "Phaser 2"},
-                              {2, 10, "2-Way Rotary"}, {2, 11, "Tremolo"}, {2, 12, "Auto Pan"}, {2, 14, "Auto Wah + Dist"}}) {
+                              {2, 10, "2-Way Rotary"}, {2, 11, "Tremolo"}, {2, 12, "Auto Pan"}, {2, 14, "Auto Wah + Dist"},
+                              {1, 7, "Ensemble Detune"}, {2, 7, "Pitch Change"}, {2, 8, "Ensemble Detune"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
             auto fx = std::make_unique<Effects>();
             fx->load(c);
             c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
             fx->sync(c);                         // the type's defaults come back in c
             uint8_t* params = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
-            for (int gain : {6, 8, 11})          // its EQ flat, as a delay view has it
-                if (gain < 11 || (q.block == 2 && (q.type < 5 || q.type == 11 || q.type == 12))) params[2 * gain] = 0, params[2 * gain + 1] = 64;
+            const bool detune = q.type == 6 + q.block, pitch = q.block == 2 && q.type == 7;
+            for (int gain : {6, 8, 11, 13})      // its EQ flat, as a delay view has it
+                if (pitch ? false : detune ? gain > 8 : gain < 11 || (gain == 11 && q.block == 2 && (q.type < 5 || q.type == 11 || q.type == 12))) params[2 * gain] = 0, params[2 * gain + 1] = 64;
             const int columns = 8, rows = 24, column = 2, at = 60000;   // a column is half a second: this one's middle is `at`
-            double lo = 0, hi = 2;                                      // of 2 ms, 4 samples a row
+            const int per = detune || pitch ? 100 : 4;                  // samples a row: the pitch changers' delays are long
+            double lo = 0, hi = per * rows * 1000.0 / SR;
             std::vector<float> levels(6 * rows * columns);
             bool same = V::sweepResponse(c, q.block, V::Sweep::Delay, 4000, columns, rows, lo, hi, levels.data());
             const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
@@ -284,7 +287,7 @@ int selftest(Synth& S) {
                 const double bus[8] = {};
                 double l, r;
                 std::vector<double> got[2];
-                for (int i = 0; i < at + 4 * rows + 1; i++) {
+                for (int i = 0; i < at + per * rows + 1; i++) {
                     put[0] = i == at && from != 1 ? 1.0 / 1024 : 0, put[1] = i == at && from != 0 ? 1.0 / 1024 : 0;
                     whole->run(bus, l, r);
                     for (int to = 0; to < 2; to++)
@@ -293,7 +296,7 @@ int selftest(Synth& S) {
                 for (int to = 0; to < 2; to++)
                     for (int row = 0; row < rows; row++) {
                         double most = 0;
-                        for (int i = 4 * row; i < 4 * row + 4; i++) most = std::fmax(most, std::fabs(got[to][i] + got[to][i + 1]));
+                        for (int i = per * row; i < per * row + per; i++) most = std::fmax(most, std::fabs(got[to][i] + got[to][i + 1]));
                         worst = std::fmax(worst, std::fabs(most - levels[((2 * from + to) * rows + row) * columns + column]));
                         loudest = std::fmax(loudest, most);
                     }
@@ -399,7 +402,7 @@ int selftest(Synth& S) {
         namespace V = fsvr::vop3host;
         struct Case { int block, type; const char* name; };
         for (const Case& q : {Case{1, 15, "Noise Gate"}, {1, 16, "Compressor"}, {1, 17, "Distortion"}, {1, 19, "Amp Simulator"}, {2, 23, "Noise Gate, inserted"},
-                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}}) {
+                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
             auto fx = std::make_unique<Effects>();
             c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
