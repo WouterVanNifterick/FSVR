@@ -3945,7 +3945,7 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const std::string unit = k > 0 ? w.json["valueText"]["alt"]["unit"].str() : "ms";
     for (int i = 0; i < e.lanes; ++i) {
         hline(c, e.in.x, (int)e.base(i), e.in.w, grid);
-        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - g.skin().dp(e.heard.empty() || e.out[(size_t)i] < 0 ? 3 : 8), f->height}, 2);
+        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, (int)std::lround((e.top(i) + e.base(i) - f->height) / 2), e.in.x - r.x - 3 * dp, f->height}, 2);
     }
     auto bar = [&](int lane, double t, double level, uint32_t col) {
         const double y = e.Y(lane, level);
@@ -3957,7 +3957,6 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         uint32_t from[2] = {};   // the inputs' colours: the lanes' of the same side
         for (int k = 0; k < e.lanes; ++k)
             if (e.out[(size_t)k] >= 0) from[e.out[(size_t)k]] = g.colour(*h.node, w.json["lanes"][(size_t)k]["colour"].str(), 0xffffffff);
-        fillRect(c, {e.in.x - 5 * dp, (int)std::lround((e.top(i) + e.base(i)) / 2) - 2 * dp, 3 * dp, 4 * dp}, from[e.out[(size_t)i]]);
         auto level = [&](int x) { return x < 0 || x >= e.in.w ? 0 : e.at(2, e.out[(size_t)i], x); };
         for (int x = 0; x < e.in.w; ++x) {
             const double all = level(x), l = std::fabs(e.at(0, e.out[(size_t)i], x)), rr = std::fabs(e.at(1, e.out[(size_t)i], x));
@@ -4229,8 +4228,7 @@ static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         }
         hline(c, e.in.x, base, e.in.w, zero);
         const int mid = (top + base) / 2;
-        fillRect(c, {e.in.x - 5 * e.dp, mid - 2 * e.dp, 3 * e.dp, 4 * e.dp}, from[to]);
-        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, mid - f->height / 2, e.in.x - r.x - g.skin().dp(8), f->height}, 2);
+        if (f) label(w.json["lanes"][(size_t)i]["label"].str(), {r.x, mid - f->height / 2, e.in.x - r.x - 3 * e.dp, f->height}, 2);
         auto mark = [&](const std::string& s, int y) {   // what a height stands for, clear of the lane's name
             if (f && std::abs(y - mid) >= f->height - e.dp) label(s, {r.x, std::clamp(y - f->height / 2, top, base + e.dp - f->height), e.in.x - r.x - 2 * e.dp, f->height}, 2);
         };

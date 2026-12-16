@@ -15,7 +15,8 @@
   "fx_rev_band": "L",
   "fx_ins_view": "taps",
   "fx_var_view": "taps",
-  "fx_rev_view": "taps"
+  "fx_rev_view": "taps",
+  "fx_show": "both"
  },
  "colours": {
   "op1": "#5e8fe0ff",
