@@ -606,6 +606,7 @@ int main() {
                 u.settle();
                 for (auto [id, v] : {std::pair{"fx.rev.p4", 0}, {"fx.rev.p5", 60}}) u.set(id, v);
                 u.settle();
+                press("rev_view_filter_");   // it opens on its decay
                 if (const Gui::Probe at = find("rev_filter_"); at.w) {
                     const int zero = at.r.y + 9 + (at.r.h - 25) * 6 / 30, right = at.r.x + at.r.w - 10;   // 0 dB of -24 to 6
                     u.drag(right, zero, -60, 10);
@@ -617,6 +618,7 @@ int main() {
                     u.clickAt(right - 60, zero + 4, true);
                     CHECK(u.get("fx.rev.p5") == 60, "a double-click on the LPF left it at %g, not 60 (thru)", u.get("fx.rev.p5"));
                 } else CHECK(false, "Hall 2 shows no filter plot");
+                press("rev_view_decay_");
                 u.set("fx.rev.type", 0);
                 u.set("fx.ins.type", 18);   // Wah + Dist + Delay: cutoff p12, resonance p13
                 u.settle();
@@ -758,10 +760,75 @@ int main() {
                     press("ins_view_drive_");
                     CHECK(!shows("ins_eq_28") && shows("ins_drive_"), "the Drive key did not bring the curve back");
                 } else CHECK(false, "Compressor shows no curve");
+                // A reverb opens on its decay, whose dot sets the Reverb Time across and High Damp up. Early has a dot on the
+                // first reflection, which moves with Init Delay, and one where the reverb begins, which moves with Rev Delay
+                auto dots = [&](Rect in) {   // the middles of the white dots, from the left
+                    std::vector<std::pair<int, int>> at;
+                    for (int x = in.x + 24; x < in.x + in.w - 2; ++x)
+                        for (int y = in.y + 4; y < in.y + in.h - 14; ++y) {
+                            const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                            if ((p & 255) < 225 || (p >> 8 & 255) < 225 || (p >> 16 & 255) < 225) continue;
+                            if (std::none_of(at.begin(), at.end(), [&](auto& d) { return std::abs(d.first - x) < 6 && std::abs(d.second - y) < 6; })) at.push_back({x + 1, y});
+                        }
+                    return at;
+                };
+                u.set("fx.rev.type", 1);   // Hall 1: 2.0 s
+                u.settle();
+                u.set("fx.rev.p14", 5);    // High Damp 0.5
+                u.settle();
+                if (const Gui::Probe at = find("rev_decay_"); at.w) {
+                    u.shot("fx_decay");
+                    const auto dot = dots(at.r);
+                    CHECK(dot.size() == 1, "Hall 1's decay has %d dots, not 1", (int)dot.size());
+                    const double was = u.get("fx.rev.p1");
+                    if (!dot.empty()) u.drag(dot[0].first, dot[0].second, -50, -30);   // half a second sooner, of 2.5 across 247 pixels
+                    CHECK(std::fabs(u.get("fx.rev.p1") - (was - 5)) <= 1 && u.get("fx.rev.p14") > 6, "dragging the decay's dot half a second sooner and up left Reverb Time at step %g, not %g, and High Damp at %g",
+                          u.get("fx.rev.p1"), was - 5, u.get("fx.rev.p14"));
+                    const double now = u.get("fx.rev.p1");
+                    u.gui.wheel(at.r.x + 100, at.r.y + 40, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.rev.p1") == now + 1, "the wheel over the decay left Reverb Time at step %g, not %g", u.get("fx.rev.p1"), now + 1);
+                } else CHECK(false, "Hall 1 shows no decay");
+                u.set("fx.rev.p1", 17);
+                press("rev_view_early_");
+                u.settle();
+                if (const Gui::Probe at = find("rev_early_"); at.w && !shows("rev_decay_")) {
+                    u.shot("fx_early");
+                    auto dot = dots(at.r);
+                    CHECK(dot.size() == 2, "Hall 1's early reflections have %d dots, not 2", (int)dot.size());
+                    const double init = u.get("fx.rev.p3"), rev = u.get("fx.rev.p11");
+                    if (dot.size() == 2) {   // 200 ms across 247 pixels
+                        u.drag(dot[1].first, dot[1].second, 25, 0);
+                        CHECK(u.get("fx.rev.p3") == init && u.get("fx.rev.p11") > rev + 5, "dragging where the reverb begins later left Rev Delay at %g, from %g, and Init Delay at %g, from %g",
+                              u.get("fx.rev.p11"), rev, u.get("fx.rev.p3"), init);
+                        u.set("fx.rev.p11", rev);
+                        u.settle();
+                        u.drag(dot[0].first, dot[0].second, 12, 0);   // 10 ms
+                        CHECK(u.get("fx.rev.p3") > init + 3 && u.get("fx.rev.p3") < init + 10 && u.get("fx.rev.p11") == rev, "dragging the first reflection 10 ms later left Init Delay at %g, from %g",
+                              u.get("fx.rev.p3"), init);
+                        const auto moved = dots(at.r);
+                        CHECK(moved.size() == 2 && std::abs(moved[0].first - dot[0].first - 12) <= 3, "the first reflection's dot did not follow");
+                    }
+                } else CHECK(false, "the Early key did not bring Hall 1's reflections");
+                press("rev_view_filter_");
+                CHECK(shows("rev_filter_") && !shows("rev_early_") && !shows("rev_decay_"), "the Filter key did not bring Hall 1's filters");
+                press("rev_view_decay_");
+                CHECK(shows("rev_decay_") && !shows("rev_filter_") && !shows("rev_early_"), "the Decay key did not bring Hall 1's decay back");
+                u.set("fx.rev.type", 0);
+                u.set("fx.ins.type", 37);   // Early Reflection 1: the last one's dot is the Room Size
+                u.settle();
+                if (const Gui::Probe at = find("ins_early_"); at.w) {
+                    const auto dot = dots(at.r);
+                    const double size = u.get("fx.ins.p2"), init = u.get("fx.ins.p4");
+                    CHECK(dot.size() == 3, "Early Reflection 1 has %d dots, not 3", (int)dot.size());
+                    if (dot.size() == 3) u.drag(dot[2].first, dot[2].second, 30, 0);
+                    CHECK(u.get("fx.ins.p2") > size + 3 && u.get("fx.ins.p4") == init, "dragging the last reflection later left Room Size at %g, from %g, and Init Delay at %g, from %g",
+                          u.get("fx.ins.p2"), size, u.get("fx.ins.p4"), init);
+                } else CHECK(false, "Early Reflection 1 shows no reflections");
                 u.set("fx.ins.type", 0);
                 u.settle();
                 std::string under, wrong;
-                int plots = 0, filters = 0, delays = 0, lfos = 0, drives = 0;
+                int plots = 0, filters = 0, delays = 0, lfos = 0, drives = 0, earlies = 0, decays = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -792,6 +859,19 @@ int main() {
                                     under += " " + x.path + " over " + b.types[t].name + (lfo ? "'s LFO," : "'s taps,");
                             if (find(view + "eq_").w) press(view + "eq_");
                         }
+                        for (const char* what : {"early", "decay"}) {   // a reverb's
+                            if (!find(view + what).w) continue;
+                            press(view + what);
+                            const Gui::Probe plot = find(std::string(b.id) + "_" + what + "_");
+                            if (!plot.w) continue;
+                            ++(what[0] == 'e' ? earlies : decays);
+                            u.settle();
+                            u.shot((std::string("fx_") + what + "_" + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != plot.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && !(x.r & plot.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s " + what + " plot,";
+                        }
+                        if (find(view + "filter_").w) press(view + "filter_");
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
                         if (filter.w) eq = filter.r, ++filters;
                         else if (u.gui.widgetRect(std::string("pages/both/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
@@ -828,6 +908,7 @@ int main() {
                 }
                 CHECK(delays == 19 && lfos == 22, "%d types with a delay's taps, not 19, or %d with an LFO, not 22", delays, lfos);
                 CHECK(drives == 15, "%d types with a drive's or a compressor's curve, not 15", drives);
+                CHECK(earlies == 20 && decays == 16, "%d types with early reflections, not 20, or %d with a decay, not 16", earlies, decays);
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
@@ -869,7 +950,7 @@ int main() {
                         }
                         u.set(type, 0);
                     }
-                    CHECK(missing.empty() && most == 2, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 2)", missing.c_str(), most);
+                    CHECK(missing.empty() && most == 3, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 3)", missing.c_str(), most);
                     CHECK(over.empty(), "a layout has something on top of something:%s", over.substr(0, 400).c_str());
                 }
                 // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and

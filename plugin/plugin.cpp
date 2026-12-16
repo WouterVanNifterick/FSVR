@@ -227,8 +227,9 @@ static const bool kEgModels = [] {
 }();
 
 // The effects' plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and fsvr::Device
-// runs the effect itself on them (effectClick, effectSweep, effectDrive, effectDynamics), or reads a filter as the engine
-// designs it (effectFilter). All but the last take 5 to 80 ms, so each block keeps its last answer, and so does each filter.
+// runs the effect itself on them (effectClick, effectTail, effectSweep, effectDrive, effectDynamics), or reads a filter as the engine
+// designs it (effectFilter). All but the last take 5 to 80 ms, and a reverb of many seconds more, so each block keeps its
+// last answer, and so does each filter.
 
 // The effect params, each with its place in the common bytes
 static const std::vector<std::pair<int, Field>>& effectFields(const hollow::State& st) {
@@ -288,6 +289,13 @@ static const bool kEffectModels = [] {
         std::array<uint8_t, 192> bytes;
         const int block = blockBytes(st, type, bytes);
         if (block < 0) return false;
+        if (n == 0) {
+            static thread_local std::pair<std::array<uint8_t, 192>, double> last;
+            if (block != 2) return false;
+            if (last.first != bytes) last = {bytes, fsvr::Device::effectLast(bytes.data())};
+            out.assign(1, (float)last.second);
+            return last.second > 0;
+        }
         struct Last { std::array<uint8_t, 192> bytes{}; double ms = 0; int n = 0; bool ok = false; std::vector<float> out; };
         static thread_local Last last[3];
         Last& l = last[block];
@@ -315,6 +323,21 @@ static const bool kEffectModels = [] {
         }
         view.lo = l.lo, view.hi = l.hi;
         out = l.out;
+        return l.ok;
+    });
+    hollow::registerDecayModel("fsvr.fx_tail", [](const hollow::State& st, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left) {
+        std::array<uint8_t, 192> bytes;
+        const int block = blockBytes(st, type, bytes);
+        if (block < 0) return false;
+        struct Last { std::array<uint8_t, 192> bytes{}; double ms = 0; std::vector<double> hz, left; bool ok = false; };
+        static thread_local Last last[3];
+        Last& l = last[block];
+        if (l.bytes != bytes || l.ms != ms || l.hz != hz || l.left.size() != hz.size() * (size_t)n) {
+            l.bytes = bytes, l.ms = ms, l.hz = hz;
+            l.left.resize(hz.size() * (size_t)n);
+            l.ok = fsvr::Device::effectTail(bytes.data(), block, ms, n, hz.data(), (int)hz.size(), l.left.data());
+        }
+        left = l.left;
         return l.ok;
     });
     hollow::registerDriveModel("fsvr.fx_drive", [](const hollow::State& st, int type, hollow::DriveView& view) {

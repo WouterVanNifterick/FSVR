@@ -17,7 +17,7 @@
    "fill": {
     "colour": "@op1_line"
    },
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -496,6 +496,134 @@
        },
        {
         "var": "fx_rev_view",
+        "notEquals": "eq"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 1
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 2
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 3
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 4
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 5
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 6
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 7
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 8
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 9
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 10
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 11
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 12
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.var.type",
+          "equals": 25
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 26
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 27
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 28
+         }
+        ]
+       },
+       {
+        "var": "fx_var_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.ins.type",
+          "equals": 37
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 38
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 39
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 40
+         }
+        ]
+       },
+       {
+        "var": "fx_ins_view",
         "notEquals": "eq"
        }
       ]
@@ -525,7 +653,7 @@
     2,
     1
    ],
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -1004,6 +1132,134 @@
        },
        {
         "var": "fx_rev_view",
+        "notEquals": "eq"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 1
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 2
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 3
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 4
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 5
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 6
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 7
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 8
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 9
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 10
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 11
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 12
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.var.type",
+          "equals": 25
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 26
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 27
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 28
+         }
+        ]
+       },
+       {
+        "var": "fx_var_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.ins.type",
+          "equals": 37
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 38
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 39
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 40
+         }
+        ]
+       },
+       {
+        "var": "fx_ins_view",
         "notEquals": "eq"
        }
       ]
@@ -1024,7 +1280,7 @@
    "fill": {
     "colour": "@op6_line"
    },
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -1503,6 +1759,134 @@
        },
        {
         "var": "fx_rev_view",
+        "notEquals": "eq"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 1
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 2
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 3
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 4
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 5
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 6
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 7
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 8
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 9
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 10
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 11
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 12
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.var.type",
+          "equals": 25
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 26
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 27
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 28
+         }
+        ]
+       },
+       {
+        "var": "fx_var_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.ins.type",
+          "equals": 37
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 38
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 39
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 40
+         }
+        ]
+       },
+       {
+        "var": "fx_ins_view",
         "notEquals": "eq"
        }
       ]
@@ -1532,7 +1916,7 @@
     2,
     1
    ],
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -2011,6 +2395,134 @@
        },
        {
         "var": "fx_rev_view",
+        "notEquals": "eq"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 1
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 2
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 3
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 4
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 5
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 6
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 7
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 8
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.rev.type",
+          "equals": 9
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 10
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 11
+         },
+         {
+          "param": "fx.rev.type",
+          "equals": 12
+         }
+        ]
+       },
+       {
+        "var": "fx_rev_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.var.type",
+          "equals": 25
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 26
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 27
+         },
+         {
+          "param": "fx.var.type",
+          "equals": 28
+         }
+        ]
+       },
+       {
+        "var": "fx_var_view",
+        "equals": "early"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "any": [
+         {
+          "param": "fx.ins.type",
+          "equals": 37
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 38
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 39
+         },
+         {
+          "param": "fx.ins.type",
+          "equals": 40
+         }
+        ]
+       },
+       {
+        "var": "fx_ins_view",
         "notEquals": "eq"
        }
       ]
@@ -31774,22 +32286,30 @@
     }
    ],
    "showIf": {
-    "any": [
+    "all": [
      {
-      "param": "fx.ins.type",
-      "equals": 37
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
      },
      {
-      "param": "fx.ins.type",
-      "equals": 38
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 39
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
+      "var": "fx_ins_view",
+      "equals": "eq"
      }
     ]
    }
@@ -38172,7 +38692,7 @@
    "type": "plate",
    "name": "var_p1_label_25",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -38201,7 +38721,7 @@
    "type": "plate",
    "name": "var_p1_label_26",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -38230,7 +38750,7 @@
    "type": "plate",
    "name": "var_p1_label_27",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -38259,7 +38779,7 @@
    "type": "plate",
    "name": "var_p1_label_28",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -39716,7 +40236,7 @@
    "type": "number",
    "name": "var_p1_25",
    "rect": [
-    460,
+    404,
     213,
     88,
     20
@@ -39760,7 +40280,7 @@
    "type": "number",
    "name": "var_p1_26",
    "rect": [
-    460,
+    404,
     213,
     88,
     20
@@ -39804,7 +40324,7 @@
    "type": "number",
    "name": "var_p1_27",
    "rect": [
-    460,
+    404,
     213,
     88,
     20
@@ -39848,7 +40368,7 @@
    "type": "number",
    "name": "var_p1_28",
    "rect": [
-    460,
+    404,
     213,
     88,
     20
@@ -40501,7 +41021,7 @@
    "type": "plate",
    "name": "var_p2_label_25",
    "rect": [
-    554,
+    498,
     193,
     88,
     18
@@ -40530,7 +41050,7 @@
    "type": "plate",
    "name": "var_p2_label_26",
    "rect": [
-    554,
+    498,
     193,
     88,
     18
@@ -40559,7 +41079,7 @@
    "type": "plate",
    "name": "var_p2_label_27",
    "rect": [
-    554,
+    498,
     193,
     88,
     18
@@ -40588,7 +41108,7 @@
    "type": "plate",
    "name": "var_p2_label_28",
    "rect": [
-    554,
+    498,
     193,
     88,
     18
@@ -41714,7 +42234,7 @@
    "type": "number",
    "name": "var_p2_25",
    "rect": [
-    554,
+    498,
     213,
     88,
     20
@@ -41758,7 +42278,7 @@
    "type": "number",
    "name": "var_p2_26",
    "rect": [
-    554,
+    498,
     213,
     88,
     20
@@ -41802,7 +42322,7 @@
    "type": "number",
    "name": "var_p2_27",
    "rect": [
-    554,
+    498,
     213,
     88,
     20
@@ -41846,7 +42366,7 @@
    "type": "number",
    "name": "var_p2_28",
    "rect": [
-    554,
+    498,
     213,
     88,
     20
@@ -42470,7 +42990,7 @@
    "type": "plate",
    "name": "var_p3_label_25",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -42499,7 +43019,7 @@
    "type": "plate",
    "name": "var_p3_label_26",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -42528,7 +43048,7 @@
    "type": "plate",
    "name": "var_p3_label_27",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -42557,7 +43077,7 @@
    "type": "plate",
    "name": "var_p3_label_28",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -43837,7 +44357,7 @@
    "type": "number",
    "name": "var_p3_25",
    "rect": [
-    648,
+    592,
     213,
     88,
     20
@@ -43881,7 +44401,7 @@
    "type": "number",
    "name": "var_p3_26",
    "rect": [
-    648,
+    592,
     213,
     88,
     20
@@ -43925,7 +44445,7 @@
    "type": "number",
    "name": "var_p3_27",
    "rect": [
-    648,
+    592,
     213,
     88,
     20
@@ -43969,7 +44489,7 @@
    "type": "number",
    "name": "var_p3_28",
    "rect": [
-    648,
+    592,
     213,
     88,
     20
@@ -44506,7 +45026,7 @@
    "type": "plate",
    "name": "var_p4_label_25",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -44535,7 +45055,7 @@
    "type": "plate",
    "name": "var_p4_label_26",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -44564,7 +45084,7 @@
    "type": "plate",
    "name": "var_p4_label_27",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -44593,7 +45113,7 @@
    "type": "plate",
    "name": "var_p4_label_28",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -45638,7 +46158,7 @@
    "type": "number",
    "name": "var_p4_25",
    "rect": [
-    742,
+    686,
     213,
     88,
     20
@@ -45682,7 +46202,7 @@
    "type": "number",
    "name": "var_p4_26",
    "rect": [
-    742,
+    686,
     213,
     88,
     20
@@ -45726,7 +46246,7 @@
    "type": "number",
    "name": "var_p4_27",
    "rect": [
-    742,
+    686,
     213,
     88,
     20
@@ -45770,7 +46290,7 @@
    "type": "number",
    "name": "var_p4_28",
    "rect": [
-    742,
+    686,
     213,
     88,
     20
@@ -46017,7 +46537,7 @@
    "type": "plate",
    "name": "var_p5_label_25",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -46046,7 +46566,7 @@
    "type": "plate",
    "name": "var_p5_label_26",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -46075,7 +46595,7 @@
    "type": "plate",
    "name": "var_p5_label_27",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -46104,7 +46624,7 @@
    "type": "plate",
    "name": "var_p5_label_28",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -46533,7 +47053,7 @@
    "type": "number",
    "name": "var_p5_25",
    "rect": [
-    836,
+    780,
     213,
     88,
     20
@@ -46577,7 +47097,7 @@
    "type": "number",
    "name": "var_p5_26",
    "rect": [
-    836,
+    780,
     213,
     88,
     20
@@ -46621,7 +47141,7 @@
    "type": "number",
    "name": "var_p5_27",
    "rect": [
-    836,
+    780,
     213,
     88,
     20
@@ -46665,7 +47185,7 @@
    "type": "number",
    "name": "var_p5_28",
    "rect": [
-    836,
+    780,
     213,
     88,
     20
@@ -48111,7 +48631,7 @@
    "type": "plate",
    "name": "var_p12_label_25",
    "rect": [
-    460,
+    404,
     241,
     88,
     18
@@ -48140,7 +48660,7 @@
    "type": "plate",
    "name": "var_p12_label_26",
    "rect": [
-    460,
+    404,
     241,
     88,
     18
@@ -48169,7 +48689,7 @@
    "type": "plate",
    "name": "var_p12_label_27",
    "rect": [
-    460,
+    404,
     241,
     88,
     18
@@ -48198,7 +48718,7 @@
    "type": "plate",
    "name": "var_p12_label_28",
    "rect": [
-    460,
+    404,
     241,
     88,
     18
@@ -48363,7 +48883,7 @@
    "type": "number",
    "name": "var_p12_25",
    "rect": [
-    460,
+    404,
     261,
     88,
     20
@@ -48407,7 +48927,7 @@
    "type": "number",
    "name": "var_p12_26",
    "rect": [
-    460,
+    404,
     261,
     88,
     20
@@ -48451,7 +48971,7 @@
    "type": "number",
    "name": "var_p12_27",
    "rect": [
-    460,
+    404,
     261,
     88,
     20
@@ -48495,7 +49015,7 @@
    "type": "number",
    "name": "var_p12_28",
    "rect": [
-    460,
+    404,
     261,
     88,
     20
@@ -48568,7 +49088,7 @@
    "type": "plate",
    "name": "var_p13_label_25",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -48597,7 +49117,7 @@
    "type": "plate",
    "name": "var_p13_label_26",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -48626,7 +49146,7 @@
    "type": "plate",
    "name": "var_p13_label_27",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -48655,7 +49175,7 @@
    "type": "plate",
    "name": "var_p13_label_28",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -48820,7 +49340,7 @@
    "type": "number",
    "name": "var_p13_25",
    "rect": [
-    554,
+    498,
     261,
     88,
     20
@@ -48864,7 +49384,7 @@
    "type": "number",
    "name": "var_p13_26",
    "rect": [
-    554,
+    498,
     261,
     88,
     20
@@ -48908,7 +49428,7 @@
    "type": "number",
    "name": "var_p13_27",
    "rect": [
-    554,
+    498,
     261,
     88,
     20
@@ -48952,7 +49472,7 @@
    "type": "number",
    "name": "var_p13_28",
    "rect": [
-    554,
+    498,
     261,
     88,
     20
@@ -49054,7 +49574,7 @@
    "type": "plate",
    "name": "var_p14_label_25",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -49083,7 +49603,7 @@
    "type": "plate",
    "name": "var_p14_label_26",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -49112,7 +49632,7 @@
    "type": "plate",
    "name": "var_p14_label_27",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -49141,7 +49661,7 @@
    "type": "plate",
    "name": "var_p14_label_28",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -49350,7 +49870,7 @@
    "type": "number",
    "name": "var_p14_25",
    "rect": [
-    648,
+    592,
     261,
     88,
     20
@@ -49394,7 +49914,7 @@
    "type": "number",
    "name": "var_p14_26",
    "rect": [
-    648,
+    592,
     261,
     88,
     20
@@ -49438,7 +49958,7 @@
    "type": "number",
    "name": "var_p14_27",
    "rect": [
-    648,
+    592,
     261,
     88,
     20
@@ -49482,7 +50002,7 @@
    "type": "number",
    "name": "var_p14_28",
    "rect": [
-    648,
+    592,
     261,
     88,
     20
@@ -49642,7 +50162,7 @@
    "type": "plate",
    "name": "var_p15_label_25",
    "rect": [
-    742,
+    686,
     241,
     88,
     18
@@ -49671,7 +50191,7 @@
    "type": "plate",
    "name": "var_p15_label_26",
    "rect": [
-    742,
+    686,
     241,
     88,
     18
@@ -49700,7 +50220,7 @@
    "type": "plate",
    "name": "var_p15_label_27",
    "rect": [
-    742,
+    686,
     241,
     88,
     18
@@ -49729,7 +50249,7 @@
    "type": "plate",
    "name": "var_p15_label_28",
    "rect": [
-    742,
+    686,
     241,
     88,
     18
@@ -50329,7 +50849,7 @@
    "type": "number",
    "name": "var_p15_25",
    "rect": [
-    742,
+    686,
     261,
     88,
     20
@@ -50373,7 +50893,7 @@
    "type": "number",
    "name": "var_p15_26",
    "rect": [
-    742,
+    686,
     261,
     88,
     20
@@ -50417,7 +50937,7 @@
    "type": "number",
    "name": "var_p15_27",
    "rect": [
-    742,
+    686,
     261,
     88,
     20
@@ -50461,7 +50981,7 @@
    "type": "number",
    "name": "var_p15_28",
    "rect": [
-    742,
+    686,
     261,
     88,
     20
@@ -52968,22 +53488,30 @@
     }
    ],
    "showIf": {
-    "any": [
+    "all": [
      {
-      "param": "fx.var.type",
-      "equals": 25
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
      },
      {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
+      "var": "fx_var_view",
+      "equals": "eq"
      }
     ]
    }
@@ -57063,7 +57591,7 @@
    "type": "plate",
    "name": "rev_p1_label_1",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57092,7 +57620,7 @@
    "type": "plate",
    "name": "rev_p1_label_2",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57121,7 +57649,7 @@
    "type": "plate",
    "name": "rev_p1_label_3",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57150,7 +57678,7 @@
    "type": "plate",
    "name": "rev_p1_label_4",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57179,7 +57707,7 @@
    "type": "plate",
    "name": "rev_p1_label_5",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57208,7 +57736,7 @@
    "type": "plate",
    "name": "rev_p1_label_6",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57237,7 +57765,7 @@
    "type": "plate",
    "name": "rev_p1_label_7",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57266,7 +57794,7 @@
    "type": "plate",
    "name": "rev_p1_label_8",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -57295,7 +57823,7 @@
    "type": "plate",
    "name": "rev_p1_label_9",
    "rect": [
-    366,
+    316,
     321,
     88,
     18
@@ -57324,7 +57852,7 @@
    "type": "plate",
    "name": "rev_p1_label_10",
    "rect": [
-    366,
+    316,
     321,
     88,
     18
@@ -57353,7 +57881,7 @@
    "type": "plate",
    "name": "rev_p1_label_11",
    "rect": [
-    366,
+    316,
     321,
     88,
     18
@@ -57382,7 +57910,7 @@
    "type": "plate",
    "name": "rev_p1_label_12",
    "rect": [
-    366,
+    316,
     321,
     88,
     18
@@ -57527,7 +58055,7 @@
    "type": "number",
    "name": "rev_p1_1",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57571,7 +58099,7 @@
    "type": "number",
    "name": "rev_p1_2",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57615,7 +58143,7 @@
    "type": "number",
    "name": "rev_p1_3",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57659,7 +58187,7 @@
    "type": "number",
    "name": "rev_p1_4",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57703,7 +58231,7 @@
    "type": "number",
    "name": "rev_p1_5",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57747,7 +58275,7 @@
    "type": "number",
    "name": "rev_p1_6",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57791,7 +58319,7 @@
    "type": "number",
    "name": "rev_p1_7",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57835,7 +58363,7 @@
    "type": "number",
    "name": "rev_p1_8",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -57879,7 +58407,7 @@
    "type": "number",
    "name": "rev_p1_9",
    "rect": [
-    366,
+    316,
     341,
     88,
     20
@@ -57923,7 +58451,7 @@
    "type": "number",
    "name": "rev_p1_10",
    "rect": [
-    366,
+    316,
     341,
     88,
     20
@@ -57967,7 +58495,7 @@
    "type": "number",
    "name": "rev_p1_11",
    "rect": [
-    366,
+    316,
     341,
     88,
     20
@@ -58011,7 +58539,7 @@
    "type": "number",
    "name": "rev_p1_12",
    "rect": [
-    366,
+    316,
     341,
     88,
     20
@@ -58339,7 +58867,7 @@
    "type": "plate",
    "name": "rev_p2_label_1",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58368,7 +58896,7 @@
    "type": "plate",
    "name": "rev_p2_label_2",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58397,7 +58925,7 @@
    "type": "plate",
    "name": "rev_p2_label_3",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58426,7 +58954,7 @@
    "type": "plate",
    "name": "rev_p2_label_4",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58455,7 +58983,7 @@
    "type": "plate",
    "name": "rev_p2_label_5",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58484,7 +59012,7 @@
    "type": "plate",
    "name": "rev_p2_label_6",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58513,7 +59041,7 @@
    "type": "plate",
    "name": "rev_p2_label_7",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58542,7 +59070,7 @@
    "type": "plate",
    "name": "rev_p2_label_8",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -58571,7 +59099,7 @@
    "type": "plate",
    "name": "rev_p2_label_9",
    "rect": [
-    460,
+    410,
     321,
     88,
     18
@@ -58600,7 +59128,7 @@
    "type": "plate",
    "name": "rev_p2_label_10",
    "rect": [
-    460,
+    410,
     321,
     88,
     18
@@ -58629,7 +59157,7 @@
    "type": "plate",
    "name": "rev_p2_label_11",
    "rect": [
-    460,
+    410,
     321,
     88,
     18
@@ -58658,7 +59186,7 @@
    "type": "plate",
    "name": "rev_p2_label_12",
    "rect": [
-    460,
+    410,
     321,
     88,
     18
@@ -58803,7 +59331,7 @@
    "type": "number",
    "name": "rev_p2_1",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -58847,7 +59375,7 @@
    "type": "number",
    "name": "rev_p2_2",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -58891,7 +59419,7 @@
    "type": "number",
    "name": "rev_p2_3",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -58935,7 +59463,7 @@
    "type": "number",
    "name": "rev_p2_4",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -58979,7 +59507,7 @@
    "type": "number",
    "name": "rev_p2_5",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -59023,7 +59551,7 @@
    "type": "number",
    "name": "rev_p2_6",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -59067,7 +59595,7 @@
    "type": "number",
    "name": "rev_p2_7",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -59111,7 +59639,7 @@
    "type": "number",
    "name": "rev_p2_8",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -59155,7 +59683,7 @@
    "type": "number",
    "name": "rev_p2_9",
    "rect": [
-    460,
+    410,
     341,
     88,
     20
@@ -59199,7 +59727,7 @@
    "type": "number",
    "name": "rev_p2_10",
    "rect": [
-    460,
+    410,
     341,
     88,
     20
@@ -59243,7 +59771,7 @@
    "type": "number",
    "name": "rev_p2_11",
    "rect": [
-    460,
+    410,
     341,
     88,
     20
@@ -59287,7 +59815,7 @@
    "type": "number",
    "name": "rev_p2_12",
    "rect": [
-    460,
+    410,
     341,
     88,
     20
@@ -59588,7 +60116,7 @@
    "type": "plate",
    "name": "rev_p3_label_1",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59617,7 +60145,7 @@
    "type": "plate",
    "name": "rev_p3_label_2",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59646,7 +60174,7 @@
    "type": "plate",
    "name": "rev_p3_label_3",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59675,7 +60203,7 @@
    "type": "plate",
    "name": "rev_p3_label_4",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59704,7 +60232,7 @@
    "type": "plate",
    "name": "rev_p3_label_5",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59733,7 +60261,7 @@
    "type": "plate",
    "name": "rev_p3_label_6",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59762,7 +60290,7 @@
    "type": "plate",
    "name": "rev_p3_label_7",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59791,7 +60319,7 @@
    "type": "plate",
    "name": "rev_p3_label_8",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -59820,7 +60348,7 @@
    "type": "plate",
    "name": "rev_p3_label_9",
    "rect": [
-    554,
+    504,
     321,
     88,
     18
@@ -59849,7 +60377,7 @@
    "type": "plate",
    "name": "rev_p3_label_10",
    "rect": [
-    554,
+    504,
     321,
     88,
     18
@@ -59878,7 +60406,7 @@
    "type": "plate",
    "name": "rev_p3_label_11",
    "rect": [
-    554,
+    504,
     321,
     88,
     18
@@ -59907,7 +60435,7 @@
    "type": "plate",
    "name": "rev_p3_label_12",
    "rect": [
-    554,
+    504,
     321,
     88,
     18
@@ -60052,7 +60580,7 @@
    "type": "number",
    "name": "rev_p3_1",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60096,7 +60624,7 @@
    "type": "number",
    "name": "rev_p3_2",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60140,7 +60668,7 @@
    "type": "number",
    "name": "rev_p3_3",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60184,7 +60712,7 @@
    "type": "number",
    "name": "rev_p3_4",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60228,7 +60756,7 @@
    "type": "number",
    "name": "rev_p3_5",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60272,7 +60800,7 @@
    "type": "number",
    "name": "rev_p3_6",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60316,7 +60844,7 @@
    "type": "number",
    "name": "rev_p3_7",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60360,7 +60888,7 @@
    "type": "number",
    "name": "rev_p3_8",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -60404,7 +60932,7 @@
    "type": "number",
    "name": "rev_p3_9",
    "rect": [
-    554,
+    504,
     341,
     88,
     20
@@ -60448,7 +60976,7 @@
    "type": "number",
    "name": "rev_p3_10",
    "rect": [
-    554,
+    504,
     341,
     88,
     20
@@ -60492,7 +61020,7 @@
    "type": "number",
    "name": "rev_p3_11",
    "rect": [
-    554,
+    504,
     341,
     88,
     20
@@ -60536,7 +61064,7 @@
    "type": "number",
    "name": "rev_p3_12",
    "rect": [
-    554,
+    504,
     341,
     88,
     20
@@ -60837,7 +61365,7 @@
    "type": "plate",
    "name": "rev_p4_label_1",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -60866,7 +61394,7 @@
    "type": "plate",
    "name": "rev_p4_label_2",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -60895,7 +61423,7 @@
    "type": "plate",
    "name": "rev_p4_label_3",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -60924,7 +61452,7 @@
    "type": "plate",
    "name": "rev_p4_label_4",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -60953,7 +61481,7 @@
    "type": "plate",
    "name": "rev_p4_label_5",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -60982,7 +61510,7 @@
    "type": "plate",
    "name": "rev_p4_label_6",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -61011,7 +61539,7 @@
    "type": "plate",
    "name": "rev_p4_label_7",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -61040,7 +61568,7 @@
    "type": "plate",
    "name": "rev_p4_label_8",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -61069,7 +61597,7 @@
    "type": "plate",
    "name": "rev_p4_label_9",
    "rect": [
-    648,
+    598,
     321,
     88,
     18
@@ -61098,7 +61626,7 @@
    "type": "plate",
    "name": "rev_p4_label_10",
    "rect": [
-    648,
+    598,
     321,
     88,
     18
@@ -61127,7 +61655,7 @@
    "type": "plate",
    "name": "rev_p4_label_11",
    "rect": [
-    648,
+    598,
     321,
     88,
     18
@@ -61156,7 +61684,7 @@
    "type": "plate",
    "name": "rev_p4_label_12",
    "rect": [
-    648,
+    598,
     321,
     88,
     18
@@ -61301,7 +61829,7 @@
    "type": "number",
    "name": "rev_p4_1",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61345,7 +61873,7 @@
    "type": "number",
    "name": "rev_p4_2",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61389,7 +61917,7 @@
    "type": "number",
    "name": "rev_p4_3",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61433,7 +61961,7 @@
    "type": "number",
    "name": "rev_p4_4",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61477,7 +62005,7 @@
    "type": "number",
    "name": "rev_p4_5",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61521,7 +62049,7 @@
    "type": "number",
    "name": "rev_p4_6",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61565,7 +62093,7 @@
    "type": "number",
    "name": "rev_p4_7",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61609,7 +62137,7 @@
    "type": "number",
    "name": "rev_p4_8",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -61653,7 +62181,7 @@
    "type": "number",
    "name": "rev_p4_9",
    "rect": [
-    648,
+    598,
     341,
     88,
     20
@@ -61697,7 +62225,7 @@
    "type": "number",
    "name": "rev_p4_10",
    "rect": [
-    648,
+    598,
     341,
     88,
     20
@@ -61741,7 +62269,7 @@
    "type": "number",
    "name": "rev_p4_11",
    "rect": [
-    648,
+    598,
     341,
     88,
     20
@@ -61785,7 +62313,7 @@
    "type": "number",
    "name": "rev_p4_12",
    "rect": [
-    648,
+    598,
     341,
     88,
     20
@@ -62059,7 +62587,7 @@
    "type": "plate",
    "name": "rev_p5_label_1",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62088,7 +62616,7 @@
    "type": "plate",
    "name": "rev_p5_label_2",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62117,7 +62645,7 @@
    "type": "plate",
    "name": "rev_p5_label_3",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62146,7 +62674,7 @@
    "type": "plate",
    "name": "rev_p5_label_4",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62175,7 +62703,7 @@
    "type": "plate",
    "name": "rev_p5_label_5",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62204,7 +62732,7 @@
    "type": "plate",
    "name": "rev_p5_label_6",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62233,7 +62761,7 @@
    "type": "plate",
    "name": "rev_p5_label_7",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62262,7 +62790,7 @@
    "type": "plate",
    "name": "rev_p5_label_8",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -62291,7 +62819,7 @@
    "type": "plate",
    "name": "rev_p5_label_9",
    "rect": [
-    742,
+    692,
     321,
     88,
     18
@@ -62320,7 +62848,7 @@
    "type": "plate",
    "name": "rev_p5_label_10",
    "rect": [
-    742,
+    692,
     321,
     88,
     18
@@ -62349,7 +62877,7 @@
    "type": "plate",
    "name": "rev_p5_label_11",
    "rect": [
-    742,
+    692,
     321,
     88,
     18
@@ -62378,7 +62906,7 @@
    "type": "plate",
    "name": "rev_p5_label_12",
    "rect": [
-    742,
+    692,
     321,
     88,
     18
@@ -62523,7 +63051,7 @@
    "type": "number",
    "name": "rev_p5_1",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62567,7 +63095,7 @@
    "type": "number",
    "name": "rev_p5_2",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62611,7 +63139,7 @@
    "type": "number",
    "name": "rev_p5_3",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62655,7 +63183,7 @@
    "type": "number",
    "name": "rev_p5_4",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62699,7 +63227,7 @@
    "type": "number",
    "name": "rev_p5_5",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62743,7 +63271,7 @@
    "type": "number",
    "name": "rev_p5_6",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62787,7 +63315,7 @@
    "type": "number",
    "name": "rev_p5_7",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62831,7 +63359,7 @@
    "type": "number",
    "name": "rev_p5_8",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -62875,7 +63403,7 @@
    "type": "number",
    "name": "rev_p5_9",
    "rect": [
-    742,
+    692,
     341,
     88,
     20
@@ -62919,7 +63447,7 @@
    "type": "number",
    "name": "rev_p5_10",
    "rect": [
-    742,
+    692,
     341,
     88,
     20
@@ -62963,7 +63491,7 @@
    "type": "number",
    "name": "rev_p5_11",
    "rect": [
-    742,
+    692,
     341,
     88,
     20
@@ -63007,7 +63535,7 @@
    "type": "number",
    "name": "rev_p5_12",
    "rect": [
-    742,
+    692,
     341,
     88,
     20
@@ -63319,7 +63847,7 @@
    "type": "plate",
    "name": "rev_p6_label_9",
    "rect": [
-    836,
+    786,
     321,
     88,
     18
@@ -63348,7 +63876,7 @@
    "type": "plate",
    "name": "rev_p6_label_10",
    "rect": [
-    836,
+    786,
     321,
     88,
     18
@@ -63377,7 +63905,7 @@
    "type": "plate",
    "name": "rev_p6_label_11",
    "rect": [
-    836,
+    786,
     321,
     88,
     18
@@ -63406,7 +63934,7 @@
    "type": "plate",
    "name": "rev_p6_label_12",
    "rect": [
-    836,
+    786,
     321,
     88,
     18
@@ -63522,7 +64050,7 @@
    "type": "number",
    "name": "rev_p6_9",
    "rect": [
-    836,
+    786,
     341,
     88,
     20
@@ -63566,7 +64094,7 @@
    "type": "number",
    "name": "rev_p6_10",
    "rect": [
-    836,
+    786,
     341,
     88,
     20
@@ -63610,7 +64138,7 @@
    "type": "number",
    "name": "rev_p6_11",
    "rect": [
-    836,
+    786,
     341,
     88,
     20
@@ -63654,7 +64182,7 @@
    "type": "number",
    "name": "rev_p6_12",
    "rect": [
-    836,
+    786,
     341,
     88,
     20
@@ -63949,7 +64477,7 @@
    "type": "plate",
    "name": "rev_p7_label_9",
    "rect": [
-    930,
+    880,
     321,
     88,
     18
@@ -63978,7 +64506,7 @@
    "type": "plate",
    "name": "rev_p7_label_10",
    "rect": [
-    930,
+    880,
     321,
     88,
     18
@@ -64007,7 +64535,7 @@
    "type": "plate",
    "name": "rev_p7_label_11",
    "rect": [
-    930,
+    880,
     321,
     88,
     18
@@ -64036,7 +64564,7 @@
    "type": "plate",
    "name": "rev_p7_label_12",
    "rect": [
-    930,
+    880,
     321,
     88,
     18
@@ -64123,7 +64651,7 @@
    "type": "number",
    "name": "rev_p7_9",
    "rect": [
-    930,
+    880,
     341,
     88,
     20
@@ -64167,7 +64695,7 @@
    "type": "number",
    "name": "rev_p7_10",
    "rect": [
-    930,
+    880,
     341,
     88,
     20
@@ -64211,7 +64739,7 @@
    "type": "number",
    "name": "rev_p7_11",
    "rect": [
-    930,
+    880,
     341,
     88,
     20
@@ -64255,7 +64783,7 @@
    "type": "number",
    "name": "rev_p7_12",
    "rect": [
-    930,
+    880,
     341,
     88,
     20
@@ -64506,7 +65034,7 @@
    "type": "plate",
    "name": "rev_p8_label_9",
    "rect": [
-    836,
+    786,
     369,
     88,
     18
@@ -64535,7 +65063,7 @@
    "type": "plate",
    "name": "rev_p8_label_10",
    "rect": [
-    836,
+    786,
     369,
     88,
     18
@@ -64564,7 +65092,7 @@
    "type": "plate",
    "name": "rev_p8_label_11",
    "rect": [
-    836,
+    786,
     369,
     88,
     18
@@ -64593,7 +65121,7 @@
    "type": "plate",
    "name": "rev_p8_label_12",
    "rect": [
-    836,
+    786,
     369,
     88,
     18
@@ -64651,7 +65179,7 @@
    "type": "number",
    "name": "rev_p8_9",
    "rect": [
-    836,
+    786,
     389,
     88,
     20
@@ -64695,7 +65223,7 @@
    "type": "number",
    "name": "rev_p8_10",
    "rect": [
-    836,
+    786,
     389,
     88,
     20
@@ -64739,7 +65267,7 @@
    "type": "number",
    "name": "rev_p8_11",
    "rect": [
-    836,
+    786,
     389,
     88,
     20
@@ -64783,7 +65311,7 @@
    "type": "number",
    "name": "rev_p8_12",
    "rect": [
-    836,
+    786,
     389,
     88,
     20
@@ -64963,7 +65491,7 @@
    "type": "plate",
    "name": "rev_p9_label_9",
    "rect": [
-    930,
+    880,
     369,
     88,
     18
@@ -64992,7 +65520,7 @@
    "type": "plate",
    "name": "rev_p9_label_10",
    "rect": [
-    930,
+    880,
     369,
     88,
     18
@@ -65021,7 +65549,7 @@
    "type": "plate",
    "name": "rev_p9_label_11",
    "rect": [
-    930,
+    880,
     369,
     88,
     18
@@ -65050,7 +65578,7 @@
    "type": "plate",
    "name": "rev_p9_label_12",
    "rect": [
-    930,
+    880,
     369,
     88,
     18
@@ -65079,7 +65607,7 @@
    "type": "number",
    "name": "rev_p9_9",
    "rect": [
-    930,
+    880,
     389,
     88,
     20
@@ -65123,7 +65651,7 @@
    "type": "number",
    "name": "rev_p9_10",
    "rect": [
-    930,
+    880,
     389,
     88,
     20
@@ -65167,7 +65695,7 @@
    "type": "number",
    "name": "rev_p9_11",
    "rect": [
-    930,
+    880,
     389,
     88,
     20
@@ -65211,7 +65739,7 @@
    "type": "number",
    "name": "rev_p9_12",
    "rect": [
-    930,
+    880,
     389,
     88,
     20
@@ -65255,7 +65783,7 @@
    "type": "plate",
    "name": "rev_p11_label_1",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65284,7 +65812,7 @@
    "type": "plate",
    "name": "rev_p11_label_2",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65313,7 +65841,7 @@
    "type": "plate",
    "name": "rev_p11_label_3",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65342,7 +65870,7 @@
    "type": "plate",
    "name": "rev_p11_label_4",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65371,7 +65899,7 @@
    "type": "plate",
    "name": "rev_p11_label_5",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65400,7 +65928,7 @@
    "type": "plate",
    "name": "rev_p11_label_6",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65429,7 +65957,7 @@
    "type": "plate",
    "name": "rev_p11_label_7",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65458,7 +65986,7 @@
    "type": "plate",
    "name": "rev_p11_label_8",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -65487,7 +66015,7 @@
    "type": "plate",
    "name": "rev_p11_label_9",
    "rect": [
-    366,
+    316,
     369,
     88,
     18
@@ -65516,7 +66044,7 @@
    "type": "plate",
    "name": "rev_p11_label_10",
    "rect": [
-    366,
+    316,
     369,
     88,
     18
@@ -65545,7 +66073,7 @@
    "type": "plate",
    "name": "rev_p11_label_11",
    "rect": [
-    366,
+    316,
     369,
     88,
     18
@@ -65574,7 +66102,7 @@
    "type": "plate",
    "name": "rev_p11_label_12",
    "rect": [
-    366,
+    316,
     369,
     88,
     18
@@ -65603,7 +66131,7 @@
    "type": "number",
    "name": "rev_p11_1",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65647,7 +66175,7 @@
    "type": "number",
    "name": "rev_p11_2",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65691,7 +66219,7 @@
    "type": "number",
    "name": "rev_p11_3",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65735,7 +66263,7 @@
    "type": "number",
    "name": "rev_p11_4",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65779,7 +66307,7 @@
    "type": "number",
    "name": "rev_p11_5",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65823,7 +66351,7 @@
    "type": "number",
    "name": "rev_p11_6",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65867,7 +66395,7 @@
    "type": "number",
    "name": "rev_p11_7",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65911,7 +66439,7 @@
    "type": "number",
    "name": "rev_p11_8",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -65955,7 +66483,7 @@
    "type": "number",
    "name": "rev_p11_9",
    "rect": [
-    366,
+    316,
     389,
     88,
     20
@@ -65999,7 +66527,7 @@
    "type": "number",
    "name": "rev_p11_10",
    "rect": [
-    366,
+    316,
     389,
     88,
     20
@@ -66043,7 +66571,7 @@
    "type": "number",
    "name": "rev_p11_11",
    "rect": [
-    366,
+    316,
     389,
     88,
     20
@@ -66087,7 +66615,7 @@
    "type": "number",
    "name": "rev_p11_12",
    "rect": [
-    366,
+    316,
     389,
     88,
     20
@@ -66131,7 +66659,7 @@
    "type": "plate",
    "name": "rev_p12_label_1",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66160,7 +66688,7 @@
    "type": "plate",
    "name": "rev_p12_label_2",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66189,7 +66717,7 @@
    "type": "plate",
    "name": "rev_p12_label_3",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66218,7 +66746,7 @@
    "type": "plate",
    "name": "rev_p12_label_4",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66247,7 +66775,7 @@
    "type": "plate",
    "name": "rev_p12_label_5",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66276,7 +66804,7 @@
    "type": "plate",
    "name": "rev_p12_label_6",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66305,7 +66833,7 @@
    "type": "plate",
    "name": "rev_p12_label_7",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66334,7 +66862,7 @@
    "type": "plate",
    "name": "rev_p12_label_8",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -66363,7 +66891,7 @@
    "type": "plate",
    "name": "rev_p12_label_9",
    "rect": [
-    460,
+    410,
     369,
     88,
     18
@@ -66392,7 +66920,7 @@
    "type": "plate",
    "name": "rev_p12_label_10",
    "rect": [
-    460,
+    410,
     369,
     88,
     18
@@ -66421,7 +66949,7 @@
    "type": "plate",
    "name": "rev_p12_label_11",
    "rect": [
-    460,
+    410,
     369,
     88,
     18
@@ -66450,7 +66978,7 @@
    "type": "plate",
    "name": "rev_p12_label_12",
    "rect": [
-    460,
+    410,
     369,
     88,
     18
@@ -66479,7 +67007,7 @@
    "type": "number",
    "name": "rev_p12_1",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66523,7 +67051,7 @@
    "type": "number",
    "name": "rev_p12_2",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66567,7 +67095,7 @@
    "type": "number",
    "name": "rev_p12_3",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66611,7 +67139,7 @@
    "type": "number",
    "name": "rev_p12_4",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66655,7 +67183,7 @@
    "type": "number",
    "name": "rev_p12_5",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66699,7 +67227,7 @@
    "type": "number",
    "name": "rev_p12_6",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66743,7 +67271,7 @@
    "type": "number",
    "name": "rev_p12_7",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66787,7 +67315,7 @@
    "type": "number",
    "name": "rev_p12_8",
    "rect": [
-    554,
+    498,
     389,
     88,
     20
@@ -66831,7 +67359,7 @@
    "type": "number",
    "name": "rev_p12_9",
    "rect": [
-    460,
+    410,
     389,
     88,
     20
@@ -66875,7 +67403,7 @@
    "type": "number",
    "name": "rev_p12_10",
    "rect": [
-    460,
+    410,
     389,
     88,
     20
@@ -66919,7 +67447,7 @@
    "type": "number",
    "name": "rev_p12_11",
    "rect": [
-    460,
+    410,
     389,
     88,
     20
@@ -66963,7 +67491,7 @@
    "type": "number",
    "name": "rev_p12_12",
    "rect": [
-    460,
+    410,
     389,
     88,
     20
@@ -67007,7 +67535,7 @@
    "type": "plate",
    "name": "rev_p13_label_1",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67036,7 +67564,7 @@
    "type": "plate",
    "name": "rev_p13_label_2",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67065,7 +67593,7 @@
    "type": "plate",
    "name": "rev_p13_label_3",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67094,7 +67622,7 @@
    "type": "plate",
    "name": "rev_p13_label_4",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67123,7 +67651,7 @@
    "type": "plate",
    "name": "rev_p13_label_5",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67152,7 +67680,7 @@
    "type": "plate",
    "name": "rev_p13_label_6",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67181,7 +67709,7 @@
    "type": "plate",
    "name": "rev_p13_label_7",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67210,7 +67738,7 @@
    "type": "plate",
    "name": "rev_p13_label_8",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -67239,7 +67767,7 @@
    "type": "plate",
    "name": "rev_p13_label_9",
    "rect": [
-    554,
+    504,
     369,
     88,
     18
@@ -67268,7 +67796,7 @@
    "type": "plate",
    "name": "rev_p13_label_10",
    "rect": [
-    554,
+    504,
     369,
     88,
     18
@@ -67297,7 +67825,7 @@
    "type": "plate",
    "name": "rev_p13_label_11",
    "rect": [
-    554,
+    504,
     369,
     88,
     18
@@ -67326,7 +67854,7 @@
    "type": "plate",
    "name": "rev_p13_label_12",
    "rect": [
-    554,
+    504,
     369,
     88,
     18
@@ -67355,7 +67883,7 @@
    "type": "number",
    "name": "rev_p13_1",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67399,7 +67927,7 @@
    "type": "number",
    "name": "rev_p13_2",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67443,7 +67971,7 @@
    "type": "number",
    "name": "rev_p13_3",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67487,7 +68015,7 @@
    "type": "number",
    "name": "rev_p13_4",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67531,7 +68059,7 @@
    "type": "number",
    "name": "rev_p13_5",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67575,7 +68103,7 @@
    "type": "number",
    "name": "rev_p13_6",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67619,7 +68147,7 @@
    "type": "number",
    "name": "rev_p13_7",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67663,7 +68191,7 @@
    "type": "number",
    "name": "rev_p13_8",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -67707,7 +68235,7 @@
    "type": "number",
    "name": "rev_p13_9",
    "rect": [
-    554,
+    504,
     389,
     88,
     20
@@ -67751,7 +68279,7 @@
    "type": "number",
    "name": "rev_p13_10",
    "rect": [
-    554,
+    504,
     389,
     88,
     20
@@ -67795,7 +68323,7 @@
    "type": "number",
    "name": "rev_p13_11",
    "rect": [
-    554,
+    504,
     389,
     88,
     20
@@ -67839,7 +68367,7 @@
    "type": "number",
    "name": "rev_p13_12",
    "rect": [
-    554,
+    504,
     389,
     88,
     20
@@ -67883,7 +68411,7 @@
    "type": "plate",
    "name": "rev_p14_label_1",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -67912,7 +68440,7 @@
    "type": "plate",
    "name": "rev_p14_label_2",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -67941,7 +68469,7 @@
    "type": "plate",
    "name": "rev_p14_label_3",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -67970,7 +68498,7 @@
    "type": "plate",
    "name": "rev_p14_label_4",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -67999,7 +68527,7 @@
    "type": "plate",
    "name": "rev_p14_label_5",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -68028,7 +68556,7 @@
    "type": "plate",
    "name": "rev_p14_label_6",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -68057,7 +68585,7 @@
    "type": "plate",
    "name": "rev_p14_label_7",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -68086,7 +68614,7 @@
    "type": "plate",
    "name": "rev_p14_label_8",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -68115,7 +68643,7 @@
    "type": "plate",
    "name": "rev_p14_label_9",
    "rect": [
-    648,
+    598,
     369,
     88,
     18
@@ -68144,7 +68672,7 @@
    "type": "plate",
    "name": "rev_p14_label_10",
    "rect": [
-    648,
+    598,
     369,
     88,
     18
@@ -68173,7 +68701,7 @@
    "type": "plate",
    "name": "rev_p14_label_11",
    "rect": [
-    648,
+    598,
     369,
     88,
     18
@@ -68202,7 +68730,7 @@
    "type": "plate",
    "name": "rev_p14_label_12",
    "rect": [
-    648,
+    598,
     369,
     88,
     18
@@ -68231,7 +68759,7 @@
    "type": "number",
    "name": "rev_p14_1",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68275,7 +68803,7 @@
    "type": "number",
    "name": "rev_p14_2",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68319,7 +68847,7 @@
    "type": "number",
    "name": "rev_p14_3",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68363,7 +68891,7 @@
    "type": "number",
    "name": "rev_p14_4",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68407,7 +68935,7 @@
    "type": "number",
    "name": "rev_p14_5",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68451,7 +68979,7 @@
    "type": "number",
    "name": "rev_p14_6",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68495,7 +69023,7 @@
    "type": "number",
    "name": "rev_p14_7",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68539,7 +69067,7 @@
    "type": "number",
    "name": "rev_p14_8",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -68583,7 +69111,7 @@
    "type": "number",
    "name": "rev_p14_9",
    "rect": [
-    648,
+    598,
     389,
     88,
     20
@@ -68627,7 +69155,7 @@
    "type": "number",
    "name": "rev_p14_10",
    "rect": [
-    648,
+    598,
     389,
     88,
     20
@@ -68671,7 +69199,7 @@
    "type": "number",
    "name": "rev_p14_11",
    "rect": [
-    648,
+    598,
     389,
     88,
     20
@@ -68715,7 +69243,7 @@
    "type": "number",
    "name": "rev_p14_12",
    "rect": [
-    648,
+    598,
     389,
     88,
     20
@@ -68759,7 +69287,7 @@
    "type": "plate",
    "name": "rev_p15_label_1",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68788,7 +69316,7 @@
    "type": "plate",
    "name": "rev_p15_label_2",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68817,7 +69345,7 @@
    "type": "plate",
    "name": "rev_p15_label_3",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68846,7 +69374,7 @@
    "type": "plate",
    "name": "rev_p15_label_4",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68875,7 +69403,7 @@
    "type": "plate",
    "name": "rev_p15_label_5",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68904,7 +69432,7 @@
    "type": "plate",
    "name": "rev_p15_label_6",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68933,7 +69461,7 @@
    "type": "plate",
    "name": "rev_p15_label_7",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68962,7 +69490,7 @@
    "type": "plate",
    "name": "rev_p15_label_8",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -68991,7 +69519,7 @@
    "type": "plate",
    "name": "rev_p15_label_9",
    "rect": [
-    742,
+    692,
     369,
     88,
     18
@@ -69020,7 +69548,7 @@
    "type": "plate",
    "name": "rev_p15_label_10",
    "rect": [
-    742,
+    692,
     369,
     88,
     18
@@ -69049,7 +69577,7 @@
    "type": "plate",
    "name": "rev_p15_label_11",
    "rect": [
-    742,
+    692,
     369,
     88,
     18
@@ -69078,7 +69606,7 @@
    "type": "plate",
    "name": "rev_p15_label_12",
    "rect": [
-    742,
+    692,
     369,
     88,
     18
@@ -69107,7 +69635,7 @@
    "type": "number",
    "name": "rev_p15_1",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69151,7 +69679,7 @@
    "type": "number",
    "name": "rev_p15_2",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69195,7 +69723,7 @@
    "type": "number",
    "name": "rev_p15_3",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69239,7 +69767,7 @@
    "type": "number",
    "name": "rev_p15_4",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69283,7 +69811,7 @@
    "type": "number",
    "name": "rev_p15_5",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69327,7 +69855,7 @@
    "type": "number",
    "name": "rev_p15_6",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69371,7 +69899,7 @@
    "type": "number",
    "name": "rev_p15_7",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69415,7 +69943,7 @@
    "type": "number",
    "name": "rev_p15_8",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -69459,7 +69987,7 @@
    "type": "number",
    "name": "rev_p15_9",
    "rect": [
-    742,
+    692,
     389,
     88,
     20
@@ -69503,7 +70031,7 @@
    "type": "number",
    "name": "rev_p15_10",
    "rect": [
-    742,
+    692,
     389,
     88,
     20
@@ -69547,7 +70075,7 @@
    "type": "number",
    "name": "rev_p15_11",
    "rect": [
-    742,
+    692,
     389,
     88,
     20
@@ -69591,7 +70119,7 @@
    "type": "number",
    "name": "rev_p15_12",
    "rect": [
-    742,
+    692,
     389,
     88,
     20
@@ -70179,38 +70707,46 @@
     }
    ],
    "showIf": {
-    "any": [
+    "all": [
      {
-      "param": "fx.rev.type",
-      "equals": 1
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
      },
      {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
+      "var": "fx_rev_view",
+      "equals": "eq"
      }
     ]
    }
@@ -70279,22 +70815,30 @@
     }
    ],
    "showIf": {
-    "any": [
+    "all": [
      {
-      "param": "fx.rev.type",
-      "equals": 9
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
      },
      {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
+      "var": "fx_rev_view",
+      "equals": "eq"
      }
     ]
    }
@@ -71430,6 +71974,1730 @@
     "equals": 16
    },
    "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_early_1",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "fit": true,
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Rev Delay",
+     "stands": "other",
+     "time": [
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.rev.p11",
+       "range": [
+        0,
+        63
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "rev_decay_1",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.rev.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.rev.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "rev_view_early_1",
+   "rect": [
+    878,
+    328,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Early",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "early"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "early"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "The first reflections, left and right"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_decay_1",
+   "rect": [
+    878,
+    354,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Decay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_rev_view",
+      "notEquals": "early"
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "How the reverb dies away"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_filter_1",
+   "rect": [
+    878,
+    380,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Filter",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "The high-pass and the low-pass"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_early_9",
+   "rect": [
+    1024,
+    313,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "fit": true,
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Rev Delay",
+     "stands": "other",
+     "time": [
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.rev.p11",
+       "range": [
+        0,
+        63
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "rev_decay_9",
+   "rect": [
+    1024,
+    313,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.rev.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.rev.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "rev_view_early_9",
+   "rect": [
+    973,
+    328,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Early",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "early"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "early"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "The first reflections, left and right"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_decay_9",
+   "rect": [
+    973,
+    354,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Decay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_rev_view",
+      "notEquals": "early"
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "How the reverb dies away"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_filter_9",
+   "rect": [
+    973,
+    380,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Filter",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "The high-pass and the low-pass"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_early_25",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "fit": true,
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.var.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Reverb",
+     "stands": "first",
+     "time": 0,
+     "level": {
+      "param": "fx.var.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "var_decay_25",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.var.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "early"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_early_25",
+   "rect": [
+    878,
+    200,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Early",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "early"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "early"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "The first reflections, left and right"
+  },
+  {
+   "type": "button",
+   "name": "var_view_decay_25",
+   "rect": [
+    878,
+    226,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Decay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_var_view",
+      "notEquals": "early"
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "How the reverb dies away"
+  },
+  {
+   "type": "button",
+   "name": "var_view_filter_25",
+   "rect": [
+    878,
+    252,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Filter",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "The high-pass and the low-pass"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_early_37",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag the dots: the dry sound and the first reflection up and down for Dry/Wet, the first reflection across for Init Delay, the last for Room Size",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Dry",
+     "once": true,
+     "time": 0,
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.ins.p4",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Room Size",
+     "stands": "last",
+     "unit": "",
+     "time": [
+      {
+       "param": "fx.ins.p4",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.ins.p2",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 15,
+       "first": 0
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_early_37",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Early",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "The reflections, left and right"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_filter_37",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Filter",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "The high-pass and the low-pass"
   },
   {
    "type": "custom",

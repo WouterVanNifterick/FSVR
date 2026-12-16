@@ -3,6 +3,7 @@
 #include "kernel/dispatch.h"
 #include "display/display.h"
 #include "display/egview.h"
+#include "fs1r/rom_tables.h"
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -105,15 +106,16 @@ int selftest(Synth& S) {
         namespace V = fsvr::vop3host;
         struct Case { int block, type; const char* name; };
         for (const Case& q : {Case{0, 13, "Delay LCR"}, {0, 14, "Delay LR"}, {0, 15, "Echo"}, {0, 16, "Cross Delay"}, {1, 20, "Delay LCR"}, {1, 21, "Delay LR"},
-                              {1, 22, "Echo"}, {1, 23, "Cross Delay"}, {1, 24, "Karaoke"}, {2, 33, "Delay LCR"}, {2, 34, "Delay LR"}, {2, 35, "Echo"},
-                              {2, 36, "Cross Delay"}, {2, 18, "Wah + Dist + Delay"}, {2, 26, "Comp + Dist + Delay"}, {2, 29, "Dist + Delay"}}) {
+                              {1, 22, "Echo"}, {1, 23, "Cross Delay"}, {1, 24, "Karaoke"}, {1, 25, "Hall"}, {1, 28, "Plate"}, {2, 33, "Delay LCR"}, {2, 34, "Delay LR"}, {2, 35, "Echo"},
+                              {2, 36, "Cross Delay"}, {2, 18, "Wah + Dist + Delay"}, {2, 26, "Comp + Dist + Delay"}, {2, 29, "Dist + Delay"},
+                              {2, 37, "Early Reflection 1"}, {2, 39, "Gate Reverb"}, {2, 40, "Reverse Gate"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
             c[V::VARIATION_RETURN] = c[V::REVERB_RETURN] = c[V::INSERTION_LEVEL] = 127;
             auto fx = std::make_unique<Effects>();
             fx->load(c);
             c[q.block == 0 ? V::REVERB_TYPE : q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
             fx->sync(c);                         // the type's defaults come back in c
-            if (q.type != 24 && (q.block != 2 || q.type >= 33))   // a delay type's two EQ gains, flat as the plot has them
+            if (q.block == 1 ? q.type < 24 : q.block == 0 || (q.type >= 33 && q.type < 37))   // a delay type's two EQ gains, flat as the plot has them
                 for (int slot : {14, 16}) {
                     if (q.block == 0) c[V::REVERB_PARAM_BYTES_9 + slot - 9] = 64;
                     else c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + 2 * slot - 1] = 64;
@@ -162,8 +164,93 @@ int selftest(Synth& S) {
         ck("an echo's channels keep apart", V::clickResponse(c, 0, 50, 64, p.data()) && loud(0, 0) > 0.9 && loud(0, 1) == 0 && loud(1, 0) == 0 && loud(1, 1) > 0.9);
         c[V::REVERB_TYPE] = 13;
         ck("Delay LCR adds its inputs up", V::clickResponse(c, 0, 50, 64, p.data()) && std::fabs(loud(0, 0) - 0.5) < 0.01 && std::fabs(loud(1, 0) - 0.5) < 0.01);
-        ck("a reverb has no click of its own", (c[V::REVERB_TYPE] = 1, !V::clickResponse(c, 0, 50, 64, p.data())));
+        ck("no effect has no click", (c[V::REVERB_TYPE] = 0, !V::clickResponse(c, 0, 50, 64, p.data())));
     }
+    // A reverb's picture is the section's own as well: a click on the reverb's bus, at the section's outputs. An echo stays
+    // on the side it came in by and the tail is on both, which dies away in the time Reverb Time says
+    {
+        namespace V = fsvr::vop3host;
+        for (int type = 1; type <= 12; type++) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = 127;
+            c[V::REVERB_PAN] = c[V::REVERB_RETURN] = c[V::EQ_LOW_GAIN] = c[V::EQ_MID_GAIN] = c[V::EQ_HIGH_GAIN] = 64;
+            fx->load(c);
+            c[V::REVERB_TYPE] = (uint8_t)type;
+            fx->sync(c);
+            const int n = 400;
+            const double ms = 400, note = cal::OUT_GAIN / cal::FX_DRY_GAIN * cal::WORD;
+            std::vector<float> peaks(6 * n);
+            bool same = V::clickResponse(c, 0, ms, n, peaks.data());
+            double worst = 0, loudest = 0;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                double bus[8] = {}, l, r;
+                for (int i = 0; i < SR / 10; i++) whole->run(bus, l, r);
+                std::vector<float> got(2 * n);
+                const int total = int(ms * SR / 1000);
+                for (int i = 0; i < total; i++) {
+                    bus[6] = i == 0 && from != 1, bus[7] = i == 0 && from != 0;
+                    whole->run(bus, l, r);
+                    const int k = int(double(i) / total * (n - 1) + 0.5);
+                    for (int ch = 0; ch < 2; ch++)
+                        if (const float v = float(whole->state.out[8 * ch] / note); std::fabs(v) > std::fabs(got[n * ch + k])) got[n * ch + k] = v;
+                }
+                for (int i = 0; i < 2 * n; i++) {
+                    worst = std::fmax(worst, std::fabs(got[i] - peaks[2 * n * from + i]));
+                    loudest = std::fmax(loudest, std::fabs(got[i]));
+                }
+            }
+            same = same && worst < 1e-6 && loudest > 0.01;
+            if (!same) printf("  reverb %d: off by %g of %g\n", type, worst, loudest);
+            ck(("a click through reverb " + std::to_string(type) + " is what the whole section makes of it").c_str(), same);
+
+            c[V::REVERB_PARAM_BYTES_9 + 5] = 10;       // High Damp 1.0: every tone as long
+            const double hz[2] = {250, 8000}, says = V::rom::RT60_SECONDS[fx->host.param[V::REVERB][0]];
+            std::vector<double> db(2 * 500);
+            auto time = [&](int band) { int i = 0; while (i < 500 && db[band * 500 + i] > -5) i++; int k = i; while (k < 500 && db[band * 500 + k] > -35) k++; return (k - i) * 2 * says * 1.5 / 500; };
+            bool dies = V::tailResponse(c, 0, says * 1500, 500, hz, 2, db.data());
+            const double low = time(0), high = time(1);
+            dies = dies && std::fabs(low / says - 1) < 0.2 && std::fabs(high / says - 1) < 0.2;
+            c[V::REVERB_PARAM_BYTES_9 + 5] = 1;
+            dies = dies && V::tailResponse(c, 0, says * 1500, 500, hz, 2, db.data()) && std::fabs(time(0) / low - 1) < 0.1 && time(1) < 0.8 * high;
+            if (!dies) printf("  reverb %d: %.2f s says %.2f s low and %.2f s high, damped %.2f and %.2f\n", type, says, low, high, time(0), time(1));
+            ck(("reverb " + std::to_string(type) + " dies away in its Reverb Time, its highs sooner when damped").c_str(), dies);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        double db;
+        const double hz = 1000;
+        ck("a delay has no reverb time", (c[V::REVERB_TYPE] = 13, !V::tailResponse(c, 0, 1000, 1, &hz, 1, &db)));
+        for (int type = 37; type <= 40; type++) {      // the last reflection: with the others off, when the first sound comes
+            uint8_t e[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(e);
+            e[V::INSERTION_TYPE] = (uint8_t)type;
+            fx->sync(e);
+            e[V::INSERTION_PARAM_BYTES + 19] = 127;    // all wet
+            fx->sync(e);
+            const double last = V::reflectionsLast(e);
+            int furthest = 0;
+            for (int i = 0; i < 20; i++)
+                if (fx->host.coef[V::rom::ins::ER_STEPS[i]] != 0 && fx->host.delay[V::rom::ins::ER_SLOTS[i]] >= fx->host.delay[V::rom::ins::ER_SLOTS[furthest]]) furthest = i;
+            for (int i = 0; i < 20; i++)
+                if (i != furthest) fx->state.k[V::rom::ins::ER_STEPS[i]] = 0;
+            double bus[8] = {}, l, r, most = 0;
+            std::vector<double> wet;
+            for (int i = 0; i < SR; i++) {
+                bus[2] = bus[3] = i == SR / 10;
+                fx->run(bus, l, r);
+                if (i > SR / 10 + 100) wet.push_back(std::fabs(fx->state.r[17]) + std::fabs(fx->state.r[18])), most = std::fmax(most, wet.back());
+            }
+            size_t first = 0;
+            while (first < wet.size() && wet[first] < most / 100) first++;
+            const double heard = (first + 101) * 1000.0 / SR;
+            const bool there = last > 20 && most > 1e-3 && std::fabs(heard - last) < 15;   // the diffusers behind it take a few ms
+            if (!there) printf("  insertion %d: the last reflection at %.1f ms, heard at %.1f\n", type, last, heard);
+            ck(("the last reflection of insertion " + std::to_string(type) + " is where it is heard").c_str(), there);
+        }
+   }
     // An LFO plot's picture (sweepResponse) is the section's own too: the click let in 60000 samples after the load, where
     // the LFO has got to by then, comes out of the whole section the same
     {
