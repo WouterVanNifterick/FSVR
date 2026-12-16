@@ -201,6 +201,22 @@ struct SweepView {
 using SweepModel = std::function<bool(const State& state, int type, SweepView& view, std::vector<float>& out)>;
 void registerSweepModel(const std::string& name, SweepModel model);
 
+// What a drive or a dynamics effect makes of a tone, for a "drive" widget: the levels in dB that come out for those going
+// in, and beside them either two periods of the tone at level `at` as it goes in and as it comes out, or how the gain in
+// dB follows a step up and then one down, each over a time the model chooses. The rest is as a click model's.
+struct DriveView {
+    std::vector<double> in;        // asked
+    double at = 0;
+    bool time = false;             // the gain over time, not the wave
+    int n = 0;                     // points for each of its halves
+    std::vector<double> out;       // answered
+    std::vector<float> wave;       // the one going in, then the one coming out
+    double ms[2] = {};
+    std::vector<double> gain;      // after the step up, then after the one down
+};
+using DriveModel = std::function<bool(const State& state, int type, DriveView& view)>;
+void registerDriveModel(const std::string& name, DriveModel model);
+
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------
 
 const Info& pluginInfo();

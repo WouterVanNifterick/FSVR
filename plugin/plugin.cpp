@@ -227,8 +227,8 @@ static const bool kEgModels = [] {
 }();
 
 // The effects' plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and fsvr::Device
-// runs the effect itself on them (effectClick, effectSweep), or reads a filter as the engine designs it (effectFilter).
-// The first two take 5 to 60 ms, so each block keeps its last answer, and so does each filter.
+// runs the effect itself on them (effectClick, effectSweep, effectDrive, effectDynamics), or reads a filter as the engine
+// designs it (effectFilter). All but the last take 5 to 80 ms, so each block keeps its last answer, and so does each filter.
 
 // The effect params, each with its place in the common bytes
 static const std::vector<std::pair<int, Field>>& effectFields(const hollow::State& st) {
@@ -315,6 +315,29 @@ static const bool kEffectModels = [] {
         }
         view.lo = l.lo, view.hi = l.hi;
         out = l.out;
+        return l.ok;
+    });
+    hollow::registerDriveModel("fsvr.fx_drive", [](const hollow::State& st, int type, hollow::DriveView& view) {
+        std::array<uint8_t, 192> bytes;
+        const int block = blockBytes(st, type, bytes);
+        if (block < 1) return false;
+        struct Last { std::array<uint8_t, 192> bytes{}; hollow::DriveView view; bool ok = false; };
+        static thread_local Last last[3];
+        Last& l = last[block];
+        const bool same = l.bytes == bytes && l.view.in == view.in && l.view.time == view.time && l.view.n == view.n;
+        if (!same || l.view.at != view.at) {
+            if (!same) l.view = view, l.bytes = bytes, l.view.out.resize(view.in.size());
+            l.view.at = view.at;
+            l.view.wave.resize(view.time ? 0 : 2 * 192);
+            // only the wave is new while the pointer moves
+            l.ok = fsvr::Device::effectDrive(bytes.data(), block, view.in.data(), same ? 0 : (int)view.in.size(), l.view.out.data(), view.at,
+                                             view.time ? nullptr : l.view.wave.data());
+            if (view.time && !same) {
+                l.view.gain.resize(2 * (size_t)view.n);
+                l.ok = l.ok && fsvr::Device::effectDynamics(bytes.data(), block, view.n, l.view.ms, l.view.gain.data());
+            }
+        }
+        view = l.view;
         return l.ok;
     });
     return true;

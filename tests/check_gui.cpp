@@ -730,10 +730,36 @@ int main() {
                     press("ins_view_taps_");
                     CHECK(!shows("ins_eq_11") && shows("ins_lfo_"), "the LFO key did not bring the LFO back");
                 } else CHECK(false, "Tremolo shows no LFO");
+                // A drive plot's dot sets the threshold or the drive across and the output level up
+                u.set("fx.ins.type", 24);   // Compressor: threshold p3, 79 to 121 for -48 to -6 dB, output level p5
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p3", 99}, {"fx.ins.p5", 64}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("ins_drive_"); at.w) {
+                    const int x0 = at.r.x + at.r.w - 254, wide = (247 - 10) / 2, x = x0 + wide * (60 - 28) / 66;   // -28 dB
+                    int y = at.r.y + 40;
+                    for (int row = at.r.y + 8; row < at.r.y + 80; ++row) {   // the dot, the only white there
+                        const uint32_t p = u.gui.pixels()[(size_t)row * u.gui.width() + x];
+                        if ((p & 255) > 220 && (p >> 8 & 255) > 220 && (p >> 16 & 255) > 220) { y = row + 2; break; }
+                    }
+                    u.drag(x, y, wide * 10 / 66, -8);   // 10 dB later, and up
+                    CHECK(std::fabs(u.get("fx.ins.p3") - 109) <= 1 && u.get("fx.ins.p5") > 64, "dragging the compressor's dot 10 dB right and up left its threshold at %g, not 109, and its level at %g",
+                          u.get("fx.ins.p3"), u.get("fx.ins.p5"));
+                    const double th = u.get("fx.ins.p3");
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p3") == th - 1, "the wheel over the compressor left its threshold at %g, not %g", u.get("fx.ins.p3"), th - 1);
+                    u.set("fx.ins.type", 28);   // Distortion: its EQ in place of its curve
+                    u.settle();
+                    press("ins_view_eq_");
+                    CHECK(shows("ins_eq_28") && !shows("ins_drive_"), "the EQ key did not bring the distortion's EQ in place of its curve");
+                    press("ins_view_drive_");
+                    CHECK(!shows("ins_eq_28") && shows("ins_drive_"), "the Drive key did not bring the curve back");
+                } else CHECK(false, "Compressor shows no curve");
                 u.set("fx.ins.type", 0);
                 u.settle();
                 std::string under, wrong;
-                int plots = 0, filters = 0, delays = 0, lfos = 0;
+                int plots = 0, filters = 0, delays = 0, lfos = 0, drives = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -741,8 +767,18 @@ int main() {
                         u.set(type, t);
                         u.run(2);
                         Rect eq, w;
+                        if (find(std::string(b.id) + "_view_drive_").w) press(std::string(b.id) + "_view_drive_");
+                        if (const Gui::Probe curve = find(std::string(b.id) + "_drive_"); curve.w) {
+                            ++drives;
+                            u.settle();
+                            u.shot((std::string("fx_drive_") + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != curve.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos && !(x.r & curve.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s curve,";
+                        }
                         const std::string view = std::string(b.id) + "_view_";
-                        if (find(view).w) press(view + "taps_");
+                        for (const char* key : {"eq_", "taps_"})
+                            if (find(view + key).w) press(view + key);
                         const bool lfo = find(std::string(b.id) + "_lfo_").w;
                         if (const Gui::Probe taps = find(std::string(b.id) + (lfo ? "_lfo_" : "_taps_")); taps.w) {
                             ++(lfo ? lfos : delays);
@@ -752,7 +788,7 @@ int main() {
                                 if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
                                     !(x.r & taps.r).empty())
                                     under += " " + x.path + " over " + b.types[t].name + (lfo ? "'s LFO," : "'s taps,");
-                            if (find(view).w) press(view + "eq_");
+                            if (find(view + "eq_").w) press(view + "eq_");
                         }
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
                         if (filter.w) eq = filter.r, ++filters;
@@ -789,6 +825,7 @@ int main() {
                     u.set(type, 0);
                 }
                 CHECK(delays == 19 && lfos == 22, "%d types with a delay's taps, not 19, or %d with an LFO, not 22", delays, lfos);
+                CHECK(drives == 15, "%d types with a drive's or a compressor's curve, not 15", drives);
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());

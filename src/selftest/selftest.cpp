@@ -306,6 +306,59 @@ int selftest(Synth& S) {
         c[V::INSERTION_TYPE] = 21;
         ck("a byte no filter follows has no curve", !V::filterResponse(c, V::INSERTION_PAN, false, &hz, 1, &db));
     }
+    // A drive plot's curve (driveResponse) is what comes out of the section: a tone through all of it, loud and quiet
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{1, 15, "Noise Gate"}, {1, 16, "Compressor"}, {1, 17, "Distortion"}, {1, 19, "Amp Simulator"}, {2, 23, "Noise Gate, inserted"},
+                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);
+            const double db[3] = {-50, -24, -3};
+            double curve[3], heard[3], worst = 0;
+            static double put;
+            static int reg;
+            reg = 3 + 2 * q.block;
+            bool same = V::driveResponse(c, q.block, db, 3, curve, 0, nullptr);
+            for (int k = 0; k < 3; k++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = s.r[reg + 1] = put; };
+                double power = 0;
+                for (int i = 0; i < SR; i++) {
+                    double bus[8] = {}, l, r;
+                    put = cal::WORD * std::pow(10, db[k] / 20) * std::sin(2 * PI * 500 * i / SR);
+                    whole->run(bus, l, r);
+                    l = whole->state.r[13 + 2 * q.block];
+                    if (i >= SR / 2) power += l * l;
+                }
+                heard[k] = 10 * std::log10(std::fmax(1e-16, 2 * power / (SR / 2) / (cal::WORD * cal::WORD)));
+                if (heard[k] > -90 || curve[k] > -90) worst = std::fmax(worst, std::fabs(heard[k] - curve[k]));
+            }
+            same = same && worst < 0.1;
+            if (!same) printf("  %s: off by %g dB\n", q.name, worst);
+            ck((std::string("the levels drawn for ") + q.name + " are what it does to a tone").c_str(), same);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        auto fx = std::make_unique<Effects>();
+        fx->load(c);
+        c[V::INSERTION_TYPE] = 24;
+        fx->sync(c);
+        double fast[2], slow[2], gain[16];
+        uint8_t* params = c + V::INSERTION_PARAM_BYTES;   // Attack, Release, two bytes each
+        params[1] = params[3] = 0;
+        bool timed = V::dynamicsResponse(c, 2, 8, fast, gain);
+        ck("a compressor turns a loud tone down and recovers", timed && gain[7] < gain[0] - 3 && gain[15] > gain[8] + 3);
+        params[1] = 19, params[3] = 15;
+        timed = V::dynamicsResponse(c, 2, 8, slow, gain);
+        ck("and takes longer with Attack and Release up", timed && slow[0] > 4 * fast[0] && slow[1] > 4 * fast[1]);
+        c[V::INSERTION_TYPE] = 33;
+        ck("a delay has no drive", !V::driveResponse(c, 2, gain, 1, gain, 0, nullptr) && !V::dynamicsResponse(c, 2, 8, fast, gain));
+    }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);
     // A new effect type's defaults are in the performance as soon as the type is: a dump or a parameter request

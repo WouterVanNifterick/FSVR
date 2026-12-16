@@ -2158,6 +2158,12 @@ static std::map<std::string, SweepModel>& sweepModels() {
 
 void registerSweepModel(const std::string& name, SweepModel model) { sweepModels()[name] = std::move(model); }
 
+static std::map<std::string, DriveModel>& driveModels() {
+    static std::map<std::string, DriveModel> m;
+    return m;
+}
+void registerDriveModel(const std::string& name, DriveModel model) { driveModels()[name] = std::move(model); }
+
 static const StageModel* stageModel(const Widget& w) {
     auto it = stageModels().find(w.json["model"].str());
     return it == stageModels().end() ? nullptr : &it->second;
@@ -4301,6 +4307,213 @@ static void sweepWheel(Gui& g, const Hit& h, Rect r, int, int, double notches, b
     g.invalidate(r);
 }
 
+// ---- drive: what a compressor, gate or distortion makes of a tone ------------------------------------------
+
+// Fields: "model" ({ "name", "type", "reads" }) names a model the product registered (registerDriveModel, hollow.h). The
+// plot at the left is the level that comes out for each going in, both over "db" [low, high]. "show" is what stands at the
+// right: "wave", two periods of the tone as it goes in and as it comes out, each drawn full height, at the level under the
+// pointer or else "at"; or "time", the gain as the tone jumps up to the top and back down, on the levels' scale.
+//
+// "across" and "up" are params as an EQ band's, with a "label" for the readout, and the one handle's: it stands on the
+// curve, at the level "across" reads as where that has "db": true, else as far along as the param is of its range. A press
+// anywhere in the plot takes it, the wheel steps "across". Colours grid, zero (no change, and the tone going in), curve,
+// wave (the right plot's line), ring and handle.
+
+struct DriveState : SigState {
+    bool held = false, over = false;
+    int x = 0, y = 0;
+    double grabX = 0, grabY = 0;   // the handle minus the pointer, at the press
+    double from = 0;               // "up" as it was then
+};
+
+struct DriveGeo {
+    Rect in, side;                 // the levels' plot, and the one beside it
+    int dp = 1;
+    double lo = -60, hi = 0;
+    EqMap across, up;
+    double handle = 0, handleY = 0;
+    DriveView view;
+    bool known = false;
+    double X(double db) const { return in.x + (db - lo) / (hi - lo) * (in.w - 1) + 0.5; }
+    double Y(double db) const { return in.y + (hi - std::clamp(db, lo, hi)) / (hi - lo) * (in.h - 1) + 0.5; }
+    double L(double x) const { return std::clamp(lo + (x - in.x - 0.5) / std::max(1, in.w - 1) * (hi - lo), lo, hi); }
+    double out(double db) const {   // between the levels asked for
+        const double i = (db - lo) / (hi - lo) * (double)(view.in.size() - 1);
+        const size_t k = std::min((size_t)std::max(0.0, i), view.in.size() - 2);
+        return view.out[k] + (i - (double)k) * (view.out[k + 1] - view.out[k]);
+    }
+};
+
+static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    const Json& j = w.json;
+    const DriveState& st = kindState<DriveState>(g, h);
+    DriveGeo e;
+    e.dp = std::max(1, g.skin().dp(1));
+    const Rect all = plotInside(g, w, r, true);
+    const int gap = g.skin().dp(10);
+    e.in = {all.x, all.y, (all.w - gap) / 2, all.h};
+    e.side = {all.x + all.w - e.in.w, all.y, e.in.w, all.h};
+    e.lo = j["db"][0].num(-60), e.hi = std::max(e.lo + 1, j["db"][1].num(0));
+    e.across = eqMap(g, h, j["across"]), e.up = eqMap(g, h, j["up"]);
+    for (int i = 0; i <= 30; ++i) e.view.in.push_back(e.lo + (e.hi - e.lo) * i / 30);
+    e.view.time = j["show"].str() == "time";
+    e.view.n = e.side.w / 2;
+    e.view.at = j["at"].num(-12);
+    if (st.over && !st.held && e.in.contains(st.x, st.y)) e.view.at = std::round(e.L(st.x));
+    const auto it = driveModels().find(j["model"]["name"].str());
+    e.known = it != driveModels().end() && e.view.n > 1 && it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view);
+    if (e.across.p >= 0) {
+        const double v = std::clamp(g.state().get(e.across.p), e.across.lo, e.across.hi);
+        double db;
+        if (!j["across"]["db"].flag() || !e.across.read(g, v, db)) db = e.lo + (e.hi - e.lo) * (v - e.across.lo) / std::max(1e-9, e.across.hi - e.across.lo);
+        e.handle = std::clamp(db, e.lo, e.hi);
+        e.handleY = e.Y(e.known ? e.out(e.handle) : e.handle);
+    }
+    return e;
+}
+
+// What the plot says: the handle's params while it is held or near the pointer, else the levels there
+static std::string driveReadout(Gui& g, const Hit& h, const DriveGeo& e, const DriveState& st) {
+    const Json& j = g.wid(h).json;
+    if (e.across.p >= 0 && (st.held || std::hypot(st.x - e.X(e.handle), st.y - e.handleY) < 8 * e.dp)) {
+        std::string s;
+        for (auto [m, name] : {std::pair{&e.across, "across"}, {&e.up, "up"}}) {
+            double v;
+            if (m->p < 0 || !m->read(g, std::clamp(g.state().get(m->p), m->lo, m->hi), v)) continue;
+            char one[64];
+            std::snprintf(one, sizeof one, "%s%s %g%s", s.empty() ? "" : "  ", j[name]["label"].str().c_str(), v, j[name]["db"].flag() ? " dB" : "");
+            s += one;
+        }
+        return s;
+    }
+    if (!e.known || !e.in.contains(st.x, st.y)) return "";
+    char s[64];
+    const double in = std::round(e.L(st.x)), out = e.out(in);
+    if (out < -90) std::snprintf(s, sizeof s, "%.0f dB in  silent", in);
+    else std::snprintf(s, sizeof s, "%.0f dB in  %.1f out", in, out);
+    return s;
+}
+
+static void driveDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
+    const Widget& w = g.wid(h);
+    const DriveState& st = kindState<DriveState>(g, h);
+    const DriveGeo e = driveGeo(g, h, r);
+    const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
+    const uint32_t curve = colourField(g, h, "curve", 0xffffffff), wave = colourField(g, h, "wave", curve), handle = colourField(g, h, "handle", 0xffffffff);
+    const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
+    const Rect saved = c.clip;
+    c.clip = c.clip & r;
+    auto label = [&](const std::string& s, Rect at, int align) {
+        if (f) drawText(c, *f, s, at, align, 0, false);
+    };
+    const int below = e.in.y + e.in.h + e.dp, high = f ? f->height : 0;
+    for (double db = std::ceil(e.lo / 20) * 20; db <= e.hi; db += 20) {
+        const int x = (int)e.X(db), y = (int)e.Y(db);
+        const std::string s = std::to_string(std::lround(db));
+        vline(c, x, e.in.y, e.in.h, grid);
+        hline(c, e.in.x, y, e.in.w, grid);
+        if (e.view.time) hline(c, e.side.x, y, e.side.w, db == 0 ? zero : grid);
+        if (db <= e.lo) continue;
+        label(s, {x - g.skin().dp(16), below, g.skin().dp(32), high}, 1);
+        label(s, {r.x, y - high / 2, e.in.x - r.x - 3 * e.dp, high}, 2);
+    }
+    std::vector<std::pair<double, double>> line;
+    auto draw = [&](Rect in, uint32_t colour, bool strong) {
+        const Rect before = c.clip;
+        c.clip = c.clip & in;
+        if (strong) drawCurve(g, c, line, colour, (colour & 0xffffff) | 0x22000000, w.json["width"].num(1));
+        else drawPolyline(c, line, colour, std::max(1.0, g.skin().density));
+        c.clip = before;
+        line.clear();
+    };
+    line = {{e.X(e.lo), e.Y(e.lo)}, {e.X(e.hi), e.Y(e.hi)}};
+    draw(e.in, zero, false);
+    if (e.known) {
+        for (int x = 0; x < e.in.w; ++x) line.push_back({e.in.x + x + 0.5, e.Y(e.out(e.L(e.in.x + x + 0.5)))});
+        draw(e.in, curve, true);
+    }
+    if (e.known && e.view.time) {
+        for (int k = 0; k < 2; ++k) {
+            const Rect half{e.side.x + k * e.view.n, e.side.y, e.view.n, e.side.h};
+            for (int i = 0; i < e.view.n; ++i) line.push_back({half.x + i + 0.5, e.Y(e.view.gain[(size_t)(k * e.view.n + i)])});
+            draw(half, wave, true);
+            char s[32];
+            std::snprintf(s, sizeof s, e.view.ms[k] < 1000 ? "%.0f ms %s" : "%g s %s", e.view.ms[k] < 1000 ? e.view.ms[k] : e.view.ms[k] / 1000, k ? "off" : "on");
+            label(s, {half.x, below, half.w, high}, 1);
+        }
+        vline(c, e.side.x + e.view.n, e.side.y, e.side.h, zero);
+    } else if (e.known) {
+        const int n = (int)e.view.wave.size() / 2, mid = e.side.y + e.side.h / 2;
+        hline(c, e.side.x, mid, e.side.w, grid);
+        for (int k = 0; k < 2; ++k) {
+            float peak = 1e-6f;
+            for (int i = 0; i < n; ++i) peak = std::max(peak, std::fabs(e.view.wave[(size_t)(k * n + i)]));
+            for (int i = 0; i < n; ++i)
+                line.push_back({e.side.x + (double)i * (e.side.w - 1) / (n - 1) + 0.5, mid - e.view.wave[(size_t)(k * n + i)] / peak * (e.side.h / 2 - 2 * e.dp)});
+            draw(e.side, k ? wave : zero, k == 1);
+        }
+        vline(c, (int)e.X(e.view.at), e.in.y, e.in.h, (wave & 0xffffff) | (wave >> 24) / 2 << 24);   // the level it is at
+        label(std::to_string(std::lround(e.view.at)) + " dB in", {e.side.x, below, e.side.w, high}, 1);
+    }
+    if (e.across.p >= 0) handleDot(g, c, e.X(e.handle), e.handleY, handle, ring, st.held);
+    const std::string said = f && (st.held || st.over) ? driveReadout(g, h, e, st) : "";
+    if (!said.empty()) {
+        const int tw = std::min(r.w, f->width(said) + g.skin().dp(4)), right = e.side.x + e.side.w;
+        fillRect(c, {right - tw, e.in.y, tw, f->height}, ring);
+        label(said, {right - tw, e.in.y, tw - g.skin().dp(2), f->height}, 2);
+    }
+    c.clip = saved;
+}
+
+static void driveDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    const DriveState& st = kindState<DriveState>(g, h);
+    const DriveGeo e = driveGeo(g, h, r);
+    auto put = [&](const EqMap& m, double v) {
+        if (m.p >= 0 && v != g.state().get(m.p)) g.editParam(m.p, v);
+    };
+    const double db = e.L(x + st.grabX), along = (db - e.lo) / (e.hi - e.lo);
+    auto steps = [](const EqMap& m, double v) { return std::clamp(m.lo + std::round((v - m.lo) / m.step) * m.step, m.lo, m.hi); };
+    if (std::fabs(x + st.grabX - e.X(e.handle)) >= 0.5)
+        put(e.across, g.wid(h).json["across"]["db"].flag() ? e.across.nearest(g, db, false) : steps(e.across, e.across.lo + along * (e.across.hi - e.across.lo)));
+    put(e.up, steps(e.up, st.from + (st.grabY - y) / std::max(1, e.in.h) * (e.up.hi - e.up.lo)));
+    g.invalidate(r);
+}
+
+static bool driveDown(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
+    const DriveGeo e = driveGeo(g, h, r);
+    if (e.across.p < 0) return false;
+    DriveState& st = kindState<DriveState>(g, h);
+    st.held = true;
+    st.grabX = e.X(e.handle) - x;
+    st.grabY = y;
+    st.from = e.up.p >= 0 ? std::clamp(g.state().get(e.up.p), e.up.lo, e.up.hi) : 0;
+    g.beginParams({e.across.p, e.up.p});
+    g.invalidate(r);
+    return true;
+}
+
+static void driveUp(Gui& g, const Hit& h, Rect r, int, int) {
+    kindState<DriveState>(g, h).held = false;
+    g.invalidate(r);
+}
+
+static void driveHover(Gui& g, const Hit& h, Rect r, int x, int y) {
+    DriveState& st = kindState<DriveState>(g, h);
+    const bool over = r.contains(x, y);
+    if (!over && !st.over) return;
+    st.over = over, st.x = x, st.y = y;
+    g.invalidate(r);
+}
+
+static void driveWheel(Gui& g, const Hit& h, Rect r, int, int, double notches, bool) {
+    const EqMap m = driveGeo(g, h, r).across;
+    if (m.p < 0) return;
+    const double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
+    if (v != g.state().get(m.p)) g.setParam(m.p, v);
+    g.invalidate(r);
+}
+
 // ---- the table ------------------------------------------------------------------------------------
 
 const KindOps* findKind(const std::string& kind) {
@@ -4308,7 +4521,7 @@ const KindOps* findKind(const std::string& kind) {
     static const Draw fseqDrawn = sigDraw<SigState, fseqDraw>, levelScaleDrawn = sigDraw<SigState, levelScaleDraw>,
                       keyRangeDrawn = sigDraw<KeyRangeState, keyRangeDraw>, velDrawn = sigDraw<VelState, velDraw>,
                       eqDrawn = sigDraw<EqState, eqDraw>, tapsDrawn = sigDraw<TapsState, tapsDraw>,
-                      sweepDrawn = sigDraw<SweepState, sweepDraw>;
+                      sweepDrawn = sigDraw<SweepState, sweepDraw>, driveDrawn = sigDraw<DriveState, driveDraw>;
     //                                     draw              down       drag       up       dbl         hover    right     tick
     static const KindOps pad          = {padDraw,          padDown,   padDrag,   padUp,   padReset,   nullptr, nullptr,  nullptr};
     static const KindOps morph        = {morphDraw,        morphDown, morphDrag, padUp,   morphReset, nullptr, nullptr,  morphTick};
@@ -4330,6 +4543,7 @@ const KindOps* findKind(const std::string& kind) {
     static const KindOps eq           = {eqDrawn,          eqDown,    eqDrag,    eqUp,    eqDbl,      eqHover, nullptr,  sigTick<EqState>, eqWheel};
     static const KindOps taps         = {tapsDrawn,        tapsDown,  tapsDrag,  tapsUp,  nullptr,    tapsHover, nullptr, tapsTick, tapsWheel};
     static const KindOps sweep        = {sweepDrawn,       sweepDown, sweepDrag, sweepUp, nullptr,    sweepHover, nullptr, sweepTick, sweepWheel};
+    static const KindOps drive        = {driveDrawn,       driveDown, driveDrag, driveUp, nullptr,    driveHover, nullptr, sigTick<DriveState>, driveWheel};
     if (kind == "pad") return &pad;
     if (kind == "morph_pad") return &morph;
     if (kind == "piano") return &piano;
@@ -4350,6 +4564,7 @@ const KindOps* findKind(const std::string& kind) {
     if (kind == "eq") return &eq;
     if (kind == "taps") return &taps;
     if (kind == "sweep") return &sweep;
+    if (kind == "drive") return &drive;
     return nullptr;   // "fx_chain" and unknown kinds: the fill only
 }
 

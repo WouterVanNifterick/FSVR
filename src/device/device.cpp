@@ -214,6 +214,12 @@ bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, 
 bool Device::effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db) {
     return vop3host::filterResponse(common, at, wide, hz, n, db);
 }
+bool Device::effectDrive(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave) {
+    return vop3host::driveResponse(common, block, db, n, out, at, wave);
+}
+bool Device::effectDynamics(const uint8_t* common, int block, int n, double ms[2], double* db) {
+    return vop3host::dynamicsResponse(common, block, n, ms, db);
+}
 int Device::activeVoices() const {
     std::lock_guard<std::mutex> lk(p->s.mtx);
     return p->s.active_chans();

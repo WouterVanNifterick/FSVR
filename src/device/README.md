@@ -4,4 +4,4 @@
 
 | File | What |
 |---|---|
-| `device.cpp` | `fsvr::Device`: host-rate resampling (a 64-tap windowed sinc), state as bulk dumps, MIDI in and sysex out, the Options page's engine settings (Quality/Speed, Filter on Every Voice, Polyphony: `setSpeed`, `setFilterPoly32`, `setPolyphony`), display helpers (`op_wave`, frequencies, `levels` for the operator and part meters, `effectClick` for the delay plots, `effectSweep` for the LFO plots, `effectFilter` for the EQ plots) |
+| `device.cpp` | `fsvr::Device`: host-rate resampling (a 64-tap windowed sinc), state as bulk dumps, MIDI in and sysex out, the Options page's engine settings (Quality/Speed, Filter on Every Voice, Polyphony: `setSpeed`, `setFilterPoly32`, `setPolyphony`), display helpers (`op_wave`, frequencies, `levels` for the operator and part meters, `effectClick` for the delay plots, `effectSweep` for the LFO plots, `effectFilter` for the EQ plots, `effectDrive` and `effectDynamics` for the drive plots) |
