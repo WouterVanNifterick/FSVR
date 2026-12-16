@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstring>
 #include <memory>
+#include <string>
+#include <vector>
 
 // ------------------------------------------------------------------------------------------ self test
 // fsvr_console -selftest: every sysex path the plugin will use. Parameter change in, parameter request out,
@@ -95,6 +97,71 @@ int selftest(Synth& S) {
         send(0x2F, 1); send(0x0A, 40); T.render(fl, fr, 64);
         ck("a parameter sent after its type is what it was sent, not the type's default",
            p2() == 40 && (T.perf.fx[58] << 7 | T.perf.fx[59]) == 40);
+    }
+    // A delay plot's click (clickResponse) is the section's own: the same click through the whole section, at the block's
+    // outputs. One input at a time, so a channel that bleeds into the other shows.
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{0, 13, "Delay LCR"}, {0, 14, "Delay LR"}, {0, 15, "Echo"}, {0, 16, "Cross Delay"}, {1, 20, "Delay LCR"}, {1, 21, "Delay LR"},
+                              {1, 22, "Echo"}, {1, 23, "Cross Delay"}, {1, 24, "Karaoke"}, {2, 33, "Delay LCR"}, {2, 34, "Delay LR"}, {2, 35, "Echo"},
+                              {2, 36, "Cross Delay"}, {2, 18, "Wah + Dist + Delay"}, {2, 26, "Comp + Dist + Delay"}, {2, 29, "Dist + Delay"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            c[V::VARIATION_RETURN] = c[V::REVERB_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 0 ? V::REVERB_TYPE : q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            if (q.type != 24 && (q.block != 2 || q.type >= 33))   // a delay type's two EQ gains, flat as the plot has them
+                for (int slot : {14, 16}) {
+                    if (q.block == 0) c[V::REVERB_PARAM_BYTES_9 + slot - 9] = 64;
+                    else c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + 2 * slot - 1] = 64;
+                }
+            const int n = 600;
+            const double ms = 600;               // a point a millisecond, so a point is 48 samples
+            std::vector<float> peaks(6 * n);
+            double worst = 0;
+            bool same = V::clickResponse(c, q.block, ms, n, peaks.data());
+            // In the section the click is put on the block's inputs by the program that runs before it, the aux, so that
+            // both have the very same one; everything else of the section runs as it does in a performance
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int at;
+            at = in;
+            const double click = cal::OUT_GAIN / cal::FX_DRY_GAIN * cal::WORD * 32;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[at] = put[0], s.r[at + 1] = put[1]; };
+                const double bus[8] = {};
+                double l, r;
+                put[0] = put[1] = 0;
+                for (int i = 0; i < SR; i++) whole->run(bus, l, r);
+                std::vector<float> got(2 * n);
+                const int total = int(ms * SR / 1000);
+                for (int i = 0; i < total; i++) {
+                    put[0] = i == 0 && from != 1 ? click : 0, put[1] = i == 0 && from != 0 ? click : 0;
+                    whole->run(bus, l, r);
+                    const int k = int(double(i) / total * (n - 1) + 0.5);
+                    for (int ch = 0; ch < 2; ch++)
+                        if (const float v = float(whole->state.r[out + ch] / click); std::fabs(v) > std::fabs(got[n * ch + k])) got[n * ch + k] = v;
+                }
+                for (int i = 0; i < 2 * n; i++)
+                    if (std::fabs(got[i] - peaks[2 * n * from + i]) > worst) worst = std::fabs(got[i] - peaks[2 * n * from + i]);
+            }
+            same = same && worst < 1e-6;
+            if (!same) printf("  %s, block %d: off by %g\n", q.name, q.block, worst);
+            ck((std::string("a click through ") + q.name + " alone is what the whole section makes of it").c_str(), same);
+        }
+        // Echo keeps the channels apart, and Delay LCR adds both inputs up into each output
+        uint8_t c[V::COMMON_BYTES] = {};
+        std::vector<float> p(6 * 64);
+        auto loud = [&](int from, int to) { float m = 0; for (int i = 0; i < 64; i++) m = std::fmax(m, std::fabs(p[(2 * from + to) * 64 + i])); return m; };
+        c[V::REVERB_TYPE] = 15, c[V::REVERB_PARAM_BYTES + 1] = c[V::REVERB_PARAM_BYTES + 5] = 100;   // 10 ms
+        ck("an echo's channels keep apart", V::clickResponse(c, 0, 50, 64, p.data()) && loud(0, 0) > 0.9 && loud(0, 1) == 0 && loud(1, 0) == 0 && loud(1, 1) > 0.9);
+        c[V::REVERB_TYPE] = 13;
+        ck("Delay LCR adds its inputs up", V::clickResponse(c, 0, 50, 64, p.data()) && std::fabs(loud(0, 0) - 0.5) < 0.01 && std::fabs(loud(1, 0) - 0.5) < 0.01);
+        ck("a reverb has no click of its own", (c[V::REVERB_TYPE] = 1, !V::clickResponse(c, 0, 50, 64, p.data())));
     }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);

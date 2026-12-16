@@ -91,6 +91,9 @@ public:
     // (hi * 256 + lo * 2), and a gain 0..1 as its level byte (an attenuation, 0 loudest).
     static int fseqWord(double hz);
     static int fseqLevel(double gain);
+    // What one effect block (0 reverb, 1 variation, 2 insertion) makes of a click, for a plot: its own program run on
+    // it. `common` is a performance's 192 common bytes; peaks holds 6 * n, see clickResponse in effects/effects.h.
+    static bool effectClick(const uint8_t* common, int block, double ms, int n, float* peaks);
     void forceChannel(int channel);            // -1 = parts use their own receive channels
 
     // Which lane kernels the engine runs on this CPU: scalar, sse2, avx2 or neon (src/kernel/README.md).

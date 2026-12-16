@@ -205,6 +205,9 @@ double Device::fseqFrameSeconds(int s) { return (VELW[clampi(s, 0, 127)] * 84.0 
 // doubles the byte into the level register, and the chip attenuates LEVEL_DB per register step (tonegen/channel.cpp).
 int Device::fseqWord(double hz) { return hz > 0 ? clampi((int)lround(26861 + 1024 * log2(hz / 440.0)), 0, 0x7FFE) : 0; }
 int Device::fseqLevel(double gain) { return gain > 0 ? clampi((int)lround(-20 * log10(gain) / (2 * LEVEL_DB)), 0, 127) : 127; }
+bool Device::effectClick(const uint8_t* common, int block, double ms, int n, float* peaks) {
+    return vop3host::clickResponse(common, block, ms, n, peaks);
+}
 int Device::activeVoices() const {
     std::lock_guard<std::mutex> lk(p->s.mtx);
     return p->s.active_chans();

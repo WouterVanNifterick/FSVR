@@ -175,6 +175,14 @@ struct StageCurve {
 using StageModel = std::function<StageCurve(const std::map<std::string, double>& in)>;
 void registerStageModel(const std::string& name, StageModel model);
 
+// What an effect makes of a click, for a "taps" widget ("model" in docs/skin-format.md): the first `ms` milliseconds as
+// n points, each the output furthest from zero there, 1 the click itself. out[(2 * from + to) * n + i]: from 0 the click
+// in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. `type` is the param the widget's
+// model names. False when there is nothing to draw. Called on the GUI thread at every paint and mouse move over the
+// plot, so a model that takes long keeps its last answer.
+using ClickModel = std::function<bool(const State& state, int type, double ms, int n, std::vector<float>& out)>;
+void registerClickModel(const std::string& name, ClickModel model);
+
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------
 
 const Info& pluginInfo();

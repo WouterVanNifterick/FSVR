@@ -42,6 +42,12 @@
 using namespace hollow;
 namespace fs = std::filesystem;
 
+// Windows refuses to look at a file while another thread writes or deletes it, and exists() without an error code throws
+static bool there(const fs::path& p) {
+    std::error_code ec;
+    return fs::exists(p, ec);
+}
+
 static int fails = 0;
 #define CHECK(c, ...) do { if (!(c)) { std::printf("check_gui: FAIL line %d: ", __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); ++fails; } } while (0)
 
@@ -608,6 +614,7 @@ int main() {
                 u.settle();
                 for (auto [id, v] : {std::pair{"fx.ins.p12", 64}, {"fx.ins.p13", 10}}) u.set(id, v);
                 u.settle();
+                press("ins_view_eq_");   // it opens on its delay's taps
                 if (const Gui::Probe at = find("ins_filter_"); at.w) {
                     const int zero = at.r.y + 9 + (at.r.h - 25) * 24 / 42, x = at.r.x + at.r.w / 2 + 18;
                     u.drag(x, zero, 20, -20);
@@ -621,8 +628,57 @@ int main() {
                     u.run(2);
                     u.shot("fx_filter_wah");
                 } else CHECK(false, "Wah + Dist + Delay shows no filter plot");
+                press("ins_view_taps_");
+                // A delay's taps: a dot dragged across sets its time and up its level, the axis holding still under it, the
+                // repeats' dot sets the feedback, and the keys under the band's numbers bring the EQ in its place
+                u.set("fx.rev.type", 13);   // Delay LCR: L p1, R p2, C p3 at level p6, feedback p4 at p5
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.rev.p1", 1000}, {"fx.rev.p2", 2000}, {"fx.rev.p3", 3000}, {"fx.rev.p4", 4000}, {"fx.rev.p5", 96}, {"fx.rev.p6", 90}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("rev_taps_"); at.w) {   // 0 to 1000 ms over the plot's inside: left, right and feedback
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, fbY = y0 + 64;
+                    u.drag(x0 + wide * 3 / 10, y0 + 39, 25, -6);   // C, heard on both sides, by its dot on the right
+                    CHECK(std::fabs(u.get("fx.rev.p3") - 4000) < 150 && u.get("fx.rev.p6") > 90 && u.get("fx.rev.p1") == 1000 && u.get("fx.rev.p2") == 2000,
+                          "dragging the C tap 100 ms later and up left it at %g, level %g (L %g, R %g)", u.get("fx.rev.p3"), u.get("fx.rev.p6"), u.get("fx.rev.p1"),
+                          u.get("fx.rev.p2"));
+                    u.set("fx.rev.p3", 3000);   // the axis back to 1000 ms
+                    u.settle();
+                    u.drag(x0 + wide * 4 / 10, fbY, 0, -4);
+                    CHECK(u.get("fx.rev.p5") > 96 && u.get("fx.rev.p4") == 4000, "dragging the feedback up left it at %g, at %g", u.get("fx.rev.p5"),
+                          u.get("fx.rev.p4"));
+                    const double fb = u.get("fx.rev.p5");
+                    u.gui.wheel(x0 + wide * 4 / 10, fbY - 4, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.rev.p5") == fb - 1, "the wheel over the feedback left it at %g, not %g", u.get("fx.rev.p5"), fb - 1);
+                    u.gui.mouseMove(x0 + wide * 4 / 10, fbY - 4, false);
+                    u.run(2);
+                    u.shot("fx_taps");
+                    // A bar is in the colours of the inputs it came from: Delay LCR adds both up, Echo keeps them apart
+                    auto blueOnTheRight = [&] {
+                        int n = 0;
+                        for (int y = y0 + 27; y < y0 + 49; ++y)
+                            for (int x = x0 + 2; x < x0 + wide; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                n += int(p & 255) > int(p >> 16 & 255) + 60;
+                            }
+                        return n;
+                    };
+                    const int mixed = blueOnTheRight();
+                    u.set("fx.rev.type", 15);
+                    u.settle();
+                    const int apart = blueOnTheRight();
+                    u.set("fx.rev.type", 13);
+                    u.settle();
+                    CHECK(mixed > 10 && apart == 0, "the left input's colour on the right output: %d pixels in Delay LCR, %d in Echo", mixed, apart);
+                    press("rev_view_eq_");
+                    CHECK(shows("rev_eq_13") && !shows("rev_taps_"), "the EQ key did not bring Delay LCR's EQ in place of its taps");
+                    press("rev_view_taps_");
+                    CHECK(!shows("rev_eq_13") && shows("rev_taps_"), "the Delay key did not bring the taps back");
+                } else CHECK(false, "Delay LCR shows no taps");
+                u.set("fx.rev.type", 0);
+                u.settle();
                 std::string under, wrong;
-                int plots = 0, filters = 0;
+                int plots = 0, filters = 0, delays = 0;
                 struct Block { const char* id; const display::EffectType* types; int count; };
                 for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
                     const std::string type = std::string("fx.") + b.id + ".type";
@@ -630,6 +686,18 @@ int main() {
                         u.set(type, t);
                         u.run(2);
                         Rect eq, w;
+                        const std::string view = std::string(b.id) + "_view_";
+                        if (find(view).w) press(view + "taps_");
+                        if (const Gui::Probe taps = find(std::string(b.id) + "_taps_"); taps.w) {
+                            ++delays;
+                            u.settle();                      // the type's own defaults, read back
+                            u.shot((std::string("fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
+                                    !(x.r & taps.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s taps,";
+                            if (find(view).w) press(view + "eq_");
+                        }
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
                         if (filter.w) eq = filter.r, ++filters;
                         else if (u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
@@ -653,7 +721,8 @@ int main() {
                             const auto all = u.gui.probes();
                             auto inGrid = [&](const std::string& path) {   // the type's numbers, the band's and the plot
                                 const std::string block = "pages/" + std::string(b.id) + "_";
-                                return path.rfind(block + "eq_", 0) == 0 || (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
+                                return path.rfind(block + "eq_", 0) == 0 || path.rfind(block + "view_", 0) == 0 ||
+                                       (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
                             };
                             for (size_t i = 0; i < all.size(); ++i)
                                 for (size_t k = i + 1; k < all.size(); ++k)
@@ -663,6 +732,7 @@ int main() {
                     }
                     u.set(type, 0);
                 }
+                CHECK(delays == 19, "%d types with a delay's taps, not 19", delays);
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
@@ -770,10 +840,10 @@ int main() {
             u.set("perf.program", 4);
             CHECK(u.until([&] { return u.data("perf.name") == "Snow Decay"; }), "A005 did not load");
             u.click("pages/list/startup/init_set");
-            CHECK(u.until([&] { return fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
+            CHECK(u.until([&] { return there(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
                   "Use Current did not make Snow Decay the Init Patch (\"%s\")", u.data("opt.init_name").c_str());
             u.click("pages/list/startup/init_clear");
-            CHECK(u.until([&] { return !fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
+            CHECK(u.until([&] { return !there(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
             // Init Current Patch asks first, then loads the Init Patch and leaves the system settings alone
             u.set("sys.pgm_mode", 1);
             u.set("perf.program", 2);
@@ -2230,7 +2300,7 @@ int main() {
         CHECK(press(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }),
               "Delete on the bank's row asked about \"%s\"", u.data("bank.name").c_str());
         press(KeyEnter);
-        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && fs::exists(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
+        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
               "Delete Bank did not move the bank to Deleted");
 
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window
@@ -2239,7 +2309,7 @@ int main() {
         {
             const fs::path unit = tmp / "unit.syx", fs1 = tmp / "Dropped.fs1", second = tmp / "Second.fs1", loose = tmp / "Loose.syx", wav = tmp / "Dropped.wav";
             u.st->setData("sysex.export", unit.u8string());
-            CHECK(u.until([&] { return fs::exists(unit) && fs::file_size(unit) > 0; }), "Export SysEx wrote nothing");
+            CHECK(u.until([&] { return there(unit) && fs::file_size(unit, ec) > 0 && !ec; }), "Export SysEx wrote nothing");
             u.settle();
             std::ifstream in(unit, std::ios::binary);
             const std::vector<uint8_t> dump((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());

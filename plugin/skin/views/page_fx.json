@@ -991,7 +991,7 @@
    "type": "plate",
    "name": "ins_p1_label_18",
    "rect": [
-    648,
+    620,
     113,
     88,
     18
@@ -1020,7 +1020,7 @@
    "type": "plate",
    "name": "ins_p1_label_19",
    "rect": [
-    648,
+    620,
     113,
     88,
     18
@@ -1165,8 +1165,8 @@
    "type": "plate",
    "name": "ins_p1_label_26",
    "rect": [
-    460,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -1223,8 +1223,8 @@
    "type": "plate",
    "name": "ins_p1_label_27",
    "rect": [
-    460,
-    65,
+    648,
+    113,
     88,
     18
    ],
@@ -1282,7 +1282,7 @@
    "name": "ins_p1_label_29",
    "rect": [
     460,
-    65,
+    113,
     88,
     18
    ],
@@ -1340,7 +1340,7 @@
    "name": "ins_p1_label_31",
    "rect": [
     460,
-    65,
+    113,
     88,
     18
    ],
@@ -2713,7 +2713,7 @@
    "type": "number",
    "name": "ins_p1_18",
    "rect": [
-    648,
+    620,
     133,
     88,
     20
@@ -2784,7 +2784,7 @@
    "type": "number",
    "name": "ins_p1_19",
    "rect": [
-    648,
+    620,
     133,
     88,
     20
@@ -3031,8 +3031,8 @@
    "type": "number",
    "name": "ins_p1_26",
    "rect": [
-    460,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -3146,8 +3146,8 @@
    "type": "number",
    "name": "ins_p1_27",
    "rect": [
-    460,
-    85,
+    648,
+    133,
     88,
     20
    ],
@@ -3262,7 +3262,7 @@
    "name": "ins_p1_29",
    "rect": [
     460,
-    85,
+    133,
     88,
     20
    ],
@@ -3377,7 +3377,7 @@
    "name": "ins_p1_31",
    "rect": [
     460,
-    85,
+    133,
     88,
     20
    ],
@@ -4444,7 +4444,7 @@
    "type": "plate",
    "name": "ins_p2_label_18",
    "rect": [
-    742,
+    714,
     113,
     88,
     18
@@ -4473,7 +4473,7 @@
    "type": "plate",
    "name": "ins_p2_label_19",
    "rect": [
-    742,
+    714,
     113,
     88,
     18
@@ -4589,8 +4589,8 @@
    "type": "plate",
    "name": "ins_p2_label_26",
    "rect": [
-    554,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -4647,8 +4647,8 @@
    "type": "plate",
    "name": "ins_p2_label_27",
    "rect": [
-    554,
-    65,
+    742,
+    113,
     88,
     18
    ],
@@ -4677,7 +4677,7 @@
    "name": "ins_p2_label_29",
    "rect": [
     554,
-    65,
+    113,
     88,
     18
    ],
@@ -4706,7 +4706,7 @@
    "name": "ins_p2_label_31",
    "rect": [
     554,
-    65,
+    113,
     88,
     18
    ],
@@ -5771,7 +5771,7 @@
    "type": "number",
    "name": "ins_p2_18",
    "rect": [
-    742,
+    714,
     133,
     88,
     20
@@ -5815,7 +5815,7 @@
    "type": "number",
    "name": "ins_p2_19",
    "rect": [
-    742,
+    714,
     133,
     88,
     20
@@ -5991,8 +5991,8 @@
    "type": "number",
    "name": "ins_p2_26",
    "rect": [
-    554,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -6079,8 +6079,8 @@
    "type": "number",
    "name": "ins_p2_27",
    "rect": [
-    554,
-    85,
+    742,
+    133,
     88,
     20
    ],
@@ -6124,7 +6124,7 @@
    "name": "ins_p2_29",
    "rect": [
     554,
-    85,
+    133,
     88,
     20
    ],
@@ -6195,7 +6195,7 @@
    "name": "ins_p2_31",
    "rect": [
     554,
-    85,
+    133,
     88,
     20
    ],
@@ -7177,7 +7177,7 @@
    "type": "plate",
    "name": "ins_p3_label_18",
    "rect": [
-    836,
+    808,
     113,
     88,
     18
@@ -7206,7 +7206,7 @@
    "type": "plate",
    "name": "ins_p3_label_19",
    "rect": [
-    836,
+    808,
     113,
     88,
     18
@@ -7322,8 +7322,8 @@
    "type": "plate",
    "name": "ins_p3_label_26",
    "rect": [
-    648,
-    65,
+    836,
+    113,
     88,
     18
    ],
@@ -7380,8 +7380,8 @@
    "type": "plate",
    "name": "ins_p3_label_27",
    "rect": [
-    648,
-    65,
+    836,
+    113,
     88,
     18
    ],
@@ -7410,7 +7410,7 @@
    "name": "ins_p3_label_29",
    "rect": [
     648,
-    65,
+    113,
     88,
     18
    ],
@@ -7439,7 +7439,7 @@
    "name": "ins_p3_label_31",
    "rect": [
     648,
-    65,
+    113,
     88,
     18
    ],
@@ -8388,7 +8388,7 @@
    "type": "number",
    "name": "ins_p3_18",
    "rect": [
-    836,
+    808,
     133,
     88,
     20
@@ -8432,7 +8432,7 @@
    "type": "number",
    "name": "ins_p3_19",
    "rect": [
-    836,
+    808,
     133,
     88,
     20
@@ -8608,8 +8608,8 @@
    "type": "number",
    "name": "ins_p3_26",
    "rect": [
-    648,
-    85,
+    836,
+    133,
     88,
     20
    ],
@@ -8696,8 +8696,8 @@
    "type": "number",
    "name": "ins_p3_27",
    "rect": [
-    648,
-    85,
+    836,
+    133,
     88,
     20
    ],
@@ -8741,7 +8741,7 @@
    "name": "ins_p3_29",
    "rect": [
     648,
-    85,
+    133,
     88,
     20
    ],
@@ -8812,7 +8812,7 @@
    "name": "ins_p3_31",
    "rect": [
     648,
-    85,
+    133,
     88,
     20
    ],
@@ -9649,7 +9649,7 @@
    "type": "plate",
    "name": "ins_p4_label_18",
    "rect": [
-    836,
+    808,
     65,
     88,
     18
@@ -9678,7 +9678,7 @@
    "type": "plate",
    "name": "ins_p4_label_19",
    "rect": [
-    836,
+    808,
     65,
     88,
     18
@@ -9794,7 +9794,7 @@
    "type": "plate",
    "name": "ins_p4_label_26",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -9852,7 +9852,7 @@
    "type": "plate",
    "name": "ins_p4_label_27",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -9911,7 +9911,7 @@
    "name": "ins_p4_label_29",
    "rect": [
     742,
-    65,
+    113,
     88,
     18
    ],
@@ -9969,7 +9969,7 @@
    "name": "ins_p4_label_31",
    "rect": [
     742,
-    65,
+    113,
     88,
     18
    ],
@@ -10816,7 +10816,7 @@
    "type": "number",
    "name": "ins_p4_18",
    "rect": [
-    836,
+    808,
     85,
     88,
     20
@@ -10860,7 +10860,7 @@
    "type": "number",
    "name": "ins_p4_19",
    "rect": [
-    836,
+    808,
     85,
     88,
     20
@@ -11036,7 +11036,7 @@
    "type": "number",
    "name": "ins_p4_26",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -11124,7 +11124,7 @@
    "type": "number",
    "name": "ins_p4_27",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -11213,7 +11213,7 @@
    "name": "ins_p4_29",
    "rect": [
     742,
-    85,
+    133,
     88,
     20
    ],
@@ -11301,7 +11301,7 @@
    "name": "ins_p4_31",
    "rect": [
     742,
-    85,
+    133,
     88,
     20
    ],
@@ -11823,7 +11823,7 @@
    "type": "plate",
    "name": "ins_p5_label_18",
    "rect": [
-    930,
+    902,
     113,
     88,
     18
@@ -11852,7 +11852,7 @@
    "type": "plate",
    "name": "ins_p5_label_19",
    "rect": [
-    930,
+    902,
     113,
     88,
     18
@@ -11939,8 +11939,8 @@
    "type": "plate",
    "name": "ins_p5_label_26",
    "rect": [
-    836,
-    65,
+    930,
+    113,
     88,
     18
    ],
@@ -11997,8 +11997,8 @@
    "type": "plate",
    "name": "ins_p5_label_27",
    "rect": [
-    836,
-    65,
+    930,
+    113,
     88,
     18
    ],
@@ -12056,7 +12056,7 @@
    "name": "ins_p5_label_29",
    "rect": [
     836,
-    65,
+    113,
     88,
     18
    ],
@@ -12114,7 +12114,7 @@
    "name": "ins_p5_label_31",
    "rect": [
     836,
-    65,
+    113,
     88,
     18
    ],
@@ -12418,7 +12418,7 @@
    "type": "number",
    "name": "ins_p5_18",
    "rect": [
-    930,
+    902,
     133,
     88,
     20
@@ -12462,7 +12462,7 @@
    "type": "number",
    "name": "ins_p5_19",
    "rect": [
-    930,
+    902,
     133,
     88,
     20
@@ -12594,8 +12594,8 @@
    "type": "number",
    "name": "ins_p5_26",
    "rect": [
-    836,
-    85,
+    930,
+    133,
     88,
     20
    ],
@@ -12682,8 +12682,8 @@
    "type": "number",
    "name": "ins_p5_27",
    "rect": [
-    836,
-    85,
+    930,
+    133,
     88,
     20
    ],
@@ -12771,7 +12771,7 @@
    "name": "ins_p5_29",
    "rect": [
     836,
-    85,
+    133,
     88,
     20
    ],
@@ -12859,7 +12859,7 @@
    "name": "ins_p5_31",
    "rect": [
     836,
-    85,
+    133,
     88,
     20
    ],
@@ -13254,7 +13254,7 @@
    "type": "plate",
    "name": "ins_p6_label_18",
    "rect": [
-    460,
+    432,
     113,
     88,
     18
@@ -13283,7 +13283,7 @@
    "type": "plate",
    "name": "ins_p6_label_19",
    "rect": [
-    460,
+    432,
     113,
     88,
     18
@@ -13341,8 +13341,8 @@
    "type": "plate",
    "name": "ins_p6_label_26",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13370,8 +13370,8 @@
    "type": "plate",
    "name": "ins_p6_label_27",
    "rect": [
-    930,
-    65,
+    460,
+    113,
     88,
     18
    ],
@@ -13399,7 +13399,7 @@
    "type": "plate",
    "name": "ins_p6_label_29",
    "rect": [
-    930,
+    460,
     65,
     88,
     18
@@ -13428,7 +13428,7 @@
    "type": "plate",
    "name": "ins_p6_label_31",
    "rect": [
-    930,
+    460,
     65,
     88,
     18
@@ -13660,7 +13660,7 @@
    "type": "number",
    "name": "ins_p6_18",
    "rect": [
-    460,
+    432,
     133,
     88,
     20
@@ -13704,7 +13704,7 @@
    "type": "number",
    "name": "ins_p6_19",
    "rect": [
-    460,
+    432,
     133,
     88,
     20
@@ -13792,8 +13792,8 @@
    "type": "number",
    "name": "ins_p6_26",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -13836,8 +13836,8 @@
    "type": "number",
    "name": "ins_p6_27",
    "rect": [
-    930,
-    85,
+    460,
+    133,
     88,
     20
    ],
@@ -13880,7 +13880,7 @@
    "type": "number",
    "name": "ins_p6_29",
    "rect": [
-    930,
+    460,
     85,
     88,
     20
@@ -13924,7 +13924,7 @@
    "type": "number",
    "name": "ins_p6_31",
    "rect": [
-    930,
+    460,
     85,
     88,
     20
@@ -14303,7 +14303,7 @@
    "type": "plate",
    "name": "ins_p7_label_18",
    "rect": [
-    554,
+    526,
     113,
     88,
     18
@@ -14332,7 +14332,7 @@
    "type": "plate",
    "name": "ins_p7_label_19",
    "rect": [
-    554,
+    526,
     113,
     88,
     18
@@ -14390,8 +14390,8 @@
    "type": "plate",
    "name": "ins_p7_label_26",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14419,8 +14419,8 @@
    "type": "plate",
    "name": "ins_p7_label_27",
    "rect": [
-    1024,
-    65,
+    554,
+    113,
     88,
     18
    ],
@@ -14448,7 +14448,7 @@
    "type": "plate",
    "name": "ins_p7_label_29",
    "rect": [
-    1024,
+    742,
     65,
     88,
     18
@@ -14477,7 +14477,7 @@
    "type": "plate",
    "name": "ins_p7_label_31",
    "rect": [
-    1024,
+    742,
     65,
     88,
     18
@@ -14680,7 +14680,7 @@
    "type": "number",
    "name": "ins_p7_18",
    "rect": [
-    554,
+    526,
     133,
     88,
     20
@@ -14724,7 +14724,7 @@
    "type": "number",
    "name": "ins_p7_19",
    "rect": [
-    554,
+    526,
     133,
     88,
     20
@@ -14812,8 +14812,8 @@
    "type": "number",
    "name": "ins_p7_26",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -14856,8 +14856,8 @@
    "type": "number",
    "name": "ins_p7_27",
    "rect": [
-    1024,
-    85,
+    554,
+    133,
     88,
     20
    ],
@@ -14900,7 +14900,7 @@
    "type": "number",
    "name": "ins_p7_29",
    "rect": [
-    1024,
+    742,
     85,
     88,
     20
@@ -14944,7 +14944,7 @@
    "type": "number",
    "name": "ins_p7_31",
    "rect": [
-    1024,
+    742,
     85,
     88,
     20
@@ -15308,7 +15308,7 @@
    "type": "plate",
    "name": "ins_p8_label_29",
    "rect": [
-    1118,
+    554,
     65,
     88,
     18
@@ -15337,7 +15337,7 @@
    "type": "plate",
    "name": "ins_p8_label_31",
    "rect": [
-    1118,
+    554,
     65,
     88,
     18
@@ -15439,7 +15439,7 @@
    "type": "number",
    "name": "ins_p8_29",
    "rect": [
-    1118,
+    554,
     85,
     88,
     20
@@ -15483,7 +15483,7 @@
    "type": "number",
    "name": "ins_p8_31",
    "rect": [
-    1118,
+    554,
     85,
     88,
     20
@@ -15571,8 +15571,8 @@
    "type": "plate",
    "name": "ins_p9_label_29",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -15600,8 +15600,8 @@
    "type": "plate",
    "name": "ins_p9_label_31",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -15629,8 +15629,8 @@
    "type": "number",
    "name": "ins_p9_29",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -15673,8 +15673,8 @@
    "type": "number",
    "name": "ins_p9_31",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -16123,7 +16123,7 @@
    "type": "plate",
    "name": "ins_p10_label_18",
    "rect": [
-    930,
+    902,
     65,
     88,
     18
@@ -16152,7 +16152,7 @@
    "type": "plate",
    "name": "ins_p10_label_19",
    "rect": [
-    930,
+    902,
     65,
     88,
     18
@@ -16239,8 +16239,8 @@
    "type": "plate",
    "name": "ins_p10_label_26",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16268,8 +16268,8 @@
    "type": "plate",
    "name": "ins_p10_label_27",
    "rect": [
-    554,
-    113,
+    930,
+    65,
     88,
     18
    ],
@@ -16326,8 +16326,8 @@
    "type": "plate",
    "name": "ins_p10_label_29",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -16384,8 +16384,8 @@
    "type": "plate",
    "name": "ins_p10_label_31",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -17692,7 +17692,7 @@
    "type": "number",
    "name": "ins_p10_18",
    "rect": [
-    930,
+    902,
     85,
     88,
     20
@@ -17736,7 +17736,7 @@
    "type": "number",
    "name": "ins_p10_19",
    "rect": [
-    930,
+    902,
     85,
     88,
     20
@@ -17868,8 +17868,8 @@
    "type": "number",
    "name": "ins_p10_26",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -17912,8 +17912,8 @@
    "type": "number",
    "name": "ins_p10_27",
    "rect": [
-    554,
-    133,
+    930,
+    85,
     88,
     20
    ],
@@ -18000,8 +18000,8 @@
    "type": "number",
    "name": "ins_p10_29",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -18088,8 +18088,8 @@
    "type": "number",
    "name": "ins_p10_31",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -18234,8 +18234,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 34
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -18361,8 +18369,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 33
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -18488,8 +18504,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 35
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -18659,8 +18683,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 36
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -19092,7 +19124,7 @@
    "type": "plate",
    "name": "ins_p11_label_18",
    "rect": [
-    460,
+    432,
     65,
     88,
     18
@@ -19121,7 +19153,7 @@
    "type": "plate",
    "name": "ins_p11_label_19",
    "rect": [
-    460,
+    432,
     65,
     88,
     18
@@ -19179,8 +19211,8 @@
    "type": "plate",
    "name": "ins_p11_label_26",
    "rect": [
-    648,
-    113,
+    460,
+    65,
     88,
     18
    ],
@@ -19208,8 +19240,8 @@
    "type": "plate",
    "name": "ins_p11_label_27",
    "rect": [
-    648,
-    113,
+    460,
+    65,
     88,
     18
    ],
@@ -19792,7 +19824,7 @@
    "type": "number",
    "name": "ins_p11_18",
    "rect": [
-    460,
+    432,
     85,
     88,
     20
@@ -19836,7 +19868,7 @@
    "type": "number",
    "name": "ins_p11_19",
    "rect": [
-    460,
+    432,
     85,
     88,
     20
@@ -19924,8 +19956,8 @@
    "type": "number",
    "name": "ins_p11_26",
    "rect": [
-    648,
-    133,
+    460,
+    85,
     88,
     20
    ],
@@ -19968,8 +20000,8 @@
    "type": "number",
    "name": "ins_p11_27",
    "rect": [
-    648,
-    133,
+    460,
+    85,
     88,
     20
    ],
@@ -20745,7 +20777,7 @@
    "type": "plate",
    "name": "ins_p12_label_18",
    "rect": [
-    554,
+    526,
     65,
     88,
     18
@@ -20774,7 +20806,7 @@
    "type": "plate",
    "name": "ins_p12_label_19",
    "rect": [
-    554,
+    526,
     65,
     88,
     18
@@ -20832,8 +20864,8 @@
    "type": "plate",
    "name": "ins_p12_label_26",
    "rect": [
-    742,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -20861,8 +20893,8 @@
    "type": "plate",
    "name": "ins_p12_label_27",
    "rect": [
-    742,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -21480,7 +21512,7 @@
    "type": "number",
    "name": "ins_p12_18",
    "rect": [
-    554,
+    526,
     85,
     88,
     20
@@ -21524,7 +21556,7 @@
    "type": "number",
    "name": "ins_p12_19",
    "rect": [
-    554,
+    526,
     85,
     88,
     20
@@ -21612,8 +21644,8 @@
    "type": "number",
    "name": "ins_p12_26",
    "rect": [
-    742,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -21656,8 +21688,8 @@
    "type": "number",
    "name": "ins_p12_27",
    "rect": [
-    742,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -22050,7 +22082,7 @@
    "type": "plate",
    "name": "ins_p13_label_18",
    "rect": [
-    648,
+    620,
     65,
     88,
     18
@@ -22079,7 +22111,7 @@
    "type": "plate",
    "name": "ins_p13_label_19",
    "rect": [
-    648,
+    620,
     65,
     88,
     18
@@ -22137,8 +22169,8 @@
    "type": "plate",
    "name": "ins_p13_label_26",
    "rect": [
-    836,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -22166,8 +22198,8 @@
    "type": "plate",
    "name": "ins_p13_label_27",
    "rect": [
-    836,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -22658,7 +22690,7 @@
    "type": "number",
    "name": "ins_p13_18",
    "rect": [
-    648,
+    620,
     85,
     88,
     20
@@ -22702,7 +22734,7 @@
    "type": "number",
    "name": "ins_p13_19",
    "rect": [
-    648,
+    620,
     85,
     88,
     20
@@ -22790,8 +22822,8 @@
    "type": "number",
    "name": "ins_p13_26",
    "rect": [
-    836,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -22834,8 +22866,8 @@
    "type": "number",
    "name": "ins_p13_27",
    "rect": [
-    836,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -23257,7 +23289,7 @@
    "type": "plate",
    "name": "ins_p14_label_18",
    "rect": [
-    742,
+    714,
     65,
     88,
     18
@@ -23286,7 +23318,7 @@
    "type": "plate",
    "name": "ins_p14_label_19",
    "rect": [
-    742,
+    714,
     65,
     88,
     18
@@ -23344,8 +23376,8 @@
    "type": "plate",
    "name": "ins_p14_label_26",
    "rect": [
-    930,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -23373,8 +23405,8 @@
    "type": "plate",
    "name": "ins_p14_label_27",
    "rect": [
-    930,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -23828,7 +23860,7 @@
    "type": "number",
    "name": "ins_p14_18",
    "rect": [
-    742,
+    714,
     85,
     88,
     20
@@ -23872,7 +23904,7 @@
    "type": "number",
    "name": "ins_p14_19",
    "rect": [
-    742,
+    714,
     85,
     88,
     20
@@ -23960,8 +23992,8 @@
    "type": "number",
    "name": "ins_p14_26",
    "rect": [
-    930,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -24004,8 +24036,8 @@
    "type": "number",
    "name": "ins_p14_27",
    "rect": [
-    930,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -30280,6 +30312,1474 @@
     }
    ],
    "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_33",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "C",
+     "time": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p6",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.ins.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p5",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 33
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_34",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB1",
+     "time": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.ins.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB2",
+     "time": {
+      "param": "fx.ins.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.ins.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 34
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_35",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L1",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L2",
+     "time": {
+      "param": "fx.ins.p6",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R1",
+     "time": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R2",
+     "time": {
+      "param": "fx.ins.p7",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB L",
+     "colour": "@op1_line",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      0
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB R",
+     "colour": "@op6_line",
+     "time": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p4",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      1
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 35
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_36",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "L>R",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.ins.p4",
+      "values": [
+       0,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "R>L",
+     "time": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.ins.p4",
+      "values": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L>R>L",
+     "time": [
+      {
+       "param": "fx.ins.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.ins.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.ins.p4",
+      "values": [
+       0
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R>L>R",
+     "time": [
+      {
+       "param": "fx.ins.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.ins.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.ins.p4",
+      "values": [
+       1
+      ]
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": [
+      {
+       "param": "fx.ins.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.ins.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": [
+      {
+       "param": "fx.ins.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      },
+      {
+       "param": "fx.ins.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 36
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_33",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 33
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_33",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 33
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_34",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 34
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_34",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 34
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_35",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 35
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_35",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 35
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_36",
+   "rect": [
+    836,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 36
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_36",
+   "rect": [
+    881,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 36
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_26",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "Delay",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p3",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 27
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "Delay",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p3",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_taps_18",
+   "rect": [
+    993,
+    87,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Dly",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
     "any": [
      {
       "param": "fx.ins.type",
@@ -30288,6 +31788,213 @@
      {
       "param": "fx.ins.type",
       "equals": 19
+     }
+    ]
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_18",
+   "rect": [
+    993,
+    109,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Wah",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "tip": "The filter's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_29",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p5",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.ins.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p5",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.ins.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.ins.p4",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 29
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 31
      }
     ]
    }
@@ -39585,8 +41292,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 23
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -40019,8 +41734,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 21
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -40275,8 +41998,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 20
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -40502,8 +42233,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 22
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -46071,8 +47810,16 @@
     }
    ],
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 24
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 24
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    }
   },
   {
@@ -46140,6 +47887,1357 @@
     "param": "fx.var.type",
     "equals": 19
    }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_taps_20",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "C",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p6",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.var.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p5",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 20
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_taps_21",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB1",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.var.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB2",
+     "time": {
+      "param": "fx.var.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.var.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 21
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_taps_22",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L1",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L2",
+     "time": {
+      "param": "fx.var.p6",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R1",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R2",
+     "time": {
+      "param": "fx.var.p7",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB L",
+     "colour": "@op1_line",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      0
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB R",
+     "colour": "@op6_line",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.var.p4",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      1
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 22
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_taps_23",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "L>R",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.var.p4",
+      "values": [
+       0,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "R>L",
+     "time": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.var.p4",
+      "values": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L>R>L",
+     "time": [
+      {
+       "param": "fx.var.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.var.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.var.p4",
+      "values": [
+       0
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R>L>R",
+     "time": [
+      {
+       "param": "fx.var.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.var.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.var.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.var.p4",
+      "values": [
+       1
+      ]
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": [
+      {
+       "param": "fx.var.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.var.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": [
+      {
+       "param": "fx.var.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      },
+      {
+       "param": "fx.var.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 23
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_20",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 20
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_20",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 20
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_21",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 21
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_21",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 21
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_22",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 22
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_22",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 22
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_23",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 23
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_23",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 23
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "var_taps_24",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "fit": true,
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "Delay",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 16,
+      "first": 0
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.var.p1",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 16,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.var.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 24
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_taps_24",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 24
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_24",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Filter",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 24
+   },
+   "tip": "The filter's curve"
   },
   {
    "type": "plate",
@@ -52588,8 +55686,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.rev.type",
-    "equals": 16
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -53138,8 +56244,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.rev.type",
-    "equals": 14
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -53686,8 +56800,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.rev.type",
-    "equals": 13
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -54205,8 +57327,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.rev.type",
-    "equals": 15
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_rev_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -59607,6 +62737,1138 @@
      }
     ]
    }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_taps_13",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.rev.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.rev.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "@op4_line",
+     "lane": [
+      0,
+      1
+     ],
+     "label": "C",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p6",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": {
+      "param": "fx.rev.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p5",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     }
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 13
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_taps_14",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L",
+     "time": {
+      "param": "fx.rev.p1",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R",
+     "time": {
+      "param": "fx.rev.p2",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB1",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.rev.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB2",
+     "time": {
+      "param": "fx.rev.p4",
+      "range": [
+       1,
+       13650
+      ],
+      "scale": 0.1
+     },
+     "level": [
+      0.5,
+      {
+       "param": "fx.rev.p5",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_taps_15",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L1",
+     "time": {
+      "param": "fx.rev.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L2",
+     "time": {
+      "param": "fx.rev.p6",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R1",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R2",
+     "time": {
+      "param": "fx.rev.p7",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p8",
+      "range": [
+       0,
+       127
+      ],
+      "scale": 0.00787401574803,
+      "power": 2
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB L",
+     "colour": "@op1_line",
+     "time": {
+      "param": "fx.rev.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p2",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      0
+     ]
+    },
+    {
+     "lane": 2,
+     "label": "FB R",
+     "colour": "@op6_line",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "level": {
+      "param": "fx.rev.p4",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "repeats": [
+      1
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_taps_16",
+   "rect": [
+    930,
+    313,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    },
+    {
+     "label": "FB",
+     "colour": "#86eac2ff"
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "L>R",
+     "time": {
+      "param": "fx.rev.p1",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.rev.p4",
+      "values": [
+       0,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "R>L",
+     "time": {
+      "param": "fx.rev.p2",
+      "range": [
+       1,
+       6820
+      ],
+      "scale": 0.1
+     },
+     "when": {
+      "param": "fx.rev.p4",
+      "values": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "L>R>L",
+     "time": [
+      {
+       "param": "fx.rev.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.rev.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.rev.p4",
+      "values": [
+       0
+      ]
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "R>L>R",
+     "time": [
+      {
+       "param": "fx.rev.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.rev.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p3",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -64,
+      "scale": 0.0152587890625
+     },
+     "when": {
+      "param": "fx.rev.p4",
+      "values": [
+       1
+      ]
+     }
+    }
+   ],
+   "loops": [
+    {
+     "lane": 2,
+     "label": "FB",
+     "time": [
+      {
+       "param": "fx.rev.p1",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      },
+      {
+       "param": "fx.rev.p2",
+       "range": [
+        1,
+        6820
+       ],
+       "scale": 0.1
+      }
+     ],
+     "level": [
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      },
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        1,
+        127
+       ],
+       "offset": -64,
+       "scale": 0.0152587890625
+      }
+     ]
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.rev.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_rev_view",
+      "notEquals": "eq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "rev_view_taps_13",
+   "rect": [
+    836,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 13
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_eq_13",
+   "rect": [
+    881,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 13
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_taps_14",
+   "rect": [
+    836,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 14
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_eq_14",
+   "rect": [
+    881,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 14
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_taps_15",
+   "rect": [
+    836,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 15
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_eq_15",
+   "rect": [
+    881,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 15
+   },
+   "tip": "The EQ's curve"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_taps_16",
+   "rect": [
+    836,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Delay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "taps"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 16
+   },
+   "tip": "The delay's taps over time"
+  },
+  {
+   "type": "button",
+   "name": "rev_view_eq_16",
+   "rect": [
+    881,
+    393,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_rev_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_rev_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 16
+   },
+   "tip": "The EQ's curve"
   },
   {
    "type": "plate",
