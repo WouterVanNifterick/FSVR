@@ -2,6 +2,7 @@
 // lets clicks into the block's own program, the one the section runs, at moments along the LFO, and reads the answers.
 #include "effects/effects.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <complex>
 #include <future>
@@ -23,9 +24,15 @@ const int    TONE_SAMPLES = 2048, LEVEL_SAMPLES = 1024;
 const int    LEVEL_TONES = 48;                   // a level is the power of this many tones, evenly spaced by octave: a pink noise's
 const double LEVEL_LO = 40, LEVEL_HI = 5000;
 
-// The types an LFO moves, and those with a middle EQ band in parameter 11
-bool moves(int block, int type) { return block == 1 ? type >= 1 && type <= 11 : block == 2 && type >= 1 && type <= 15 && type != 7 && type != 13; }
-bool middle(int type) { return type <= 4 || type == 9 || type == 11 || type == 12; }   // of the insertion's
+// The types an LFO moves, the pitch changers' sawtooth among them
+bool moves(int block, int type) { return block == 1 ? type >= 1 && type <= 11 : block == 2 && type >= 1 && type <= 15 && type != 13; }
+// The parameters that hold the gains of its EQ, 0 for none
+std::array<int, 3> gains(int block, int type)
+{
+    if (block == 2 && type == 7) return {};                                    // Pitch Change
+    if (type == 6 + block) return {11, 13};                                    // Ensemble Detune
+    return {6, 8, block == 2 && (type <= 4 || type == 9 || type == 11 || type == 12) ? 11 : 0};
+}
 
 // In place, a power of two long
 void fft(std::vector<Complex>& a)
@@ -116,8 +123,8 @@ bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int 
     const int type = c[block == 1 ? VARIATION_TYPE : INSERTION_TYPE];
     if (!moves(block, type) || columns < 1 || rows < 1 || ms <= 0) return false;
     if (show == Sweep::Delay)                    // an EQ would smear the clicks: flat
-        for (int gain : {6, 8, 11})
-            if (gain < 11 || (block == 2 && middle(type))) {
+        for (int gain : gains(block, type))
+            if (gain) {
                 uint8_t* p = c + (block == 1 ? VARIATION_PARAM_BYTES : INSERTION_PARAM_BYTES) + 2 * gain;
                 p[0] = 0, p[1] = 64;
             }

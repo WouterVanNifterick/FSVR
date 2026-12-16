@@ -315,6 +315,22 @@
      {
       "param": "fx.rev.type",
       "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
      }
     ]
    }
@@ -639,6 +655,22 @@
      {
       "param": "fx.rev.type",
       "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
      }
     ]
    }
@@ -954,6 +986,22 @@
      {
       "param": "fx.rev.type",
       "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
      }
     ]
    }
@@ -1278,6 +1326,22 @@
      {
       "param": "fx.rev.type",
       "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 8
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 13
      }
     ]
    }
@@ -2125,10 +2189,6 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 20
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 26
      },
      {
@@ -2174,9 +2234,9 @@
   },
   {
    "type": "number",
-   "name": "ins_p10_13",
+   "name": "ins_p10_20",
    "rect": [
-    554,
+    742,
     85,
     88,
     20
@@ -2203,7 +2263,7 @@
    "param": "fx.ins.p10",
    "showIf": {
     "param": "fx.ins.type",
-    "equals": 13
+    "equals": 20
    },
    "range": [
     1,
@@ -4713,9 +4773,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_8",
    "rect": [
-    648,
+    934,
     57,
-    567,
+    281,
     102
    ],
    "fill": {
@@ -5927,112 +5987,10 @@
   },
   {
    "type": "plate",
-   "name": "ins_p1_label_13",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Delay Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Delay Time: 0.0~50.0(26.5)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p1_13",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p1",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 13
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 8,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p10_label_13",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Dry/Wet",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D<W10)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 13
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p2_label_13",
    "rect": [
     460,
-    113,
+    65,
     110,
     18
    ],
@@ -6061,7 +6019,7 @@
    "name": "ins_p2_13_0",
    "rect": [
     460,
-    133,
+    85,
     55,
     20
    ],
@@ -6101,7 +6059,7 @@
    "name": "ins_p2_13_1",
    "rect": [
     516,
-    133,
+    85,
     54,
     20
    ],
@@ -6142,9 +6100,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_13",
    "rect": [
-    648,
+    904,
     57,
-    567,
+    311,
     102
    ],
    "fill": {
@@ -8558,80 +8516,7 @@
   },
   {
    "type": "plate",
-   "name": "ins_p1_label_20",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Smpl Freq",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Smpl Freq: *48k~375(16.0k)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p1_20",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p1",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 20
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 17,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p10_label_20",
+   "name": "ins_p10_label_26",
    "rect": [
     460,
     113,
@@ -8657,10 +8542,6 @@
     "any": [
      {
       "param": "fx.ins.type",
-      "equals": 20
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 26
      },
      {
@@ -8684,6 +8565,35 @@
       "equals": 31
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p10_label_20",
+   "rect": [
+    742,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Dry/Wet",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D<W63)",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
    }
   },
   {
@@ -8719,7 +8629,7 @@
    "type": "plate",
    "name": "ins_p2_label_20",
    "rect": [
-    554,
+    460,
     65,
     88,
     18
@@ -8748,7 +8658,7 @@
    "type": "number",
    "name": "ins_p2_20",
    "rect": [
-    554,
+    460,
     85,
     88,
     20
@@ -8792,7 +8702,7 @@
    "type": "plate",
    "name": "ins_p5_label_20",
    "rect": [
-    648,
+    460,
     113,
     276,
     18
@@ -8821,7 +8731,7 @@
    "type": "button",
    "name": "ins_p5_20_0",
    "rect": [
-    648,
+    460,
     133,
     46,
     20
@@ -8861,7 +8771,7 @@
    "type": "button",
    "name": "ins_p5_20_1",
    "rect": [
-    695,
+    507,
     133,
     45,
     20
@@ -8901,7 +8811,7 @@
    "type": "button",
    "name": "ins_p5_20_2",
    "rect": [
-    741,
+    553,
     133,
     45,
     20
@@ -8941,7 +8851,7 @@
    "type": "button",
    "name": "ins_p5_20_3",
    "rect": [
-    787,
+    599,
     133,
     45,
     20
@@ -8981,7 +8891,7 @@
    "type": "button",
    "name": "ins_p5_20_4",
    "rect": [
-    833,
+    645,
     133,
     45,
     20
@@ -9021,7 +8931,7 @@
    "type": "button",
    "name": "ins_p5_20_5",
    "rect": [
-    879,
+    691,
     133,
     45,
     20
@@ -9061,7 +8971,7 @@
    "type": "plate",
    "name": "ins_p7_label_20",
    "rect": [
-    648,
+    554,
     65,
     88,
     18
@@ -9090,7 +9000,7 @@
    "type": "number",
    "name": "ins_p7_20",
    "rect": [
-    648,
+    554,
     85,
     88,
     20
@@ -9132,82 +9042,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p3_label_20",
-   "rect": [
-    554,
-    113,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Output Gain",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Output Gain: *-6~+36(- 3)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 20
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p3_20",
-   "rect": [
-    554,
-    133,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p3",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 20
-   },
-   "range": [
-    0,
-    42
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 40,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p8_label_20",
    "rect": [
-    742,
+    648,
     65,
     88,
     18
@@ -9236,7 +9073,7 @@
    "type": "button",
    "name": "ins_p8_20_0",
    "rect": [
-    742,
+    648,
     85,
     44,
     20
@@ -9276,7 +9113,7 @@
    "type": "button",
    "name": "ins_p8_20_1",
    "rect": [
-    787,
+    693,
     85,
     43,
     20
@@ -9318,9 +9155,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_filter_20",
    "rect": [
-    930,
+    1047,
     57,
-    285,
+    168,
     102
    ],
    "fill": {
@@ -9605,79 +9442,6 @@
   },
   {
    "type": "plate",
-   "name": "ins_p1_label_22",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "HPF Cutoff",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "HPF Cutoff: *500~16.0k(5.6k)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 22
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p1_22",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p1",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 22
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p3_label_22",
    "rect": [
     460,
@@ -9753,7 +9517,7 @@
    "type": "plate",
    "name": "ins_p2_label_22",
    "rect": [
-    554,
+    460,
     65,
     88,
     18
@@ -9782,7 +9546,7 @@
    "type": "number",
    "name": "ins_p2_22",
    "rect": [
-    554,
+    460,
     85,
     88,
     20
@@ -17536,9 +17300,9 @@
    "model": "fsvr.fx_filter",
    "name": "var_eq_7",
    "rect": [
-    648,
+    934,
     185,
-    567,
+    281,
     102
    ],
    "fill": {
@@ -19057,79 +18821,6 @@
   },
   {
    "type": "plate",
-   "name": "var_p1_label_14",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "HPF Cutoff",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "HPF Cutoff: 500~16.0k(5.6k)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 14
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p1_14",
-   "rect": [
-    460,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p1",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 14
-   },
-   "range": [
-    28,
-    58
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 6,
-    "first": 28
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p3_label_14",
    "rect": [
     460,
@@ -19205,7 +18896,7 @@
    "type": "plate",
    "name": "var_p2_label_14",
    "rect": [
-    554,
+    460,
     193,
     88,
     18
@@ -19234,7 +18925,7 @@
    "type": "number",
    "name": "var_p2_14",
    "rect": [
-    554,
+    460,
     213,
     88,
     20
@@ -27257,6 +26948,529 @@
     }
    ],
    "scale": true
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_slide_7",
+   "rect": [
+    930,
+    57,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 7
+   },
+   "ms": 200
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_slide_7",
+   "rect": [
+    648,
+    185,
+    280,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 7
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_slide_8",
+   "rect": [
+    648,
+    57,
+    280,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "show": "delay",
+   "db": 30,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 8
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_taps_13",
+   "rect": [
+    576,
+    57,
+    322,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right, hanging from the top where it is turned over. Drag the dots: up and down for Dry/Wet, the second across for Delay Time",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "valueText": {
+    "alt": {
+     "if": {
+      "var": "fx_time",
+      "equals": "bpm"
+     },
+     "reciprocal": 60000,
+     "unit": "BPM"
+    }
+   },
+   "db": 48,
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Dry",
+     "once": true,
+     "time": 0,
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Delay",
+     "time": {
+      "param": "fx.ins.p1",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 8,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 13
+   },
+   "ms": 40
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_20",
+   "rect": [
+    836,
+    57,
+    205,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the sample frequency and the output gain",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "table": "fx_values",
+    "row": 17,
+    "first": 0,
+    "label": "Smpl Freq"
+   },
+   "up": {
+    "param": "fx.ins.p3",
+    "range": [
+     0,
+     42
+    ],
+    "table": "fx_values",
+    "row": 40,
+    "first": 0,
+    "label": "Output"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "model": "fsvr.fx_filter",
+   "name": "var_filter_14",
+   "rect": [
+    554,
+    185,
+    661,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.var.p1",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 14
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "model": "fsvr.fx_filter",
+   "name": "ins_filter_22",
+   "rect": [
+    554,
+    57,
+    661,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "db": [
+    -24,
+    6
+   ],
+   "rate": 48000,
+   "scale": true,
+   "bands": [
+    {
+     "label": "HPF",
+     "shape": "highpass",
+     "colour": "@op5_line",
+     "freq": {
+      "param": "fx.ins.p1",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     }
+    }
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 22
+   }
   }
  ]
 }

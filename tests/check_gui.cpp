@@ -485,6 +485,16 @@ int main() {
                 u.settle();
                 CHECK(u.gui.textOf("pages/both/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
                       u.gui.textOf("pages/both/ins_p3_1").c_str(), top.c_str());
+                // A param of a few values is keys side by side, in every layout, the one that holds lit
+                for (const char* show : {"graphs", "numbers", "both"}) {
+                    u.click(std::string("pages/fx_show_") + show);
+                    u.settle();
+                    const std::string at = std::string("pages/") + show + "/ins_p15_1_";
+                    for (int v : {1, 0}) {
+                        u.click(at + std::to_string(v));
+                        CHECK(u.get("fx.ins.p15") == v, "Chorus's %s key in %s set Mode to %g", v ? "stereo" : "mono", show, u.get("fx.ins.p15"));
+                    }
+                }
                 for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
                 u.settle();
                 u.click("tab_options");
@@ -898,8 +908,8 @@ int main() {
                         const std::string view = std::string(b.id) + "_view_";
                         for (const char* key : {"eq_", "taps_"})
                             if (find(view + key).w) press(view + key);
-                        const bool lfo = find(std::string(b.id) + "_lfo_").w;
-                        if (const Gui::Probe taps = find(std::string(b.id) + (lfo ? "_lfo_" : "_taps_")); taps.w) {
+                        const bool slide = find(std::string(b.id) + "_slide_").w, lfo = slide || find(std::string(b.id) + "_lfo_").w;   // a pitch changer's delays
+                        if (const Gui::Probe taps = find(std::string(b.id) + (slide ? "_slide_" : lfo ? "_lfo_" : "_taps_")); taps.w) {
                             ++(lfo ? lfos : delays);
                             u.settle();                      // the type's own defaults, read back
                             u.shot((std::string(lfo ? "fx_lfo_" : "fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
@@ -956,10 +966,10 @@ int main() {
                     }
                     u.set(type, 0);
                 }
-                CHECK(delays == 19 && lfos == 22, "%d types with a delay's taps, not 19, or %d with an LFO, not 22", delays, lfos);
-                CHECK(drives == 15, "%d types with a drive's or a compressor's curve, not 15", drives);
+                CHECK(delays == 20 && lfos == 25, "%d types with a delay's taps, not 20, or %d with an LFO or a pitch changer, not 25", delays, lfos);
+                CHECK(drives == 16, "%d types with a drive's or a compressor's curve or a Lo-Fi's, not 16", drives);
                 CHECK(earlies == 20 && decays == 16, "%d types with early reflections, not 20, or %d with a decay, not 16", earlies, decays);
-                CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
+                CHECK(under.empty() && plots == 47 && filters == 28, "%d EQ plots, not 47, %d types with filters alone, not 28, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
                 // Graphs has every plot of a type at once and a number for each param no plot sets, Numbers a number for each

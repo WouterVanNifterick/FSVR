@@ -3905,7 +3905,7 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     const auto model = clickModels().find(j["model"]["name"].str());
     const bool known = model != clickModels().end() && e.in.w > 1;
     const int type = known ? g.paramOf(h, j["model"]["type"].str()) : -1;
-    double longest = 100;
+    double longest = j["ms"].num(100);
     for (bool loop : {false, true})
         for (auto& tj : j[loop ? "loops" : "taps"].items) {
             if (const Json& when = tj["when"]; when.type == Json::Object) {
@@ -4200,7 +4200,7 @@ static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     if (e.freq.p >= 0) e.freq.read(g, std::clamp(g.state().get(e.freq.p), e.freq.lo, e.freq.hi), e.hz);
     if (e.depth.p >= 0) e.deep = std::clamp((g.state().get(e.depth.p) - e.depth.lo) / std::max(1e-9, e.depth.hi - e.depth.lo), 0.0, 1.0);
     const SweepState& st = kindState<SweepState>(g, h);
-    timeAxis(st.held ? st.end : e.hz > 0 ? 2000 / e.hz : 1000, e.end, e.step);
+    timeAxis(st.held ? st.end : e.hz > 0 ? 2000 / e.hz : j["ms"].num(1000), e.end, e.step);
     e.view.show = j["show"].str("level");
     e.view.ms = e.end;
     e.view.columns = e.in.w / e.dot;

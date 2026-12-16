@@ -21,8 +21,8 @@ const int    SETTLE  = SR / 2;                   // what a detector gets before 
 const int    STILL   = 4;                        // it has settled when so many means in a row
 const double SAME_DB = 0.002;                    // are within this of the one before
 
-// The types with such a curve, and those of them that end in a delay
-bool bends(int block, int type) { return block == 1 ? type >= 15 && type <= 19 : block == 2 && type >= 23 && type <= 32; }
+// The types with such a curve, the Lo-Fi among them, and those that end in a delay
+bool bends(int block, int type) { return block == 1 ? type >= 15 && type <= 19 : block == 2 && (type == 20 || (type >= 23 && type <= 32)); }
 bool delays(int type) { return type == 26 || type == 27 || type == 29 || type == 31; }
 
 // One block alone, with a tone going in at both inputs
