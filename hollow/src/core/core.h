@@ -432,6 +432,7 @@ void platformClose(PlatformWindow* w);
 // thread of its own, so elsewhere this does nothing.
 void platformHold(PlatformWindow* w, bool hold);
 void platformInvalidate(PlatformWindow* w, Rect r);                 // canvas pixels
+void platformFrames(PlatformWindow* w, bool on);                    // the frame clock: Gui::frame about 60 Hz while on
 void platformSize(PlatformWindow* w, int width, int height);        // window pixels
 // The host did not resize its frame: resize the windows around ours that closely fit it.
 void platformResizeParents(PlatformWindow* w, int width, int height);
@@ -550,6 +551,9 @@ public:
     void releaseKeys();                          // hands the keyboard back, unless the skin has shortcuts
     void focusLost();                            // commits text entry, closes menus, drops the focus
     void tick();                                 // about 30 Hz: automation, repeats, tooltips, caret, animation
+    void frame();                                // about 60 Hz while something is dragged or a kind asks: redraws what changed since
+    void wantFrames();                           // from a kind's draw or tick: frames until a tick finds nobody asking
+    bool framing() const { return framesOn_; }
 
     void watch(std::shared_ptr<Skin> skin);     // Editor: keep this skin, reload it when Skin::dir changes
     PlatformWindow* window = nullptr;
@@ -703,6 +707,7 @@ private:
     bool learnOn_ = false;
     unsigned midiSeen_ = 0;
     bool animating_ = false;
+    bool framesAsked_ = false, framesOn_ = false;   // someone asked since the last tick began; the clock runs
     uint32_t taus_[3] = {0, 0, 0};               // the random rows' generator (three-component Tausworthe)
     bool contextLit_ = false;                    // a list row lit by a right-click (Inst::context)
     int modalVeil_ = -1, modalBox_ = -1;         // the root's veil and embed for a modal (skin.cpp adds them)
@@ -833,7 +838,7 @@ private:
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);
     void drag(const Hit& h, int x, int y, bool shift, bool start);
-    void checkValues(Node& n);
+    void checkValues(Node& n, bool frame = false);   // frame: between the ticks, when the meters rest
     void writeEmbeds(const Node& n, std::string& out) const;
     void writeHidden(const Node& n, std::string& out) const;
     void writeScroll(const Node& n, std::string& out) const;

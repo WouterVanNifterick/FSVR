@@ -9,3 +9,4 @@ Sixteen EG generators and sixteen LFOs, as the filter and effect hosts' register
 
 ## Rules
 - `dsp_check` pins every output that goes through these; it must stay `ok`.
+- An LFO with speed 0 is worked out once after a write (`written`): whatever changes `lfoReg` or `phase` goes through `write`.

@@ -180,18 +180,16 @@ void registerStageModel(const std::string& name, StageModel model);
 using EqModel = std::function<bool(const State& state, int param, const double* hz, int n, double* db)>;
 void registerEqModel(const std::string& name, EqModel model);
 
+// What the models below answer. One that takes long works on a thread of its own and says Late until it is done, with its
+// last answer if that fits the same axes, else with an empty one: the widget draws that and asks again a frame later.
+enum class Answer { None, Ready, Late };   // nothing to draw, what was asked, not yet
+
 // What an effect makes of a click, for a "taps" widget ("model" in docs/skin-format.md): the first `ms` milliseconds as
 // n points, each the output furthest from zero there, 1 the click itself. out[(2 * from + to) * n + i]: from 0 the click
 // in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. `type` is the param the widget's
-// model names. False when there is nothing to draw. Called on the GUI thread at every paint and mouse move over the
-// plot, so a model that takes long keeps its last answer. With n 0 it only says when the last echo comes, in out[0] in
-// ms, for a tap that stands there.
-using ClickModel = std::function<bool(const State& state, int type, double ms, int n, std::vector<float>& out)>;
+// model names. With n 0 it only says when the last echo comes, in out[0] in ms, for a tap that stands there, and at once.
+using ClickModel = std::function<Answer(const State& state, int type, double ms, int n, std::vector<float>& out)>;
 void registerClickModel(const std::string& name, ClickModel model);
-
-// What the models below answer. One that takes long works on a thread of its own and says Late until it is done, with its
-// last answer if that fits the same axes, else with an empty one: the widget draws that and asks again at the next tick.
-enum class Answer { None, Ready, Late };   // nothing to draw, what was asked, not yet
 
 // What an effect's LFO does to the sound over time, for a "sweep" widget: the first `ms` milliseconds as columns, each
 // `rows` levels, 1 the sound as it goes in, from the bottom up: of the delays from lo to hi ms ("delay"; hi comes as 0,

@@ -75,3 +75,9 @@ target_link_libraries(check_gui PRIVATE fsvr_lib)
 target_include_directories(check_gui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_gui PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME gui COMMAND check_gui)
+
+# How fast the effects' plots follow a drag (tools/dragbench.cpp, docs/performance.md): a measurement, not a test.
+add_executable(dragbench EXCLUDE_FROM_ALL "${PROJECT_SOURCE_DIR}/tools/dragbench.cpp")
+target_link_libraries(dragbench PRIVATE fsvr_lib)
+target_include_directories(dragbench PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
+set_target_properties(dragbench PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")

@@ -2056,6 +2056,7 @@ template <class T> static void sigTick(Gui& g, const Hit& h, Rect r) {
     std::vector<double> v;
     fieldValues(g, h, g.wid(h).json, v);
     T& st = kindState<T>(g, h);
+    if (st.late) g.wantFrames();
     if (v != st.sig || st.late) {
         st.sig = v;
         g.invalidate(r);
@@ -2073,6 +2074,7 @@ template <class T, void (*Draw)(Gui&, Canvas&, const Hit&, Rect)> static void si
     }
     st.late = false;
     Draw(g, c, h, r);
+    if (st.late) g.wantFrames();
 }
 
 static StageVal stageVal(Gui& g, const Hit& h, const Json& j) {
@@ -3789,6 +3791,7 @@ struct TapsState : SigState {
     bool alt = false;
     double end = 0;       // the axis's, held during a drag
     double grabX = 0, grabY = 0;   // the dot minus the pointer, at the press: up or down alone keeps the time as it was
+    std::vector<std::pair<double, double>> seen;   // how far after its time each tap was heard, and how loud, in the last picture
 };
 
 struct Tap {
@@ -3797,6 +3800,7 @@ struct Tap {
     double t = 0, g = 1;
     double at = 0;         // where its dot stands: at t, unless "stands" says otherwise
     double own = 0;        // what its time's last param reads
+    double loud = 0;       // what is heard where its dot stands, or what its "level" says
     std::string stands;
     bool loop = false, handle = true, once = false;
     uint32_t colour = 0xffffffff;
@@ -3812,7 +3816,7 @@ struct TapsGeo {
     double scale = 1;         // what turns its values into levels
     double db = 0;            // the dB a lane's height spans, 0 for a level as it is
     double at(int from, int to, int i) const { return heard[(size_t)((2 * from + to) * in.w + i)] * scale; }
-    double level(const Tap& t) const {   // how loud a tap is: what is heard at its time, or what its "level" says
+    double level(const Tap& t) const {
         if (heard.empty() || out[(size_t)t.lane] < 0) return t.g;
         double most = 0;
         for (int i = std::max(0, (int)X(t.at) - in.x - 1); i < std::min(in.w, (int)X(t.at) - in.x + 2); ++i)
@@ -3891,7 +3895,8 @@ static double drawTimeAxis(Gui& g, Canvas& c, const Hit& h, Rect r, Rect in, dou
     return k;
 }
 
-static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
+// Without the picture, and until a late one is there, each dot keeps the distance from its time it had in the last
+static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     const Json& j = g.wid(h).json;
     TapsGeo e;
     e.in = plotInside(g, g.wid(h), r, true);
@@ -3918,7 +3923,7 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
             t.stands = tj["stands"].str();
             t.at = t.t;
             if (const EqMap m = tapsHandle(g, h, tj["time"]); m.p >= 0) m.read(g, std::clamp(g.state().get(m.p), m.lo, m.hi), t.own);
-            if (t.stands == "last" && known && model->second(g.state(), type, 0, 0, e.heard) && !e.heard.empty()) t.at = e.heard[0];
+            if (t.stands == "last" && known && model->second(g.state(), type, 0, 0, e.heard) != Answer::None && !e.heard.empty()) t.at = e.heard[0];
             longest = std::max(longest, t.at);
             const std::vector<Json> one{tj["lane"]};
             for (auto& lane : tj["lane"].type == Json::Array ? tj["lane"].items : one) {
@@ -3928,11 +3933,12 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
             }
         }
     for (int i = 0; i < e.lanes; ++i) e.out.push_back(std::min(1, j["lanes"][(size_t)i]["out"].integer(-1)));
-    const TapsState& st = kindState<TapsState>(g, h);
+    TapsState& st = kindState<TapsState>(g, h);
     timeAxis(st.drag >= 0 ? st.end : 2.5 * longest, e.end, e.step);
     e.heard.clear();
-    if (known) {
-        if (!model->second(g.state(), type, e.end, e.in.w, e.heard)) e.heard.clear();
+    Answer answer = Answer::None;
+    if (known && picture) {
+        if (!st.drawn(answer = model->second(g.state(), type, e.end, e.in.w, e.heard))) e.heard.clear();
         if (j["model"]["fit"].flag()) {
             double most = 1e-9;
             for (auto& v : e.heard) v = std::fabs(v);
@@ -3941,15 +3947,25 @@ static TapsGeo tapsGeo(Gui& g, const Hit& h, Rect r) {
         }
     }
     const double floor = e.db > 0 ? std::pow(10, -e.db / 20) : 0.01;   // what shows
-    for (Tap& t : e.items) {
+    if (picture && answer != Answer::Late) st.seen.clear();
+    for (size_t k = 0; k < e.items.size(); ++k) {
+        Tap& t = e.items[k];
         const int to = e.out[(size_t)t.lane], from = t.stands == "first" ? 2 : 1 - to;
-        if (e.heard.empty() || to < 0 || (t.stands != "first" && t.stands != "other")) continue;
-        for (int i = (int)e.X(t.t) - e.in.x + 1; i < e.in.w; ++i)
+        const bool moved = t.stands == "first" || t.stands == "other";
+        if (known && answer != Answer::Ready && st.seen.size() == e.items.size()) {
+            if (moved) t.at = t.t + st.seen[k].first;
+            t.loud = st.seen[k].second;
+            continue;
+        }
+        for (int i = (int)e.X(t.t) - e.in.x + 1; moved && to >= 0 && !e.heard.empty() && i < e.in.w; ++i)
             if (std::fabs(e.at(from, to, i)) > floor) {
                 t.at = i * e.end / (e.in.w - 1);
                 break;
             }
+        t.loud = e.level(t);
     }
+    if (answer == Answer::Ready)
+        for (const Tap& t : e.items) st.seen.push_back({t.at - t.t, t.loud});
     return e;
 }
 
@@ -3958,7 +3974,7 @@ static int tapsNearest(const TapsGeo& e, int x, int y) {
     double bestD = 1e300;
     for (size_t i = 0; i < e.items.size(); ++i) {
         const Tap& t = e.items[i];
-        const double d = std::hypot(x - e.X(t.at), y - e.Y(t.lane, e.level(t)));
+        const double d = std::hypot(x - e.X(t.at), y - e.Y(t.lane, t.loud));
         if (t.handle && d < bestD) bestD = d, best = (int)i;
     }
     return best;
@@ -3967,7 +3983,7 @@ static int tapsNearest(const TapsGeo& e, int x, int y) {
 static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const Widget& w = g.wid(h);
     TapsState& st = kindState<TapsState>(g, h);
-    const TapsGeo e = tapsGeo(g, h, r);
+    const TapsGeo e = tapsGeo(g, h, r, true);
     const uint32_t grid = colourField(g, h, "grid", 0x30000000), ring = colourField(g, h, "ring", 0);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
     const int dp = std::max(1, g.skin().dp(1));
@@ -4027,7 +4043,7 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     for (auto& t : e.items)
         if (t.loop || e.heard.empty()) bar(t.lane, t.t, t.g, t.colour);
     for (size_t i = 0; i < e.items.size(); ++i)
-        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.at) + dp / 2.0, e.Y(t.lane, e.level(t)), t.colour, ring, st.drag == (int)i);
+        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.at) + dp / 2.0, e.Y(t.lane, t.loud), t.colour, ring, st.drag == (int)i);
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (f && shown >= 0 && shown < (int)e.items.size()) {   // the readout, at the right, where the repeats are faintest
         const Tap& t = e.items[(size_t)shown];
@@ -4038,8 +4054,8 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         else if (tapsHandle(g, h, (*t.j)["time"]).p < 0) at = std::snprintf(s, sizeof s, "%s", name.c_str());
         else at = std::snprintf(s, sizeof s, own.empty() ? "%s %.1f" : "%s %.1f %s", name.c_str(), t.own, own.c_str());
         if (((*t.j).has("level") || (!t.loop && !e.heard.empty() && t.stands != "last")) && at > 0 && at < (int)sizeof s) {
-            const double level = std::fabs(e.level(t));
-            if (e.db <= 0) std::snprintf(s + at, sizeof s - (size_t)at, " %.0f%%", e.level(t) * 100);
+            const double level = std::fabs(t.loud);
+            if (e.db <= 0) std::snprintf(s + at, sizeof s - (size_t)at, " %.0f%%", t.loud * 100);
             else if (level > 1e-5) std::snprintf(s + at, sizeof s - (size_t)at, " %.1f dB", 20 * std::log10(level));
             else std::snprintf(s + at, sizeof s - (size_t)at, " off");
         }
@@ -4166,7 +4182,8 @@ struct SweepGeo {
     double handleY() const { return in.y + 4 * dp + (1 - deep) * (in.h - 8 * dp); }
 };
 
-static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r) {
+// picture: with the model's answer, which only drawing needs
+static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     const Widget& w = g.wid(h);
     const Json& j = w.json;
     SweepGeo e;
@@ -4191,7 +4208,7 @@ static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r) {
     e.view.rows = e.view.show == "level" ? 1 : e.tall;
     if (e.view.show == "tone") e.view.lo = std::max(1.0, j["hz"][0].num(40)), e.view.hi = std::max(e.view.lo * 2, j["hz"][1].num(16000));
     const auto it = sweepModels().find(j["model"]["name"].str());
-    if (it == sweepModels().end() || e.view.columns < 1 ||
+    if (!picture || it == sweepModels().end() || e.view.columns < 1 ||
         !kindState<SweepState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view, e.heard))) e.heard.clear();
     for (size_t i = e.heard.size() * 2 / 3; i < e.heard.size(); ++i) e.loudest = std::max(e.loudest, (double)e.heard[i]);
     return e;
@@ -4232,7 +4249,7 @@ static std::string sweepReadout(Gui& g, const Hit& h, const SweepGeo& e, const S
 static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const Widget& w = g.wid(h);
     SweepState& st = kindState<SweepState>(g, h);
-    const SweepGeo e = sweepGeo(g, h, r);
+    const SweepGeo e = sweepGeo(g, h, r, true);
     const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
     const uint32_t handle = colourField(g, h, "handle", 0xffffffff);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
@@ -4382,7 +4399,7 @@ struct DriveGeo {
     }
 };
 
-static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r) {
+static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     const Widget& w = g.wid(h);
     const Json& j = w.json;
     const DriveState& st = kindState<DriveState>(g, h);
@@ -4400,7 +4417,7 @@ static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r) {
     e.view.at = j["at"].num(-12);
     if (st.over && !st.held && e.in.contains(st.x, st.y)) e.view.at = std::round(e.L(st.x));
     const auto it = driveModels().find(j["model"]["name"].str());
-    e.known = it != driveModels().end() && e.view.n > 1 &&
+    e.known = picture && it != driveModels().end() && e.view.n > 1 &&
               kindState<DriveState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view)) && !e.view.out.empty();
     if (e.across.p >= 0) {
         const double v = std::clamp(g.state().get(e.across.p), e.across.lo, e.across.hi);
@@ -4437,7 +4454,7 @@ static std::string driveReadout(Gui& g, const Hit& h, const DriveGeo& e, const D
 static void driveDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const Widget& w = g.wid(h);
     const DriveState& st = kindState<DriveState>(g, h);
-    const DriveGeo e = driveGeo(g, h, r);
+    const DriveGeo e = driveGeo(g, h, r, true);
     const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
     const uint32_t curve = colourField(g, h, "curve", 0xffffffff), wave = colourField(g, h, "wave", curve), handle = colourField(g, h, "handle", 0xffffffff);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
@@ -4585,7 +4602,7 @@ struct DecayGeo {
     double handleY() const { return in.y + top + (1 - high) * (in.h - top - 4 * dp); }
 };
 
-static DecayGeo decayGeo(Gui& g, const Hit& h, Rect r) {
+static DecayGeo decayGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
     const Json& j = g.wid(h).json;
     const DecayState& st = kindState<DecayState>(g, h);
     DecayGeo e;
@@ -4600,7 +4617,7 @@ static DecayGeo decayGeo(Gui& g, const Hit& h, Rect r) {
     timeAxis(st.held ? st.end : 1100 * e.seconds, e.end, e.step);
     for (auto& t : j["tones"].items) e.hz.push_back(t["hz"].num(1000));
     const auto it = decayModels().find(j["model"]["name"].str());
-    if (it == decayModels().end() || e.in.w < 2 ||
+    if (!picture || it == decayModels().end() || e.in.w < 2 ||
         !kindState<DecayState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.end, e.in.w, e.hz, e.left))) e.left.clear();
     return e;
 }
@@ -4635,7 +4652,7 @@ static std::string decayReadout(Gui& g, const Hit& h, const DecayGeo& e, const D
 static void decayDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const Widget& w = g.wid(h);
     const DecayState& st = kindState<DecayState>(g, h);
-    const DecayGeo e = decayGeo(g, h, r);
+    const DecayGeo e = decayGeo(g, h, r, true);
     const uint32_t grid = colourField(g, h, "grid", 0x30000000), ring = colourField(g, h, "ring", 0), handle = colourField(g, h, "handle", 0xffffffff);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
     const Rect saved = c.clip;
