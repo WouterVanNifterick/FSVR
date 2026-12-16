@@ -19,6 +19,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <array>
+#include <set>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -478,11 +480,11 @@ int main() {
                 u.click("tab_effects");
                 u.set("fx.ins.p3", 127);
                 u.settle();
-                const std::string top = u.gui.textOf("pages/ins_p3_1");
+                const std::string top = u.gui.textOf("pages/both/ins_p3_1");
                 u.set("fx.ins.p3", 5000);
                 u.settle();
-                CHECK(u.gui.textOf("pages/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
-                      u.gui.textOf("pages/ins_p3_1").c_str(), top.c_str());
+                CHECK(u.gui.textOf("pages/both/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
+                      u.gui.textOf("pages/both/ins_p3_1").c_str(), top.c_str());
                 for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
                 u.settle();
                 u.click("tab_options");
@@ -490,11 +492,11 @@ int main() {
             // BPM reads the delay times as the tempo they make a quarter note, 60000 / ms, and the LFO rates as the
             // tempo of one cycle a beat, Hz * 60; a number typed then is a tempo, and the right-click menu goes back
             {
-                auto text = [&](const char* w) { return u.gui.textOf(std::string("pages/") + w); };
+                auto text = [&](const char* w) { return u.gui.textOf(std::string("pages/both/") + w); };
                 auto bpm = [](double x) { char s[32]; std::snprintf(s, sizeof s, "%.1f", x); return std::string(s); };
                 auto typeInto = [&](const char* w, const char* t) {
                     Rect r;
-                    if (!u.rect(std::string("pages/") + w, r)) return;
+                    if (!u.rect(std::string("pages/both/") + w, r)) return;
                     u.clickAt(r.x + r.w / 2, r.y + r.h / 2, true);
                     u.type(t);
                 };
@@ -510,7 +512,7 @@ int main() {
                 CHECK(u.get("fx.ins.p1") == 6000, "100 BPM typed into Lch Delay left it at %g, not 6000 (600 ms)", u.get("fx.ins.p1"));
                 {
                     Rect r;
-                    if (u.rect("pages/ins_p1_33", r)) u.rclickAt(r.x + r.w / 2, r.y + r.h / 2);
+                    if (u.rect("pages/both/ins_p1_33", r)) u.rclickAt(r.x + r.w / 2, r.y + r.h / 2);
                     u.menuIs({"Times in ms and Hz", "Times as BPM"}, "a delay time's right-click");
                     u.choose("Times in ms and Hz");
                 }
@@ -550,7 +552,7 @@ int main() {
                 auto find = [&](const std::string& prefix) {   // the first widget shown whose name starts so; a caption has no param
                     Gui::Probe at{"", nullptr, {}, -1};
                     for (auto& x : u.gui.probes())
-                        if (!at.w && x.path.rfind("pages/" + prefix, 0) == 0 && x.w->kind != Kind::Plate) at = x;
+                        if (!at.w && x.path.rfind("pages/both/" + prefix, 0) == 0 && x.w->kind != Kind::Plate) at = x;
                     return at;
                 };
                 auto shows = [&](const char* prefix) { return find(prefix).w != nullptr; };
@@ -567,7 +569,7 @@ int main() {
                 };
                 Rect r;
                 press("ins_view_eq_");   // it opens on its LFO
-                if (u.rect("pages/ins_eq_1", r)) {
+                if (u.rect("pages/both/ins_eq_1", r)) {
                     const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
                     u.drag(left, mid, 40, -20);
                     CHECK(u.get("fx.ins.p6") > 4 && u.get("fx.ins.p7") > 64 && u.get("fx.ins.p12") == 64,
@@ -773,7 +775,7 @@ int main() {
                             u.settle();
                             u.shot((std::string("fx_drive_") + b.id + "_" + std::to_string(t)).c_str());
                             for (auto& x : u.gui.probes())
-                                if (x.w != curve.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos && !(x.r & curve.r).empty())
+                                if (x.w != curve.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos && !(x.r & curve.r).empty())
                                     under += " " + x.path + " over " + b.types[t].name + "'s curve,";
                         }
                         const std::string view = std::string(b.id) + "_view_";
@@ -785,18 +787,18 @@ int main() {
                             u.settle();                      // the type's own defaults, read back
                             u.shot((std::string(lfo ? "fx_lfo_" : "fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
                             for (auto& x : u.gui.probes())
-                                if (x.w != taps.w && x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
+                                if (x.w != taps.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
                                     !(x.r & taps.r).empty())
                                     under += " " + x.path + " over " + b.types[t].name + (lfo ? "'s LFO," : "'s taps,");
                             if (find(view + "eq_").w) press(view + "eq_");
                         }
                         const Gui::Probe filter = find(std::string(b.id) + "_filter_");
                         if (filter.w) eq = filter.r, ++filters;
-                        else if (u.gui.widgetRect(std::string("pages/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
+                        else if (u.gui.widgetRect(std::string("pages/both/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
                         else continue;
                         for (int s = 1; s <= 16; ++s)
                             for (const char* part : {"_", "_label_"})
-                                if (u.gui.widgetRect(std::string("pages/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
+                                if (u.gui.widgetRect(std::string("pages/both/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
                                     (w & eq).h > 0)
                                     under += " " + std::string(b.types[t].name) + " p" + std::to_string(s) + ",";
                         if (filter.w) continue;
@@ -812,7 +814,7 @@ int main() {
                             }
                             const auto all = u.gui.probes();
                             auto inGrid = [&](const std::string& path) {   // the type's numbers, the band's and the plot
-                                const std::string block = "pages/" + std::string(b.id) + "_";
+                                const std::string block = "pages/both/" + std::string(b.id) + "_";
                                 return path.rfind(block + "eq_", 0) == 0 || path.rfind(block + "view_", 0) == 0 ||
                                        (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
                             };
@@ -829,6 +831,47 @@ int main() {
                 CHECK(under.empty() && plots == 47 && filters == 26, "%d EQ plots, not 47, %d types with filters alone, not 26, or numbers under one:%s", plots, filters,
                       under.c_str());
                 CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
+                // Graphs has every plot of a type at once and a number for each param no plot sets, Numbers a number for each
+                // and no plot: together the same params as Both, and nothing on top of anything
+                {
+                    std::function<void(const Json&, std::set<int>&)> sets = [&](const Json& j, std::set<int>& out) {   // what a plot's mouse sets
+                        if (j.has("values")) return;   // only read
+                        if (j["param"].type == Json::String) out.insert(u.at(j["param"].str()));
+                        for (auto& x : j.items) sets(x, out);
+                        for (auto& m : j.members)
+                            if (m.first != "model" && m.first != "showIf" && m.first != "valueText") sets(m.second, out);
+                    };
+                    std::string missing, over;
+                    int most = 0;
+                    for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
+                        const std::string type = std::string("fx.") + b.id + ".type";
+                        for (int t = 1; t < b.count; ++t) {
+                            u.set(type, t);
+                            u.run(2);
+                            std::set<int> has[3];
+                            int plotted[3] = {};
+                            for (int v = 0; v < 3; ++v) {
+                                const std::string name = std::array{"graphs", "numbers", "both"}[(size_t)v], own = "pages/" + name + "/" + b.id + "_";
+                                u.click(("pages/fx_show_" + name).c_str());
+                                std::vector<Gui::Probe> mine;
+                                for (auto& x : u.gui.probes())
+                                    if (x.path.rfind(own, 0) == 0 || (x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos)) mine.push_back(x);
+                                for (auto& x : mine) {
+                                    if (x.w->kind == Kind::Custom) ++plotted[v], sets(x.w->json, has[v]);
+                                    else if (x.param >= 0 && x.path.rfind(own, 0) == 0) has[v].insert(x.param);
+                                    for (auto& y : mine)
+                                        if (v < 2 && x.w != y.w && x.path.rfind(own, 0) == 0 && !(x.r & y.r).empty()) over += " " + x.path + " over " + y.path + ",";
+                                }
+                                if (v < 2 && std::getenv("FSVR_GUI_SHOTS")) u.settle(), u.shot(("fx_show_" + name + "_" + b.id + "_" + std::to_string(t)).c_str());
+                            }
+                            most = std::max(most, plotted[0]);
+                            if (has[0] != has[1] || !std::includes(has[1].begin(), has[1].end(), has[2].begin(), has[2].end()) || plotted[1]) missing += " " + std::string(b.types[t].name) + ",";
+                        }
+                        u.set(type, 0);
+                    }
+                    CHECK(missing.empty() && most == 2, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 2)", missing.c_str(), most);
+                    CHECK(over.empty(), "a layout has something on top of something:%s", over.substr(0, 400).c_str());
+                }
                 // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and
                 // the read-back of its own must draw it again though they are the values it drew last time it showed.
                 // In that order, as a window has it: the pick painted, the read-back, then the editor's tick.
@@ -845,7 +888,7 @@ int main() {
                     };
                     auto plot = [&] {
                         std::vector<uint32_t> px;
-                        if (u.gui.widgetRect("pages/ins_eq_25", r))
+                        if (u.gui.widgetRect("pages/both/ins_eq_25", r))
                             for (int y = r.y; y < r.y + r.h; ++y) {
                                 const uint32_t* row = &u.gui.pixels()[(size_t)y * u.gui.width() + r.x];
                                 px.insert(px.end(), row, row + r.w);
@@ -868,7 +911,7 @@ int main() {
                                      {"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 30.0}, {"fx.eq.high_gain", 0.0}})
                     u.set(id, v);
                 u.settle();
-                if (u.rect("pages/eq_master", r)) {
+                if (u.rect("pages/both/eq_master", r)) {
                     const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
                     u.drag(left, mid, 30, -15);
                     CHECK(u.get("fx.eq.low_freq") > 0 && u.get("fx.eq.low_gain") > 0, "dragging the master EQ's low band left it at %g, gain %g",
@@ -887,15 +930,15 @@ int main() {
                     // Its knobs: the shape's keys free and hold Q, a notch is a step, a gain is typed in dB, and the rim lights to the value
                     auto wheelOn = [&](const char* knob) {
                         Rect k;
-                        CHECK(u.rect(std::string("pages/") + knob, k), "no %s", knob);
+                        CHECK(u.rect(std::string("pages/both/") + knob, k), "no %s", knob);
                         u.gui.wheel(k.x + k.w / 2, k.y + k.h / 2, 1, false);
                         u.run(2);
                     };
-                    u.click("pages/eq_low_shape_shelf");
+                    u.click("pages/both/eq_low_shape_shelf");
                     const double held = u.get("fx.eq.low_q");
                     wheelOn("eq_low_q");
                     CHECK(u.get("fx.eq.low_shape") == 0 && u.get("fx.eq.low_q") == held, "Shelf left the low shape at %g, or its Q knob live", u.get("fx.eq.low_shape"));
-                    u.click("pages/eq_low_shape_peak");
+                    u.click("pages/both/eq_low_shape_peak");
                     wheelOn("eq_low_q");
                     CHECK(u.get("fx.eq.low_shape") == 1 && std::fabs(u.get("fx.eq.low_q") - held - 0.1) < 1e-6, "Peak left the low shape at %g, and a notch its Q at %g",
                           u.get("fx.eq.low_shape"), u.get("fx.eq.low_q"));
@@ -903,16 +946,16 @@ int main() {
                     wheelOn("eq_mid_freq");
                     CHECK(u.get("fx.eq.mid_freq") == hz + 1, "a notch on the Mid Freq knob moved it from %g to %g", hz, u.get("fx.eq.mid_freq"));
                     typeNumber("eq_high_gain_value", "-6");
-                    CHECK(u.get("fx.eq.high_gain") == -6 && u.gui.textOf("pages/eq_high_gain_value") == "-6 dB", "-6 typed for the high gain set %g, reading \"%s\"",
-                          u.get("fx.eq.high_gain"), u.gui.textOf("pages/eq_high_gain_value").c_str());
+                    CHECK(u.get("fx.eq.high_gain") == -6 && u.gui.textOf("pages/both/eq_high_gain_value") == "-6 dB", "-6 typed for the high gain set %g, reading \"%s\"",
+                          u.get("fx.eq.high_gain"), u.gui.textOf("pages/both/eq_high_gain_value").c_str());
                     typeNumber("eq_mid_freq_value", "1200");   // as near to 1.1 as to 1.3 kHz; then a label as it reads
-                    const std::string typed = u.gui.textOf("pages/eq_mid_freq_value");
+                    const std::string typed = u.gui.textOf("pages/both/eq_mid_freq_value");
                     typeNumber("eq_mid_freq_value", "2.3 kHz");
                     CHECK(typed == "1.1 kHz" || typed == "1.3 kHz", "1200 typed for the mid frequency reads \"%s\"", typed.c_str());
-                    CHECK(u.gui.textOf("pages/eq_mid_freq_value") == "2.3 kHz", "2.3 kHz typed for the mid frequency reads \"%s\"", u.gui.textOf("pages/eq_mid_freq_value").c_str());
+                    CHECK(u.gui.textOf("pages/both/eq_mid_freq_value") == "2.3 kHz", "2.3 kHz typed for the mid frequency reads \"%s\"", u.gui.textOf("pages/both/eq_mid_freq_value").c_str());
                     auto lit = [&] {   // the High Gain knob's rim, left of its top: lit while the gain is below 0
                         Rect k;
-                        u.rect("pages/eq_high_gain", k);
+                        u.rect("pages/both/eq_high_gain", k);
                         const uint32_t px = u.gui.pixels()[(size_t)(k.y + k.h / 2 - (int)(k.h * 0.4)) * u.gui.width() + k.x + k.w / 2 - (int)(k.w * 0.23)];
                         return (int)(px >> 16 & 255) - (int)(px >> 8 & 255) > 60;
                     };
