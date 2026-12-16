@@ -3236,19 +3236,27 @@ static void velUp(Gui& g, const Hit& h, Rect r, int, int) {
     g.invalidate(r);
 }
 
-// ---- eq: a parametric EQ's bands over log frequency, each dragged by its handle ---------------------
+// ---- eq: EQ bands and filters over log frequency, each dragged by its handle -------------------------
 
-// Fields: "bands", each { "label", "shape" ("lowShelf", "peak" or "highShelf"), "colour", "freq", "gain", "q" },
+// Fields: "bands", each { "label", "shape" ("lowShelf", "peak", "highShelf", or a filter), "colour", "freq", "gain", "q" },
 // where each of the last three is a number (fixed) or { "param", "range": [min, max] (default the param's), and
 // how its plain value reads: "table", "row", "first" (that table's cell, as a number: "4.0k" is 4000), or
-// "offset" and "scale" ((plain + offset) * scale) }. "db" (default 15) is the axis's top and bottom, "hz"
-// ([20, 20000]) its ends; "scale" labels both axes in the text font, in margins of their own, with thinner lines at
-// 2 and 5 of each decade. "select" names a skin-wide var that holds the chosen band's label: a press, the wheel or a
-// double-click on a band sets it, its dot is haloed, and any other value is the first band. Colours grid, zero, curve, glow, area (the wash at the plot's top and bottom; clear at
-// 0 dB), ring and handle (a band without its own colour). The text font draws the band under the pointer, or
-// held, as its label, frequency, gain and Q. A handle drags its band's frequency across and gain up and down,
-// the wheel over the plot its Q, and a double-click puts its gain back to 0 dB, each on the band nearest the
-// pointer. The curve is drawn, not a chip's response: each band the usual analogue shape, summed.
+// "offset" and "scale" ((plain + offset) * scale), or "values" (a number per plain value, only read: a Q that goes
+// with a type) }. "db" (default 15) is the axis's top and bottom, or [bottom, top], "hz" ([20, 20000]) its ends;
+// "scale" labels both axes in the text font, in margins of their own, with thinner lines at 2 and 5 of each decade.
+// "select" names a skin-wide var that holds the chosen band's label: a press, the wheel or a double-click on a band
+// with a gain sets it, its dot is haloed, and any other value is the first band. Colours grid, zero, curve, glow,
+// area (the wash at the plot's top and bottom; clear at 0 dB), ring and handle (a band without its own colour). The
+// text font draws the band under the pointer, or held, as its label, frequency, gain and Q. A handle drags its
+// band's frequency across and gain up and down, the wheel over the plot its Q, and a double-click puts its gain back
+// to 0 dB, each on the band nearest the pointer. The curve is drawn, not a chip's response: each band the usual
+// analogue shape, summed.
+//
+// The filters are "lowpass" and "highpass", with "order" 1 (the default) or 2, and "bandpass": no gain, the handle on
+// the curve at the cutoff, up and down its Q where that is a param. "rate" bends them as a digital filter at that
+// sample rate bends (the bilinear transform), else they are analogue. A cell that is no number ("thru") is the filter
+// open: flat, its handle at the axis's end, where a double-click puts it. "apart" leaves a band out of the sum, for a
+// filter that moves as it plays; its own curve is then drawn as strong as the sum.
 struct EqState : SigState {
     int drag = -1, hover = -1;
 };
@@ -3256,31 +3264,47 @@ struct EqState : SigState {
 struct EqBand {
     const Json* j = nullptr;
     std::string label;
-    int shape = 1;   // 0 low shelf, 1 peak, 2 high shelf
-    double hz = 1000, db = 0, q = 1;
+    enum Shape { LowShelf, Peak, HighShelf, Lowpass, Highpass, Bandpass } shape = Peak;
+    int order = 1;
+    bool open = false, apart = false;   // a filter let through; not in the sum
+    double hz = 1000, db = 0, q = 1;    // db: an EQ band's gain, a filter's level at its cutoff
+    bool filter() const { return shape >= Lowpass; }
     uint32_t colour = 0;
 };
 
 struct EqGeo {
     Rect in;
-    double lf0 = std::log10(20.0), lf1 = std::log10(20000.0), db = 15;
+    double lf0 = std::log10(20.0), lf1 = std::log10(20000.0), lo = -15, hi = 15;   // the axes' ends, log10 Hz and dB
+    double rate = 0;   // the filters' sample rate, 0 analogue
     std::vector<EqBand> bands;
     int chosen = -1;   // the band the "select" var names
     double X(double f) const { return in.x + 0.5 + (std::log10(std::max(f, 1.0)) - lf0) / (lf1 - lf0) * (in.w - 1); }
     double F(double x) const { return std::pow(10.0, lf0 + (x - in.x - 0.5) / std::max(1, in.w - 1) * (lf1 - lf0)); }
-    double Y(double d) const { return in.y + 0.5 + (db - std::clamp(d, -db, db)) / (2 * db) * (in.h - 1); }
-    double D(double y) const { return db - (y - in.y - 0.5) / std::max(1, in.h - 1) * 2 * db; }
+    double line(double d) const { return in.y + 0.5 + (hi - std::max(d, lo - 100)) / (hi - lo) * (in.h - 1); }   // a curve's row, off the plot too
+    double Y(double d) const { return line(std::clamp(d, lo, hi)); }
+    double D(double y) const { return hi - (y - in.y - 0.5) / std::max(1, in.h - 1) * (hi - lo); }
     double response(double f, const EqBand& b) const {
+        if (b.filter()) return filtered(f, b);
         if (b.db == 0) return 0;
         const double r = f / b.hz;
-        if (b.shape == 0) return b.db / (1 + r * r);
-        if (b.shape == 2) return b.db / (1 + 1 / (r * r));
+        if (b.shape == EqBand::LowShelf) return b.db / (1 + r * r);
+        if (b.shape == EqBand::HighShelf) return b.db / (1 + 1 / (r * r));
         const double t = (r - 1 / r) * b.q;
         return b.db / (1 + t * t);
     }
+    double filtered(double f, const EqBand& b) const {
+        if (b.open) return 0;
+        auto warp = [&](double x) { return rate > 0 ? std::tan(3.14159265358979 * std::min(x, rate * 0.499) / rate) : x; };
+        double r = warp(f) / warp(b.hz);   // a highpass is the lowpass turned round
+        if (b.shape == EqBand::Highpass) r = 1 / r;
+        const double r2 = r * r;
+        if (b.shape == EqBand::Bandpass) return 20 * std::log10(b.q) - 10 * std::log10(1 + (r - 1 / r) * (r - 1 / r) * b.q * b.q);
+        return -10 * std::log10(b.order == 1 ? 1 + r2 : (1 - r2) * (1 - r2) + r2 / (b.q * b.q));
+    }
     double sum(double f) const {
         double d = 0;
-        for (auto& b : bands) d += response(f, b);
+        for (auto& b : bands)
+            if (!b.apart) d += response(f, b);
         return d;
     }
 };
@@ -3300,8 +3324,13 @@ struct EqMap {
     const Json* m = nullptr;
     int p = -1;
     double lo = 0, hi = 0, step = 1;   // the plain range, and its step (the param's)
+    double open = 0;                   // what a cell that is no number reads as, when more than 0
     bool read(Gui& g, double v, double& out) const {
         const Json& j = *m;
+        if (j.has("values")) {
+            out = j["values"][(size_t)std::max(0L, std::lround((v - lo) / step))].num(1);
+            return true;
+        }
         if (j["labels"].flag()) {   // the param's own label for the value
             const ParamDef& d = g.state().def(p);
             const long i = std::lround((v - d.min) / step);
@@ -3309,7 +3338,10 @@ struct EqMap {
         }
         if (j.has("table")) {
             const Json& cell = g.skin().table(j["table"].str())[(size_t)std::max(0, j["row"].integer())][(size_t)std::max(0.0, std::round(v - j["first"].num(0)))];
-            return cell.type == Json::String && eqCell(cell.s, out);
+            if (cell.type != Json::String || cell.s.empty()) return false;
+            if (eqCell(cell.s, out)) return true;
+            out = open;
+            return open > 0;
         }
         out = (v + j["offset"].num(0)) * j["scale"].num(1);
         return true;
@@ -3342,6 +3374,9 @@ static EqMap eqMap(Gui& g, const Hit& h, const Json& m) {
     return e;
 }
 
+// The same for the mouse: none for a "values" map, which follows another control's param.
+static EqMap eqHandle(Gui& g, const Hit& h, const Json& m) { return m.has("values") ? EqMap() : eqMap(g, h, m); }
+
 static double eqValue(Gui& g, const Hit& h, const Json& m, double def) {
     if (m.type != Json::Object) return m.num(def);
     EqMap e = eqMap(g, h, m);
@@ -3359,7 +3394,9 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
         const int left = f.width("+12") + g.skin().dp(2);
         e.in = {e.in.x + left, e.in.y, e.in.w - left, e.in.h - f.height + pad / 2};
     }
-    e.db = j["db"].num(15);
+    if (j["db"].type == Json::Array) e.lo = j["db"][0].num(-15), e.hi = std::max(e.lo + 1, j["db"][1].num(15));
+    else e.hi = std::max(1.0, j["db"].num(15)), e.lo = -e.hi;
+    e.rate = j["rate"].num(0);
     if (j["hz"].type == Json::Array) e.lf0 = std::log10(std::max(1.0, j["hz"][0].num(20))), e.lf1 = std::log10(std::max(2.0, j["hz"][1].num(20000)));
     int n = 0;
     for (auto& bj : j["bands"].items) {
@@ -3372,10 +3409,20 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
             const long i = p >= 0 ? std::lround(g.state().get(p) - g.state().def(p).min) : 0;
             shape = sj["values"][(size_t)std::max(0L, i)].str("peak");
         }
-        b.shape = shape == "lowShelf" ? 0 : shape == "highShelf" ? 2 : 1;
-        b.hz = eqValue(g, h, bj["freq"], 1000);
-        b.db = eqValue(g, h, bj["gain"], 0);
+        b.shape = shape == "lowShelf" ? EqBand::LowShelf : shape == "highShelf" ? EqBand::HighShelf : shape == "lowpass" ? EqBand::Lowpass
+                : shape == "highpass" ? EqBand::Highpass : shape == "bandpass" ? EqBand::Bandpass : EqBand::Peak;
+        b.order = (int)bj["order"].integer(1);
+        b.apart = bj["apart"].flag();
+        b.hz = eqValue(g, h, bj["freq"], 0);   // 0: the cell is no number
         b.q = std::max(0.1, eqValue(g, h, bj["q"], 1));
+        if (b.filter()) {
+            b.open = b.hz <= 0;
+            if (b.open) b.hz = std::pow(10.0, b.shape == EqBand::Highpass ? e.lf0 : e.lf1);
+            b.db = e.response(b.hz, b);
+        } else {
+            if (b.hz <= 0) b.hz = 1000;
+            b.db = eqValue(g, h, bj["gain"], 0);
+        }
         b.colour = bj.has("colour") ? g.colour(*h.node, bj["colour"].str(), 0xffffffff) : numberedColour(g, h, "handle", ++n, 0xffffffff);
         e.bands.push_back(b);
     }
@@ -3389,7 +3436,7 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
 }
 
 static void eqSelect(Gui& g, const Hit& h, const EqGeo& e, int band) {
-    if (e.chosen < 0 || band == e.chosen) return;
+    if (e.chosen < 0 || band == e.chosen || e.bands[(size_t)band].filter()) return;
     Action a;
     a.type = Action::Set;
     a.vars = {{g.wid(h).json["select"].str(), e.bands[(size_t)band].label}};
@@ -3407,14 +3454,15 @@ static int eqNearest(const EqGeo& e, int x, int y) {
 }
 
 static std::string eqReadout(const EqBand& b) {
+    if (b.open) return b.label + " open";
     char s[96];
     char f[24];
     if (b.hz < 1000) std::snprintf(f, sizeof f, "%.0f Hz", b.hz);
     else std::snprintf(f, sizeof f, "%.3g kHz", b.hz / 1000);
-    int n = std::snprintf(s, sizeof s, "%s %s %+.0f dB", b.label.c_str(), f, b.db);
-    if (b.j && b.shape == 1 && (*b.j)["q"].type == Json::Object && n > 0 && n < (int)sizeof s) std::snprintf(s + n, sizeof s - n, " Q %.1f", b.q);
+    int n = b.filter() ? std::snprintf(s, sizeof s, "%s %s", b.label.c_str(), f) : std::snprintf(s, sizeof s, "%s %s %+.0f dB", b.label.c_str(), f, b.db);
+    if (b.j && (b.filter() || b.shape == EqBand::Peak) && (*b.j)["q"].type == Json::Object && n > 0 && n < (int)sizeof s) std::snprintf(s + n, sizeof s - n, " Q %.1f", b.q);
     std::string out = s;
-    if (b.db == 0) out.replace(out.find("+0 dB"), 5, "0 dB");
+    if (!b.filter() && b.db == 0) out.replace(out.find("+0 dB"), 5, "0 dB");
     return out;
 }
 
@@ -3438,32 +3486,38 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
             const int tw = scale->width(s);
             drawText(c, *scale, s, {(int)std::lround(x - tw / 2.0), e.in.y + e.in.h, tw + 1, scale->height}, 0, 0, false);
         }
-    for (int d : {-12, -6, 0, 6, 12}) {
-        if (std::abs(d) >= e.db) continue;
+    const int every = scale && 6 / (e.hi - e.lo) * e.in.h < scale->height ? 12 : 6;   // labels clear of each other
+    for (int d = (int)std::ceil(e.lo / 6) * 6; d < e.hi; d += 6) {
+        if (d <= e.lo) continue;
         const int y = (int)e.Y(d);
-        if (d) hline(c, e.in.x, y, e.in.w, grid);
+        if (d) hline(c, e.in.x, y, e.in.w, d % every ? thin : grid);
         const std::string s = (d > 0 ? "+" : "") + std::to_string(d);
-        if (scale) drawText(c, *scale, s, {r.x, y - scale->height / 2, e.in.x - r.x - g.skin().dp(3), scale->height}, 2, 0, false);
+        if (scale && d % every == 0) drawText(c, *scale, s, {r.x, y - scale->height / 2, e.in.x - r.x - g.skin().dp(3), scale->height}, 2, 0, false);
     }
     const int z = (int)e.Y(0), top = e.in.y, bottom = e.in.y + e.in.h - 1;
     std::vector<std::pair<double, double>> pts;
     for (int x = e.in.x; x < e.in.x + e.in.w; ++x) {   // the wash between the curve and 0 dB, clear on the line
-        const double y = e.Y(e.sum(e.F(x + 0.5)));
-        pts.push_back({x + 0.5, y});
-        const int yi = (int)std::lround(y);
+        const double d = e.sum(e.F(x + 0.5));
+        pts.push_back({x + 0.5, e.line(d)});
+        const int yi = (int)std::lround(e.Y(d));
         for (int yy = std::min(yi, z); yy < std::max(yi, z); ++yy) {
             const double t = std::fabs(yy - z) / std::max(1.0, double(yy < z ? z - top : bottom - z));
             fillRect(c, {x, yy, 1, 1}, (uint32_t)std::lround((area >> 24) * std::min(t, 1.0)) << 24 | (area & 0xffffff));
         }
     }
     hline(c, e.in.x, z, e.in.w, zero);
+    const Rect whole = c.clip;
+    c.clip = c.clip & Rect{r.x, r.y, r.w, e.in.y + e.in.h - r.y};   // a filter's curve runs off the bottom, not over the labels
     for (auto& b : e.bands) {   // each band alone, thin in its colour, where it changes anything
-        if (b.db == 0) continue;
+        if (b.filter() ? b.open : b.db == 0) continue;
         std::vector<std::pair<double, double>> own;
-        for (int x = e.in.x; x < e.in.x + e.in.w; x += 2) own.push_back({x + 0.5, e.Y(e.response(e.F(x + 0.5), b))});
-        drawPolyline(c, own, (b.colour & 0xffffff) | 0x90000000, std::max(1.0, g.skin().density));
+        for (int x = e.in.x; x < e.in.x + e.in.w; x += 2) own.push_back({x + 0.5, e.line(e.response(e.F(x + 0.5), b))});
+        if (b.apart) drawCurve(g, c, own, b.colour, (b.colour & 0xffffff) | 0x22000000, w.json["width"].num(1));
+        else drawPolyline(c, own, (b.colour & 0xffffff) | 0x90000000, std::max(1.0, g.skin().density));
     }
-    drawCurve(g, c, pts, curve, colourField(g, h, "glow", 0), w.json["width"].num(1));
+    if (std::any_of(e.bands.begin(), e.bands.end(), [](const EqBand& b) { return !b.apart; }))
+        drawCurve(g, c, pts, curve, colourField(g, h, "glow", 0), w.json["width"].num(1));
+    c.clip = whole;
     const uint32_t ring = colourField(g, h, "ring", 0);
     for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, (st.drag >= 0 ? st.drag : e.chosen) == (int)i);
     const int shown = st.drag >= 0 ? st.drag : st.hover;
@@ -3484,12 +3538,17 @@ static void eqDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     if (st.drag < 0 || st.drag >= (int)e.bands.size()) return;
     const Json& bj = *e.bands[(size_t)st.drag].j;
     const double f0 = std::pow(10.0, e.lf0), f1 = std::pow(10.0, e.lf1);
-    if (EqMap m = eqMap(g, h, bj["freq"]); m.p >= 0) {
+    if (EqMap m = eqHandle(g, h, bj["freq"]); m.p >= 0) {
+        if (e.bands[(size_t)st.drag].filter()) m.open = e.bands[(size_t)st.drag].shape == EqBand::Highpass ? f0 : f1;
         double v = m.nearest(g, std::clamp(e.F(x), f0, f1), true);
         if (v != g.state().get(m.p)) g.editParam(m.p, v);
     }
-    if (EqMap m = eqMap(g, h, bj["gain"]); m.p >= 0) {
-        double v = m.nearest(g, std::clamp(e.D(y), -e.db, e.db), false);
+    if (EqMap m = eqHandle(g, h, bj["gain"]); m.p >= 0) {
+        double v = m.nearest(g, std::clamp(e.D(y), e.lo, e.hi), false);
+        if (v != g.state().get(m.p)) g.editParam(m.p, v);
+    }
+    if (EqMap m = eqHandle(g, h, bj["q"]); m.p >= 0 && e.bands[(size_t)st.drag].filter()) {   // a filter's level at its cutoff is its Q
+        double v = m.nearest(g, std::pow(10.0, e.D(y) / 20), true);
         if (v != g.state().get(m.p)) g.editParam(m.p, v);
     }
     g.invalidate(r);
@@ -3502,7 +3561,7 @@ static bool eqDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
     if (st.drag < 0) return false;
     eqSelect(g, h, e, st.drag);
     const Json& bj = *e.bands[(size_t)st.drag].j;
-    g.beginParams({eqMap(g, h, bj["freq"]).p, eqMap(g, h, bj["gain"]).p});
+    g.beginParams({eqHandle(g, h, bj["freq"]).p, eqHandle(g, h, bj["gain"]).p, e.bands[(size_t)st.drag].filter() ? eqHandle(g, h, bj["q"]).p : -1});
     eqDrag(g, h, r, x, y, shift);
     return true;
 }
@@ -3512,12 +3571,21 @@ static void eqUp(Gui& g, const Hit& h, Rect r, int, int) {
     g.invalidate(r);
 }
 
-static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest band's gain back to 0 dB
+static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest band's gain back to 0 dB, a filter open or its Q 1
     EqGeo e = eqGeo(g, h, r);
     int i = eqNearest(e, x, y);
     if (i < 0) return;
     eqSelect(g, h, e, i);
-    if (EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["gain"]); m.p >= 0) g.setParam(m.p, m.nearest(g, 0, false));
+    const EqBand& b = e.bands[(size_t)i];
+    if (EqMap m = eqHandle(g, h, (*b.j)["gain"]); m.p >= 0) g.setParam(m.p, m.nearest(g, 0, false));
+    if (b.filter()) {
+        EqMap f = eqHandle(g, h, (*b.j)["freq"]), q = eqHandle(g, h, (*b.j)["q"]);
+        f.open = 1e9;
+        double at = 0;
+        const double v = f.p >= 0 ? f.nearest(g, 1e9, true) : 0;
+        if (f.p >= 0 && f.read(g, v, at) && at == 1e9) g.setParam(f.p, v);
+        else if (q.p >= 0) g.setParam(q.p, q.nearest(g, 1, true));
+    }
     g.invalidate(r);
 }
 
@@ -3530,11 +3598,11 @@ static void eqHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     }
 }
 
-static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {   // the nearest peak's Q, a step a notch
+static void eqWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {   // the nearest peak's or filter's Q, a step a notch
     EqGeo e = eqGeo(g, h, r);
     int i = eqNearest(e, x, y);
-    if (i < 0 || e.bands[(size_t)i].shape != 1) return;
-    EqMap m = eqMap(g, h, (*e.bands[(size_t)i].j)["q"]);
+    if (i < 0 || (e.bands[(size_t)i].shape != EqBand::Peak && !e.bands[(size_t)i].filter())) return;
+    EqMap m = eqHandle(g, h, (*e.bands[(size_t)i].j)["q"]);
     if (m.p < 0) return;
     eqSelect(g, h, e, i);
     double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
