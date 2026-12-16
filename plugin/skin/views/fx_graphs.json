@@ -1405,34 +1405,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p15_1",
+   "type": "button",
+   "name": "ins_p15_1_0",
    "rect": [
     460,
     133,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -1445,16 +1450,55 @@
      }
     ]
    },
-   "range": [
-    0,
+   "tip": "Mode: *mono,stereo(mono)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p15_1_1",
+   "rect": [
+    502,
+    133,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.ins.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 2
+     }
+    ]
+   },
+   "tip": "Mode: *mono,stereo(mono)"
   },
   {
    "type": "plate",
@@ -2081,10 +2125,6 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 13
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 20
      },
      {
@@ -2113,10 +2153,6 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 32
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 33
      },
      {
@@ -2124,6 +2160,94 @@
       "equals": 36
      }
     ]
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 38,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p10_13",
+   "rect": [
+    554,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p10",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 13
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 38,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p10_32",
+   "rect": [
+    554,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p10",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
    },
    "range": [
     1,
@@ -2437,12 +2561,126 @@
      {
       "param": "fx.ins.type",
       "equals": 9
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 12
      }
     ]
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.ins.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
+     },
+     "gain": {
+      "param": "fx.ins.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    },
+    {
+     "label": "M",
+     "shape": "peak",
+     "colour": "@op4_line",
+     "freq": {
+      "param": "fx.ins.p11",
+      "range": [
+       14,
+       54
+      ],
+      "table": "fx_values",
+      "row": 10,
+      "first": 14
+     },
+     "gain": {
+      "param": "fx.ins.p12",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     },
+     "q": {
+      "param": "fx.ins.p13",
+      "range": [
+       10,
+       120
+      ],
+      "table": "fx_values",
+      "row": 33,
+      "first": 10
+     }
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.ins.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.ins.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ],
+   "scale": true
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "model": "fsvr.fx_filter",
+   "name": "ins_eq_12",
+   "rect": [
+    950,
+    57,
+    265,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -2817,48 +3055,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p12_5",
+   "type": "button",
+   "name": "ins_p12_5_0",
    "rect": [
     554,
     133,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 5
    },
-   "range": [
-    0,
+   "tip": "Diffuse: mono,stereo(stereo)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p12_5_1",
+   "rect": [
+    596,
+    133,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.ins.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 5
+   },
+   "tip": "Diffuse: mono,stereo(stereo)"
   },
   {
    "type": "plate",
@@ -3210,48 +3484,164 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p11_6",
+   "type": "button",
+   "name": "ins_p11_6_0",
    "rect": [
     460,
     133,
-    88,
+    22,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "3",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p11",
+   "action": {
+    "value": 3
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 6
    },
-   "range": [
-    3,
-    6
+   "tip": "Stage: *3~6(5)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p11_6_1",
+   "rect": [
+    483,
+    133,
+    21,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 49,
-    "first": 3
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p11",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 6
+   },
+   "tip": "Stage: *3~6(5)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p11_6_2",
+   "rect": [
+    505,
+    133,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "5",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p11",
+   "action": {
+    "value": 5
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 6
+   },
+   "tip": "Stage: *3~6(5)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p11_6_3",
+   "rect": [
+    527,
+    133,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "6",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p11",
+   "action": {
+    "value": 6
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 6
+   },
+   "tip": "Stage: *3~6(5)"
   },
   {
    "type": "plate",
@@ -5067,48 +5457,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p15_11",
+   "type": "button",
+   "name": "ins_p15_11_0",
    "rect": [
     554,
     85,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 11
    },
-   "range": [
-    0,
+   "tip": "Mode: mono,stereo(stereo)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p15_11_1",
+   "rect": [
+    596,
+    85,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.ins.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
+   },
+   "tip": "Mode: mono,stereo(stereo)"
   },
   {
    "type": "plate",
@@ -5145,7 +5571,7 @@
    "rect": [
     460,
     113,
-    88,
+    222,
     18
    ],
    "fill": {
@@ -5169,57 +5595,253 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p4_12",
+   "type": "button",
+   "name": "ins_p4_12_0",
    "rect": [
     460,
     133,
-    88,
+    42,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "L<->R",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p4",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 12
    },
-   "range": [
-    0,
-    5
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_12_1",
+   "rect": [
+    503,
+    133,
+    35,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 9,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L->R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_12_2",
+   "rect": [
+    539,
+    133,
+    35,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L<-R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_12_3",
+   "rect": [
+    575,
+    133,
+    38,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Lturn",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_12_4",
+   "rect": [
+    614,
+    133,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Rturn",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_12_5",
+   "rect": [
+    655,
+    133,
+    27,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L/R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 5
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 12
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
   },
   {
    "type": "custom",
    "kind": "sweep",
    "name": "ins_lfo_12",
    "rect": [
-    554,
+    688,
     57,
-    327,
+    256,
     102
    ],
    "fill": {
@@ -5380,8 +6002,8 @@
    "type": "plate",
    "name": "ins_p10_label_13",
    "rect": [
-    460,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -5409,9 +6031,9 @@
    "type": "plate",
    "name": "ins_p2_label_13",
    "rect": [
-    554,
-    65,
-    88,
+    460,
+    113,
+    110,
     18
    ],
    "fill": {
@@ -5435,48 +6057,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p2_13",
+   "type": "button",
+   "name": "ins_p2_13_0",
    "rect": [
-    554,
-    85,
-    88,
+    460,
+    133,
+    55,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "normal",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p2",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 13
    },
-   "range": [
-    0,
+   "tip": "Phase: *normal,inverse(inverse)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p2_13_1",
+   "rect": [
+    516,
+    133,
+    54,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "inverse",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 56,
-    "first": 0
-   }
+   "param": "fx.ins.p2",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 13
+   },
+   "tip": "Phase: *normal,inverse(inverse)"
   },
   {
    "type": "custom",
@@ -8024,12 +8682,37 @@
      {
       "param": "fx.ins.type",
       "equals": 31
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 32
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p10_label_32",
+   "rect": [
+    554,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Dry/Wet",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D<W63)",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
    }
   },
   {
@@ -8109,9 +8792,9 @@
    "type": "plate",
    "name": "ins_p5_label_20",
    "rect": [
-    554,
+    648,
     113,
-    88,
+    276,
     18
    ],
    "fill": {
@@ -8135,48 +8818,244 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p5_20",
+   "type": "button",
+   "name": "ins_p5_20_0",
    "rect": [
-    554,
+    648,
     133,
-    88,
+    46,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "thru",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p5",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 20
    },
-   "range": [
-    0,
-    5
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p5_20_1",
+   "rect": [
+    695,
+    133,
+    45,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 19,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "pbass",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p5",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p5_20_2",
+   "rect": [
+    741,
+    133,
+    45,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "radio",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p5",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p5_20_3",
+   "rect": [
+    787,
+    133,
+    45,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "tel",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p5",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p5_20_4",
+   "rect": [
+    833,
+    133,
+    45,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "clean",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p5",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p5_20_5",
+   "rect": [
+    879,
+    133,
+    45,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "low",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p5",
+   "action": {
+    "value": 5
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Filter: thru,pbass,radio,tel,clean,low(clean)"
   },
   {
    "type": "plate",
@@ -8255,7 +9134,7 @@
    "type": "plate",
    "name": "ins_p3_label_20",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -8284,7 +9163,7 @@
    "type": "number",
    "name": "ins_p3_20",
    "rect": [
-    648,
+    554,
     133,
     88,
     20
@@ -8354,48 +9233,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p8_20",
+   "type": "button",
+   "name": "ins_p8_20_0",
    "rect": [
     742,
     85,
-    88,
+    44,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "off",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p8",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 20
    },
-   "range": [
-    0,
+   "tip": "Emphasis: off,on(off)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p8_20_1",
+   "rect": [
+    787,
+    85,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "on",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 42,
-    "first": 0
-   }
+   "param": "fx.ins.p8",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 20
+   },
+   "tip": "Emphasis: off,on(off)"
   },
   {
    "type": "custom",
@@ -8403,9 +9318,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_filter_20",
    "rect": [
-    836,
+    930,
     57,
-    379,
+    285,
     102
    ],
    "fill": {
@@ -8491,48 +9406,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p15_21",
+   "type": "button",
+   "name": "ins_p15_21_0",
    "rect": [
     460,
     85,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 21
    },
-   "range": [
-    0,
+   "tip": "Mode: mono,stereo(mono)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p15_21_1",
+   "rect": [
+    502,
+    85,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.ins.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 21
+   },
+   "tip": "Mode: mono,stereo(mono)"
   },
   {
    "type": "custom",
@@ -11460,9 +12411,9 @@
    "type": "plate",
    "name": "ins_p2_label_32",
    "rect": [
-    554,
-    65,
-    88,
+    460,
+    113,
+    182,
     18
    ],
    "fill": {
@@ -11486,48 +12437,164 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p2_32",
+   "type": "button",
+   "name": "ins_p2_32_0",
    "rect": [
-    554,
-    85,
-    88,
+    460,
+    133,
+    34,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "off",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p2",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 32
    },
-   "range": [
-    0,
-    3
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p2_32_1",
+   "rect": [
+    495,
+    133,
+    48,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 14,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stack",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p2",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p2_32_2",
+   "rect": [
+    544,
+    133,
+    55,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "combo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p2",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p2_32_3",
+   "rect": [
+    600,
+    133,
+    42,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "tube",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p2",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
   },
   {
    "type": "custom",
@@ -12590,48 +13657,124 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p4_36",
+   "type": "button",
+   "name": "ins_p4_36_0",
    "rect": [
     460,
     85,
-    88,
+    22,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "L",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p4",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.ins.type",
     "equals": 36
    },
-   "range": [
-    0,
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_36_1",
+   "rect": [
+    483,
+    85,
+    24,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
     2
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 57,
-    "first": 0
-   }
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 36
+   },
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p4_36_2",
+   "rect": [
+    508,
+    85,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L&R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p4",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 36
+   },
+   "tip": "Input Select: L,R,L&R(R)"
   },
   {
    "type": "plate",
@@ -13315,34 +14458,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p12_37",
+   "type": "button",
+   "name": "ins_p12_37_0",
    "rect": [
     554,
     133,
-    88,
+    22,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "0",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -13363,16 +14511,175 @@
      }
     ]
    },
-   "range": [
-    0,
-    3
+   "tip": "Density: 0~3(1)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p12_37_1",
+   "rect": [
+    577,
+    133,
+    21,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 44,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "Density: 0~3(1)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p12_37_2",
+   "rect": [
+    599,
+    133,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p12",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "Density: 0~3(1)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p12_37_3",
+   "rect": [
+    621,
+    133,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.ins.p12",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "Density: 0~3(1)"
   },
   {
    "type": "plate",
@@ -14002,34 +15309,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "ins_p1_39",
+   "type": "button",
+   "name": "ins_p1_39_0",
    "rect": [
     460,
     85,
-    88,
+    44,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "TypeA",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.ins.p1",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -14042,16 +15354,55 @@
      }
     ]
    },
-   "range": [
-    0,
+   "tip": "Gate Type: typeA,typeB(typeA)"
+  },
+  {
+   "type": "button",
+   "name": "ins_p1_39_1",
+   "rect": [
+    505,
+    85,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "TypeB",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 45,
-    "first": 0
-   }
+   "param": "fx.ins.p1",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
+   },
+   "tip": "Gate Type: typeA,typeB(typeA)"
   },
   {
    "type": "plate",
@@ -14329,34 +15680,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p15_1",
+   "type": "button",
+   "name": "var_p15_1_0",
    "rect": [
     460,
     261,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -14369,16 +15725,55 @@
      }
     ]
    },
-   "range": [
-    0,
+   "tip": "Mode: mono,stereo(stereo)"
+  },
+  {
+   "type": "button",
+   "name": "var_p15_1_1",
+   "rect": [
+    502,
+    261,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.var.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 2
+     }
+    ]
+   },
+   "tip": "Mode: mono,stereo(stereo)"
   },
   {
    "type": "plate",
@@ -15055,16 +16450,91 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 4
+    "param": "fx.var.type",
+    "equals": 4
+   },
+   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "area": "#86eac24d",
+   "curve": "#86eac2ff",
+   "glow": "#86eac222",
+   "ring": "#25292cff",
+   "bands": [
+    {
+     "label": "L",
+     "shape": "lowShelf",
+     "colour": "@op1_line",
+     "freq": {
+      "param": "fx.var.p6",
+      "range": [
+       4,
+       40
+      ],
+      "table": "fx_values",
+      "row": 5,
+      "first": 4
      },
-     {
-      "param": "fx.var.type",
-      "equals": 10
+     "gain": {
+      "param": "fx.var.p7",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
      }
-    ]
+    },
+    {
+     "label": "H",
+     "shape": "highShelf",
+     "colour": "@op6_line",
+     "freq": {
+      "param": "fx.var.p8",
+      "range": [
+       28,
+       58
+      ],
+      "table": "fx_values",
+      "row": 6,
+      "first": 28
+     },
+     "gain": {
+      "param": "fx.var.p9",
+      "range": [
+       52,
+       76
+      ],
+      "table": "fx_values",
+      "row": 27,
+      "first": 52
+     }
+    }
+   ],
+   "scale": true
+  },
+  {
+   "type": "custom",
+   "kind": "eq",
+   "model": "fsvr.fx_filter",
+   "name": "var_eq_10",
+   "rect": [
+    950,
+    185,
+    265,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -15408,48 +16878,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p12_5",
+   "type": "button",
+   "name": "var_p12_5_0",
    "rect": [
     554,
     261,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 5
    },
-   "range": [
-    0,
+   "tip": "Diffuse: mono,stereo(stereo)"
+  },
+  {
+   "type": "button",
+   "name": "var_p12_5_1",
+   "rect": [
+    596,
+    261,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.var.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 5
+   },
+   "tip": "Diffuse: mono,stereo(stereo)"
   },
   {
    "type": "custom",
@@ -15613,48 +17119,124 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p11_6",
+   "type": "button",
+   "name": "var_p11_6_0",
    "rect": [
     460,
     261,
-    88,
+    29,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "3",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p11",
+   "action": {
+    "value": 3
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 6
    },
-   "range": [
-    3,
-    5
+   "tip": "Stage: 3~5(5)"
+  },
+  {
+   "type": "button",
+   "name": "var_p11_6_1",
+   "rect": [
+    490,
+    261,
+    29,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 32,
-    "first": 3
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p11",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 6
+   },
+   "tip": "Stage: 3~5(5)"
+  },
+  {
+   "type": "button",
+   "name": "var_p11_6_2",
+   "rect": [
+    520,
+    261,
+    28,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "5",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p11",
+   "action": {
+    "value": 5
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 6
+   },
+   "tip": "Stage: 3~5(5)"
   },
   {
    "type": "plate",
@@ -16293,48 +17875,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p15_9",
+   "type": "button",
+   "name": "var_p15_9_0",
    "rect": [
     554,
     213,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 9
    },
-   "range": [
-    0,
+   "tip": "Mode: mono,stereo(mono)"
+  },
+  {
+   "type": "button",
+   "name": "var_p15_9_1",
+   "rect": [
+    596,
+    213,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.var.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
+   },
+   "tip": "Mode: mono,stereo(mono)"
   },
   {
    "type": "custom",
@@ -16462,7 +18080,7 @@
    "rect": [
     460,
     241,
-    88,
+    222,
     18
    ],
    "fill": {
@@ -16486,57 +18104,253 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p4_10",
+   "type": "button",
+   "name": "var_p4_10_0",
    "rect": [
     460,
     261,
-    88,
+    42,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "L<->R",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p4",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 10
    },
-   "range": [
-    0,
-    5
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_10_1",
+   "rect": [
+    503,
+    261,
+    35,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 9,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L->R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_10_2",
+   "rect": [
+    539,
+    261,
+    35,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L<-R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_10_3",
+   "rect": [
+    575,
+    261,
+    38,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Lturn",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_10_4",
+   "rect": [
+    614,
+    261,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Rturn",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_10_5",
+   "rect": [
+    655,
+    261,
+    27,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L/R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 5
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 10
+   },
+   "tip": "PAN Dir: L<>R,L>R,L<R,Lturn,Rturn,L/R(L/R)"
   },
   {
    "type": "custom",
    "kind": "sweep",
    "name": "var_lfo_10",
    "rect": [
-    554,
+    688,
     185,
-    327,
+    256,
     102
    ],
    "fill": {
@@ -17044,48 +18858,84 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p15_13",
+   "type": "button",
+   "name": "var_p15_13_0",
    "rect": [
     460,
     213,
-    88,
+    41,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "mono",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p15",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 13
    },
-   "range": [
-    0,
+   "tip": "Mode: mono,stereo(mono)"
+  },
+  {
+   "type": "button",
+   "name": "var_p15_13_1",
+   "rect": [
+    502,
+    213,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stereo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
     1
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 29,
-    "first": 0
-   }
+   "param": "fx.var.p15",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   },
+   "tip": "Mode: mono,stereo(mono)"
   },
   {
    "type": "custom",
@@ -18256,7 +20106,7 @@
    "rect": [
     460,
     241,
-    88,
+    182,
     18
    ],
    "fill": {
@@ -18280,57 +20130,173 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p2_19",
+   "type": "button",
+   "name": "var_p2_19_0",
    "rect": [
     460,
     261,
-    88,
+    34,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "off",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p2",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 19
    },
-   "range": [
-    0,
-    3
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "var_p2_19_1",
+   "rect": [
+    495,
+    261,
+    48,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 14,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "stack",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p2",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 19
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "var_p2_19_2",
+   "rect": [
+    544,
+    261,
+    55,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "combo",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p2",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 19
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
+  },
+  {
+   "type": "button",
+   "name": "var_p2_19_3",
+   "rect": [
+    600,
+    261,
+    42,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "tube",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p2",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 19
+   },
+   "tip": "Amp Type: off,stack,combo,tube(tube)"
   },
   {
    "type": "custom",
    "kind": "drive",
    "name": "var_drive_19",
    "rect": [
-    554,
+    648,
     185,
-    327,
+    280,
     102
    ],
    "fill": {
@@ -18402,9 +20368,9 @@
    "model": "fsvr.fx_filter",
    "name": "var_filter_19",
    "rect": [
-    887,
+    934,
     185,
-    328,
+    281,
     102
    ],
    "fill": {
@@ -19314,48 +21280,124 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p4_23",
+   "type": "button",
+   "name": "var_p4_23_0",
    "rect": [
     460,
     213,
-    88,
+    22,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "L",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p4",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.var.type",
     "equals": 23
    },
-   "range": [
-    0,
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_23_1",
+   "rect": [
+    483,
+    213,
+    24,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
     2
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 57,
-    "first": 0
-   }
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 23
+   },
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "var_p4_23_2",
+   "rect": [
+    508,
+    213,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L&R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p4",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 23
+   },
+   "tip": "Input Select: L,R,L&R(R)"
   },
   {
    "type": "plate",
@@ -20112,34 +22154,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "var_p12_25",
+   "type": "button",
+   "name": "var_p12_25_0",
    "rect": [
     498,
     213,
-    88,
+    17,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "0",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.var.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -20160,16 +22207,231 @@
      }
     ]
    },
-   "range": [
-    0,
-    4
+   "tip": "Density: 0~4(2)"
+  },
+  {
+   "type": "button",
+   "name": "var_p12_25_1",
+   "rect": [
+    516,
+    213,
+    17,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 46,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "Density: 0~4(2)"
+  },
+  {
+   "type": "button",
+   "name": "var_p12_25_2",
+   "rect": [
+    534,
+    213,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p12",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "Density: 0~4(2)"
+  },
+  {
+   "type": "button",
+   "name": "var_p12_25_3",
+   "rect": [
+    552,
+    213,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p12",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "Density: 0~4(2)"
+  },
+  {
+   "type": "button",
+   "name": "var_p12_25_4",
+   "rect": [
+    570,
+    213,
+    16,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.var.p12",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   },
+   "tip": "Density: 0~4(2)"
   },
   {
    "type": "custom",
@@ -20787,34 +23049,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "rev_p12_1",
+   "type": "button",
+   "name": "rev_p12_1_0",
    "rect": [
     498,
     341,
-    88,
+    17,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "0",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.rev.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -20851,16 +23118,295 @@
      }
     ]
    },
-   "range": [
-    0,
-    4
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_1",
+   "rect": [
+    516,
+    341,
+    17,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 46,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_2",
+   "rect": [
+    534,
+    341,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_3",
+   "rect": [
+    552,
+    341,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_4",
+   "rect": [
+    570,
+    341,
+    16,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
   },
   {
    "type": "custom",
@@ -22005,34 +24551,39 @@
    }
   },
   {
-   "type": "number",
-   "name": "rev_p12_9",
+   "type": "button",
+   "name": "rev_p12_9_0",
    "rect": [
     600,
     341,
-    88,
+    17,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "0",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.rev.p12",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "any": [
      {
@@ -22053,16 +24604,231 @@
      }
     ]
    },
-   "range": [
-    0,
-    4
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_9_1",
+   "rect": [
+    618,
+    341,
+    17,
+    20
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 46,
-    "first": 0
-   }
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_9_2",
+   "rect": [
+    636,
+    341,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_9_3",
+   "rect": [
+    654,
+    341,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_9_4",
+   "rect": [
+    672,
+    341,
+    16,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
   },
   {
    "type": "custom",
@@ -23753,48 +26519,124 @@
    }
   },
   {
-   "type": "number",
-   "name": "rev_p4_16",
+   "type": "button",
+   "name": "rev_p4_16_0",
    "rect": [
     460,
     341,
-    88,
+    22,
     20
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "image": "buttons/nav_small"
    },
    "text": {
-    "text": "",
-    "font": "value_dark_12",
+    "text": "L",
+    "font": "caption_grey_12",
     "align": "center",
-    "valign": "middle"
+    "valign": "middle",
+    "onFont": "caption_white_12"
    },
    "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
    "param": "fx.rev.p4",
+   "action": {
+    "value": 0
+   },
    "showIf": {
     "param": "fx.rev.type",
     "equals": 16
    },
-   "range": [
-    0,
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p4_16_1",
+   "rect": [
+    483,
+    341,
+    24,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
     2
    ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 57,
-    "first": 0
-   }
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p4",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 16
+   },
+   "tip": "Input Select: L,R,L&R(R)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p4_16_2",
+   "rect": [
+    508,
+    341,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "L&R",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p4",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 16
+   },
+   "tip": "Input Select: L,R,L&R(R)"
   },
   {
    "type": "plate",
