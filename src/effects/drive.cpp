@@ -123,7 +123,7 @@ bool dynamicsResponse(const uint8_t* common, int block, int n, double ms[2], dou
         for (int h = 0; h <= HOPS[k]; h++) {        // a raised cosine, and the mean of two half a period apart, keep out
             std::complex<double> now;               // the tail a step leaves in the filters
             for (int i = 0, at = h * HOP; i < WINDOW; i++, at++)
-                now += std::polar(y[size_t(at)] * (1 - std::cos(PI2 * i / WINDOW)), PI2 * (at % PERIOD) / PERIOD);
+                now += y[size_t(at)] * (1 - std::cos(PI2 * i / WINDOW)) * std::polar(1.0, PI2 * (at % PERIOD) / PERIOD);
             if (h) g.push_back(std::max(FLOOR, decibels(std::norm(now + before) / (WINDOW * WINDOW)) - LEVEL[k]));
             before = now;
         }
