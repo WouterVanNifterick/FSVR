@@ -1412,6 +1412,150 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "all": [
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 6
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 31
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 66
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 67
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 68
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 69
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 70
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 71
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 72
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 74
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 75
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 77
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 78
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 79
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 81
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 82
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 83
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 84
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 85
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 88
+     }
+    ]
    }
   },
   {
@@ -2549,6 +2693,106 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "all": [
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 66
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 68
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 69
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 70
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 71
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 72
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 73
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 77
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 78
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 79
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 82
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 88
+     }
+    ]
    }
   },
   {
@@ -3686,6 +3930,114 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "voice.alg.{part}",
+      "equals": 1
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 31
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 55
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 56
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 57
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 58
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 59
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 60
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 61
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 62
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 63
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 73
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 75
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 78
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 82
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 84
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 87
+     }
+    ]
    }
   },
   {
@@ -4823,6 +5175,134 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "voice.alg.{part}",
+      "equals": 1
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 6
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 13
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 14
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 20
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 21
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 27
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 29
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 30
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 67
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 69
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 70
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 71
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 72
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 74
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 77
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 79
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 82
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 84
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 88
+     }
+    ]
    }
   },
   {
@@ -5960,6 +6440,146 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "voice.alg.{part}",
+      "equals": 1
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 6
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 11
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 12
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 18
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 19
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 27
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 28
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 29
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 30
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 31
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 64
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 65
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 73
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 78
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 81
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 83
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 84
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 88
+     }
+    ]
    }
   },
   {
@@ -7097,6 +7717,138 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "voice.alg.{part}",
+      "equals": 1
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 6
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 9
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 10
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 13
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 14
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 15
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 16
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 17
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 22
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 23
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 30
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 31
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 65
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 67
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 73
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 88
+     }
+    ]
    }
   },
   {
@@ -8234,6 +8986,114 @@
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "param": "voice.alg.{part}",
+      "equals": 1
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 2
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 3
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 6
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 7
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 8
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 28
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 29
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 31
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 32
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 33
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 34
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 35
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 36
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 65
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 73
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 76
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 78
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 80
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 82
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 84
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 86
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 87
+     },
+     {
+      "param": "voice.alg.{part}",
+      "equals": 88
+     }
+    ]
    }
   },
   {
