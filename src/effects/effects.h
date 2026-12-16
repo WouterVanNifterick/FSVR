@@ -46,9 +46,10 @@ namespace fsvr::vop3host {
 bool clickResponse(const uint8_t* common, int block, double ms, int n, float* peaks);
 
 // Ours, for a plot (click.cpp): how a reverb in block 0 or 1 dies away, from the same click in both inputs: of the sound
-// in an octave around each of the hz, how much is still to come after each of n moments over `ms` milliseconds, in dB
-// below all of it: db[band * n + i]. It reaches -60 where the reverb time of that band is. False for any other type.
-bool tailResponse(const uint8_t* common, int block, double ms, int n, const double* hz, int bands, double* db);
+// in an octave around each of the hz, how much is still to come after each of n moments, evenly from the click until it
+// is over, which is told in ms: db[band * n + i], in dB below all of it. It reaches -60 where the reverb time of that
+// band is. False for any other type.
+bool tailResponse(const uint8_t* common, int block, int n, const double* hz, int bands, double* db, double& ms);
 
 // Ours, for the same plot: when the last of the insertion's early reflections comes, in ms. 0 for another type.
 double reflectionsLast(const uint8_t* common);

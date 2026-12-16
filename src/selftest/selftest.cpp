@@ -209,19 +209,20 @@ int selftest(Synth& S) {
             c[V::REVERB_PARAM_BYTES_9 + 5] = 10;       // High Damp 1.0: every tone as long
             const double hz[2] = {250, 8000}, says = V::rom::RT60_SECONDS[fx->host.param[V::REVERB][0]];
             std::vector<double> db(2 * 500);
-            auto time = [&](int band) { int i = 0; while (i < 500 && db[band * 500 + i] > -5) i++; int k = i; while (k < 500 && db[band * 500 + k] > -35) k++; return (k - i) * 2 * says * 1.5 / 500; };
-            bool dies = V::tailResponse(c, 0, says * 1500, 500, hz, 2, db.data());
+            double lasts = 0;
+            auto time = [&](int band) { int i = 0; while (i < 500 && db[band * 500 + i] > -5) i++; int k = i; while (k < 500 && db[band * 500 + k] > -35) k++; return (k - i) * 2 * lasts / 1000 / 500; };
+            bool dies = V::tailResponse(c, 0, 500, hz, 2, db.data(), lasts);
             const double low = time(0), high = time(1);
             dies = dies && std::fabs(low / says - 1) < 0.2 && std::fabs(high / says - 1) < 0.2;
             c[V::REVERB_PARAM_BYTES_9 + 5] = 1;
-            dies = dies && V::tailResponse(c, 0, says * 1500, 500, hz, 2, db.data()) && std::fabs(time(0) / low - 1) < 0.1 && time(1) < 0.8 * high;
+            dies = dies && V::tailResponse(c, 0, 500, hz, 2, db.data(), lasts) && std::fabs(time(0) / low - 1) < 0.1 && time(1) < 0.8 * high;
             if (!dies) printf("  reverb %d: %.2f s says %.2f s low and %.2f s high, damped %.2f and %.2f\n", type, says, low, high, time(0), time(1));
             ck(("reverb " + std::to_string(type) + " dies away in its Reverb Time, its highs sooner when damped").c_str(), dies);
         }
         uint8_t c[V::COMMON_BYTES] = {};
-        double db;
+        double db, ms;
         const double hz = 1000;
-        ck("a delay has no reverb time", (c[V::REVERB_TYPE] = 13, !V::tailResponse(c, 0, 1000, 1, &hz, 1, &db)));
+        ck("a delay has no reverb time", (c[V::REVERB_TYPE] = 13, !V::tailResponse(c, 0, 1, &hz, 1, &db, ms)));
         for (int type = 37; type <= 40; type++) {      // the last reflection: with the others off, when the first sound comes
             uint8_t e[V::COMMON_BYTES] = {};
             auto fx = std::make_unique<Effects>();
