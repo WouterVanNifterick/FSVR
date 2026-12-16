@@ -254,6 +254,7 @@ struct EffectHost : ChipHost {
     // reverb
     void hall(int w, int p);           void room(int w, int p);           void variationReverb(int w, int p);
     void earlyReflections(int w, int p);
+    int reflectionsLast() const;                  // ours, for a plot: the samples until the last one that sounds
     // drive
     void autoWah(int w, int p);        void touchWah(int w, int p);       void distortion(int w, int p);
     void ampSimulator(int w, int p);   void enhancer(int w, int p);       void compressor(int w, int p);

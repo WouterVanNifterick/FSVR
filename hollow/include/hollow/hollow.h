@@ -184,7 +184,8 @@ void registerEqModel(const std::string& name, EqModel model);
 // n points, each the output furthest from zero there, 1 the click itself. out[(2 * from + to) * n + i]: from 0 the click
 // in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. `type` is the param the widget's
 // model names. False when there is nothing to draw. Called on the GUI thread at every paint and mouse move over the
-// plot, so a model that takes long keeps its last answer.
+// plot, so a model that takes long keeps its last answer. With n 0 it only says when the last echo comes, in out[0] in
+// ms, for a tap that stands there.
 using ClickModel = std::function<bool(const State& state, int type, double ms, int n, std::vector<float>& out)>;
 void registerClickModel(const std::string& name, ClickModel model);
 
@@ -216,6 +217,12 @@ struct DriveView {
 };
 using DriveModel = std::function<bool(const State& state, int type, DriveView& view)>;
 void registerDriveModel(const std::string& name, DriveModel model);
+
+// How a reverb dies away, for a "decay" widget: how much of the sound in the octave around each of the hz is still to
+// come, in dB below all of it, at n moments over the first `ms` milliseconds: left[tone * n + i]. The rest is as a click
+// model's.
+using DecayModel = std::function<bool(const State& state, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left)>;
+void registerDecayModel(const std::string& name, DecayModel model);
 
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------
 

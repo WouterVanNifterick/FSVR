@@ -17,7 +17,7 @@
    "fill": {
     "colour": "@op1_line"
    },
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -139,6 +139,26 @@
      {
       "any": [
        {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
+     },
+     {
+      "any": [
+       {
         "param": "fx.var.type",
         "equals": 1
        },
@@ -203,6 +223,82 @@
      {
       "param": "fx.var.type",
       "equals": 24
+     },
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
      },
      {
       "param": "fx.rev.type",
@@ -245,7 +341,7 @@
     2,
     1
    ],
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -367,6 +463,26 @@
      {
       "any": [
        {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
+     },
+     {
+      "any": [
+       {
         "param": "fx.var.type",
         "equals": 1
        },
@@ -431,6 +547,82 @@
      {
       "param": "fx.var.type",
       "equals": 24
+     },
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
      },
      {
       "param": "fx.rev.type",
@@ -464,7 +656,7 @@
    "fill": {
     "colour": "@op6_line"
    },
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -586,6 +778,26 @@
      {
       "any": [
        {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
+     },
+     {
+      "any": [
+       {
         "param": "fx.var.type",
         "equals": 1
        },
@@ -650,6 +862,82 @@
      {
       "param": "fx.var.type",
       "equals": 24
+     },
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
      },
      {
       "param": "fx.rev.type",
@@ -692,7 +980,7 @@
     2,
     1
    ],
-   "tip": "The colours of a delay's or an LFO's plot: blue came in by the left input, red by the right, whichever output it leaves by",
+   "tip": "The colours of a delay's, an LFO's or an early reflections' plot: blue came in by the left input, red by the right, whichever output it leaves by",
    "showIf": {
     "any": [
      {
@@ -814,6 +1102,26 @@
      {
       "any": [
        {
+        "param": "fx.ins.type",
+        "equals": 37
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 38
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 39
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 40
+       }
+      ]
+     },
+     {
+      "any": [
+       {
         "param": "fx.var.type",
         "equals": 1
        },
@@ -878,6 +1186,82 @@
      {
       "param": "fx.var.type",
       "equals": 24
+     },
+     {
+      "any": [
+       {
+        "param": "fx.var.type",
+        "equals": 25
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 26
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 27
+       },
+       {
+        "param": "fx.var.type",
+        "equals": 28
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 1
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 2
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 3
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 4
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 5
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 6
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 7
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 8
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "param": "fx.rev.type",
+        "equals": 9
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 10
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 11
+       },
+       {
+        "param": "fx.rev.type",
+        "equals": 12
+       }
+      ]
      },
      {
       "param": "fx.rev.type",
@@ -1738,22 +2122,6 @@
      {
       "param": "fx.ins.type",
       "equals": 36
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 37
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 38
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 39
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
      }
     ]
    },
@@ -3609,20 +3977,8 @@
    ],
    "tip": "FB Level: *-63~+63(+ 0)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 39
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 7
    }
   },
   {
@@ -3655,28 +4011,8 @@
    "editable": true,
    "param": "fx.ins.p5",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 37
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 38
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 39
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 7
    },
    "range": [
     1,
@@ -7692,10 +8028,6 @@
      {
       "param": "fx.ins.type",
       "equals": 32
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
      }
     ]
    }
@@ -12777,135 +13109,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p10_label_37",
-   "rect": [
-    460,
-    113,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Dry/Wet",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D35>W)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 37
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 38
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p2_label_37",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Room Size",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Room Size: 0.1~20.0(4.0)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 37
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p2_37",
-   "rect": [
-    554,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p2",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 37
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 38
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 39
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 40
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 15,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p11_label_37",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -12934,7 +13140,7 @@
    "type": "number",
    "name": "ins_p11_37",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -12994,7 +13200,7 @@
    "type": "plate",
    "name": "ins_p3_label_37",
    "rect": [
-    648,
+    554,
     65,
     88,
     18
@@ -13023,7 +13229,7 @@
    "type": "number",
    "name": "ins_p3_37",
    "rect": [
-    648,
+    554,
     85,
     88,
     20
@@ -13083,7 +13289,7 @@
    "type": "plate",
    "name": "ins_p12_label_37",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -13112,7 +13318,7 @@
    "type": "number",
    "name": "ins_p12_37",
    "rect": [
-    648,
+    554,
     133,
     88,
     20
@@ -13170,9 +13376,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p4_label_37",
+   "name": "ins_p5_label_37",
    "rect": [
-    742,
+    648,
     65,
     88,
     18
@@ -13181,7 +13387,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Init Delay",
+    "text": "FB Level",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -13191,7 +13397,7 @@
     1,
     2
    ],
-   "tip": "Init Delay: 0.1~200.0(9.5)",
+   "tip": "FB Level: *-63~+63(+10)",
    "showIf": {
     "param": "fx.ins.type",
     "equals": 37
@@ -13199,9 +13405,9 @@
   },
   {
    "type": "number",
-   "name": "ins_p4_37",
+   "name": "ins_p5_37",
    "rect": [
-    742,
+    648,
     85,
     88,
     20
@@ -13221,11 +13427,11 @@
     2,
     2
    ],
-   "sensitivity": 0.635,
+   "sensitivity": 0.63,
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "fx.ins.p4",
+   "param": "fx.ins.p5",
    "showIf": {
     "any": [
      {
@@ -13247,21 +13453,21 @@
     ]
    },
    "range": [
-    0,
+    1,
     127
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
-    "row": 1,
-    "first": 0
+    "row": 25,
+    "first": 1
    }
   },
   {
    "type": "plate",
    "name": "ins_p13_label_37",
    "rect": [
-    742,
+    648,
     113,
     88,
     18
@@ -13302,7 +13508,7 @@
    "type": "number",
    "name": "ins_p13_37",
    "rect": [
-    742,
+    648,
     133,
     88,
     20
@@ -13359,32 +13565,154 @@
    }
   },
   {
-   "type": "plate",
-   "name": "ins_p5_label_37",
+   "type": "custom",
+   "kind": "taps",
+   "name": "ins_early_37",
    "rect": [
-    836,
-    65,
-    88,
-    18
+    742,
+    57,
+    233,
+    102
    ],
    "fill": {
-    "colour": "@caption"
+    "image": "displays/op_screen"
    },
    "text": {
-    "text": "FB Level",
-    "font": "caption_grey_12",
-    "align": "center"
+    "text": "",
+    "font": "plot_tiny"
    },
-   "pad": [
-    1,
-    2,
-    1,
-    2
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag the dots: the dry sound and the first reflection up and down for Dry/Wet, the first reflection across for Init Delay, the last for Room Size",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.ins.type",
+    "fit": true,
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
    ],
-   "tip": "FB Level: *-63~+63(+10)",
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Dry",
+     "once": true,
+     "time": 0,
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.ins.p4",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.ins.p10",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Room Size",
+     "stands": "last",
+     "unit": "",
+     "time": [
+      {
+       "param": "fx.ins.p4",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.ins.p2",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 15,
+       "first": 0
+      }
+     ]
+    }
+   ],
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 37
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 37
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 38
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
    }
   },
   {
@@ -13393,9 +13721,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_filter_37",
    "rect": [
-    930,
+    981,
     57,
-    285,
+    234,
     102
    ],
    "fill": {
@@ -13502,38 +13830,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p2_label_38",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Room Size",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Room Size: 0.1~20.0(2.0)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 38
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p11_label_38",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -13570,7 +13869,7 @@
    "type": "plate",
    "name": "ins_p3_label_38",
    "rect": [
-    648,
+    554,
     65,
     88,
     18
@@ -13607,7 +13906,7 @@
    "type": "plate",
    "name": "ins_p12_label_38",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -13646,38 +13945,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p4_label_38",
-   "rect": [
-    742,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(6.4)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 38
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p5_label_38",
    "rect": [
-    836,
+    648,
     65,
     88,
     18
@@ -13785,67 +14055,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p10_label_39",
-   "rect": [
-    460,
-    113,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Dry/Wet",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D12>W)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 39
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p2_label_39",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Room Size",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Room Size: 0.1~20.0(1.0)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 39
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p3_label_39",
    "rect": [
-    648,
+    554,
     65,
     88,
     18
@@ -13872,9 +14084,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p4_label_39",
+   "name": "ins_p5_label_39",
    "rect": [
-    742,
+    648,
     65,
     88,
     18
@@ -13883,7 +14095,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Init Delay",
+    "text": "FB Level",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -13893,17 +14105,25 @@
     1,
     2
    ],
-   "tip": "Init Delay: 0.1~200.0(0.1)",
+   "tip": "FB Level: *-63~+63(+ 0)",
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 39
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 39
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 40
+     }
+    ]
    }
   },
   {
    "type": "plate",
    "name": "ins_p13_label_39",
    "rect": [
-    742,
+    648,
     113,
     88,
     18
@@ -13959,38 +14179,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p2_label_40",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Room Size",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Room Size: 0.1~20.0(2.5)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 40
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p11_label_40",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -14010,35 +14201,6 @@
     2
    ],
    "tip": "Liveness: 0~10(6)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 40
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p4_label_40",
-   "rect": [
-    742,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(4.8)",
    "showIf": {
     "param": "fx.ins.type",
     "equals": 40
@@ -19696,187 +19858,9 @@
   },
   {
    "type": "plate",
-   "name": "var_p1_label_25",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(2.1)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 25
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p1_25",
-   "rect": [
-    460,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.345,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 25
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
-     }
-    ]
-   },
-   "range": [
-    0,
-    69
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 0,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_25",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E14>R)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 25
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p13_25",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.63,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p13",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 25
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
-     }
-    ]
-   },
-   "range": [
-    1,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 23,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p2_label_25",
    "rect": [
-    554,
+    404,
     193,
     88,
     18
@@ -19921,7 +19905,7 @@
    "type": "number",
    "name": "var_p2_25",
    "rect": [
-    554,
+    404,
     213,
     88,
     20
@@ -19979,195 +19963,9 @@
   },
   {
    "type": "plate",
-   "name": "var_p14_label_25",
-   "rect": [
-    554,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.8)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 25
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p14_25",
-   "rect": [
-    554,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p14",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 25
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
-     }
-    ]
-   },
-   "range": [
-    1,
-    10
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 24,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p3_label_25",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(12.7)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 25
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p3_25",
-   "rect": [
-    648,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p3",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 25
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 1,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "var_p15_label_25",
    "rect": [
-    648,
+    404,
     241,
     88,
     18
@@ -20212,7 +20010,7 @@
    "type": "number",
    "name": "var_p15_25",
    "rect": [
-    648,
+    404,
     261,
     88,
     20
@@ -20272,7 +20070,7 @@
    "type": "plate",
    "name": "var_p12_label_25",
    "rect": [
-    742,
+    498,
     193,
     88,
     18
@@ -20317,7 +20115,7 @@
    "type": "number",
    "name": "var_p12_25",
    "rect": [
-    742,
+    498,
     213,
     88,
     20
@@ -20375,13 +20173,241 @@
   },
   {
    "type": "custom",
+   "kind": "taps",
+   "name": "var_early_25",
+   "rect": [
+    592,
+    185,
+    203,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.var.type",
+    "fit": true,
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.var.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.var.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Reverb",
+     "stands": "first",
+     "time": 0,
+     "level": {
+      "param": "fx.var.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "var_decay_25",
+   "rect": [
+    801,
+    185,
+    204,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.var.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.var.type",
+      "equals": 25
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 26
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 27
+     },
+     {
+      "param": "fx.var.type",
+      "equals": 28
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
    "kind": "eq",
    "model": "fsvr.fx_filter",
    "name": "var_filter_25",
    "rect": [
-    836,
+    1011,
     185,
-    379,
+    204,
     102
    ],
    "fill": {
@@ -20459,491 +20485,9 @@
   },
   {
    "type": "plate",
-   "name": "var_p1_label_26",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(0.8)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 26
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p13_label_26",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E=R)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 28
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p3_label_26",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(25.3)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 26
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 27
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p1_label_27",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(2.2)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 27
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_27",
-   "rect": [
-    554,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.6)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 27
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p1_label_28",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(2.8)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 28
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p14_label_28",
-   "rect": [
-    554,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.5)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 28
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p3_label_28",
-   "rect": [
-    648,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(9.5)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 28
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p1_label_1",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(2.0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p1_1",
-   "rect": [
-    460,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.345,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    0,
-    69
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 0,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p12_label_1",
-   "rect": [
-    460,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Density",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Density: 0~4(4)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p12_1",
-   "rect": [
-    460,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p12",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    0,
-    4
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 46,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p2_label_1",
    "rect": [
-    554,
+    404,
     321,
     88,
     18
@@ -20996,7 +20540,7 @@
    "type": "number",
    "name": "rev_p2_1",
    "rect": [
-    554,
+    404,
     341,
     88,
     20
@@ -21070,441 +20614,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_1",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R 5)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p13_1",
-   "rect": [
-    554,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.63,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p13",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    1,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 23,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_1",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(14.3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p3_1",
-   "rect": [
-    648,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p3",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 1,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_1",
-   "rect": [
-    648,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(1.0)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p14_1",
-   "rect": [
-    648,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    1,
-    10
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 24,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_1",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(53.6)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 1
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p11_1",
-   "rect": [
-    742,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.315,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p11",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 1
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   },
-   "range": [
-    0,
-    63
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 53,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_1",
    "rect": [
-    742,
+    404,
     369,
     88,
     18
@@ -21553,7 +20665,7 @@
    "type": "number",
    "name": "rev_p15_1",
    "rect": [
-    742,
+    404,
     389,
     88,
     20
@@ -21626,14 +20738,420 @@
    }
   },
   {
+   "type": "plate",
+   "name": "rev_p12_label_1",
+   "rect": [
+    498,
+    321,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Density",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Density: 0~4(4)",
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p12_1",
+   "rect": [
+    498,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p12",
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   },
+   "range": [
+    0,
+    4
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 46,
+    "first": 0
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_early_1",
+   "rect": [
+    592,
+    313,
+    203,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "fit": true,
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Rev Delay",
+     "stands": "other",
+     "time": [
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.rev.p11",
+       "range": [
+        0,
+        63
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "rev_decay_1",
+   "rect": [
+    801,
+    313,
+    204,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.rev.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.rev.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 1
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 2
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 3
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 4
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 5
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 6
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 7
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 8
+     }
+    ]
+   }
+  },
+  {
    "type": "custom",
    "kind": "eq",
    "model": "fsvr.fx_filter",
    "name": "rev_filter_1",
    "rect": [
-    836,
+    1011,
     313,
-    379,
+    204,
     102
    ],
    "fill": {
@@ -21727,39 +21245,10 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_2",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(3.0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p12_label_2",
    "rect": [
-    460,
-    369,
+    498,
+    321,
     88,
     18
    ],
@@ -21797,125 +21286,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_2",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R36)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_2",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(44.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_2",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(44.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 2
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p1_label_3",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(1.4)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p2_label_3",
    "rect": [
-    554,
+    404,
     321,
     88,
     18
@@ -21942,542 +21315,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_3",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R10)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_3",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(19.0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_3",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(23.7)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 3
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p1_label_4",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(1.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_4",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E18>R)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_4",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(12.7)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_4",
-   "rect": [
-    648,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.7)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_4",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(17.4)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 4
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p1_label_5",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(0.9)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_5",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E15>R)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_5",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(0.1)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_5",
-   "rect": [
-    648,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.5)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 5
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_5",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(14.3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 5
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p1_label_6",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(1.5)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_6",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E 3>R)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_6",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(25.3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 6
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_6",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(45.7)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 6
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 7
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_6",
    "rect": [
-    742,
+    404,
     369,
     88,
     18
@@ -22504,67 +21344,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_7",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(1.0)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 7
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_7",
-   "rect": [
-    648,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.6)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 7
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_7",
    "rect": [
-    742,
+    404,
     369,
     88,
     18
@@ -22591,38 +21373,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_8",
-   "rect": [
-    460,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(1.8)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p2_label_8",
    "rect": [
-    554,
+    404,
     321,
     88,
     18
@@ -22649,96 +21402,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_8",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E=R)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_8",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(11.1)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p11_label_8",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Rev Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Rev Delay: 0.1~99.3(3.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 8
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_8",
    "rect": [
-    742,
+    404,
     369,
     88,
     18
@@ -22765,199 +21431,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_9",
-   "rect": [
-    366,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(0.4)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p1_9",
-   "rect": [
-    366,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.345,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    0,
-    69
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 0,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p12_label_9",
-   "rect": [
-    366,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Density",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Density: 0~4(4)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p12_9",
-   "rect": [
-    366,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p12",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    0,
-    4
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 46,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p2_label_9",
    "rect": [
-    460,
+    318,
     321,
     88,
     18
@@ -22986,7 +21462,7 @@
    "type": "number",
    "name": "rev_p2_9",
    "rect": [
-    460,
+    318,
     341,
     88,
     20
@@ -23044,9 +21520,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_9",
+   "name": "rev_p15_label_9",
    "rect": [
-    460,
+    318,
     369,
     88,
     18
@@ -23055,7 +21531,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "ER/Rev",
+    "text": "FB Level",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -23065,7 +21541,7 @@
     1,
     2
    ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E=R)",
+   "tip": "FB Level: -63~+63(+ 5)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 9
@@ -23073,9 +21549,9 @@
   },
   {
    "type": "number",
-   "name": "rev_p13_9",
+   "name": "rev_p15_9",
    "rect": [
-    460,
+    318,
     389,
     88,
     20
@@ -23099,7 +21575,7 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "fx.rev.p13",
+   "param": "fx.rev.p15",
    "showIf": {
     "any": [
      {
@@ -23127,193 +21603,7 @@
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
-    "row": 23,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_9",
-   "rect": [
-    554,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(0.1)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p3_9",
-   "rect": [
-    554,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p3",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 1,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_9",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(0.4)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p14_9",
-   "rect": [
-    554,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p14",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    1,
-    10
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 24,
+    "row": 25,
     "first": 1
    }
   },
@@ -23321,7 +21611,7 @@
    "type": "plate",
    "name": "rev_p6_label_9",
    "rect": [
-    648,
+    412,
     321,
     88,
     18
@@ -23350,7 +21640,7 @@
    "type": "number",
    "name": "rev_p6_9",
    "rect": [
-    648,
+    412,
     341,
     88,
     20
@@ -23408,187 +21698,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p15_label_9",
-   "rect": [
-    648,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "FB Level",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "FB Level: -63~+63(+ 5)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p15_9",
-   "rect": [
-    648,
-    389,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.63,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p15",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    1,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 25,
-    "first": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p7_label_9",
-   "rect": [
-    742,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Height",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Height: 0.5~20.2(20.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 9
-   }
-  },
-  {
-   "type": "number",
-   "name": "rev_p7_9",
-   "rect": [
-    742,
-    341,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.365,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.rev.p7",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
-   },
-   "range": [
-    0,
-    73
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 55,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p8_label_9",
    "rect": [
-    742,
+    412,
     369,
     88,
     18
@@ -23617,7 +21729,7 @@
    "type": "number",
    "name": "rev_p8_9",
    "rect": [
-    742,
+    412,
     389,
     88,
     20
@@ -23675,9 +21787,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p11_label_9",
+   "name": "rev_p7_label_9",
    "rect": [
-    836,
+    506,
     321,
     88,
     18
@@ -23686,7 +21798,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Rev Delay",
+    "text": "Height",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -23696,7 +21808,7 @@
     1,
     2
    ],
-   "tip": "Rev Delay: 0.1~99.3(12.7)",
+   "tip": "Height: 0.5~20.2(20.2)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 9
@@ -23704,9 +21816,9 @@
   },
   {
    "type": "number",
-   "name": "rev_p11_9",
+   "name": "rev_p7_9",
    "rect": [
-    836,
+    506,
     341,
     88,
     20
@@ -23726,11 +21838,11 @@
     2,
     2
    ],
-   "sensitivity": 0.315,
+   "sensitivity": 0.365,
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "fx.rev.p11",
+   "param": "fx.rev.p7",
    "showIf": {
     "any": [
      {
@@ -23753,12 +21865,12 @@
    },
    "range": [
     0,
-    63
+    73
    ],
    "clampShown": true,
    "valueText": {
     "table": "fx_values",
-    "row": 53,
+    "row": 55,
     "first": 0
    }
   },
@@ -23766,7 +21878,7 @@
    "type": "plate",
    "name": "rev_p9_label_9",
    "rect": [
-    836,
+    506,
     369,
     88,
     18
@@ -23795,7 +21907,7 @@
    "type": "number",
    "name": "rev_p9_9",
    "rect": [
-    836,
+    506,
     389,
     88,
     20
@@ -23852,14 +21964,364 @@
    }
   },
   {
+   "type": "plate",
+   "name": "rev_p12_label_9",
+   "rect": [
+    600,
+    321,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Density",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Density: 0~4(4)",
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p12_9",
+   "rect": [
+    600,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p12",
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   },
+   "range": [
+    0,
+    4
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 46,
+    "first": 0
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "taps",
+   "name": "rev_early_9",
+   "rect": [
+    694,
+    313,
+    169,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_click",
+    "type": "fx.rev.type",
+    "fit": true,
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "db": 48,
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "taps": [
+    {
+     "colour": "#eef3f4ff",
+     "lane": 0,
+     "label": "Init Delay",
+     "stands": "first",
+     "time": {
+      "param": "fx.rev.p3",
+      "range": [
+       0,
+       127
+      ],
+      "table": "fx_values",
+      "row": 1,
+      "first": 0
+     },
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "offset": -128,
+      "scale": -0.015625,
+      "power": 2
+     }
+    },
+    {
+     "colour": "#eef3f4ff",
+     "lane": 1,
+     "label": "Rev Delay",
+     "stands": "other",
+     "time": [
+      {
+       "param": "fx.rev.p3",
+       "range": [
+        0,
+        127
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      },
+      {
+       "param": "fx.rev.p11",
+       "range": [
+        0,
+        63
+       ],
+       "table": "fx_values",
+       "row": 1,
+       "first": 0
+      }
+     ],
+     "level": {
+      "param": "fx.rev.p13",
+      "range": [
+       1,
+       127
+      ],
+      "scale": 0.015625,
+      "power": 2
+     }
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "decay",
+   "name": "rev_decay_9",
+   "rect": [
+    869,
+    313,
+    170,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "model": {
+    "name": "fsvr.fx_tail",
+    "type": "fx.rev.type",
+    "reads": [
+     "fx.rev.p1",
+     "fx.rev.p2",
+     "fx.rev.p3",
+     "fx.rev.p4",
+     "fx.rev.p5",
+     "fx.rev.p6",
+     "fx.rev.p7",
+     "fx.rev.p8",
+     "fx.rev.p9",
+     "fx.rev.p10",
+     "fx.rev.p11",
+     "fx.rev.p12",
+     "fx.rev.p13",
+     "fx.rev.p14",
+     "fx.rev.p15",
+     "fx.rev.p16"
+    ]
+   },
+   "handle": "#eef3f4ff",
+   "seconds": true,
+   "db": 60,
+   "tones": [
+    {
+     "hz": 250,
+     "label": "250",
+     "colour": "@op4_line"
+    },
+    {
+     "hz": 2000,
+     "label": "2k",
+     "colour": "#86eac2ff"
+    },
+    {
+     "hz": 8000,
+     "label": "8k",
+     "colour": "@op8_line"
+    }
+   ],
+   "time": {
+    "param": "fx.rev.p1",
+    "range": [
+     0,
+     69
+    ],
+    "table": "fx_values",
+    "row": 0,
+    "first": 0,
+    "label": "Time"
+   },
+   "up": {
+    "param": "fx.rev.p14",
+    "range": [
+     1,
+     10
+    ],
+    "table": "fx_values",
+    "row": 24,
+    "first": 1,
+    "label": "High Damp"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.rev.type",
+      "equals": 9
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 10
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 11
+     },
+     {
+      "param": "fx.rev.type",
+      "equals": 12
+     }
+    ]
+   }
+  },
+  {
    "type": "custom",
    "kind": "eq",
    "model": "fsvr.fx_filter",
    "name": "rev_filter_9",
    "rect": [
-    930,
+    1045,
     313,
-    285,
+    170,
     102
    ],
    "fill": {
@@ -23937,38 +22399,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_10",
-   "rect": [
-    366,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(2.3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p2_label_10",
    "rect": [
-    460,
+    318,
     321,
     88,
     18
@@ -24007,133 +22440,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p13_label_10",
-   "rect": [
-    460,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E10>R)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_10",
-   "rect": [
-    554,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(15.8)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p14_label_10",
-   "rect": [
-    554,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "High Damp",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "High Damp: 0.1~1.0(1.0)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 10
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p6_label_10",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Width",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Width: 0.5~10.2(9.1)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 10
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_10",
    "rect": [
-    648,
+    318,
     369,
     88,
     18
@@ -24160,9 +22469,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p7_label_10",
+   "name": "rev_p6_label_10",
    "rect": [
-    742,
+    412,
     321,
     88,
     18
@@ -24171,7 +22480,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Height",
+    "text": "Width",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24181,7 +22490,7 @@
     1,
     2
    ],
-   "tip": "Height: 0.5~20.2(14.2)",
+   "tip": "Width: 0.5~10.2(9.1)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 10
@@ -24191,7 +22500,7 @@
    "type": "plate",
    "name": "rev_p8_label_10",
    "rect": [
-    742,
+    412,
     369,
     88,
     18
@@ -24218,9 +22527,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p11_label_10",
+   "name": "rev_p7_label_10",
    "rect": [
-    836,
+    506,
     321,
     88,
     18
@@ -24229,7 +22538,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Rev Delay",
+    "text": "Height",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24239,7 +22548,7 @@
     1,
     2
    ],
-   "tip": "Rev Delay: 0.1~99.3(31.6)",
+   "tip": "Height: 0.5~20.2(14.2)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 10
@@ -24249,7 +22558,7 @@
    "type": "plate",
    "name": "rev_p9_label_10",
    "rect": [
-    836,
+    506,
     369,
     88,
     18
@@ -24276,154 +22585,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_11",
-   "rect": [
-    366,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Reverb Time",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Reverb Time: 0.3~30.0(0.8)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p12_label_11",
-   "rect": [
-    366,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Density",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Density: 0~4(3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_11",
-   "rect": [
-    460,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R10)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_11",
-   "rect": [
-    554,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(4.8)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p6_label_11",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Width",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Width: 0.5~10.2(7.2)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 11
-   }
-  },
-  {
-   "type": "plate",
    "name": "rev_p15_label_11",
    "rect": [
-    648,
+    318,
     369,
     88,
     18
@@ -24450,9 +22614,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p7_label_11",
+   "name": "rev_p6_label_11",
    "rect": [
-    742,
+    412,
     321,
     88,
     18
@@ -24461,7 +22625,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Height",
+    "text": "Width",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24471,7 +22635,7 @@
     1,
     2
    ],
-   "tip": "Height: 0.5~20.2(0.5)",
+   "tip": "Width: 0.5~10.2(7.2)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 11
@@ -24481,7 +22645,7 @@
    "type": "plate",
    "name": "rev_p8_label_11",
    "rect": [
-    742,
+    412,
     369,
     88,
     18
@@ -24508,9 +22672,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p11_label_11",
+   "name": "rev_p7_label_11",
    "rect": [
-    836,
+    506,
     321,
     88,
     18
@@ -24519,7 +22683,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Rev Delay",
+    "text": "Height",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24529,7 +22693,7 @@
     1,
     2
    ],
-   "tip": "Rev Delay: 0.1~99.3(50.5)",
+   "tip": "Height: 0.5~20.2(0.5)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 11
@@ -24539,7 +22703,7 @@
    "type": "plate",
    "name": "rev_p9_label_11",
    "rect": [
-    836,
+    506,
     369,
     88,
     18
@@ -24566,9 +22730,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p1_label_12",
+   "name": "rev_p12_label_11",
    "rect": [
-    366,
+    600,
     321,
     88,
     18
@@ -24577,7 +22741,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Reverb Time",
+    "text": "Density",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24587,104 +22751,17 @@
     1,
     2
    ],
-   "tip": "Reverb Time: 0.3~30.0(12.0)",
+   "tip": "Density: 0~4(3)",
    "showIf": {
     "param": "fx.rev.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p13_label_12",
-   "rect": [
-    460,
-    369,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "ER/Rev",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R 8)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p3_label_12",
-   "rect": [
-    554,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init Delay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Init Delay: 0.1~200.0(99.3)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "plate",
-   "name": "rev_p6_label_12",
-   "rect": [
-    648,
-    321,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Width",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Width: 0.5~10.2(9.4)",
-   "showIf": {
-    "param": "fx.rev.type",
-    "equals": 12
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "rev_p15_label_12",
    "rect": [
-    648,
+    318,
     369,
     88,
     18
@@ -24711,9 +22788,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p7_label_12",
+   "name": "rev_p6_label_12",
    "rect": [
-    742,
+    412,
     321,
     88,
     18
@@ -24722,7 +22799,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Height",
+    "text": "Width",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24732,7 +22809,7 @@
     1,
     2
    ],
-   "tip": "Height: 0.5~20.2(17.1)",
+   "tip": "Width: 0.5~10.2(9.4)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 12
@@ -24742,7 +22819,7 @@
    "type": "plate",
    "name": "rev_p8_label_12",
    "rect": [
-    742,
+    412,
     369,
     88,
     18
@@ -24769,9 +22846,9 @@
   },
   {
    "type": "plate",
-   "name": "rev_p11_label_12",
+   "name": "rev_p7_label_12",
    "rect": [
-    836,
+    506,
     321,
     88,
     18
@@ -24780,7 +22857,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Rev Delay",
+    "text": "Height",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -24790,7 +22867,7 @@
     1,
     2
    ],
-   "tip": "Rev Delay: 0.1~99.3(17.4)",
+   "tip": "Height: 0.5~20.2(17.1)",
    "showIf": {
     "param": "fx.rev.type",
     "equals": 12
@@ -24800,7 +22877,7 @@
    "type": "plate",
    "name": "rev_p9_label_12",
    "rect": [
-    836,
+    506,
     369,
     88,
     18

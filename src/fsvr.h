@@ -94,6 +94,10 @@ public:
     // What one effect block (0 reverb, 1 variation, 2 insertion) makes of a click, for a plot: its own program run on
     // it. `common` is a performance's 192 common bytes; peaks holds 6 * n, see clickResponse in effects/effects.h.
     static bool effectClick(const uint8_t* common, int block, double ms, int n, float* peaks);
+    // How a reverb (block 0 or 1) dies away in each of some octaves, for a plot (db holds bands * n), and when the last of
+    // the insertion's early reflections comes, in ms: see tailResponse and reflectionsLast in effects/effects.h.
+    static bool effectTail(const uint8_t* common, int block, double ms, int n, const double* hz, int bands, double* db);
+    static double effectLast(const uint8_t* common);
     // What the LFO of a modulation effect (block 1 or 2) does over time, for a plot: show 0 the delays, 1 the tones, 2
     // the level; levels holds 6 * rows * columns, see sweepResponse in effects/effects.h.
     static bool effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels);

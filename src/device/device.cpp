@@ -208,6 +208,10 @@ int Device::fseqLevel(double gain) { return gain > 0 ? clampi((int)lround(-20 * 
 bool Device::effectClick(const uint8_t* common, int block, double ms, int n, float* peaks) {
     return vop3host::clickResponse(common, block, ms, n, peaks);
 }
+bool Device::effectTail(const uint8_t* common, int block, double ms, int n, const double* hz, int bands, double* db) {
+    return vop3host::tailResponse(common, block, ms, n, hz, bands, db);
+}
+double Device::effectLast(const uint8_t* common) { return vop3host::reflectionsLast(common); }
 bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels) {
     return vop3host::sweepResponse(common, block, vop3host::Sweep(show), ms, columns, rows, lo, hi, levels);
 }

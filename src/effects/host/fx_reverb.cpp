@@ -505,6 +505,14 @@ void erPattern(EffectHost& h)
 
 }  // namespace
 
+int EffectHost::reflectionsLast() const
+{
+    int last = 0;
+    for (int i = 0; i < 20; i++)
+        if (coef[ins::ER_STEPS[i]] != 0) last = std::max(last, int(delay[ins::ER_SLOTS[i]]) - int(delay[ins::ER_SLOTS[21]]));
+    return last;
+}
+
 // ER 1, ER 2, Gate Reverb, Reverse Gate (types 37-40)
 void EffectHost::earlyReflections(int w, int p)
 {
