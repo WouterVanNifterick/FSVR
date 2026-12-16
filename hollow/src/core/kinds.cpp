@@ -3263,8 +3263,8 @@ static void velUp(Gui& g, const Hit& h, Rect r, int, int) {
 // area (the wash at the plot's top and bottom; clear at 0 dB), ring and handle (a band without its own colour). The
 // text font draws the band under the pointer, or held, as its label, frequency, gain and Q. A handle drags its
 // band's frequency across and gain up and down, the wheel over the plot its Q, and a double-click puts its gain back
-// to 0 dB, each on the band nearest the pointer. The curve is drawn, not a chip's response: each band the usual
-// analogue shape, summed.
+// to 0 dB, each on the band nearest the pointer. Each band has the usual analogue shape, or with "model" what the
+// model of that name (registerEqModel, hollow.h) says it does, and the curve is their sum.
 //
 // The filters are "lowpass" and "highpass", with "order" 1 (the default) or 2, and "bandpass": no gain, the handle on
 // the curve at the cutoff, up and down its Q where that is a param. "rate" bends them as a digital filter at that
@@ -3282,6 +3282,7 @@ struct EqBand {
     int order = 1;
     bool open = false, apart = false;   // a filter let through; not in the sum
     double hz = 1000, db = 0, q = 1;    // db: an EQ band's gain, a filter's level at its cutoff
+    std::vector<double> curve;          // the model's, at each column of the plot
     bool filter() const { return shape >= Lowpass; }
     uint32_t colour = 0;
 };
@@ -3315,13 +3316,24 @@ struct EqGeo {
         if (b.shape == EqBand::Bandpass) return 20 * std::log10(b.q) - 10 * std::log10(1 + (r - 1 / r) * (r - 1 / r) * b.q * b.q);
         return -10 * std::log10(b.order == 1 ? 1 + r2 : (1 - r2) * (1 - r2) + r2 / (b.q * b.q));
     }
-    double sum(double f) const {
+    double at(int x, const EqBand& b) const {   // in the plot's column x
+        const int i = x - in.x;
+        return i >= 0 && i < (int)b.curve.size() ? b.curve[(size_t)i] : response(F(x + 0.5), b);
+    }
+    double sum(int x) const {
         double d = 0;
         for (auto& b : bands)
-            if (!b.apart) d += response(f, b);
+            if (!b.apart) d += at(x, b);
         return d;
     }
 };
+
+static std::map<std::string, EqModel>& eqModels() {
+    static std::map<std::string, EqModel> m;
+    return m;
+}
+
+void registerEqModel(const std::string& name, EqModel model) { eqModels()[name] = std::move(model); }
 
 static bool eqCell(const std::string& s, double& x) {   // a table cell or label as a number, "4.0k" and "4.0 kHz" as 4000
     const char* p = s.c_str();
@@ -3420,6 +3432,10 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
     else e.hi = std::max(1.0, j["db"].num(15)), e.lo = -e.hi;
     e.rate = j["rate"].num(0);
     if (j["hz"].type == Json::Array) e.lf0 = std::log10(std::max(1.0, j["hz"][0].num(20))), e.lf1 = std::log10(std::max(2.0, j["hz"][1].num(20000)));
+    const auto model = eqModels().find(j["model"].str());
+    std::vector<double> tones;
+    if (model != eqModels().end())
+        for (int x = 0; x < e.in.w; ++x) tones.push_back(e.F(e.in.x + x + 0.5));
     int n = 0;
     for (auto& bj : j["bands"].items) {
         EqBand b;
@@ -3444,6 +3460,15 @@ static EqGeo eqGeo(Gui& g, const Hit& h, Rect r) {
         } else {
             if (b.hz <= 0) b.hz = 1000;
             b.db = eqValue(g, h, bj["gain"], 0);
+        }
+        if (const int p = g.paramOf(h, bj[b.filter() ? "freq" : "gain"]["param"].str()); !tones.empty() && p >= 0) {
+            b.curve = tones;
+            b.curve.push_back(0);
+            tones.push_back(b.hz);
+            if (!model->second(g.state(), p, tones.data(), (int)tones.size(), b.curve.data())) b.curve.clear();
+            else if (b.filter()) b.db = b.curve.back();   // its dot stands on the curve
+            tones.pop_back();
+            if (!b.curve.empty()) b.curve.pop_back();
         }
         b.colour = bj.has("colour") ? g.colour(*h.node, bj["colour"].str(), 0xffffffff) : numberedColour(g, h, "handle", ++n, 0xffffffff);
         e.bands.push_back(b);
@@ -3519,7 +3544,7 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const int z = (int)e.Y(0), top = e.in.y, bottom = e.in.y + e.in.h - 1;
     std::vector<std::pair<double, double>> pts;
     for (int x = e.in.x; x < e.in.x + e.in.w; ++x) {   // the wash between the curve and 0 dB, clear on the line
-        const double d = e.sum(e.F(x + 0.5));
+        const double d = e.sum(x);
         pts.push_back({x + 0.5, e.line(d)});
         const int yi = (int)std::lround(e.Y(d));
         for (int yy = std::min(yi, z); yy < std::max(yi, z); ++yy) {
@@ -3533,7 +3558,7 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     for (auto& b : e.bands) {   // each band alone, thin in its colour, where it changes anything
         if (b.filter() ? b.open : b.db == 0) continue;
         std::vector<std::pair<double, double>> own;
-        for (int x = e.in.x; x < e.in.x + e.in.w; x += 2) own.push_back({x + 0.5, e.line(e.response(e.F(x + 0.5), b))});
+        for (int x = e.in.x; x < e.in.x + e.in.w; x += 2) own.push_back({x + 0.5, e.line(e.at(x, b))});
         if (b.apart) drawCurve(g, c, own, b.colour, (b.colour & 0xffffff) | 0x22000000, w.json["width"].num(1));
         else drawPolyline(c, own, (b.colour & 0xffffff) | 0x90000000, std::max(1.0, g.skin().density));
     }

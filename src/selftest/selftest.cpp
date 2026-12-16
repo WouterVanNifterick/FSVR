@@ -5,6 +5,7 @@
 #include "display/egview.h"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -234,6 +235,76 @@ int selftest(Synth& S) {
         ck("and swings with depth", *std::max_element(level.begin(), level.begin() + 16) > 4 * *std::min_element(level.begin(), level.begin() + 16));
         c[V::INSERTION_TYPE] = 33;
         ck("a delay has no LFO", !V::sweepResponse(c, 2, V::Sweep::Delay, 2000, 16, 8, lo, hi, delay.data()));
+    }
+    // An EQ plot's curve (filterResponse) is what the filter does in the section: a click through the whole section with
+    // one setting of it and with another differs, tone by tone, by what their curves differ
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type, param, one, other; const char* name; };   // param: the gain's or the cutoff's, from 1
+        for (const Case& q : {Case{2, 21, 1, 76, 64, "3 Band EQ's low shelf"}, {2, 21, 3, 52, 64, "3 Band EQ's peak"}, {2, 21, 5, 76, 64, "3 Band EQ's high shelf"},
+                              {2, 33, 14, 70, 64, "Delay LCR's low shelf"}, {1, 23, 16, 58, 64, "Cross Delay's high shelf"}, {2, 25, 3, 72, 64, "Comp + Distortion's low shelf"},
+                              {2, 25, 4, 40, 52, "Comp + Distortion's LPF"}, {2, 38, 6, 30, 20, "Early Reflections' HPF"}, {2, 38, 7, 40, 50, "Early Reflections' LPF"},
+                              {1, 24, 4, 40, 50, "Karaoke's LPF"}, {1, 12, 2, 40, 70, "Touch Wah"}, {2, 16, 2, 40, 70, "Touch Wah + Dist"},
+                              {-1, 0, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low"}, {-1, 1, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low as a peak"},
+                              {-1, 0, V::EQ_MID_GAIN, 54, 64, "the master EQ's mid"}, {-1, 0, V::EQ_HIGH_GAIN, 70, 64, "the master EQ's high"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            c[V::EQ_LOW_GAIN] = c[V::EQ_MID_GAIN] = c[V::EQ_HIGH_GAIN] = 64;
+            c[V::EQ_LOW_FREQ] = 20, c[V::EQ_MID_FREQ] = 34, c[V::EQ_HIGH_FREQ] = 46;
+            c[V::EQ_LOW_Q] = c[V::EQ_MID_Q] = c[V::EQ_HIGH_Q] = 10;
+            fx->load(c);
+            if (q.block < 0) c[V::EQ_LOW_SHAPE] = (uint8_t)q.type;
+            else c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            const bool wide = q.block > 0;
+            const int byte = wide ? (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + 2 * (q.param - 1) : q.param;
+            if (q.type == 12 || q.type == 16) {  // a wah all wet, without its EQ and its drive, as its curve has it
+                uint8_t* p = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+                p[1] = 0, p[13] = p[17] = 64, p[18] = 0, p[19] = 127;
+                if (q.block == 2) p[21] = 0;
+            }
+            uint8_t* params = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+            if (q.type == 33) params[18] = 0, params[19] = 1;   // the dry sound alone, with no repeats to cut off
+            if (q.type == 38) params[8] = params[18] = 0, params[9] = 64, params[19] = 127;   // no feedback, all wet
+            const double hz[6] = {80, 250, 700, 1500, 4000, 11000};
+            static double put;
+            static int reg;
+            reg = 3 + 2 * q.block;
+            double curve[2][6], heard[2][6];
+            bool same = true;
+            for (int k = 0; k < 2; k++) {
+                c[byte + (wide ? 1 : 0)] = uint8_t(k == 0 ? q.one : q.other);
+                same = same && V::filterResponse(c, byte, wide, hz, 6, curve[k]);
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                if (wide) whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = s.r[reg + 1] = put; };
+                std::complex<double> sum[6] = {};
+                const int rest = SR / 4;         // the load's fade done, the smoothers where they go
+                for (int i = 0; i < rest + SR / 2; i++) {
+                    double bus[8] = {}, l, r;
+                    put = i == rest ? 1.0 / 1024 : 0;
+                    if (!wide) bus[0] = bus[1] = put;
+                    whole->run(bus, l, r);
+                    l = wide ? whole->state.r[13 + 2 * q.block] : whole->state.out[0];   // before the DAC's rounding
+                    if (i >= rest)
+                        for (int t = 0; t < 6; t++) sum[t] += l * std::polar(1.0, -2 * PI * hz[t] * (i - rest) / SR);
+                }
+                for (int t = 0; t < 6; t++) heard[k][t] = 20 * std::log10(std::abs(sum[t]) + 1e-12);
+            }
+            double worst = 0;
+            for (int t = 0; t < 6; t++) worst = std::fmax(worst, std::fabs(heard[0][t] - heard[1][t] - curve[0][t] + curve[1][t]));
+            double apart = 0;
+            for (int t = 0; t < 6; t++) apart = std::fmax(apart, std::fabs(curve[0][t] - curve[1][t]));
+            same = same && worst < 0.1 && apart > 0.5;
+            if (!same) printf("  %s: off by %g dB\n", q.name, worst);
+            ck((std::string("the curve of ") + q.name + " is what it does to the sound").c_str(), same);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        const double hz = 1000;
+        double db;
+        c[V::INSERTION_TYPE] = 21;
+        ck("a byte no filter follows has no curve", !V::filterResponse(c, V::INSERTION_PAN, false, &hz, 1, &db));
     }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);

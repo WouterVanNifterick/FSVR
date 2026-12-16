@@ -54,4 +54,10 @@ bool clickResponse(const uint8_t* common, int block, double ms, int n, float* pe
 // type no LFO moves. The distortion behind a wah is heard as it treats a quiet sound.
 enum class Sweep { Delay, Tone, Level };
 bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int columns, int rows, double& lo, double& hi, float* levels);
+
+// Ours, for a plot (filter.cpp): the level in dB one filter leaves each of n tones at. The filter is the one that follows
+// the common byte `at` (the first of two when wide): an EQ band's gain, or a low-pass's, high-pass's or wah's cutoff. It is
+// found by moving that byte a step and looking which of the host's designs moves, and read from that design's words. A
+// wah is heard at rest, all wet, by itself. False when no filter follows the byte.
+bool filterResponse(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
 }
