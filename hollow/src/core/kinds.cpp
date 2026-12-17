@@ -4235,15 +4235,20 @@ static void tapsWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches
 
 // Fields: "model" ({ "name", "type", "reads" }) names a model the product registered (registerSweepModel, hollow.h), "type"
 // is a param it is told and "reads" are those it depends on. "show" is what a lane's height is: "delay", from 0 up to what
-// the delays need; "tone", from "hz" [low, high]; or "level", the loudness as a filled curve, the loudest moment full up.
-// In the first two brightness is loudness, in dB down to "db" below the loudest. "lanes", from the top, each { "label",
-// "colour", "out" (0 left, 1 right) }; a colour says which input the sound came in by, mixed as the two are.
+// the delays need; "tone", from "hz" [low, high]; or "level", the loudness as a filled curve, the loudest moment full up;
+// or "touch", the tones as "tone" while a tone at "at" dB goes in for the first half of the axis and stops. In all but
+// "level" brightness is loudness, in dB down to "db" below the loudest. "lanes", from the top, each { "label", "colour",
+// "out" (0 left, 1 right) }; a colour says which input the sound came in by, mixed as the two are.
 //
 // "freq" (in Hz) and "depth" are values as an EQ band's, and the one handle's: it stands where a cycle ends, as high as
 // the depth. A press anywhere in the plot takes it, the wheel steps the depth. The axis holds two cycles or a little
 // more, and stays put during a drag. Over the plot the text font reads what is under the pointer, and the handle's
 // values near or on it; "valueText" with an "alt" reads times another way, as a taps plot's. Colours grid, zero, ring
 // and handle as the EQ's.
+//
+// A "touch" plot has "release" (in ms) and "sense" in their place, each with a "label": its dot stands the release after
+// the tone stops, as high as the sense, and where the tone stops without a release. Its axis is "ms" long, or holds two
+// and a half releases.
 
 struct SweepState : SigState {
     bool held = false, over = false, alt = false;
@@ -4257,8 +4262,10 @@ struct SweepGeo {
     int dp = 1, dot = 1;           // a column and a row of the picture are `dot` pixels
     int lanes = 1, tall = 1;       // a lane's rows
     double end = 1000, step = 200; // ms
-    EqMap freq, depth;
+    EqMap freq, depth, release;    // a touch plot's depth is its "sense"
     double hz = 0, deep = 0;       // the depth, 0 to 1 of its range
+    double rel = 0;                // the release, ms
+    bool touch = false;
     SweepView view;
     std::vector<int> out;
     std::vector<float> heard;      // the model's answer, empty without one
@@ -4268,7 +4275,9 @@ struct SweepGeo {
     double at(int from, int to, int row, int column) const { return heard[(size_t)(((2 * from + to) * view.rows + row) * view.columns + column)]; }
     double X(double ms) const { return in.x + std::min(ms / end, 1.0) * (in.w - 1) + 0.5; }
     double T(double x) const { return std::clamp((x - in.x - 0.5) / std::max(1, in.w - 1), 1e-3, 1.0) * end; }
-    double handleX() const { return X(hz > 0 ? 1000 / hz : end); }
+    double stop() const { return end / 2; }
+    bool hasDot() const { return freq.p >= 0 || (touch && depth.p >= 0); }
+    double handleX() const { return touch ? X(stop() + rel) : X(hz > 0 ? 1000 / hz : end); }
     double handleY() const { return in.y + 4 * dp + (1 - deep) * (in.h - 8 * dp); }
 };
 
@@ -4283,20 +4292,24 @@ static SweepGeo sweepGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
         const int more = std::max(0, g.skin().fonts[(size_t)w.text.font].width("100ms") + 3 * e.dp - (e.in.x - r.x));
         e.in.x += more, e.in.w -= more;
     }
-    e.dot = 1 + e.in.w / 320;      // the model's work grows with the columns
+    e.dot = (j["show"].str() == "touch" ? 2 : 1) + e.in.w / 320;   // the model's work grows with the columns; a touch wah's runs three a column and changes slowly
     e.lanes = std::max(1, (int)j["lanes"].items.size());
     for (int i = 0; i < e.lanes; ++i) e.out.push_back(std::clamp(j["lanes"][(size_t)i]["out"].integer(i), 0, 1));
-    e.freq = eqMap(g, h, j["freq"]), e.depth = eqMap(g, h, j["depth"]);
+    e.touch = j["show"].str() == "touch";
+    e.freq = eqMap(g, h, j["freq"]), e.depth = eqMap(g, h, j[e.touch ? "sense" : "depth"]), e.release = eqMap(g, h, j["release"]);
     if (e.freq.p >= 0) e.freq.read(g, std::clamp(g.state().get(e.freq.p), e.freq.lo, e.freq.hi), e.hz);
+    if (e.release.p >= 0 && !e.release.read(g, std::clamp(g.state().get(e.release.p), e.release.lo, e.release.hi), e.rel)) e.rel = 0;
     if (e.depth.p >= 0) e.deep = std::clamp((g.state().get(e.depth.p) - e.depth.lo) / std::max(1e-9, e.depth.hi - e.depth.lo), 0.0, 1.0);
     const SweepState& st = kindState<SweepState>(g, h);
-    timeAxis(st.held ? st.end : e.hz > 0 ? 2000 / e.hz : j["ms"].num(1000), e.end, e.step);
+    const double ms = e.touch ? std::max(j["ms"].num(1000), 2.5 * e.rel) : e.hz > 0 ? 2000 / e.hz : j["ms"].num(1000);
+    timeAxis(st.held ? st.end : ms, e.end, e.step);
     e.view.show = j["show"].str("level");
     e.view.ms = e.end;
     e.view.columns = e.in.w / e.dot;
     e.tall = std::max(1, (e.in.h / e.lanes - 2 * e.dp) / e.dot);
     e.view.rows = e.view.show == "level" ? 1 : e.tall;
-    if (e.view.show == "tone") e.view.lo = std::max(1.0, j["hz"][0].num(40)), e.view.hi = std::max(e.view.lo * 2, j["hz"][1].num(16000));
+    if (e.view.show == "tone" || e.touch) e.view.lo = std::max(1.0, j["hz"][0].num(40)), e.view.hi = std::max(e.view.lo * 2, j["hz"][1].num(16000));
+    e.view.at = j["at"].num(-3);
     const auto it = sweepModels().find(j["model"]["name"].str());
     if (!picture || it == sweepModels().end() || e.view.columns < 1 ||
         !kindState<SweepState>(g, h).drawn(it->second(g.state(), g.paramOf(h, j["model"]["type"].str()), e.view, e.heard))) e.heard.clear();
@@ -4314,6 +4327,13 @@ static std::string sweepReadout(Gui& g, const Hit& h, const SweepGeo& e, const S
         else std::snprintf(t, sizeof t, ms < 1000 ? "%.0f ms" : "%.2f s", ms < 1000 ? ms : ms / 1000);
         return std::string(t);
     };
+    if (e.touch && e.hasDot() && (st.held || std::hypot(st.x - e.handleX(), st.y - e.handleY()) < 8 * e.dp)) {
+        const std::string sense = j["sense"]["label"].str("sense"), release = j["release"]["label"].str("release");
+        const int v = (int)std::lround(g.state().get(e.depth.p));
+        if (e.release.p >= 0) std::snprintf(s, sizeof s, "%s %s  %s %d", release.c_str(), time(e.rel).c_str(), sense.c_str(), v);
+        else std::snprintf(s, sizeof s, "%s %d", sense.c_str(), v);
+        return s;
+    }
     if (e.freq.p >= 0 && (st.held || std::hypot(st.x - e.handleX(), st.y - e.handleY()) < 8 * e.dp)) {
         const int depth = e.depth.p >= 0 ? (int)std::lround(g.state().get(e.depth.p)) : 0;
         if (e.hz <= 0) std::snprintf(s, sizeof s, "stopped  depth %d", depth);
@@ -4329,7 +4349,7 @@ static std::string sweepReadout(Gui& g, const Hit& h, const SweepGeo& e, const S
         const double up = (row + 0.5) / e.tall, v = e.at(2, e.out[(size_t)i], std::min(row, e.view.rows - 1), column);
         char where[32] = "", loud[16] = "silent";
         if (e.view.show == "delay") std::snprintf(where, sizeof where, "%.1f ms  ", e.view.lo + up * (e.view.hi - e.view.lo));
-        else if (e.view.show == "tone") std::snprintf(where, sizeof where, "%.0f Hz  ", e.view.lo * std::pow(e.view.hi / e.view.lo, up));
+        else if (e.view.show == "tone" || e.touch) std::snprintf(where, sizeof where, "%.0f Hz  ", e.view.lo * std::pow(e.view.hi / e.view.lo, up));
         if (v > 1e-4) std::snprintf(loud, sizeof loud, "%.1f dB", 20 * std::log10(v));
         std::snprintf(s, sizeof s, "%s  %s  %s%s", j["lanes"][(size_t)i]["label"].str().c_str(), time(e.T(st.x)).c_str(), where, loud);
     }
@@ -4343,7 +4363,7 @@ static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     const uint32_t grid = colourField(g, h, "grid", 0x30000000), zero = colourField(g, h, "zero", 0x80000000), ring = colourField(g, h, "ring", 0);
     const uint32_t handle = colourField(g, h, "handle", 0xffffffff);
     const Font* f = w.text.font >= 0 ? &g.skin().fonts[(size_t)w.text.font] : nullptr;
-    const bool level = e.view.show == "level", tone = e.view.show == "tone";
+    const bool level = e.view.show == "level", tone = e.view.show == "tone" || e.touch;
     const double db = std::max(1.0, w.json["db"].num(30));
     const Rect saved = c.clip;
     c.clip = c.clip & r;
@@ -4387,7 +4407,8 @@ static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
             mark(hz < 1000 ? std::to_string(std::lround(hz)) : std::to_string(std::lround(hz / 1000)) + "k", y);
         }
     }
-    if (e.freq.p >= 0) {
+    if (e.touch) vline(c, (int)e.X(e.stop()), e.in.y, e.in.h, zero);   // where the tone stops
+    if (e.hasDot()) {
         vline(c, (int)e.handleX(), e.in.y, e.in.h, (handle & 0xffffff) | (handle >> 24) / 3 << 24);
         handleDot(g, c, e.handleX(), e.handleY(), handle, ring, st.held);
     }
@@ -4412,7 +4433,12 @@ static void sweepDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     auto put = [&](const EqMap& m, double v) {
         if (m.p >= 0 && v != g.state().get(m.p)) g.editParam(m.p, v);
     };
-    if (x + st.grabX != e.handleX()) put(e.freq, e.freq.nearest(g, 1000 / e.T(x + st.grabX), true));
+    if (x + st.grabX != e.handleX()) {
+        if (e.touch) {
+            if (e.release.p >= 0) put(e.release, e.release.nearest(g, std::max(0.0, e.T(x + st.grabX) - e.stop()), false));
+        }
+        else if (e.freq.p >= 0) put(e.freq, e.freq.nearest(g, 1000 / e.T(x + st.grabX), true));
+    }
     const double up = 1 - std::clamp((y + st.grabY - e.in.y - 4 * e.dp) / std::max(1, e.in.h - 8 * e.dp), 0.0, 1.0);
     put(e.depth, e.depth.lo + std::round(up * (e.depth.hi - e.depth.lo) / e.depth.step) * e.depth.step);
     g.invalidate(r);
@@ -4420,13 +4446,13 @@ static void sweepDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
 
 static bool sweepDown(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     const SweepGeo e = sweepGeo(g, h, r);
-    if (e.freq.p < 0) return false;
+    if (!e.hasDot()) return false;
     SweepState& st = kindState<SweepState>(g, h);
     st.held = true;
     st.end = e.end;
     st.grabX = e.handleX() - x;
     st.grabY = e.handleY() - y;
-    g.beginParams({e.freq.p, e.depth.p});
+    g.beginParams({e.touch ? e.release.p : e.freq.p, e.depth.p});
     g.invalidate(r);
     return true;
 }

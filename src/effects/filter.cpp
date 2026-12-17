@@ -88,28 +88,44 @@ bool enhancerResponse(const uint8_t* common, int at, const double* hz, int n, do
     return false;
 }
 
+const Wah* wahIn(const uint8_t* common, int block)
+{
+    for (const Wah& w : WAHS)
+        if (w.block == block && common[block == 1 ? VARIATION_TYPE : INSERTION_TYPE] == w.type) return &w;
+    return nullptr;
+}
+
 // A wah at rest, all wet, with no distortion, delay or EQ
 bool wahResponse(const uint8_t* common, int at, const double* hz, int n, double* db)
 {
-    for (const Wah& w : WAHS) {
-        const int params = w.block == 1 ? VARIATION_PARAM_BYTES : INSERTION_PARAM_BYTES;
-        if (common[w.block == 1 ? VARIATION_TYPE : INSERTION_TYPE] != w.type || at != params + 2 * w.cutoff) continue;
+    for (int block : {1, 2}) {
+        const Wah* w = wahIn(common, block);
+        if (!w || at != (block == 1 ? VARIATION_PARAM_BYTES : INSERTION_PARAM_BYTES) + 2 * w->cutoff) continue;
         uint8_t c[COMMON_BYTES];
         std::copy(common, common + COMMON_BYTES, c);
-        auto put = [&](int p, int v) { c[params + 2 * p] = 0, c[params + 2 * p + 1] = uint8_t(v); };
-        put(w.sweep, 0);
-        put(9, 127);                             // Dry/Wet
-        if (w.type < 18 || w.block == 1) {
-            put(6, 64), put(8, 64);              // the EQ's gains
-            if (w.block == 2) put(10, 0);        // Drive
-        } else {
-            put(2, 0), put(3, 0);                // the delay's mix, Drive
-        }
-        programResponse(c, w.block, hz, n, db);
+        wahAlone(c, block, false);
+        programResponse(c, block, hz, n, db);
         return true;
     }
     return false;
 }
+}
+
+bool wahAlone(uint8_t* c, int block, bool moving)
+{
+    const Wah* w = wahIn(c, block);
+    if (!w) return false;
+    const int params = block == 1 ? VARIATION_PARAM_BYTES : INSERTION_PARAM_BYTES;
+    auto put = [&](int p, int v) { c[params + 2 * p] = 0, c[params + 2 * p + 1] = uint8_t(v); };
+    if (!moving) put(w->sweep, 0);
+    put(9, 127);                                 // Dry/Wet
+    if (w->type < 18 || block == 1) {
+        put(6, 64), put(8, 64);                  // the EQ's gains
+        if (block == 2) put(10, 0);              // Drive
+    } else {
+        put(1, 64), put(2, 0), put(3, 0);        // the delay's feedback and mix, Drive
+    }
+    return true;
 }
 
 bool filterResponse(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db)

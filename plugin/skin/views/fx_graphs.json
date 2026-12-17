@@ -3279,7 +3279,7 @@
    "type": "number",
    "name": "ins_p10_16",
    "rect": [
-    648,
+    460,
     85,
     88,
     20
@@ -6954,91 +6954,10 @@
   },
   {
    "type": "plate",
-   "name": "ins_p1_label_16",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Sensitivty",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Sensitivty: *0~127(80)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 16
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p1_16",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 16
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 17
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 21,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p12_label_16",
    "rect": [
-    460,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -7066,8 +6985,8 @@
    "type": "number",
    "name": "ins_p12_16",
    "rect": [
-    460,
-    133,
+    554,
+    85,
     88,
     20
    ],
@@ -7116,98 +7035,9 @@
   },
   {
    "type": "plate",
-   "name": "ins_p16_label_16",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: *10~680(170)",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 16
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 17
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p16_16",
-   "rect": [
-    554,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p16",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 16
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 17
-     }
-    ]
-   },
-   "range": [
-    52,
-    67
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 52
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p13_label_16",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -7236,7 +7066,7 @@
    "type": "number",
    "name": "ins_p13_16",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -7288,7 +7118,7 @@
    "type": "plate",
    "name": "ins_p10_label_16",
    "rect": [
-    648,
+    460,
     65,
     88,
     18
@@ -7327,9 +7157,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_16",
    "rect": [
-    981,
+    1030,
     57,
-    234,
+    185,
     102
    ],
    "fill": {
@@ -7461,39 +7291,10 @@
   },
   {
    "type": "plate",
-   "name": "ins_p1_label_17",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Sensitivty",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Sensitivty: *0~127(61)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 17
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p12_label_17",
    "rect": [
-    460,
-    113,
+    554,
+    65,
     88,
     18
    ],
@@ -7521,7 +7322,7 @@
    "type": "plate",
    "name": "ins_p13_label_17",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -7544,35 +7345,6 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 17
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p11_label_18",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Sensitivty",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Sensitivty: *0~127(102)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 18
    }
   },
   {
@@ -7617,58 +7389,6 @@
      {
       "param": "fx.ins.type",
       "equals": 32
-     }
-    ]
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 21,
-    "first": 0
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p11_18_t",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p11",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 18
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 19
      }
     ]
    },
@@ -7766,87 +7486,6 @@
   },
   {
    "type": "plate",
-   "name": "ins_p14_label_18",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: *10~680(75)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 18
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p14_18",
-   "rect": [
-    554,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p14",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 18
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 19
-     }
-    ]
-   },
-   "range": [
-    52,
-    67
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 52
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p7_label_18",
    "rect": [
     554,
@@ -7930,7 +7569,7 @@
    "type": "plate",
    "name": "ins_p10_label_18",
    "rect": [
-    648,
+    460,
     65,
     88,
     18
@@ -7967,7 +7606,7 @@
    "type": "number",
    "name": "ins_p10_18",
    "rect": [
-    648,
+    460,
     85,
     88,
     20
@@ -8020,9 +7659,9 @@
    "kind": "taps",
    "name": "ins_taps_18",
    "rect": [
-    742,
+    648,
     57,
-    153,
+    138,
     102
    ],
    "fill": {
@@ -8155,9 +7794,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_filter_18",
    "rect": [
-    1060,
+    1074,
     57,
-    155,
+    141,
     102
    ],
    "fill": {
@@ -8222,35 +7861,6 @@
   },
   {
    "type": "plate",
-   "name": "ins_p11_label_19",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Sensitivty",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Sensitivty: *0~127(80)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 19
-   }
-  },
-  {
-   "type": "plate",
    "name": "ins_p6_label_19",
    "rect": [
     460,
@@ -8273,35 +7883,6 @@
     2
    ],
    "tip": "DS Low Gain: *-12~+12(+ 0)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 19
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p14_label_19",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: *10~680(170)",
    "showIf": {
     "param": "fx.ins.type",
     "equals": 19
@@ -18017,87 +17598,14 @@
    "rate": 48000
   },
   {
-   "type": "plate",
-   "name": "var_p1_label_12",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Sensitivty",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Sensitivty: 0~127(46)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p1_12",
-   "rect": [
-    460,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.635,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p1",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
-   },
-   "range": [
-    0,
-    127
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 21,
-    "first": 0
-   }
-  },
-  {
    "type": "custom",
    "kind": "eq",
    "model": "fsvr.fx_filter",
    "name": "var_eq_12",
    "rect": [
-    554,
+    840,
     185,
-    661,
+    375,
     102
    ],
    "fill": {
@@ -27029,9 +26537,9 @@
    "kind": "drive",
    "name": "ins_drive_16",
    "rect": [
-    742,
+    839,
     57,
-    233,
+    185,
     102
    ],
    "fill": {
@@ -27110,9 +26618,9 @@
    "kind": "drive",
    "name": "ins_drive_18",
    "rect": [
-    901,
+    932,
     57,
-    153,
+    138,
     102
    ],
    "fill": {
@@ -27184,6 +26692,275 @@
       "equals": 19
      }
     ]
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_touch_12",
+   "rect": [
+    460,
+    185,
+    374,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 12
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_16",
+   "rect": [
+    648,
+    57,
+    185,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p16",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
+   }
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_18",
+   "rect": [
+    790,
+    57,
+    138,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p14",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
    }
   }
  ]

@@ -376,13 +376,14 @@ static const bool kEffectModels = [] {
         PlotAsk ask;
         const int block = blockBytes(st, type, ask.bytes);
         if (block < 1) return hollow::Answer::None;
-        const int show = view.show == "delay" ? 0 : view.show == "tone" ? 1 : 2;
+        const int show = view.show == "delay" ? 0 : view.show == "tone" ? 1 : view.show == "level" ? 2 : 3;
         ask.type = st.get((size_t)type);
-        ask.axes = {(double)show, view.ms, (double)view.columns, (double)view.rows, view.lo, view.hi};
+        ask.axes = {(double)show, view.ms, (double)view.columns, (double)view.rows, view.lo, view.hi, view.at};
         Sweep sweep;
         const hollow::Answer answer = sweepPlots.get(st, block, ask, sweep, [=, v = view](const PlotAsk& a, const Sweep*, Sweep& s) {
             s.lo = v.lo, s.hi = v.hi;
             s.levels.resize(6 * (size_t)v.rows * (size_t)v.columns);
+            if (show == 3) return fsvr::Device::effectTouch(a.bytes.data(), block, v.at, v.ms, v.columns, v.rows, v.lo, v.hi, s.levels.data());
             return fsvr::Device::effectSweep(a.bytes.data(), block, show, v.ms, v.columns, v.rows, s.lo, s.hi, s.levels.data());
         });
         if (!sweep.levels.empty()) view.lo = sweep.lo, view.hi = sweep.hi;

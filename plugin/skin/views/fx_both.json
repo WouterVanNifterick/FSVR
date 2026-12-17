@@ -29526,9 +29526,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_16",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -29546,7 +29546,7 @@
      },
      {
       "var": "fx_ins_view",
-      "notEquals": "drive"
+      "equals": "eq"
      }
     ]
    },
@@ -29709,9 +29709,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_17",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -29729,7 +29729,7 @@
      },
      {
       "var": "fx_ins_view",
-      "notEquals": "drive"
+      "equals": "eq"
      }
     ]
    },
@@ -35636,6 +35636,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "drive"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "touch"
      }
     ]
    }
@@ -35684,6 +35688,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "drive"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "touch"
      }
     ]
    },
@@ -45673,8 +45681,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -80888,9 +80904,9 @@
    "type": "button",
    "name": "ins_view_drive_16",
    "rect": [
-    930,
+    972,
     137,
-    43,
+    36,
     20
    ],
    "fill": {
@@ -80933,9 +80949,9 @@
    "type": "button",
    "name": "ins_view_eq_16",
    "rect": [
-    975,
+    1010,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -80966,7 +80982,7 @@
    },
    "onIf": {
     "var": "fx_ins_view",
-    "notEquals": "drive"
+    "equals": "eq"
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -80979,9 +80995,9 @@
    "kind": "drive",
    "name": "ins_drive_16",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -81059,9 +81075,9 @@
    "type": "button",
    "name": "ins_view_drive_17",
    "rect": [
-    930,
+    972,
     137,
-    43,
+    36,
     20
    ],
    "fill": {
@@ -81104,9 +81120,9 @@
    "type": "button",
    "name": "ins_view_eq_17",
    "rect": [
-    975,
+    1010,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -81137,7 +81153,7 @@
    },
    "onIf": {
     "var": "fx_ins_view",
-    "notEquals": "drive"
+    "equals": "eq"
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -81150,9 +81166,9 @@
    "kind": "drive",
    "name": "ins_drive_17",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -81366,6 +81382,652 @@
       "equals": "drive"
      }
     ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_touch_12",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "touch"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 12
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_12",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 12
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_touch_12",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_16",
+   "rect": [
+    930,
+    137,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_16",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "all": [
+       {
+        "var": "fx_ins_view",
+        "notEquals": "eq"
+       },
+       {
+        "var": "fx_ins_view",
+        "notEquals": "drive"
+       }
+      ]
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p16",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_17",
+   "rect": [
+    930,
+    137,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_17",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "all": [
+       {
+        "var": "fx_ins_view",
+        "notEquals": "eq"
+       },
+       {
+        "var": "fx_ins_view",
+        "notEquals": "drive"
+       }
+      ]
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p16",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_18",
+   "rect": [
+    975,
+    65,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "touch"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "touch"
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p14",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
    }
   }
  ]
