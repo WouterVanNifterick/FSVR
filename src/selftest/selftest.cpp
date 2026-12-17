@@ -1789,7 +1789,7 @@ int selftest(Synth& S) {
     { init_perf(S.perf); S.init_system(); Voice& V = S.perf.part[0].voice; Part& pt = S.perf.part[0];
       init_default_voice(V);
       pt.p[1] = 2; pt.p[4] = 0x10; pt.p[0x1A] = 70; pt.p[0x1B] = 58; pt.p[0x1C] = 64; pt.p[0x20] = 60; pt.p[0x21] = 70; pt.p[0x22] = 64; pt.p[0x23] = 64;
-      const int L[4] = {99, 70, 40, 0}, T[4] = {20, 45, 60, 50}, pL[5] = {30, 80, 40, 40, 50}, pT[4] = {30, 40, 50, 60}, fL[4] = {100, 20, 70, 50}, fT[4] = {30, 40, 50, 60};
+      const int L[4] = {99, 70, 40, 0}, T[4] = {20, 45, 60, 50}, pL[5] = {30, 80, 40, 40, 50}, pT[4] = {30, 40, 50, 60}, fT[4] = {30, 40, 50, 60};
       for (int i = 0; i < 4; i++) V.v[0].L[i] = L[i], V.v[0].T[i] = T[i], V.pegT[i] = pT[i];
       for (int i = 0; i < 5; i++) V.pegL[i] = pL[i];
       V.v[0].hold = 30; V.v[0].tscale = 7; V.pegVel = 1; V.pegRange = 1; V.pegTscale = 3;
@@ -1806,9 +1806,10 @@ int selftest(Synth& S) {
               for (long long k = 1; k < 30 * rate && at.size() < n; ++k) { step(); if (stage() != s) s = stage(), at.push_back(k / rate); }
               return at;
           };
-          auto agree = [&](const char* what, const egview::EgCurve& g, const std::vector<double>& at, double tol) {
+          // The amplitude EG's first point is where its hold ends; the pitch EG's is where it starts, so its stages end at the next ones.
+          auto agree = [&](const char* what, const egview::EgCurve& g, const std::vector<double>& at, double tol, size_t first = 0) {
               bool ok = at.size() >= 3;
-              for (size_t i = 0; ok && i < at.size(); i++) ok = std::fabs(g.t[(size_t)g.corner[i]] - at[i]) <= std::max(tol * (i + 1), at[i] * 0.01);
+              for (size_t i = 0; ok && i < at.size(); i++) ok = std::fabs(g.t[(size_t)g.corner[first + i]] - at[i]) <= std::max(tol * (i + 1), at[i] * 0.01);
               ck(what, ok);
           };
           in.egKind = egview::AMP; in.hold = 30; in.timeScale = 7; in.part[0] = 70; in.part[1] = 58; in.part[2] = 64;
@@ -1821,37 +1822,58 @@ int selftest(Synth& S) {
           for (int i = 0; i < 4; i++) in.L[i] = pL[i + 1], in.T[i] = pT[i];
           Chan pc = *c;
           agree("egview: the pitch EG ends its stages where the engine does", egview::curve(in),
-                ends([&] { S.peg_tick(pc); }, [&] { return pc.pegStage; }, TICK_HZ, 3), 0.51 / TICK_HZ);
-          // The filter EG runs in the chip: its first two segments end where the EG view puts its corners,
-          // and one segment's time after the key comes up the level has covered two thirds of the way back.
+                ends([&] { S.peg_tick(pc); }, [&] { return pc.pegStage; }, TICK_HZ, 3), 0.51 / TICK_HZ, 1);
+          // The filter EG runs in the chip. The view replays the host's segments as the chip model runs them, so it
+          // holds to the engine to the sample: the jump to level 4 at the note on, where the attack and decay 1 end
+          // and the level they end on, nudged where two levels are equal, decay 2's level where the view puts its
+          // point, and the release's after it, the key coming up there.
           Part& fp = S.perf.part[0]; uint8_t* b = fp.voice.raw;
           S.all_off(); fp.p[7] = 1;
           using namespace fsvr::vop3host::filter;
-          for (int i = 0; i < 3; i++) b[EG_L1 + i] = (uint8_t)fL[i], b[EG_T1 + i] = (uint8_t)(fT[i] - 22);
-          b[EG_L4] = (uint8_t)fL[3]; b[EG_T4] = (uint8_t)(fT[3] - 22); b[EG_SCALING] = 3 << 3 | 2; b[EG_DEPTH] = 64;
-          S.midi_in(0x90, 72, 100);
-          int slot = -1; for (int i = 0; i < 16; i++) if (S.ch[i].active) slot = i;
-          ck("egview: a filtered note to hold it to", slot >= 0);
-          if (slot >= 0) {
+          // L4, L1, L2, L3: one plain, then each pair the host nudges, and L4 = L1 = L2, where the nudged attack
+          // leaves decay 1 a swing of 4 instead of none.
+          const int cases[][4] = {{50, 100, 20, 70}, {60, 60, 20, 70}, {0, 80, 80, 30}, {40, 40, 40, 70}, {0, 90, 30, 30}, {20, 90, 60, 20}};
+          for (const auto& fl : cases) {
+              S.all_off();
+              b[EG_L4] = (uint8_t)fl[0]; b[EG_L1] = (uint8_t)fl[1]; b[EG_L2] = (uint8_t)fl[2]; b[EG_L3] = (uint8_t)fl[3];
+              for (int i = 0; i < 4; i++) b[EG_T1 + i] = (uint8_t)(fT[i] - 22);
+              b[EG_SCALING] = 3 << 3 | 2; b[EG_DEPTH] = 64;
+              S.midi_in(0x90, 72, 100);
+              int slot = -1; for (int i = 0; i < 16; i++) if (S.ch[i].active) slot = i;
+              ck("egview: a filtered note to hold it to", slot >= 0);
+              if (slot < 0) break;
               in = egview::Input(); in.note = S.ch[slot].noteP; in.vel = S.ch[slot].vel;
               in.egKind = egview::FILTER; in.velSens = 3; in.timeScale = 2; in.part[0] = 70; in.part[1] = 58; in.part[2] = 64;
-              for (int i = 0; i < 4; i++) in.L[i] = fL[i], in.T[i] = fT[i] - 22;
+              in.L[0] = fl[1], in.L[1] = fl[2], in.L[2] = fl[3], in.L[3] = fl[0];
+              for (int i = 0; i < 4; i++) in.T[i] = fT[i] - 22;
               const egview::EgCurve g = egview::curve(in);
               const Modulators::Eg& eg = S.flt.bank[0].mod.eg[(slot + 2) & 15];
-              float l[1], r[1]; std::vector<double> at;
-              for (int k = 1, st = 1; k < SR * 2 && at.size() < 2; k++) {
-                  S.render(l, r, 1);
-                  if (S.flt.bank[0].host.stage[slot] != st) st = S.flt.bank[0].host.stage[slot], at.push_back(k / (double)SR);
+              auto shown = [&] { return eg.level * 50 / 256; };
+              auto at = [&](int i) { return (size_t)g.corner[(size_t)i]; };
+              auto samples = [&](size_t v) { return (long)std::lround(g.t[v] * SR); };
+              char what[160];
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d starts at level 4", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(0)]) < 1e-9);
+              float l[1], r[1];
+              long k = 0, ended[2] = {-1, -1};
+              double endLevel[2] = {0, 0};
+              const long k3 = samples(at(3));
+              for (int st = S.flt.bank[0].host.stage[slot]; k < k3;) {
+                  S.render(l, r, 1), k++;
+                  const int now = S.flt.bank[0].host.stage[slot];
+                  if (now != st && now >= 2 && now <= 3) ended[now - 2] = k, endLevel[now - 2] = shown();
+                  st = now;
               }
-              bool ok = at.size() == 2;
-              for (size_t i = 0; ok && i < 2; i++) ok = fabs(g.t[(size_t)g.corner[i]] / at[i] - 1) < 0.05;
-              ck("egview: the filter EG ends its first two segments where the chip does", ok);
-              ck("filter EG: the host's stage follows the chip's reports", S.flt.bank[0].host.stage[slot] == 3);
-              // the view draws the release from level 3 to within a unit of level 4, which gives its segment's time
-              const double from = eg.level, to = (fL[3] - 50) * 256 / 50, T4 = g.t.back() * log(3.0) / log(fabs((fL[2] - fL[3]) * 256 / 50.0));
+              bool ok = true;
+              for (int i = 0; i < 2; i++) ok = ok && ended[i] == samples(at(i + 1)) && fabs(endLevel[i] - g.v[at(i + 1)]) < 1e-9;
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d ends the attack and decay 1 on the chip's sample and level", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, ok);
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d is where the chip is at decay 2's point", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(3)]) < 0.01);
               S.midi_in(0x80, 72, 0);
-              for (int k = 0; k < (int)(T4 * SR); k++) S.render(l, r, 1);
-              ck("filter EG: the release moves, two thirds of the way in its segment's time", fabs((eg.level - from) / (to - from) - 2.0 / 3) < 0.05);
+              for (long n = 0, end = samples(at(4)); n < end; n++) S.render(l, r, 1);
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d is where the chip is at the release's point", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(4)]) < 0.01);
           }
           S.all_off(); fp.p[7] = 0;
       }
