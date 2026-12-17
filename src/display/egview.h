@@ -36,7 +36,8 @@ struct Input {
 // The curve as vertices: time in seconds, level in the EG's own unit.
 // Vertices [0, keyOff) run from key on. The rest is the release, with time starting at 0 again.
 // corner[i] is the vertex where point i is reached, -1 if never.
-// Amp has 5 points (end of hold, levels 1-4), pitch and filter have 4 (levels 1-4).
+// Each has 5 points, the first where it starts: amp the end of the hold, pitch level 0, filter level 4
+// (where it also ends). Then levels 1-4.
 struct EgCurve {
     std::vector<float> t, v;
     int keyOff = 0;
@@ -128,7 +129,7 @@ inline EgCurve pitch(const Input& in) {
     Path p;
     const int velP = in.velSens ? in.vel + 1 : 128, range = in.range & 3, kf = KEYFACT[ci(in.note, 0, 127)] >> 2;
     const double span = (((128 << 7) >> (range ? range + 1 : 0)) >> 2) * 12.0 / 1024;
-    p.c.lo = -span, p.c.hi = span, p.c.corner.assign(4, -1);
+    p.c.lo = -span, p.c.hi = span, p.c.corner.assign(5, -1);
     const double Lp[5] = {std::clamp(in.init + in.part[0] - 64, 0.0, 100.0), in.L[0], in.L[1], in.L[2], std::clamp(in.L[3] + in.part[2] - 64, 0.0, 100.0)};
     const double Tp[5] = {0, std::clamp(in.T[0] + in.part[1] - 64, 0.0, 99.0), in.T[1], in.T[2], std::clamp(in.T[3] + in.part[3] - 64, 0.0, 99.0)};
     auto word = [&](int i) {
@@ -150,24 +151,32 @@ inline EgCurve pitch(const Input& in) {
         p.along(n / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));
     };
     p.put(semis(w));
+    if (rate(1) < 255) p.corner(0);   // at time 0 the attack skips level 0
     p.along(1 / TICK_HZ, 1, [](double) { return 0.0; }, semis(w));   // the note-on's own tick moves nothing (Synth::peg_tick)
     int s = 1;
-    if (rate(1) >= 255) p.corner(0), s = 2;
-    for (; s <= 3; ++s) segment(s), p.corner(s - 1);
+    if (rate(1) >= 255) p.corner(1), s = 2;
+    for (; s <= 3; ++s) segment(s), p.corner(s);
     p.keyOff(semis(w));
     segment(4);
-    p.corner(3);
+    p.corner(4);
     return p.c;
 }
 
-// Filter EG, after the filter host and the chip's EG generators. Levels -50..50, starting at level 4.
-// The attack and decay 1 aim half their swing past their level and end when they reach it; with no swing
-// they take FEG_FLAT_S. Decay 2 and the release only approach theirs: they are drawn to within a unit.
+// Filter EG, the filter host's segments (filters/filter_host.cpp, from the firmware) as the chip model runs
+// them (modulators/modulators.cpp), solved per segment rather than stepped. Levels -50..50.
+// Each segment is what the host writes: a rate, a target where the chip reports the segment over, and an aim it
+// heads for, one sample at a time by the factor k. The note on puts the EG at level 4 at once, from where the
+// last release left it. The attack and decay 1 aim half their swing past their level and end, to the sample, when
+// they cross it; where two levels are equal the host nudges the target 2 and the aim 3 units on, and a segment
+// that starts within 2 units of its target holds FEG_FLAT_S and then lands on it. Decay 2 and the release have
+// a target the EG never reaches, so they never end: each is drawn until it is within a unit of its aim.
 inline EgCurve filter(const Input& in) {
     Path p;
-    p.c.lo = -50, p.c.hi = 50, p.c.corner.assign(4, -1);
-    auto word = [&](int i) {
-        return between(in.L[i], [](int l) { return static_cast<double>((l - 50) * 256 / 50); });
+    p.c.lo = -50, p.c.hi = 50, p.c.corner.assign(5, -1);
+    // The host's arithmetic on whole bytes, taken linearly between them while a value is dragged.
+    auto word = [&](double l) { return between(l, [](int b) { return static_cast<double>((b - 50) * 256 / 50); }); };
+    auto onSwing = [](double s, double same, double past) {   // same if the levels are equal, past times the swing's half
+        return between(s, [&](int d) { return d ? past * (d * 256 / 100) : same; });
     };
     // A segment's time: the part's offset, the key scaling, and on the attack the velocity.
     auto secs = [&](int i) {
@@ -179,24 +188,40 @@ inline EgCurve filter(const Input& in) {
             return cal::FEG_SEG_S * std::pow(2.0, fsvr::vop3host::rom::flt::EG_RATE[ci(t2, 0, 99)] / cal::FEG_RATE_OCT);
         });
     };
+    // The chip's step per sample, rounded to float as Modulators::egWrite rounds it.
+    auto factor = [](double s) { return static_cast<double>(static_cast<float>(1.0 - std::exp(-std::log(3.0) / (s * SR)))); };
+    auto clampAim = [](double v) { return std::clamp(v, -511.0, 511.0); };
     auto shown = [](double w) { return w * 50 / 256; };
-    double w = word(3);
-    auto arrive = [&](int i) {
-        const double to = word(i), c0 = w, tau = secs(i) / std::log(3.0);
-        if (to == c0) return p.along(cal::FEG_FLAT_S, 1, [](double) { return 0.0; }, shown(c0));
-        const double aim = std::clamp(to + (to - c0) / 2, -511.0, 511.0), d = tau * std::log((aim - c0) / (aim - to));
-        p.along(d, 12, [&](double u) { return shown(aim - (aim - c0) * std::exp(-d * u / tau)); }, shown(w = to));
+    double w = 0;
+    auto heading = [&](double aim, double k, double n, double end) {   // n samples towards aim from w, ending on end
+        const double c0 = w;
+        p.along(n / SR, 32, [&](double u) { return shown(aim - (aim - c0) * std::pow(1 - k, n * u)); }, shown(w = end));
     };
-    auto approach = [&](int i) {
-        const double to = word(i), c0 = w, tau = secs(i) / std::log(3.0), d = tau * std::log(std::max(1.0, std::fabs(to - c0)));
-        p.along(d, 12, [&](double u) { return shown(to - (to - c0) * std::exp(-d * u / tau)); }, shown(w = to));
+    // A segment the chip ends: the first sample it crosses its target, or after FEG_FLAT_S if it starts within 2.
+    auto ends = [&](double target, double aim, double s) {
+        if (std::fabs(w - target) <= 2) {   // holds, then lands on the target
+            p.along(static_cast<int>(cal::FEG_FLAT_S * SR) / static_cast<double>(SR), 1, [&](double) { return shown(w); }, shown(w));
+            p.put(shown(w = target));
+            return;
+        }
+        const double k = factor(s), r = (aim - target) / (aim - w);   // the part of the way to the aim still to go
+        heading(aim, k, r > 0 && r < 1 ? std::max(1.0, std::ceil(std::log(r) / std::log(1 - k))) : 1.0, target);
     };
-    p.put(shown(w));
-    arrive(0), p.corner(0);
-    arrive(1), p.corner(1);
-    approach(2), p.corner(2);
+    // A segment that never ends, drawn until it is within a unit of its aim.
+    auto approaches = [&](double aim, double s) {
+        const double k = factor(s), n = std::log(std::max(1.0, std::fabs(aim - w))) / -std::log(1 - k);
+        heading(aim, k, n, aim - (aim - w) * std::pow(1 - k, n));
+    };
+    const double L4 = word(in.L[3]), L1 = word(in.L[0]), L2 = word(in.L[1]), L3 = word(in.L[2]);
+    const double rest = clampAim(L4 - onSwing(in.L[2] - in.L[3], 3, 0));   // where the release leaves it
+    p.put(shown(rest));
+    p.put(shown(w = L4)), p.corner(0);
+    const double s1 = in.L[0] - in.L[3], s2 = in.L[1] - in.L[0];
+    ends(std::clamp(L1 + onSwing(s1, 2, 0), -511.0, 511.0), clampAim(L1 + onSwing(s1, 3, 1)), secs(0)), p.corner(1);
+    ends(std::clamp(L2 - onSwing(s2, 2, 0), -511.0, 511.0), clampAim(L2 + onSwing(s2, -3, 1)), secs(1)), p.corner(2);
+    approaches(clampAim(L3 + onSwing(in.L[2] - in.L[1], 3, 0)), secs(2)), p.corner(3);
     p.keyOff(shown(w));
-    approach(3), p.corner(3);
+    approaches(rest, secs(3)), p.corner(4);
     return p.c;
 }
 

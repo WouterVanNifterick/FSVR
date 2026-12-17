@@ -1400,12 +1400,17 @@
    "kind": "stage_env",
    "surface": false,
    "start": "voice.filter.eg_l4.{part}",
-   "sustain": 2,
+   "sustain": 3,
    "range": [
     -50,
     50
    ],
+   "levelScale": 5,
    "points": [
+    [
+     0,
+     "voice.filter.eg_l4.{part}"
+    ],
     [
      "voice.filter.eg_t1.{part}",
      "voice.filter.eg_l1.{part}"
@@ -1448,7 +1453,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The first point is Level 4, where the filter EG starts and where its release ends, as on the FS1R. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Filter Envelope",

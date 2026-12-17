@@ -1938,6 +1938,110 @@ int main() {
             }
         }
 
+        // ---- the Filter and Pitch pages' EG plots: a handle where each starts, and a level moved leaves time alone ----
+        {
+            Rect env;
+            const uint32_t dot = 0xeffff8;   // the handles' inside, the pages' "handle" colour
+            auto handles = [&]() {   // centres of the handle dots, left to right
+                std::vector<Rect> boxes;
+                const auto& px = u.gui.pixels();
+                for (int y = env.y; y < env.y + env.h; ++y)
+                    for (int x = env.x; x < env.x + env.w; ++x) {
+                        if ((px[(size_t)y * u.gui.width() + x] & 0xffffff) != dot) continue;
+                        Rect* in = nullptr;
+                        for (auto& b : boxes)
+                            if (x >= b.x - 2 && x <= b.x + b.w + 1 && y >= b.y - 2 && y <= b.y + b.h + 1) in = &b;
+                        if (!in) boxes.push_back({x, y, 1, 1});
+                        else *in = *in | Rect{x, y, 1, 1};
+                    }
+                std::vector<std::pair<int, int>> c;
+                for (auto& b : boxes) c.push_back({b.x + b.w / 2, b.y + b.h / 2});
+                std::sort(c.begin(), c.end());
+                return c;
+            };
+            // Holds handle a moved by (dx, dy) and gives the handles mid-drag.
+            auto hold = [&](std::pair<int, int> a, int dx, int dy) {
+                u.gui.mouseMove(a.first, a.second, false);
+                u.gui.mouseDown(a.first, a.second, false, false, false);
+                for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
+                u.run(1);
+                auto mid = handles();
+                u.gui.mouseUp(a.first + dx, a.second + dy, false);
+                u.run(2);
+                return mid;
+            };
+            // Each handle after the held one stays within a pixel of where it was in time.
+            auto still = [](const std::vector<std::pair<int, int>>& a, const std::vector<std::pair<int, int>>& b, size_t from) {
+                if (a.size() != b.size()) return false;
+                for (size_t k = from; k < a.size(); ++k)
+                    if (std::abs(a[k].first - b[k].first) > 1) return false;
+                return true;
+            };
+
+            u.set("part.filter_sw.p1", 1);
+            u.click("opcol/page_filter");
+            const char* fids[] = {"eg_l4", "eg_l1", "eg_l2", "eg_l3", "eg_t1", "eg_t2", "eg_t3", "eg_t4", "eg_attack_vel", "eg_time_scale"};
+            const double fvals[] = {-10, 40, 20, 10, 40, 40, 40, 40, 0, 0};
+            auto fid = [](const char* p) { return std::string("voice.filter.") + p + ".p1"; };
+            for (size_t i = 0; i < std::size(fids); ++i) u.set(fid(fids[i]), fvals[i]);
+            u.run(3);
+            u.shot("eg_filter");
+            if (u.rect("pages/envelope", env)) {
+                auto a = handles();
+                CHECK(a.size() == 5, "the filter EG plot shows %zu handles, not 5", a.size());
+                if (a.size() == 5) {
+                    // The start is Level 4, as is the release's end: the firmware starts the filter EG there.
+                    CHECK(std::abs(a[0].second - a[4].second) <= 1, "the filter EG's start and release end are not at one level");
+                    // Level 1 straight down: the attack and decay 1 take their time whatever their swing (as measured on
+                    // the unit), so no point moves and no time changes.
+                    const double t1 = u.get(fid("eg_t1")), t2 = u.get(fid("eg_t2"));
+                    auto mid = hold(a[1], 0, 10);
+                    CHECK(u.get(fid("eg_l1")) < fvals[1], "the filter EG's Level 1 dragged down stayed at %g", u.get(fid("eg_l1")));
+                    CHECK(still(a, mid, 1) && u.get(fid("eg_t1")) == t1 && u.get(fid("eg_t2")) == t2,
+                          "the filter EG's Level 1 dragged down moved a point in time (T1 %g, T2 %g)", u.get(fid("eg_t1")), u.get(fid("eg_t2")));
+                    // Decay 2's level straight down: decay 2 and the release are approaches, slower over a longer swing,
+                    // so T3 and T4 change to keep the points where they were, as on the amplitude EG.
+                    a = handles();
+                    const double t3 = u.get(fid("eg_t3")), t4 = u.get(fid("eg_t4"));
+                    mid = hold(a[3], 0, 15);
+                    CHECK(u.get(fid("eg_l3")) < fvals[3], "the filter EG's Level 3 dragged down stayed at %g", u.get(fid("eg_l3")));
+                    CHECK(still(a, mid, 1), "the filter EG's Level 3 dragged down moved a point in time mid-drag");
+                    CHECK(u.get(fid("eg_t3")) != t3 && u.get(fid("eg_t4")) != t4,
+                          "the filter EG's Level 3 dragged down left T3 at %g and T4 at %g", u.get(fid("eg_t3")), u.get(fid("eg_t4")));
+                    // The start dragged up raises Level 4, and the release's end with it.
+                    a = handles();
+                    hold(a[0], 0, -12);
+                    auto b = handles();
+                    CHECK(u.get(fid("eg_l4")) > fvals[0] && b.size() == 5 && std::abs(b[0].second - b[4].second) <= 1 && b[4].second < a[4].second,
+                          "the filter EG's start dragged up left Level 4 at %g", u.get(fid("eg_l4")));
+                }
+            }
+
+            u.click("opcol/page_pitch");
+            const char* pids[] = {"l0", "l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4", "vel", "time_scale", "range"};
+            const double pvals[] = {0, 25, -10, 0, 0, 50, 50, 50, 50, 0, 0, 0};
+            auto pid = [](const char* p) { return std::string("voice.peg.") + p + ".p1"; };
+            for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), pvals[i]);
+            u.run(3);
+            u.shot("eg_pitch");
+            if (u.rect("pages/envelope", env)) {
+                auto a = handles();
+                CHECK(a.size() == 5, "the pitch EG plot shows %zu handles, not 5", a.size());
+                if (a.size() == 5) {
+                    // Level 1 a little down: its time makes up for the shorter attack, and T2 for the longer decay 1.
+                    auto mid = hold(a[1], 0, 6);
+                    CHECK(u.get(pid("l1")) < pvals[1], "the pitch EG's Level 1 dragged down stayed at %g", u.get(pid("l1")));
+                    CHECK(still(a, mid, 1), "the pitch EG's Level 1 dragged down moved a point in time mid-drag");
+                    CHECK(u.get(pid("t1")) != pvals[5] && u.get(pid("t2")) != pvals[6],
+                          "the pitch EG's Level 1 dragged down left T1 at %g and T2 at %g", u.get(pid("t1")), u.get(pid("t2")));
+                    // The start is Level 0.
+                    a = handles();
+                    hold(a[0], 0, -10);
+                    CHECK(u.get(pid("l0")) > pvals[0], "the pitch EG's start dragged up left Level 0 at %g", u.get(pid("l0")));
+                }
+            }
+        }
+
         // ---- sliders: the volume knob, Performance's Volume and Easy's attack fader drag, and a double-click resets -------
         {
             Rect r;

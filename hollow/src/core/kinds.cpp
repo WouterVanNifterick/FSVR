@@ -1973,7 +1973,10 @@ void presetMenu(Gui& g, const Hit& h, const Action& a) {
 //   "timeSteps"    and for each whole time (default amber); they cross where whole values put it
 //   "steps"        the rings where it lands (default the handle's colour, dimmed)
 //   "stepsParam"   a param; while off, neither the lines nor the rings are drawn
-//   text.font      labels the time grid
+//   text.font      labels the time grid and the level scale
+//   "levelScale"   levels to label right of the plot, each with a faint dashed line: a list, or a count spread
+//                  evenly over the curve's range from its bottom to its top
+//   "levelUnit"    put after each level's label
 // Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge.
 // The other stages keep their lengths where they can: when the held point's level changes the stage
 // after it, that stage's time param makes up for it, so the points after it move only as far as the held
@@ -2272,6 +2275,7 @@ struct StageModelGeo {
     std::vector<StageVal> t, l;       // each point's time and level
     std::vector<int> hx, hy, hi;      // handles in view, and which point each is
     const Font* font = nullptr;       // for the time labels
+    std::vector<std::pair<double, std::string>> levels;   // the level scale: each level and its label, right of the plot
 };
 
 // Sets every input param p feeds.
@@ -2443,6 +2447,19 @@ static StageModelGeo stageModelGeo(Gui& g, const Hit& h, Rect r) {
     vw.lin = e.curve.db && dbp >= 0 && g.state().get(dbp) <= g.state().def(dbp).min;
     vw.lo = vw.lin ? 0 : e.curve.lo;
     vw.hi = vw.lin ? 1 : e.curve.hi;
+    const Json& ls = j["levelScale"];
+    std::vector<double> lv;
+    if (ls.type == Json::Array) {
+        for (auto& v : ls.items)
+            if (v.num() >= vw.lo && v.num() <= vw.hi) lv.push_back(v.num());
+    } else if (!vw.lin)
+        for (int i = 0, n = (int)ls.num(0); i < n && n > 1; ++i) lv.push_back(vw.lo + (vw.hi - vw.lo) * i / (n - 1));
+    int gutter = 0;
+    for (double v : lv) {
+        e.levels.push_back({v, formatNumber("%g", std::round(v * 10) / 10) + j["levelUnit"].str()});
+        if (e.font) gutter = std::max(gutter, e.font->width(e.levels.back().second) + g.skin().dp(4));
+    }
+    vw.in.w -= gutter;   // the labels stand right of the plot, clear of the curve and its handles
     vw.span = st.zoom.on ? std::min(st.zoom.span, vw.a.span) : vw.a.span;   // can't zoom out past the fit
     vw.v0 = st.zoom.on ? std::min(st.zoom.v0, vw.a.span - vw.span) : 0;
     vw.xs = (vw.in.w - 1) / vw.span;
@@ -2602,12 +2619,20 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
         for (int y = vw.in.y; y < vw.in.y + vw.in.h; y += 3 * k) fillRect(c, {x, y, k, k}, grid);
         const std::string label = stageSeconds((double)i * step);
         const int lx = x + g.skin().dp(3);
-        if (e.font && lx + e.font->width(label) <= r.x + r.w) drawText(c, *e.font, label, {lx, r.y + g.skin().dp(2), r.w, e.font->height}, 0, 0, false);
+        if (e.font && lx + e.font->width(label) <= vw.in.x + vw.in.w) drawText(c, *e.font, label, {lx, r.y + g.skin().dp(2), r.w, e.font->height}, 0, 0, false);
     }
     if (e.curve.db && !vw.lin)   // every 24 dB
         for (double d = vw.hi - 24; d > vw.lo; d -= 24) hline(c, vw.in.x, vw.Y(d), vw.in.w, (grid & 0x00ffffff) | 0x50000000);
     int zero = vw.lo < 0 && vw.hi > 0 ? vw.Y(0.0) : -1;
     if (zero >= 0) hline(c, vw.in.x, zero, vw.in.w, grid);
+    for (auto& lv : e.levels) {   // the level scale: a faint dashed line across the plot, its label right of it
+        const int y = vw.Y(lv.first);
+        if (y > vw.in.y && y < vw.in.y + vw.in.h - 1 && y != zero)
+            for (int x = vw.in.x; x < vw.in.x + vw.in.w; x += 4 * k) fillRect(c, {x, y, 2 * k, 1}, (grid & 0x00ffffff) | 0x50000000);
+        if (!e.font) continue;
+        const int ty = std::clamp(y - e.font->height / 2, r.y + g.skin().dp(1), r.y + r.h - e.font->height - g.skin().dp(1));
+        drawText(c, *e.font, lv.second, {r.x, ty, r.w - g.skin().dp(3), e.font->height}, 2, 0, false);
+    }
     int base = zero >= 0 ? zero : vw.in.y + vw.in.h - 1;
     StageState& st = kindState<StageState>(g, h);
     const std::vector<StageRow> rows = st.drag >= 0 ? stageRows(vw, e.curve, st) : std::vector<StageRow>();
