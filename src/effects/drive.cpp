@@ -21,9 +21,10 @@ const int    SETTLE  = SR / 2;                   // what a detector gets before 
 const int    STILL   = 4;                        // it has settled when so many means in a row
 const double SAME_DB = 0.002;                    // are within this of the one before
 
-// The types with such a curve, the Lo-Fi among them, and those that end in a delay
-bool bends(int block, int type) { return block == 1 ? type >= 15 && type <= 19 : block == 2 && (type == 20 || (type >= 23 && type <= 32)); }
-bool delays(int type) { return type == 26 || type == 27 || type == 29 || type == 31; }
+// The types with such a curve, the wahs' distortions and the Lo-Fi among them, those that end in a delay, and the auto wahs
+bool bends(int block, int type) { return block == 1 ? type >= 15 && type <= 19 : block == 2 && ((type >= 14 && type <= 20) || (type >= 23 && type <= 32)); }
+bool delays(int type) { return type == 18 || type == 19 || type == 26 || type == 27 || type == 29 || type == 31; }
+bool sweeps(int block, int type) { return block == 2 && (type == 14 || type == 15); }
 
 // One block alone, with a tone going in at both inputs
 class Bench {
@@ -37,6 +38,10 @@ public:
         if (block == 2 && delays(type)) {        // the delay has a plot of its own: its mix and its feedback none
             uint8_t* const feedback = c + INSERTION_PARAM_BYTES + 2 * (type < 28 ? 1 : 3), * const mix = feedback + 2;
             feedback[0] = mix[0] = 0, feedback[1] = 64, mix[1] = 0;
+        }
+        if (sweeps(block, type)) {               // an auto wah's filter held still, as a touch wah's rests where a held tone puts it
+            uint8_t* const depth = c + INSERTION_PARAM_BYTES + 2;
+            depth[0] = depth[1] = 0;
         }
         fx->load(c);
         program = fx->stage[block + 2];

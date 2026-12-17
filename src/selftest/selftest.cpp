@@ -336,6 +336,7 @@ int selftest(Synth& S) {
                               {2, 33, 14, 70, 64, "Delay LCR's low shelf"}, {1, 23, 16, 58, 64, "Cross Delay's high shelf"}, {2, 25, 3, 72, 64, "Comp + Distortion's low shelf"},
                               {2, 25, 4, 40, 52, "Comp + Distortion's LPF"}, {2, 38, 6, 30, 20, "Early Reflections' HPF"}, {2, 38, 7, 40, 50, "Early Reflections' LPF"},
                               {1, 24, 4, 40, 50, "Karaoke's LPF"}, {1, 12, 2, 40, 70, "Touch Wah"}, {2, 16, 2, 40, 70, "Touch Wah + Dist"},
+                              {1, 14, 1, 40, 50, "Harmonic Enhancer"}, {2, 22, 1, 36, 52, "Harmonic Enhancer, inserted"},
                               {-1, 0, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low"}, {-1, 1, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low as a peak"},
                               {-1, 0, V::EQ_MID_GAIN, 54, 64, "the master EQ's mid"}, {-1, 0, V::EQ_HIGH_GAIN, 70, 64, "the master EQ's high"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
@@ -402,13 +403,17 @@ int selftest(Synth& S) {
         namespace V = fsvr::vop3host;
         struct Case { int block, type; const char* name; };
         for (const Case& q : {Case{1, 15, "Noise Gate"}, {1, 16, "Compressor"}, {1, 17, "Distortion"}, {1, 19, "Amp Simulator"}, {2, 23, "Noise Gate, inserted"},
-                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"}}) {
+                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"},
+                              {2, 14, "Auto Wah + Dist"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
             auto fx = std::make_unique<Effects>();
             c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
             fx->load(c);
             c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
             fx->sync(c);
+            uint8_t* const params = c + V::INSERTION_PARAM_BYTES;   // the curve holds an auto wah's filter still and leaves a delay out
+            if (q.type == 14) params[2] = params[3] = 0;                    // LFO Depth
+            if (q.type == 19) params[2] = params[4] = params[5] = 0, params[3] = 64;   // FB Level and Delay Mix
             const double db[3] = {-50, -24, -3};
             double curve[3], heard[3], worst = 0;
             static double put;

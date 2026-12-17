@@ -66,13 +66,14 @@ bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int 
 // Ours, for a plot (filter.cpp): the level in dB one filter leaves each of n tones at. The filter is the one that follows
 // the common byte `at` (the first of two when wide): an EQ band's gain, or a low-pass's, high-pass's or wah's cutoff. It is
 // found by moving that byte a step and looking which of the host's designs moves, and read from that design's words. A
-// wah is heard at rest, all wet, by itself. False when no filter follows the byte.
+// wah is heard at rest, all wet, by itself. The Harmonic Enhancer's HPF gives the whole enhancer, from its own program:
+// the sound with its highs driven and mixed in. False when no filter follows the byte.
 bool filterResponse(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
 
-// Ours, for a plot (drive.cpp): what a compressor, gate, distortion or amp simulator in block 1 or 2 makes of a 500 Hz
+// Ours, for a plot (drive.cpp): what a compressor, gate, distortion, amp simulator, Lo-Fi or a wah's distortion in block 1 or 2 makes of a 500 Hz
 // sine held at each of n levels in dB, 0 a full-scale word's peak: the level that comes out of the left, and when wanted
 // into `wave` two periods of the sine at level `at` as it goes in and then as it comes out, DRIVE_WAVE samples each, 1
-// full scale. The delay some end in is left out. False for any other type.
+// full scale. The delay some end in is left out, and an auto wah's LFO held still. False for any other type.
 constexpr int DRIVE_PERIOD = 96, DRIVE_WAVE = 2 * DRIVE_PERIOD;
 bool driveResponse(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave);
 

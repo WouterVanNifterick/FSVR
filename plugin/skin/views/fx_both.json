@@ -29539,8 +29539,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 16
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -29714,8 +29722,16 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 17
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
@@ -35616,6 +35632,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
      }
     ]
    }
@@ -35656,8 +35676,16 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "showIf": {
     "any": [
@@ -37317,6 +37345,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
      }
     ]
    }
@@ -37327,7 +37359,7 @@
    "rect": [
     930,
     137,
-    43,
+    27,
     20
    ],
    "fill": {
@@ -37357,8 +37389,16 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -37370,9 +37410,9 @@
    "type": "button",
    "name": "ins_view_eq_14",
    "rect": [
-    975,
+    997,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -37510,6 +37550,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
      }
     ]
    }
@@ -37520,7 +37564,7 @@
    "rect": [
     930,
     137,
-    43,
+    27,
     20
    ],
    "fill": {
@@ -37550,8 +37594,16 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -37563,9 +37615,9 @@
    "type": "button",
    "name": "ins_view_eq_15",
    "rect": [
-    975,
+    997,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -80484,7 +80536,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -80492,8 +80544,8 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "db": [
-    -24,
-    6
+    -18,
+    30
    ],
    "rate": 48000,
    "scale": true,
@@ -80517,7 +80569,11 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 14
-   }
+   },
+   "reads": [
+    "fx.var.p2",
+    "fx.var.p3"
+   ]
   },
   {
    "type": "custom",
@@ -80537,7 +80593,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -80545,8 +80601,8 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "db": [
-    -24,
-    6
+    -18,
+    30
    ],
    "rate": 48000,
    "scale": true,
@@ -80570,6 +80626,746 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 22
+   },
+   "reads": [
+    "fx.ins.p2",
+    "fx.ins.p3"
+   ]
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_14",
+   "rect": [
+    959,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 14
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_14",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_15",
+   "rect": [
+    959,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 15
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_15",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_16",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_16",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_16",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_17",
+   "rect": [
+    930,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_17",
+   "rect": [
+    975,
+    137,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "notEquals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_17",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_18",
+   "rect": [
+    975,
+    131,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p4",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p5",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
    }
   }
  ]

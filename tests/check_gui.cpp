@@ -979,7 +979,7 @@ int main() {
                     u.set(type, 0);
                 }
                 CHECK(delays == 20 && lfos == 25, "%d types with a delay's taps, not 20, or %d with an LFO or a pitch changer, not 25", delays, lfos);
-                CHECK(drives == 16, "%d types with a drive's or a compressor's curve or a Lo-Fi's, not 16", drives);
+                CHECK(drives == 22, "%d types with a drive's or a compressor's curve, a wah's distortion's or a Lo-Fi's, not 22", drives);
                 CHECK(earlies == 20 && decays == 16, "%d types with early reflections, not 20, or %d with a decay, not 16", earlies, decays);
                 CHECK(under.empty() && plots == 47 && filters == 28, "%d EQ plots, not 47, %d types with filters alone, not 28, or numbers under one:%s", plots, filters,
                       under.c_str());
