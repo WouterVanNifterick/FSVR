@@ -1973,14 +1973,20 @@ void presetMenu(Gui& g, const Hit& h, const Action& a) {
 //   "timeSteps"    and for each whole time (default amber); they cross where whole values put it
 //   "steps"        the rings where it lands (default the handle's colour, dimmed)
 //   "stepsParam"   a param; while off, neither the lines nor the rings are drawn
+//   "timeMin"      the least value a drag gives a time param (default its own least): where a time's least value
+//                  is a different kind of stage (the pitch EG's time 0 jumps at once), a drag stops short of it
 //   text.font      labels the time grid and the level scale
 //   "levelScale"   levels to label right of the plot, each with a faint dashed line: a list, or a count spread
 //                  evenly over the curve's range from its bottom to its top
 //   "levelUnit"    put after each level's label
-// Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge.
+//   "readout"      true: while a point is held, its values by it, and how long the stage into it takes, or that
+//                  it has no swing (its time then changes nothing you can see)
+// Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge: at the
+// pointer's level where that level can be reached, so a sideways drag never changes the level.
 // The other stages keep their lengths where they can: when the held point's level changes the stage
 // after it, that stage's time param makes up for it, so the points after it move only as far as the held
-// one moves in time.
+// one moves in time. A stage whose length its time does not change at the press (one with no swing) is not
+// kept, and a held point whose time moves nothing takes a time step every few pixels sideways.
 // The curve is drawn from unrounded values during the drag.
 struct StageVal {
     int param = -1;
@@ -2275,6 +2281,7 @@ struct StageModelGeo {
     std::vector<StageVal> t, l;       // each point's time and level
     std::vector<int> hx, hy, hi;      // handles in view, and which point each is
     const Font* font = nullptr;       // for the time labels
+    std::string unit;                 // after a level: "levelUnit"
     std::vector<std::pair<double, std::string>> levels;   // the level scale: each level and its label, right of the plot
 };
 
@@ -2289,6 +2296,11 @@ static bool stageGet(const StageInputs& s, const StageIn& in, int p, double& v) 
     for (auto& kv : s.param)
         if (p >= 0 && kv.second == p) return v = in.at(kv.first), true;
     return false;
+}
+
+// The least value a drag gives time param p: its own least, or "timeMin" if that is more.
+static double stageTimeMin(Gui& g, const Hit& h, int p) {
+    return std::max(g.state().def(p).min, g.wid(h).json["timeMin"].num(-HUGE_VAL));
 }
 
 // How long the stage into point k takes: from the point before it on its time line, or from key on
@@ -2308,8 +2320,13 @@ static void stageReachAt(Gui& g, const Hit& h, const StageModelGeo& e, StageStat
     const int i = st.drag, n = (int)e.t.size(), tp = e.t[(size_t)i].param, lp = e.l[(size_t)i].param;
     double t, v;
     st.len.assign((size_t)n, NAN);
-    for (int k = 0; k < n; ++k)
-        if (k != i && e.t[(size_t)k].param >= 0) st.len[(size_t)k] = stageLen(e.curve, k);
+    for (int k = 0; k < n; ++k) {
+        const int kp = e.t[(size_t)k].param;
+        if (k == i || kp < 0) continue;
+        StageIn a = e.own.in, b = e.own.in;   // kept only if its time changes it
+        stageSet(e.own, a, kp, stageTimeMin(g, h, kp)), stageSet(e.own, b, kp, g.state().def(kp).max);
+        if (stageLen(stageCurve(g, h, a), k) != stageLen(stageCurve(g, h, b), k)) st.len[(size_t)k] = stageLen(e.curve, k);
+    }
     const ParamDef* d = lp >= 0 ? &g.state().def(lp) : nullptr;
     const int steps = d ? (int)std::clamp(d->max - d->min, 1.0, 128.0) : 0;   // without a level param, just the level it has
     st.reach.clear();
@@ -2320,7 +2337,7 @@ static void stageReachAt(Gui& g, const Hit& h, const StageModelGeo& e, StageStat
         bool seen = false;
         for (int end = 0; end < (tp >= 0 ? 2 : 1); ++end) {   // its time param at either end
             StageIn k = in;
-            if (tp >= 0) stageSet(e.own, k, tp, end ? g.state().def(tp).max : g.state().def(tp).min);
+            if (tp >= 0) stageSet(e.own, k, tp, end ? g.state().def(tp).max : stageTimeMin(g, h, tp));
             if (stageAt(stageCurve(g, h, k), i, t, v)) row.lo = std::min(row.lo, t), row.hi = std::max(row.hi, t), row.v = v, seen = true;
         }
         if (seen) st.reach.push_back(row);
@@ -2365,22 +2382,24 @@ static bool stageInside(const std::vector<StageRow>& rows, double x, double y) {
 }
 
 // Moves (x, y) to the nearest place in the reach, if it is outside. Left alone if the reach is empty.
+// Where the held point goes for a pointer at (x, y): there, if it can be reached; else along the pointer's level, if
+// that can be reached at all; else at the nearest level that can, along it. So it never trades level for time.
 static void stageNearest(const std::vector<StageRow>& rows, double& x, double& y) {
-    if (stageInside(rows, x, y)) return;
-    double bx = x, by = y, best = HUGE_VAL;
-    auto take = [&](double cx, double cy) {
-        const double d = std::hypot(cx - x, cy - y);
-        if (d < best) best = d, bx = cx, by = cy;
-    };
-    for (size_t k = 0; k < rows.size(); ++k) {
-        const StageRow& a = rows[k];
-        take(std::clamp(x, a.lo, a.hi), a.y);
-        if (k + 1 == rows.size() || rows[k + 1].y <= a.y) continue;
-        const double cy = std::clamp(y, a.y, rows[k + 1].y);
-        const auto sp = stageLerp(a, rows[k + 1], cy);
-        take(std::clamp(x, sp.first, sp.second), cy);
+    if (rows.empty() || stageInside(rows, x, y)) return;
+    std::vector<std::pair<double, double>> at;
+    stageSpans(rows, y, at);
+    if (at.empty()) {   // the pointer's level cannot be reached: the nearest one that can
+        const StageRow* n = &rows[0];
+        for (auto& a : rows)
+            if (std::fabs(a.y - y) < std::fabs(n->y - y)) n = &a;
+        stageSpans(rows, y = n->y, at);
     }
-    x = bx, y = by;
+    double bx = x, best = HUGE_VAL;
+    for (auto& sp : at) {
+        const double cx = std::clamp(x, sp.first, sp.second);
+        if (std::fabs(cx - x) < best) best = std::fabs(cx - x), bx = cx;
+    }
+    x = bx;
 }
 
 static bool stageOverlayOn(Gui& g, const Hit& h) {
@@ -2455,8 +2474,9 @@ static StageModelGeo stageModelGeo(Gui& g, const Hit& h, Rect r) {
     } else if (!vw.lin)
         for (int i = 0, n = (int)ls.num(0); i < n && n > 1; ++i) lv.push_back(vw.lo + (vw.hi - vw.lo) * i / (n - 1));
     int gutter = 0;
+    e.unit = j["levelUnit"].str();
     for (double v : lv) {
-        e.levels.push_back({v, formatNumber("%g", std::round(v * 10) / 10) + j["levelUnit"].str()});
+        e.levels.push_back({v, formatNumber("%g", std::round(v * 10) / 10) + e.unit});
         if (e.font) gutter = std::max(gutter, e.font->width(e.levels.back().second) + g.skin().dp(4));
     }
     vw.in.w -= gutter;   // the labels stand right of the plot, clear of the curve and its handles
@@ -2596,6 +2616,30 @@ static void stageLandDraw(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& 
     }
 }
 
+// The held point's values, by it: "L2 -10 -2.1 st  T2 40  0.21 s", or "no swing" for a stage with none.
+static void stageReadout(Gui& g, Canvas& c, const StageModelGeo& e, int k, uint32_t fill) {
+    const StageView& vw = e.vw;
+    double x, y, t, v, t0, v0;
+    if (!vw.corner(e.curve, k, x, y) || !stageAt(e.curve, k, t, v)) return;
+    const std::string n = std::to_string(k);
+    std::string s;
+    if (e.l[(size_t)k].param >= 0)
+        s = "L" + n + " " + formatNumber("%g", std::round(g.state().get(e.l[(size_t)k].param))) + "  " + formatNumber("%.1f", v) + e.unit;
+    if (e.t[(size_t)k].param >= 0) {
+        const bool flat = k > 0 && stageAt(e.curve, k - 1, t0, v0) && std::fabs(v - v0) < 1e-9;
+        const double len = stageLen(e.curve, k);
+        s += (s.empty() ? "" : "   ") + std::string("T") + n + " " + formatNumber("%g", std::round(g.state().get(e.t[(size_t)k].param))) + "  " +
+             (flat ? std::string("no swing") : std::isfinite(len) ? stageSeconds(len) : std::string("never ends"));
+    }
+    if (s.empty()) return;
+    const int pad = g.skin().dp(3), tw = e.font->width(s) + 2 * pad, th = e.font->height + 2 * pad, gap = g.skin().dp(8);
+    int bx = std::clamp((int)std::lround(x) - tw / 2, vw.in.x, vw.in.x + vw.in.w - tw);
+    int by = (int)std::lround(y) - gap - th;   // above the point, or below it at the top
+    if (by < vw.in.y) by = (int)std::lround(y) + gap;
+    fillRect(c, {bx, by, tw, th}, fill);
+    drawText(c, *e.font, s, {bx + pad, by + pad, tw - 2 * pad, e.font->height}, 0, 0, false);
+}
+
 static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageModelGeo& e) {
     const Widget& w = g.wid(h);
     const StageView& vw = e.vw;
@@ -2672,6 +2716,7 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
     }
     uint32_t ring = colourField(g, h, "ring", 0);
     for (size_t i = 0; i < e.hx.size(); ++i) handleDot(g, c, e.hx[i] + 0.5, e.hy[i] + 0.5, inside, ring, st.drag == e.hi[i]);
+    if (st.drag >= 0 && w.json["readout"].flag() && e.font) stageReadout(g, c, e, st.drag, colourField(g, h, "readoutFill", 0xc0000000));
     c.clip = saved;
 }
 
@@ -2692,7 +2737,7 @@ static bool stageModelDown(Gui& g, const Hit& h, int x, int y, const StageModelG
     double cx, cy;   // grabbed by its exact place, not the pixel it is drawn on, so a drag along one axis stays on it
     e.vw.corner(e.curve, best, cx, cy);
     st.grabX = cx - x, st.grabY = cy - y;
-    st.x0 = x, st.y0 = y;
+    st.x0 = x, st.y0 = y, st.t0 = e.t[(size_t)best].v;
     st.pinned = true, st.pin = e.vw.a;
     st.steps.clear();
     stageReachAt(g, h, e, st);
@@ -2755,7 +2800,8 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
         double now;
         if (!stageGet(e.own, in, p, now) || std::fabs(at() - goal) <= tol) return;
         const ParamDef& d = g.state().def(p);
-        double a = d.min, b = d.max;
+        const bool time = std::any_of(e.t.begin(), e.t.end(), [&](const StageVal& v) { return v.param == p; });
+        double a = time ? stageTimeMin(g, h, p) : d.min, b = d.max;
         stageSet(e.own, in, p, a);
         const double fa = at();
         stageSet(e.own, in, p, b);
@@ -2768,13 +2814,23 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
             stageSet(e.own, in, p, m);
             ((at() < goal) == (fa < fb) ? a : b) = m;
         }
-        st.fine[p] = fa == fb ? now : atA ? d.min : atB ? d.max : (a + b) / 2;
+        st.fine[p] = fa == fb ? now : atA ? (time ? stageTimeMin(g, h, p) : d.min) : atB ? d.max : (a + b) / 2;
         stageSet(e.own, in, p, st.fine[p]);
     };
     solve(e.l[(size_t)i].param, py, 0.01, [&] { return land(i, false); });
+    bool flat = false;   // the held point's time moves nothing
     for (int k = 0; k < n; ++k) {   // in order, so a stage made up for is settled before the points after it
         const int p = e.t[(size_t)k].param;
-        if (k == i) solve(p, px, 0.01, [&] { return land(i, true); });
+        if (k == i && p >= 0) {
+            StageIn lo = in, hi = in;   // a point whose time moves nothing (its stage has no swing) takes a step every few pixels
+            stageSet(e.own, lo, p, stageTimeMin(g, h, p)), stageSet(e.own, hi, p, g.state().def(p).max);
+            double xl = 0, xh = 0, yy;
+            flat = e.vw.corner(stageCurve(g, h, lo), i, xl, yy) && e.vw.corner(stageCurve(g, h, hi), i, xh, yy) && std::fabs(xh - xl) < 0.5;
+            if (flat) {
+                st.fine[p] = std::clamp(st.t0 + (x - st.x0) * f / g.skin().dp(4), stageTimeMin(g, h, p), g.state().def(p).max);
+                stageSet(e.own, in, p, st.fine[p]);
+            } else solve(p, px, 0.01, [&] { return land(i, true); });
+        }
         else if (st.kept(k)) solve(p, st.len[(size_t)k], 1e-6 * std::max(1.0, st.len[(size_t)k]), [&] { return len(in, k); });
     }
     // The params get whole values: the held point's rounded, and each time made up for the one that
@@ -2784,15 +2840,21 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
         stageSet(e.own, whole, p, v);
         if (v != g.state().get(p)) g.editParam(p, v);
     };
-    for (int p : {e.l[(size_t)i].param, e.t[(size_t)i].param})
-        if (st.fine.count(p)) put(p, std::round(st.fine[p]));
+    if (st.fine.count(e.l[(size_t)i].param)) put(e.l[(size_t)i].param, std::round(st.fine[e.l[(size_t)i].param]));
+    if (const int tp = e.t[(size_t)i].param; st.fine.count(tp)) {   // its time: the one it has where the new one lands no nearer
+        StageIn now = whole, next = whole;
+        stageSet(e.own, now, tp, g.state().get(tp)), stageSet(e.own, next, tp, std::round(st.fine[tp]));
+        double xn = 1e9, xx = 1e9, yy;
+        e.vw.corner(stageCurve(g, h, now), i, xn, yy), e.vw.corner(stageCurve(g, h, next), i, xx, yy);
+        put(tp, flat || std::fabs(xx - px) < std::fabs(xn - px) - 0.5 ? std::round(st.fine[tp]) : g.state().get(tp));
+    }
     for (int k = 0; k < n; ++k) {
         const int p = e.t[(size_t)k].param;
         if (!st.kept(k) || !st.fine.count(p)) continue;
         const ParamDef& d = g.state().def(p);
         double best = g.state().get(p), miss = HUGE_VAL;
         for (double v : {g.state().get(p), std::floor(st.fine[p]), std::ceil(st.fine[p])}) {   // the one it has stays on a tie:
-            v = std::clamp(v, d.min, d.max);                                                   // neighbouring values can give one length
+            v = std::clamp(v, std::min(g.state().get(p), stageTimeMin(g, h, p)), d.max);                                                   // neighbouring values can give one length
             StageIn w = whole;
             stageSet(e.own, w, p, v);
             const double m = std::fabs(len(w, k) - st.len[(size_t)k]);

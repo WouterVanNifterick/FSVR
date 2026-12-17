@@ -1133,6 +1133,8 @@
     50
    ],
    "levelScale": 5,
+   "timeMin": 1,
+   "readout": true,
    "levelUnit": " st",
    "points": [
     [

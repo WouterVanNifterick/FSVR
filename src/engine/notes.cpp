@@ -330,11 +330,14 @@ void Synth::peg_tick(Chan& C) {
     if (C.pegWait) { C.pegWait = false; return; }
     int s = C.pegStage; if (s == 3 || s == 5) return;
     if (s > 5) { C.pegStage = 3; return; }
-    if (C.pegRate < 255) {
-        if (C.pegCur < C.pegTarget) C.pegCur = std::min(C.pegTarget, C.pegCur + C.pegRate);
-        else if (C.pegCur > C.pegTarget) C.pegCur = std::max(C.pegTarget, C.pegCur - C.pegRate);
-        if (C.pegCur != C.pegTarget) return;
-    } else C.pegCur = C.pegTarget;
+    // A step that lands on the level, or short of it, ends the tick; the next stage starts on the tick after it.
+    // Only a step that would pass the level clamps to it and starts the next stage at once. So a stage lasts
+    // floor(swing / rate) + 1 ticks, as the firmware's tick runs it.
+    if (C.pegRate < 255 && C.pegCur != C.pegTarget) {
+        const int n = C.pegCur < C.pegTarget ? C.pegCur + C.pegRate : C.pegCur - C.pegRate;
+        if (C.pegCur < C.pegTarget ? n <= C.pegTarget : n >= C.pegTarget) { C.pegCur = n; return; }
+    }
+    C.pegCur = C.pegTarget;
     C.pegStage = s + 1;                       // next segment: rate T[s+2], target L[s+2] (stage 3 holds L3 until key off)
     if (s + 1 < 5) { C.pegRate = C.pegRt[std::min(4, s + 2)]; C.pegTarget = C.pegLvl[std::min(4, s + 2)]; }
 }
