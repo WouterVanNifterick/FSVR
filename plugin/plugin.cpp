@@ -197,7 +197,7 @@ static const char* const kCorner[4] = {"tl", "tr", "bl", "br"};   // A to D, the
 
 // The models behind the envelope plots, see "The envelopes" in docs/editor.md.
 // display/egview.h calculates the curves; nothing is rendered.
-// Inputs are param values: amp levels 0..99, pitch and filter levels -50..50, part offsets -64..63.
+// Inputs are param values: amp levels 0..99, pitch, filter and frequency levels -50..50, part offsets -64..63.
 static const bool kEgModels = [] {
     auto model = [](int kind) {
         return [kind](const std::map<std::string, double>& in) {
@@ -224,6 +224,7 @@ static const bool kEgModels = [] {
     hollow::registerStageModel("fsvr.aeg", model(egview::AMP));
     hollow::registerStageModel("fsvr.peg", model(egview::PITCH));
     hollow::registerStageModel("fsvr.feg", model(egview::FILTER));
+    hollow::registerStageModel("fsvr.freq", model(egview::FREQ));   // an operator's frequency EG: init, L1 its attack level, T1 and T2
     return true;
 }();
 

@@ -4669,6 +4669,78 @@
    ]
   },
   {
+   "type": "button",
+   "name": "env_tab_amp",
+   "rect": [
+    18,
+    352,
+    39,
+    21
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Amp",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "gui.eg_freq",
+   "action": {
+    "value": 0
+   },
+   "tip": "The operator's amplitude EG"
+  },
+  {
+   "type": "button",
+   "name": "env_tab_freq",
+   "rect": [
+    18,
+    376,
+    39,
+    21
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "gui.eg_freq",
+   "action": {
+    "value": 1
+   },
+   "tip": "The operator's frequency EG: its pitch, from Init to the attack level and back to 0"
+  },
+  {
    "type": "plate",
    "name": "env_screen",
    "rect": [
@@ -4793,7 +4865,111 @@
       }
      }
     }
-   ]
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
+  },
+  {
+   "type": "custom",
+   "name": "freq_envelope",
+   "rect": [
+    59,
+    333,
+    720,
+    130
+   ],
+   "kind": "stage_env",
+   "surface": false,
+   "start": "op.{op}.{layer}.feg_init.{part}",
+   "sustain": 2,
+   "range": [
+    -50,
+    50
+   ],
+   "points": [
+    [
+     0,
+     "op.{op}.{layer}.feg_init.{part}"
+    ],
+    [
+     "op.{op}.{layer}.feg_attack.{part}",
+     "op.{op}.{layer}.feg_attack_level.{part}"
+    ],
+    [
+     "op.{op}.{layer}.feg_decay.{part}",
+     0
+    ]
+   ],
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own: Init, a straight ramp to the attack level, a straight ramp back to 0, where it stays. The key coming up does nothing to it",
+   "grid": "#ffffff24",
+   "area": "@op{op}_line/40",
+   "curve": "@op{op}_line",
+   "handle": "#effff8ff",
+   "dots": "#ffffff59",
+   "area2": "@op{op}_line/05",
+   "glow": "@op{op}_line/22",
+   "ring": "#25292cff",
+   "model": "fsvr.freq",
+   "stepsParam": "gui.eg_steps",
+   "inputs": {
+    "init": "op.{op}.{layer}.feg_init.{part}",
+    "L1": "op.{op}.{layer}.feg_attack_level.{part}",
+    "T1": "op.{op}.{layer}.feg_attack.{part}",
+    "T2": "op.{op}.{layer}.feg_decay.{part}"
+   },
+   "overlay": {
+    "var": "op",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "param": "gui.eg_overlay"
+   },
+   "text": {
+    "font": "plot_tiny"
+   },
+   "overlayCurve": "@op{op}_line/80",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "levelScale": 5,
+   "levelUnit": " st",
+   "readout": true,
+   "readoutNames": [
+    [
+     "",
+     "Init"
+    ],
+    [
+     "Attack",
+     "Atk Lvl"
+    ],
+    [
+     "Decay",
+     ""
+    ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -4823,7 +4999,11 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.{layer}.eg_hold.{part}",
-   "tip": "Hold: how long the envelope waits at the Release level before the attack starts"
+   "tip": "Hold: how long the envelope waits at the Release level before the attack starts",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4852,7 +5032,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t1.{part}"
+   "param": "op.{op}.{layer}.eg_t1.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4881,7 +5065,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t2.{part}"
+   "param": "op.{op}.{layer}.eg_t2.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4910,7 +5098,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t3.{part}"
+   "param": "op.{op}.{layer}.eg_t3.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4939,7 +5131,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t4.{part}"
+   "param": "op.{op}.{layer}.eg_t4.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4968,7 +5164,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l1.{part}"
+   "param": "op.{op}.{layer}.eg_l1.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -4997,7 +5197,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l2.{part}"
+   "param": "op.{op}.{layer}.eg_l2.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -5026,7 +5230,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l3.{part}"
+   "param": "op.{op}.{layer}.eg_l3.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -5056,7 +5264,11 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.{layer}.eg_l4.{part}",
-   "tip": "Release level, where the release ends; also the level the envelope starts from"
+   "tip": "Release level, where the release ends; also the level the envelope starts from",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -5083,8 +5295,16 @@
     "colour": "@caption"
    },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5112,8 +5332,16 @@
     "colour": "@caption"
    },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5139,8 +5367,16 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5166,8 +5402,16 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5193,8 +5437,16 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5220,8 +5472,16 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5247,8 +5507,16 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5280,7 +5548,11 @@
     2
    ],
    "param": "gui.eg_db",
-   "tip": "The amplitude envelopes in dB (on) or as linear amplitude (off)"
+   "tip": "The amplitude envelopes in dB (on) or as linear amplitude (off)",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "button",
@@ -5391,8 +5663,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5419,8 +5699,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5447,8 +5735,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5475,8 +5771,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5503,8 +5807,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5531,8 +5843,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5559,8 +5879,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5587,8 +5915,16 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -5615,8 +5951,335 @@
     2
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_col_1",
+   "rect": [
+    90,
+    467,
+    90,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Init",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_col_2",
+   "rect": [
+    184,
+    467,
+    90,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Attack",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_col_3",
+   "rect": [
+    278,
+    467,
+    90,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Decay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_time_label",
+   "rect": [
+    59,
+    483,
+    48,
+    18
+   ],
+   "text": {
+    "text": "Time",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_level_label",
+   "rect": [
+    59,
+    504,
+    48,
+    18
+   ],
+   "text": {
+    "text": "Level",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "freq_init",
+   "rect": [
+    110,
+    504,
+    50,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate_inv"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_init.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "freq_attack",
+   "rect": [
+    204,
+    483,
+    50,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate_inv"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_attack.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "freq_attack_level",
+   "rect": [
+    204,
+    504,
+    50,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate_inv"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_attack_level.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "freq_decay",
+   "rect": [
+    298,
+    483,
+    50,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate_inv"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_decay.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
    }
   }
  ]

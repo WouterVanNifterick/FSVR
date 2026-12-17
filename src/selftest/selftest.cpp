@@ -1861,6 +1861,37 @@ int selftest(Synth& S) {
               }
               S.all_off();
           }
+          // The operator frequency EG: the view is FreqEG's own ramps, sample for sample, to the end of the decay.
+          // Plain, one swing up and one down, equal levels, an attack to 0, the fastest times, and both at 0.
+          {
+              auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
+                  for (size_t i = from + 1; i < to; i++)
+                      if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
+                  return (double)g.v[to - 1];
+              };
+              const int fegs[][4] = {{25, -10, 40, 40}, {-50, 50, 20, 60}, {0, 30, 64, 0}, {10, 10, 50, 50}, {-30, 0, 70, 10}, {50, -50, 0, 1}, {0, 0, 40, 40}};
+              for (const auto& fc : fegs) {
+                  egview::Input fin;
+                  fin.egKind = egview::FREQ; fin.init = fc[0] + 50; fin.L[0] = fc[1] + 50; fin.T[0] = fc[2]; fin.T[1] = fc[3];
+                  const egview::EgCurve g = egview::curve(fin);
+                  FreqEG f; f.start(fc[0], fc[1], fc[2], fc[3]);
+                  // The curve keeps its times as floats, a hundredth of a sample off at 4 s: the engine's level is the
+                  // plot's within a twentieth of a sample either way.
+                  auto near = [&](double v, int k) {
+                      const size_t ko = (size_t)g.keyOff;
+                      const double a = at(g, 0, ko, (k - 0.05) / SR), b = at(g, 0, ko, (k + 0.05) / SR), c = at(g, 0, ko, k / double(SR));
+                      return v > std::min({a, b, c}) - 1e-4 && v < std::max({a, b, c}) + 1e-4;
+                  };
+                  bool ok = near(f.cur, 0);
+                  int k = 0;
+                  while (ok && k < 2000000 && (f.stage < 2 || f.hold > 0)) k++, ok = near(f.tick(), k);
+                  const double end = g.corner[2] >= 0 ? g.t[(size_t)g.corner[2]] : g.t[(size_t)g.keyOff - 1];
+                  ok = ok && std::fabs(k / double(SR) - end) < 0.5 / SR;
+                  char what[160];
+                  std::snprintf(what, sizeof what, "egview: the frequency EG %d to %d at %d, %d, is the engine's at every sample", fc[0], fc[1], fc[2], fc[3]);
+                  ck(what, ok);
+              }
+          }
           // The filter EG runs in the chip. The view replays the host's segments as the chip model runs them, so it
           // holds to the engine to the sample: the jump to level 4 at the note on, where the attack and decay 1 end
           // and the level they end on, nudged where two levels are equal, decay 2's level where the view puts its

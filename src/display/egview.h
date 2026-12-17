@@ -22,12 +22,12 @@
 
 namespace egview {
 
-enum EgKind { AMP, PITCH, FILTER };
+enum EgKind { AMP, PITCH, FILTER, FREQ };   // FREQ: an operator's frequency EG
 
 struct Input {
     int egKind = AMP;
-    double L[4] = {}, T[4] = {};   // levels and times 1-4, 0..99 (pitch and filter levels 0..100)
-    double init = 50, hold = 0;    // pitch level 0 (0..100), amplitude hold (0..99)
+    double L[4] = {}, T[4] = {};   // levels and times 1-4, 0..99 (pitch, filter and frequency levels 0..100; frequency: L1 the attack level, T1 and T2 attack and decay)
+    double init = 50, hold = 0;    // pitch level 0 and frequency initial level (0..100), amplitude hold (0..99)
     int timeScale = 0, velSens = 0, range = 0;
     int part[4] = {64, 64, 64, 64};   // part offsets. Amp and filter: attack, decay, release. Pitch: init, attack, release level, release time
     int note = 60, vel = 64;          // the note we assume: middle C, medium velocity
@@ -37,7 +37,7 @@ struct Input {
 // Vertices [0, keyOff) run from key on. The rest is the release, with time starting at 0 again.
 // corner[i] is the vertex where point i is reached, -1 if never.
 // Each has 5 points, the first where it starts: amp the end of the hold, pitch level 0, filter level 4
-// (where it also ends). Then levels 1-4.
+// (where it also ends). Then levels 1-4. The frequency EG has 3: its initial level, its attack level, 0.
 struct EgCurve {
     std::vector<float> t, v;
     int keyOff = 0;
@@ -54,7 +54,7 @@ template <class F> double between(double x, F f) {
     return u == 0 ? f(i) : f(i) + u * (f(i + 1) - f(i));
 }
 
-// Copies from tonegen/envelope.h (egrate, rate_secs, eg_ratescale, EG::lvl_db). Keep them in step.
+// Copies from tonegen/envelope.h (egrate, rate_secs, eg_ratescale, EG::lvl_db, FreqEG). Keep them in step.
 inline int eg_rate(int t) { return ((99 - ci(t, 0, 99)) * 0xA4) >> 8; }
 inline double rate_secs(int q) { q = ci(q, 0, 63); return std::pow(2.0, 26 - (q >> 2)) / (4 + (q & 3)) / SR; }
 inline int rate_scale(int tscale, int c0) {
@@ -232,6 +232,41 @@ inline EgCurve filter(const Input& in) {
     return p.c;
 }
 
-inline EgCurve curve(const Input& in) { return in.egKind == PITCH ? pitch(in) : in.egKind == FILTER ? filter(in) : amp(in); }
+// Operator frequency EG, after struct FreqEG in tonegen/envelope.h, sample for sample. Levels in semitones.
+// It holds its initial level for FEG_LATCH samples, ramps in a straight line to the attack level and then to 0, where
+// it stays: the key coming up does nothing to it. A ramp steps FEG_TRAVERSE semitones per rate_secs of its time,
+// so a larger swing takes longer: whole steps while more than one is left, then one sample onto the level, so it
+// lasts its swing over its step, rounded up, at least one sample. With both levels at 0 it never starts. While a
+// value is dragged between whole ones a ramp's length is blended from those around it. Points: the initial level,
+// the attack level, the end of the decay.
+inline int feg_rate(int t) { const int q = eg_rate(t); return q == 57 ? 58 : q == 58 ? 57 : q == 61 ? 62 : q == 62 ? 61 : q; }
+inline EgCurve freq(const Input& in) {
+    Path p;
+    p.c.lo = -cal::FEG_SEMIS, p.c.hi = cal::FEG_SEMIS, p.c.corner.assign(3, -1);
+    auto semis = [](double l) { return between(l, [](int v) { return (FEGLVL[ci(v, 0, 100)] - 128) * cal::FEG_SEMIS / 128.0; }); };
+    auto step = [](double t) { return between(t, [](int v) { return cal::FEG_TRAVERSE / (rate_secs(feg_rate(v)) * SR); }); };   // semitones a sample
+    auto samples = [](double swing, double k) { return std::max(1.0, std::ceil(std::abs(swing) / k - 1e-9)); };
+    double w = semis(in.init);
+    auto ramp = [&](double to, double k, double n) {   // n samples: whole steps of k while they fit, the last onto `to`
+        const double steps = std::min(n - 1, std::abs(to - w) / k);
+        if (steps > 0) p.along(steps / SR, 1, [](double) { return 0.0; }, w += (to > w ? steps : -steps) * k);
+        p.along((n - steps) / SR, 1, [](double) { return 0.0; }, w = to);
+    };
+    p.put(w), p.corner(0);
+    p.along(cal::FEG_LATCH / double(SR), 1, [](double) { return 0.0; }, w);
+    if (in.init != 50 || in.L[0] != 50) {   // FreqEG::start: with both at 0 it never runs, and only its start has a handle
+        const double att = semis(in.L[0]), ka = step(in.T[0]), kd = step(in.T[1]);
+        // each ramp's length at the whole values around the ones it has, blended
+        const double na = between(in.init, [&](int a) { return between(in.L[0], [&](int b) { return between(in.T[0], [&](int t) {
+            return samples(semis(b) - semis(a), step(t)); }); }); });
+        const double nd = between(in.L[0], [&](int b) { return between(in.T[1], [&](int t) { return samples(semis(b), step(t)); }); });
+        ramp(att, ka, na), p.corner(1);
+        ramp(0, kd, nd), p.corner(2);
+    }
+    p.keyOff(0);
+    return p.c;
+}
+
+inline EgCurve curve(const Input& in) { return in.egKind == PITCH ? pitch(in) : in.egKind == FILTER ? filter(in) : in.egKind == FREQ ? freq(in) : amp(in); }
 
 }  // namespace egview
