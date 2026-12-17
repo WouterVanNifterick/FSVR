@@ -121,6 +121,9 @@ inline EgCurve amp(const Input& in) {
 // Pitch EG, after Synth::setup_peg and peg_tick, tick for tick. Levels in semitones.
 // Each stage moves its rate every tick, a straight line, and ends on tick floor(swing / rate) + 1: that tick takes
 // what is left of the swing, or waits on the level if the steps landed on it. Rate 255 (time 0) jumps there in one.
+// A rate of 0 (time 99 at a low velocity) never moves: the EG stays where it is until the key comes up.
+// While a value is dragged it is between whole ones, and a stage's length is then blended from those of the whole
+// values around it, so the points glide and land where the engine puts them.
 inline EgCurve pitch(const Input& in) {
     Path p;
     const int velP = in.velSens ? in.vel + 1 : 128, range = in.range & 3, kf = KEYFACT[ci(in.note, 0, 127)] >> 2;
@@ -128,34 +131,41 @@ inline EgCurve pitch(const Input& in) {
     p.c.lo = -span, p.c.hi = span, p.c.corner.assign(5, -1);
     const double Lp[5] = {std::clamp(in.init + in.part[0] - 64, 0.0, 100.0), in.L[0], in.L[1], in.L[2], std::clamp(in.L[3] + in.part[2] - 64, 0.0, 100.0)};
     const double Tp[5] = {0, std::clamp(in.T[0] + in.part[1] - 64, 0.0, 99.0), in.T[1], in.T[2], std::clamp(in.T[3] + in.part[3] - 64, 0.0, 99.0)};
-    auto word = [&](int i) {
-        return between(Lp[i], [&](int l) {
-            int w = (((int)PEGLVL[ci(l, 0, 100)] - 128) << 7) * velP >> 7;
-            return double(range ? w >> (range + 1) : w);
-        });
+    auto wordAt = [&](int l) {
+        int w = (((int)PEGLVL[ci(l, 0, 100)] - 128) << 7) * velP >> 7;
+        return double(range ? w >> (range + 1) : w);
     };
-    auto rate = [&](int i) {
-        return between(Tp[i], [&](int t) {
-            int r = PEGTIME[ci(t, 0, 99)];
-            return double(r == 255 ? 255 : std::min(254, ((r * (velP + 1)) >> 7) + std::min(255, in.timeScale * kf)));
-        });
+    auto rateAt = [&](int t) {
+        int r = PEGTIME[ci(t, 0, 99)];
+        return double(r == 255 ? 255 : std::min(254, ((r * (velP + 1)) >> 7) + std::min(255, in.timeScale * kf)));
     };
+    auto word = [&](int i) { return between(Lp[i], wordAt); };
+    auto rate = [&](int i) { return between(Tp[i], rateAt); };
+    // Ticks a stage takes from word a to word b at rate r; endless at rate 0.
+    auto ticks = [](double a, double b, double r) { return r >= 255 || a == b ? 1.0 : r <= 0 ? HUGE_VAL : std::floor(std::abs(b - a) / r) + 1; };
     auto semis = [](double w) { return w / 4 * 12 / 1024; };   // the register takes word >> 2, at 1024 per octave
-    double w = word(rate(1) >= 255 ? 1 : 0);
+    int from = rate(1) >= 255 ? 1 : 0;   // the level the stage starts from
+    bool stuck = false;                  // a stage never ended: the EG is where it stopped
+    double w = word(from);
     auto segment = [&](int i) {
-        const double to = word(i), r = rate(i), f = r >= 255 ? 0 : std::floor(std::abs(to - w) / r);
-        if (f > 0) p.along(f / TICK_HZ, 1, [](double) { return 0.0; }, semis(w += (to > w ? f : -f) * r));   // whole steps at the rate
-        p.along(1 / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));   // the last: short of it, or a tick on it
+        const double to = word(i), r = rate(i);
+        // its length at each whole value around the ones it has, blended
+        const double n = stuck ? ticks(w, to, r) : between(Lp[from], [&](int a) { return between(Lp[i], [&](int b) { return between(Tp[i], [&](int t) { return ticks(wordAt(a), wordAt(b), rateAt(t)); }); }); });
+        if (!std::isfinite(n)) return !(stuck = true);
+        const double steps = std::min(n - 1, std::abs(to - w) / r);   // whole steps at the rate, as far as they go
+        if (steps > 0) p.along(steps / TICK_HZ, 1, [](double) { return 0.0; }, semis(w += (to > w ? steps : -steps) * r));
+        p.along((n - steps) / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));   // the rest: what is left of the swing, or a tick on it
+        from = i, stuck = false;
+        return true;
     };
     p.put(semis(w));
-    if (rate(1) < 255) p.corner(0);   // at time 0 the attack skips level 0
+    if (from == 0) p.corner(0);   // at time 0 the attack skips level 0
     p.along(1 / TICK_HZ, 1, [](double) { return 0.0; }, semis(w));   // the note-on's own tick moves nothing (Synth::peg_tick)
-    int s = 1;
-    if (rate(1) >= 255) p.corner(1), s = 2;
-    for (; s <= 3; ++s) segment(s), p.corner(s);
+    if (from == 1) p.corner(1);
+    for (int s = from + 1; s <= 3 && !stuck; ++s)
+        if (segment(s)) p.corner(s);
     p.keyOff(semis(w));
-    segment(4);
-    p.corner(4);
+    if (segment(4)) p.corner(4);   // the release, from wherever the EG is
     return p.c;
 }
 

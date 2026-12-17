@@ -2040,6 +2040,75 @@ int main() {
                     CHECK(u.get(pid("l0")) > pvals[0], "the pitch EG's start dragged up left Level 0 at %g", u.get(pid("l0")));
                 }
             }
+            // Pixel by pixel: a drag moves the other points steadily, never back and forth, and a sideways drag never
+            // changes a level. A stage with no swing at the press is not kept, so Level 3 dragged off Level 4 grows the
+            // release at its speed, up to 8 px a pixel. Patches: plain, small swings, and Time Scale 7 with velocity and
+            // range 2, where a time barely changes a stage.
+            {
+                const double patches[][12] = {{0, 25, -10, 0, 0, 50, 50, 50, 50, 0, 0, 0},
+                                              {0, 5, -3, 0, 0, 60, 70, 80, 60, 0, 0, 0},
+                                              {0, 12, 4, 6, 0, 40, 55, 65, 50, 1, 7, 2}};
+                struct Drag { int patch, point, dx, dy; };
+                const Drag drags[] = {{0, 1, 1, 0}, {0, 2, -1, 0}, {0, 3, 1, 0}, {0, 2, 0, 1}, {0, 4, 1, 0}, {1, 1, -1, 0}, {1, 2, 0, -1},
+                                      {1, 3, 0, 1}, {1, 4, 0, 1}, {2, 1, 1, 0}, {2, 2, -1, 0}, {2, 3, 0, 1}};
+                for (const Drag& d : drags) {
+                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[d.patch][i]);
+                    u.run(3);
+                    auto a = handles();
+                    if (a.size() != 5) { CHECK(false, "the pitch EG plot shows %zu handles before a sweep", a.size()); break; }
+                    double lv[5];
+                    for (int k = 0; k < 5; ++k) lv[k] = u.get(pid(pids[k]));
+                    u.gui.mouseMove(a[d.point].first, a[d.point].second, false);
+                    u.gui.mouseDown(a[d.point].first, a[d.point].second, false, false, false);
+                    int step = 0, back = 0, last[5] = {};
+                    auto prev = a;
+                    for (int k = 1; k <= 20; ++k) {
+                        u.gui.mouseMove(a[d.point].first + d.dx * k, a[d.point].second + d.dy * k, false), u.run(1);
+                        auto b = handles();
+                        if (b.size() != 5) continue;
+                        for (int j = 0; j < 5; ++j) {
+                            if (j == d.point) continue;
+                            const int mx = b[(size_t)j].first - prev[(size_t)j].first;
+                            step = std::max(step, std::abs(mx) + std::abs(b[(size_t)j].second - prev[(size_t)j].second));
+                            if (mx && last[j] && (mx > 0) != (last[j] > 0)) back++;
+                            if (mx) last[j] = mx;
+                        }
+                        prev = b;
+                    }
+                    u.gui.mouseUp(a[d.point].first + d.dx * 20, a[d.point].second + d.dy * 20, false);
+                    u.run(2);
+                    bool levels = true;
+                    for (int k = 0; k < 5; ++k) levels = levels && u.get(pid(pids[k])) == lv[k];
+                    CHECK(step <= 10 && back <= 1, "the pitch EG's point %d dragged by (%d, %d) on patch %d moved another point %d px in a pixel, %d times back",
+                          d.point, d.dx, d.dy, d.patch, step, back);
+                    CHECK(d.dy || levels, "the pitch EG's point %d dragged sideways on patch %d changed a level", d.point, d.patch);
+                }
+                // Level 3 equals level 4 in the plain patch, so the release has no swing and its time does nothing:
+                // dragging level 3 down leaves time 4 alone rather than making the release instant to keep its one tick.
+                for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
+                u.run(3);
+                auto a = handles();
+                if (a.size() == 5) {
+                    hold(a[3], 0, 15);
+                    CHECK(u.get(pid("t4")) == patches[0][8], "the pitch EG's Level 3 dragged off Level 4 set T4 to %g", u.get(pid("t4")));
+                    // and a sideways drag of the release's end, a stage with no swing, still sets its time
+                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
+                    u.run(3);
+                    a = handles();
+                    hold(a[4], 30, 0);
+                    CHECK(u.get(pid("t4")) > patches[0][8], "the pitch EG's release end dragged right left T4 at %g", u.get(pid("t4")));
+                    // A picture of Level 2 held, its values by it, for the eye.
+                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
+                    u.run(3);
+                    a = handles();
+                    u.gui.mouseMove(a[2].first, a[2].second, false);
+                    u.gui.mouseDown(a[2].first, a[2].second, false, false, false);
+                    u.gui.mouseMove(a[2].first, a[2].second + 3, false), u.run(1);
+                    u.shot("eg_pitch_held");
+                    u.gui.mouseUp(a[2].first, a[2].second + 3, false);
+                    u.run(2);
+                }
+            }
         }
 
         // ---- sliders: the volume knob, Performance's Volume and Easy's attack fader drag, and a double-click resets -------

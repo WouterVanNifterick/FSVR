@@ -1819,12 +1819,13 @@ int selftest(Synth& S) {
                 ends([&] { e.tick(); }, [&] { return e.stage; }, SR, 3), 0.001);
           // The pitch EG runs on the tick, so the view holds to the engine at every tick: before the key comes up and
           // after it. A plain setting, time 1 at 0 (the attack skips level 0), equal neighbours, every stage landing
-          // exactly on its level (which waits a tick there), and the range, velocity and key scaling at both ends.
+          // exactly on its level (which waits a tick there), the range, velocity and key scaling at both ends, and a stage that never ends.
           {
               struct Peg { int L[5], T[4], vel, range, tscale; };
               const Peg pegs[] = {{{30, 80, 40, 40, 50}, {30, 40, 50, 60}, 1, 1, 3}, {{30, 80, 40, 40, 50}, {0, 40, 50, 60}, 1, 1, 3},
                                   {{50, 50, 70, 70, 50}, {30, 40, 50, 60}, 0, 0, 0}, {{40, 60, 45, 52, 50}, {71, 71, 71, 71}, 0, 0, 0},
-                                  {{0, 100, 20, 80, 50}, {20, 30, 10, 25}, 1, 3, 7}, {{45, 55, 48, 52, 50}, {60, 70, 80, 90}, 0, 2, 0}};
+                                  {{0, 100, 20, 80, 50}, {20, 30, 10, 25}, 1, 3, 7}, {{45, 55, 48, 52, 50}, {60, 70, 80, 90}, 0, 2, 0},
+                                  {{40, 60, 45, 52, 50}, {30, 99, 50, 40}, 1, 0, 0}};   // time 99 at velocity 100 is rate 0: decay 1 never ends
               auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
                   for (size_t i = from + 1; i < to; i++)
                       if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
