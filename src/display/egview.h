@@ -118,13 +118,9 @@ inline EgCurve amp(const Input& in) {
     return p.c;
 }
 
-// The pitch and filter EGs run per tick, and the engine ends a stage on a whole tick.
-// We add half a tick instead of rounding up, so dragging stays smooth.
-inline double ticks(double n) { return std::max(1.0, n + 0.5); }
-
-// Pitch EG, after Synth::setup_peg and peg_tick. Levels in semitones.
-// Each stage is a straight ramp and lasts at least one tick.
-// Rate 255 (time 0) jumps to the level at once.
+// Pitch EG, after Synth::setup_peg and peg_tick, tick for tick. Levels in semitones.
+// Each stage moves its rate every tick, a straight line, and ends on tick floor(swing / rate) + 1: that tick takes
+// what is left of the swing, or waits on the level if the steps landed on it. Rate 255 (time 0) jumps there in one.
 inline EgCurve pitch(const Input& in) {
     Path p;
     const int velP = in.velSens ? in.vel + 1 : 128, range = in.range & 3, kf = KEYFACT[ci(in.note, 0, 127)] >> 2;
@@ -147,8 +143,9 @@ inline EgCurve pitch(const Input& in) {
     auto semis = [](double w) { return w / 4 * 12 / 1024; };   // the register takes word >> 2, at 1024 per octave
     double w = word(rate(1) >= 255 ? 1 : 0);
     auto segment = [&](int i) {
-        const double to = word(i), r = rate(i), n = r >= 255 ? 1 : ticks(std::abs(to - w) / r);
-        p.along(n / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));
+        const double to = word(i), r = rate(i), f = r >= 255 ? 0 : std::floor(std::abs(to - w) / r);
+        if (f > 0) p.along(f / TICK_HZ, 1, [](double) { return 0.0; }, semis(w += (to > w ? f : -f) * r));   // whole steps at the rate
+        p.along(1 / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));   // the last: short of it, or a tick on it
     };
     p.put(semis(w));
     if (rate(1) < 255) p.corner(0);   // at time 0 the attack skips level 0
