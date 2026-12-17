@@ -1981,6 +1981,7 @@ void presetMenu(Gui& g, const Hit& h, const Action& a) {
 //   "levelUnit"    put after each level's label
 //   "readout"      true: while a point is held, its values by it, and how long the stage into it takes, or that
 //                  it has no swing (its time then changes nothing you can see)
+//   "readoutNames" per point, [time's name, level's name] in the readout (default "T1", "L1" and so on)
 // Dragging keeps the handle under the pointer inside the area it can reach, and stops it at the edge: at the
 // pointer's level where that level can be reached, so a sideways drag never changes the level.
 // The other stages keep their lengths where they can: when the held point's level changes the stage
@@ -2617,18 +2618,20 @@ static void stageLandDraw(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& 
 }
 
 // The held point's values, by it: "L2 -10 -2.1 st  T2 40  0.21 s", or "no swing" for a stage with none.
-static void stageReadout(Gui& g, Canvas& c, const StageModelGeo& e, int k, uint32_t fill) {
+static void stageReadout(Gui& g, Canvas& c, const Json& j, const StageModelGeo& e, int k, uint32_t fill) {
     const StageView& vw = e.vw;
     double x, y, t, v, t0, v0;
     if (!vw.corner(e.curve, k, x, y) || !stageAt(e.curve, k, t, v)) return;
     const std::string n = std::to_string(k);
+    const Json& names = j["readoutNames"][(size_t)k];
+    const std::string tn = names[0].str().empty() ? "T" + n : names[0].str(), ln = names[1].str().empty() ? "L" + n : names[1].str();
     std::string s;
     if (e.l[(size_t)k].param >= 0)
-        s = "L" + n + " " + formatNumber("%g", std::round(g.state().get(e.l[(size_t)k].param))) + "  " + formatNumber("%.1f", v) + e.unit;
+        s = ln + " " + formatNumber("%g", std::round(g.state().get(e.l[(size_t)k].param))) + "  " + formatNumber("%.1f", v) + e.unit;
     if (e.t[(size_t)k].param >= 0) {
         const bool flat = k > 0 && stageAt(e.curve, k - 1, t0, v0) && std::fabs(v - v0) < 1e-9;
         const double len = stageLen(e.curve, k);
-        s += (s.empty() ? "" : "   ") + std::string("T") + n + " " + formatNumber("%g", std::round(g.state().get(e.t[(size_t)k].param))) + "  " +
+        s += (s.empty() ? "" : "   ") + tn + " " + formatNumber("%g", std::round(g.state().get(e.t[(size_t)k].param))) + "  " +
              (flat ? std::string("no swing") : std::isfinite(len) ? stageSeconds(len) : std::string("never ends"));
     }
     if (s.empty()) return;
@@ -2716,7 +2719,7 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
     }
     uint32_t ring = colourField(g, h, "ring", 0);
     for (size_t i = 0; i < e.hx.size(); ++i) handleDot(g, c, e.hx[i] + 0.5, e.hy[i] + 0.5, inside, ring, st.drag == e.hi[i]);
-    if (st.drag >= 0 && w.json["readout"].flag() && e.font) stageReadout(g, c, e, st.drag, colourField(g, h, "readoutFill", 0xc0000000));
+    if (st.drag >= 0 && w.json["readout"].flag() && e.font) stageReadout(g, c, w.json, e, st.drag, colourField(g, h, "readoutFill", 0xc0000000));
     c.clip = saved;
 }
 

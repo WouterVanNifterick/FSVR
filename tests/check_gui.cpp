@@ -1936,6 +1936,53 @@ int main() {
                 u.clickAt(env.x + env.w - 10, env.y + 6, true);
                 CHECK(picture() == fit, "a double-click did not fit the side pane's EG plot again");
             }
+            // The Freq tab puts the operator's frequency EG in the plot's place: three handles, Init, the attack level
+            // and the end of the decay. The attack level dragged up keeps the decay after it as long, so the decay's
+            // end stays put while its time makes up for the longer swing. Amp brings the amplitude EG back.
+            u.click("opcol/edit");
+            u.run(2);
+            u.click("pages/env_tab_freq");
+            CHECK(u.get("gui.eg_freq") == 1, "the Freq tab did not switch the operator's EG plot");
+            const char* fids[] = {"feg_init", "feg_attack_level", "feg_attack", "feg_decay"};
+            const double fvals[] = {-20, 25, 40, 50};
+            for (size_t i = 0; i < std::size(fids); ++i) u.set(id(fids[i]), fvals[i]);
+            u.run(3);
+            u.shot("eg_freq");
+            if (u.rect("pages/freq_envelope", env)) {
+                auto hs = handles();
+                CHECK(hs.size() == 3, "the frequency EG plot shows %zu handles, not 3", hs.size());
+                if (hs.size() == 3) {
+                    const auto p = hs[1];
+                    u.gui.mouseMove(p.first, p.second, false);
+                    u.gui.mouseDown(p.first, p.second, false, false, false);
+                    for (int k = 1; k <= 8; ++k) u.gui.mouseMove(p.first, p.second - 6 * k / 8, false);
+                    u.run(1);
+                    auto mid = handles();
+                    u.shot("eg_freq_held");
+                    u.gui.mouseUp(p.first, p.second - 6, false);
+                    u.run(2);
+                    CHECK(u.get(id("feg_attack_level")) > fvals[1], "the frequency EG's attack level dragged up stayed at %g", u.get(id("feg_attack_level")));
+                    CHECK(mid.size() == 3 && std::abs(mid[2].first - hs[2].first) <= 1 && std::abs(mid[1].first - hs[1].first) <= 1,
+                          "the frequency EG's attack level dragged up moved a point in time mid-drag");
+                    CHECK(u.get(id("feg_decay")) != fvals[3], "the frequency EG's attack level dragged up left the decay time at %g", u.get(id("feg_decay")));
+                    // The decay's end dragged right: a slower decay (a longer time), the levels as they were. The plot
+                    // refits its time axis after the drag, so the end is read off the params, not the pixels.
+                    hs = handles();
+                    const double decay = u.get(id("feg_decay")), level = u.get(id("feg_attack_level"));
+                    u.gui.mouseMove(hs[2].first, hs[2].second, false);
+                    u.gui.mouseDown(hs[2].first, hs[2].second, false, false, false);
+                    const int dx = std::min(120, env.x + env.w - 12 - hs[2].first);   // a time step is about 100 px here
+                    for (int k = 1; k <= 8; ++k) u.gui.mouseMove(hs[2].first + dx * k / 8, hs[2].second, false);
+                    u.gui.mouseUp(hs[2].first + dx, hs[2].second, false);
+                    u.run(2);
+                    CHECK(u.get(id("feg_decay")) > decay && u.get(id("feg_attack_level")) == level,
+                          "the frequency EG's decay end dragged right set decay %g from %g, attack level %g from %g", u.get(id("feg_decay")), decay,
+                          u.get(id("feg_attack_level")), level);
+                }
+            }
+            u.click("pages/env_tab_amp");
+            u.run(2);
+            CHECK(u.get("gui.eg_freq") == 0 && u.rect("pages/envelope", env) && handles().size() == 5, "the Amp tab did not bring the amplitude EG back");
         }
 
         // ---- the Filter and Pitch pages' EG plots: a handle where each starts, and a level moved leaves time alone ----
