@@ -2313,6 +2313,14 @@ static double stageLen(const StageCurve& c, int k) {
     return stageAt(c, k - 1, t0, v) ? t - t0 : NAN;
 }
 
+// Whether time param p changes how long the stage into point k takes, the rest as in `in`. It does not for a stage
+// with no swing, whose length its time does not set.
+static bool stageTimeMoves(Gui& g, const Hit& h, const StageInputs& own, const StageIn& in, int p, int k) {
+    StageIn a = in, b = in;
+    stageSet(own, a, p, stageTimeMin(g, h, p)), stageSet(own, b, p, g.state().def(p).max);
+    return stageLen(stageCurve(g, h, a), k) != stageLen(stageCurve(g, h, b), k);
+}
+
 // At a press: where the held point can go. For each level its level param can take, the times its
 // time param reaches. A kept stage length may be out of reach at some levels; it is kept as nearly as it
 // can be there, and never closes a level. The other params hold still during the drag, so this holds for
@@ -2324,9 +2332,7 @@ static void stageReachAt(Gui& g, const Hit& h, const StageModelGeo& e, StageStat
     for (int k = 0; k < n; ++k) {
         const int kp = e.t[(size_t)k].param;
         if (k == i || kp < 0) continue;
-        StageIn a = e.own.in, b = e.own.in;   // kept only if its time changes it
-        stageSet(e.own, a, kp, stageTimeMin(g, h, kp)), stageSet(e.own, b, kp, g.state().def(kp).max);
-        if (stageLen(stageCurve(g, h, a), k) != stageLen(stageCurve(g, h, b), k)) st.len[(size_t)k] = stageLen(e.curve, k);
+        if (stageTimeMoves(g, h, e.own, e.own.in, kp, k)) st.len[(size_t)k] = stageLen(e.curve, k);   // kept only if its time changes it
     }
     const ParamDef* d = lp >= 0 ? &g.state().def(lp) : nullptr;
     const int steps = d ? (int)std::clamp(d->max - d->min, 1.0, 128.0) : 0;   // without a level param, just the level it has
@@ -2382,7 +2388,6 @@ static bool stageInside(const std::vector<StageRow>& rows, double x, double y) {
     return false;
 }
 
-// Moves (x, y) to the nearest place in the reach, if it is outside. Left alone if the reach is empty.
 // Where the held point goes for a pointer at (x, y): there, if it can be reached; else along the pointer's level, if
 // that can be reached at all; else at the nearest level that can, along it. So it never trades level for time.
 static void stageNearest(const std::vector<StageRow>& rows, double& x, double& y) {
@@ -2618,21 +2623,22 @@ static void stageLandDraw(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& 
 }
 
 // The held point's values, by it: "L2 -10 -2.1 st  T2 40  0.21 s", or "no swing" for a stage with none.
-static void stageReadout(Gui& g, Canvas& c, const Json& j, const StageModelGeo& e, int k, uint32_t fill) {
+static void stageReadout(Gui& g, Canvas& c, const Hit& h, const StageModelGeo& e, int k, uint32_t fill) {
+    const Json& j = g.wid(h).json;
     const StageView& vw = e.vw;
-    double x, y, t, v, t0, v0;
+    double x, y, t, v;
     if (!vw.corner(e.curve, k, x, y) || !stageAt(e.curve, k, t, v)) return;
     const std::string n = std::to_string(k);
     const Json& names = j["readoutNames"][(size_t)k];
     const std::string tn = names[0].str().empty() ? "T" + n : names[0].str(), ln = names[1].str().empty() ? "L" + n : names[1].str();
+    auto value = [&](int p) { return displayText(g.state().def(p), g.state().get(p), ""); };
+    const int lp = e.l[(size_t)k].param, tp = e.t[(size_t)k].param;
     std::string s;
-    if (e.l[(size_t)k].param >= 0)
-        s = ln + " " + formatNumber("%g", std::round(g.state().get(e.l[(size_t)k].param))) + "  " + formatNumber("%.1f", v) + e.unit;
-    if (e.t[(size_t)k].param >= 0) {
-        const bool flat = k > 0 && stageAt(e.curve, k - 1, t0, v0) && std::fabs(v - v0) < 1e-9;
+    if (lp >= 0) s = ln + " " + value(lp) + "  " + formatNumber("%.1f", v) + e.unit;
+    if (tp >= 0) {
         const double len = stageLen(e.curve, k);
-        s += (s.empty() ? "" : "   ") + tn + " " + formatNumber("%g", std::round(g.state().get(e.t[(size_t)k].param))) + "  " +
-             (flat ? std::string("no swing") : std::isfinite(len) ? stageSeconds(len) : std::string("never ends"));
+        s += (s.empty() ? "" : "   ") + tn + " " + value(tp) + "  " +
+             (!stageTimeMoves(g, h, e.own, e.own.in, tp, k) ? std::string("no swing") : std::isfinite(len) ? stageSeconds(len) : std::string("never ends"));
     }
     if (s.empty()) return;
     const int pad = g.skin().dp(3), tw = e.font->width(s) + 2 * pad, th = e.font->height + 2 * pad, gap = g.skin().dp(8);
@@ -2719,7 +2725,7 @@ static void stageModelDraw(Gui& g, Canvas& c, const Hit& h, Rect r, const StageM
     }
     uint32_t ring = colourField(g, h, "ring", 0);
     for (size_t i = 0; i < e.hx.size(); ++i) handleDot(g, c, e.hx[i] + 0.5, e.hy[i] + 0.5, inside, ring, st.drag == e.hi[i]);
-    if (st.drag >= 0 && w.json["readout"].flag() && e.font) stageReadout(g, c, w.json, e, st.drag, colourField(g, h, "readoutFill", 0xc0000000));
+    if (st.drag >= 0 && w.json["readout"].flag() && e.font) stageReadout(g, c, h, e, st.drag, colourField(g, h, "readoutFill", 0xc0000000));
     c.clip = saved;
 }
 
@@ -2804,7 +2810,8 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
         if (!stageGet(e.own, in, p, now) || std::fabs(at() - goal) <= tol) return;
         const ParamDef& d = g.state().def(p);
         const bool time = std::any_of(e.t.begin(), e.t.end(), [&](const StageVal& v) { return v.param == p; });
-        double a = time ? stageTimeMin(g, h, p) : d.min, b = d.max;
+        const double lo = time ? stageTimeMin(g, h, p) : d.min;
+        double a = lo, b = d.max;
         stageSet(e.own, in, p, a);
         const double fa = at();
         stageSet(e.own, in, p, b);
@@ -2817,7 +2824,7 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
             stageSet(e.own, in, p, m);
             ((at() < goal) == (fa < fb) ? a : b) = m;
         }
-        st.fine[p] = fa == fb ? now : atA ? (time ? stageTimeMin(g, h, p) : d.min) : atB ? d.max : (a + b) / 2;
+        st.fine[p] = fa == fb ? now : atA ? lo : atB ? d.max : (a + b) / 2;
         stageSet(e.own, in, p, st.fine[p]);
     };
     solve(e.l[(size_t)i].param, py, 0.01, [&] { return land(i, false); });
@@ -2825,10 +2832,7 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
     for (int k = 0; k < n; ++k) {   // in order, so a stage made up for is settled before the points after it
         const int p = e.t[(size_t)k].param;
         if (k == i && p >= 0) {
-            StageIn lo = in, hi = in;   // a point whose time moves nothing (its stage has no swing) takes a step every few pixels
-            stageSet(e.own, lo, p, stageTimeMin(g, h, p)), stageSet(e.own, hi, p, g.state().def(p).max);
-            double xl = 0, xh = 0, yy;
-            flat = e.vw.corner(stageCurve(g, h, lo), i, xl, yy) && e.vw.corner(stageCurve(g, h, hi), i, xh, yy) && std::fabs(xh - xl) < 0.5;
+            flat = !stageTimeMoves(g, h, e.own, in, p, i);   // its stage has no swing: a time step every few pixels
             if (flat) {
                 st.fine[p] = std::clamp(st.t0 + (x - st.x0) * f / g.skin().dp(4), stageTimeMin(g, h, p), g.state().def(p).max);
                 stageSet(e.own, in, p, st.fine[p]);
@@ -2856,8 +2860,9 @@ static void stageModelDrag(Gui& g, const Hit& h, int x, int y, bool shift, const
         if (!st.kept(k) || !st.fine.count(p)) continue;
         const ParamDef& d = g.state().def(p);
         double best = g.state().get(p), miss = HUGE_VAL;
-        for (double v : {g.state().get(p), std::floor(st.fine[p]), std::ceil(st.fine[p])}) {   // the one it has stays on a tie:
-            v = std::clamp(v, std::min(g.state().get(p), stageTimeMin(g, h, p)), d.max);                                                   // neighbouring values can give one length
+        // The one it has stays on a tie: neighbouring values can give one length.
+        for (double v : {g.state().get(p), std::floor(st.fine[p]), std::ceil(st.fine[p])}) {
+            v = std::clamp(v, std::min(g.state().get(p), stageTimeMin(g, h, p)), d.max);
             StageIn w = whole;
             stageSet(e.own, w, p, v);
             const double m = std::fabs(len(w, k) - st.len[(size_t)k]);
