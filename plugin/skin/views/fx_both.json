@@ -38098,7 +38098,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -38156,6 +38156,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 23
+   },
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -38175,7 +38197,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -38233,6 +38255,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 24
+   },
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -59795,7 +59839,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -59853,6 +59897,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 15
+   },
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -59872,7 +59938,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -59930,6 +59996,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 16
+   },
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {

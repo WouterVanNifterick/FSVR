@@ -4463,9 +4463,15 @@ static void sweepWheel(Gui& g, const Hit& h, Rect r, int, int, double notches, b
 // curve, at the level "across" reads as where that has "db": true, else as far along as the param is of its range. A press
 // anywhere in the plot takes it, the wheel steps "across". Colours grid, zero (no change, and the tone going in), curve,
 // wave (the right plot's line), ring and handle.
+//
+// With "time", "attack" and "release" are params read as ms, each a dot on its half of the gain at that time. A press in a
+// half takes its dot, across sets the time and the wheel steps it. The axis holds the time with room after it, and stays
+// put while a dot is held.
 
 struct DriveState : SigState {
     bool held = false, over = false;
+    int grip = 0;                  // what is held: the level's dot, or 1 + the half of the time's
+    double axis[2] = {};           // the time axes as last drawn, and as they stand while a time is held
     int x = 0, y = 0;
     double grabX = 0, grabY = 0;   // the handle minus the pointer, at the press
     double from = 0;               // "up" as it was then
@@ -4477,8 +4483,17 @@ struct DriveGeo {
     double lo = -60, hi = 0;
     EqMap across, up;
     double handle = 0, handleY = 0;
+    EqMap times[2];                // attack and release
+    double axis[2] = {}, timeX[2] = {}, timeY[2] = {};
     DriveView view;
     bool known = false;
+    double gain(int k, double ms) const {   // on half k, `ms` after the step
+        if (!known || view.gain.empty()) return 0;
+        const double i = std::clamp(ms / std::max(1e-9, view.ms[k]), 0.0, 1.0) * (view.n - 1);
+        const size_t at = (size_t)k * (size_t)view.n, i0 = std::min((size_t)i, (size_t)view.n - 2);
+        return view.gain[at + i0] + (i - (double)i0) * (view.gain[at + i0 + 1] - view.gain[at + i0]);
+    }
+    int half(int k) const { return side.x + k * view.n; }
     double X(double db) const { return in.x + (db - lo) / (hi - lo) * (in.w - 1) + 0.5; }
     double Y(double db) const { return in.y + (hi - std::clamp(db, lo, hi)) / (hi - lo) * (in.h - 1) + 0.5; }
     double L(double x) const { return std::clamp(lo + (x - in.x - 0.5) / std::max(1, in.w - 1) * (hi - lo), lo, hi); }
@@ -4516,13 +4531,33 @@ static DriveGeo driveGeo(Gui& g, const Hit& h, Rect r, bool picture = false) {
         e.handle = std::clamp(db, e.lo, e.hi);
         e.handleY = e.Y(e.known ? e.out(e.handle) : e.handle);
     }
+    e.times[0] = eqMap(g, h, j["attack"]), e.times[1] = eqMap(g, h, j["release"]);
+    for (int k = 0; k < 2 && e.view.time; ++k) {
+        double ms = 0, end = e.known ? e.view.ms[k] : st.axis[k], step;
+        const EqMap& m = e.times[k];
+        const bool has = m.p >= 0 && m.read(g, std::clamp(g.state().get(m.p), m.lo, m.hi), ms);
+        if (double room; has) timeAxis(1.25 * ms, room, step), end = std::max(end, room);
+        e.axis[k] = st.held && st.grip ? st.axis[k] : end;
+        if (!has || e.axis[k] <= 0) continue;
+        e.timeX[k] = e.half(k) + std::clamp(ms / e.axis[k], 0.0, 1.0) * (e.view.n - 1) + 0.5;
+        e.timeY[k] = e.Y(e.gain(k, ms));
+    }
     return e;
 }
 
 // What the plot says: the handle's params while it is held or near the pointer, else the levels there
 static std::string driveReadout(Gui& g, const Hit& h, const DriveGeo& e, const DriveState& st) {
     const Json& j = g.wid(h).json;
-    if (e.across.p >= 0 && (st.held || std::hypot(st.x - e.X(e.handle), st.y - e.handleY) < 8 * e.dp)) {
+    for (int k = 0; k < 2; ++k) {
+        const EqMap& m = e.times[k];
+        double ms;
+        if (m.p < 0 || e.axis[k] <= 0 || !(st.held ? st.grip == k + 1 : std::hypot(st.x - e.timeX[k], st.y - e.timeY[k]) < 8 * e.dp)) continue;
+        if (!m.read(g, std::clamp(g.state().get(m.p), m.lo, m.hi), ms)) return "";
+        char s[64];
+        std::snprintf(s, sizeof s, "%s %g ms", j[k ? "release" : "attack"]["label"].str().c_str(), ms);
+        return s;
+    }
+    if (e.across.p >= 0 && ((st.held && !st.grip) || std::hypot(st.x - e.X(e.handle), st.y - e.handleY) < 8 * e.dp)) {
         std::string s;
         for (auto [m, name] : {std::pair{&e.across, "across"}, {&e.up, "up"}}) {
             double v;
@@ -4581,11 +4616,13 @@ static void driveDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     }
     if (e.known && e.view.time) {
         for (int k = 0; k < 2; ++k) {
-            const Rect half{e.side.x + k * e.view.n, e.side.y, e.view.n, e.side.h};
-            for (int i = 0; i < e.view.n; ++i) line.push_back({half.x + i + 0.5, e.Y(e.view.gain[(size_t)(k * e.view.n + i)])});
+            const Rect half{e.half(k), e.side.y, e.view.n, e.side.h};
+            const double ms = e.axis[k];
+            kindState<DriveState>(g, h).axis[k] = ms;
+            for (int i = 0; i < e.view.n; ++i) line.push_back({half.x + i + 0.5, e.Y(e.gain(k, ms * i / std::max(1, e.view.n - 1)))});
             draw(half, wave, true);
             char s[32];
-            std::snprintf(s, sizeof s, e.view.ms[k] < 1000 ? "%.0f ms %s" : "%g s %s", e.view.ms[k] < 1000 ? e.view.ms[k] : e.view.ms[k] / 1000, k ? "off" : "on");
+            std::snprintf(s, sizeof s, ms < 1000 ? "%.0f ms %s" : "%g s %s", ms < 1000 ? ms : ms / 1000, k ? "off" : "on");
             label(s, {half.x, below, half.w, high}, 1);
         }
         vline(c, e.side.x + e.view.n, e.side.y, e.side.h, zero);
@@ -4602,7 +4639,9 @@ static void driveDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         vline(c, (int)e.X(e.view.at), e.in.y, e.in.h, (wave & 0xffffff) | (wave >> 24) / 2 << 24);   // the level it is at
         label(std::to_string(std::lround(e.view.at)) + " dB in", {e.side.x, below, e.side.w, high}, 1);
     }
-    if (e.across.p >= 0) handleDot(g, c, e.X(e.handle), e.handleY, handle, ring, st.held);
+    if (e.across.p >= 0) handleDot(g, c, e.X(e.handle), e.handleY, handle, ring, st.held && !st.grip);
+    for (int k = 0; k < 2; ++k)
+        if (e.known && e.view.time && e.times[k].p >= 0) handleDot(g, c, e.timeX[k], e.timeY[k], handle, ring, st.held && st.grip == k + 1);
     const std::string said = f && (st.held || st.over) ? driveReadout(g, h, e, st) : "";
     if (!said.empty()) {
         const int tw = std::min(r.w, f->width(said) + g.skin().dp(4)), right = e.side.x + e.side.w;
@@ -4618,6 +4657,13 @@ static void driveDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     auto put = [&](const EqMap& m, double v) {
         if (m.p >= 0 && v != g.state().get(m.p)) g.editParam(m.p, v);
     };
+    if (st.grip) {
+        const int k = st.grip - 1;
+        const double along = std::clamp((x + st.grabX - e.half(k) - 0.5) / std::max(1, e.view.n - 1), 0.0, 1.0);
+        put(e.times[k], e.times[k].nearest(g, along * st.axis[k], false));
+        g.invalidate(r);
+        return;
+    }
     const double db = e.L(x + st.grabX), along = (db - e.lo) / (e.hi - e.lo);
     auto steps = [](const EqMap& m, double v) { return std::clamp(m.lo + std::round((v - m.lo) / m.step) * m.step, m.lo, m.hi); };
     if (std::fabs(x + st.grabX - e.X(e.handle)) >= 0.5)
@@ -4628,8 +4674,17 @@ static void driveDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
 
 static bool driveDown(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     const DriveGeo e = driveGeo(g, h, r);
-    if (e.across.p < 0) return false;
     DriveState& st = kindState<DriveState>(g, h);
+    st.grip = 0;
+    if (const int k = x >= e.half(1) ? 1 : 0; e.view.time && e.side.contains(x, y) && e.times[k].p >= 0 && e.axis[k] > 0) {
+        st.held = true, st.grip = k + 1;
+        st.grabX = e.timeX[k] - x;
+        std::copy(e.axis, e.axis + 2, st.axis);
+        g.beginParams({e.times[k].p});
+        g.invalidate(r);
+        return true;
+    }
+    if (e.across.p < 0) return false;
     st.held = true;
     st.grabX = e.X(e.handle) - x;
     st.grabY = y;
@@ -4640,7 +4695,8 @@ static bool driveDown(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
 }
 
 static void driveUp(Gui& g, const Hit& h, Rect r, int, int) {
-    kindState<DriveState>(g, h).held = false;
+    DriveState& st = kindState<DriveState>(g, h);
+    st.held = false, st.grip = 0;
     g.invalidate(r);
 }
 
@@ -4652,8 +4708,9 @@ static void driveHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     g.invalidate(r);
 }
 
-static void driveWheel(Gui& g, const Hit& h, Rect r, int, int, double notches, bool) {
-    const EqMap m = driveGeo(g, h, r).across;
+static void driveWheel(Gui& g, const Hit& h, Rect r, int x, int y, double notches, bool) {
+    const DriveGeo e = driveGeo(g, h, r);
+    const EqMap m = e.view.time && e.side.contains(x, y) && e.times[x >= e.half(1) ? 1 : 0].p >= 0 ? e.times[x >= e.half(1) ? 1 : 0] : e.across;
     if (m.p < 0) return;
     const double v = std::clamp(g.state().get(m.p) + (notches > 0 ? m.step : -m.step), m.lo, m.hi);
     if (v != g.state().get(m.p)) g.setParam(m.p, v);
