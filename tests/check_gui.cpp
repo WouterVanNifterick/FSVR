@@ -696,6 +696,30 @@ int main() {
                     CHECK(!shows("rev_eq_13") && shows("rev_taps_"), "the Delay key did not bring the taps back");
                 } else CHECK(false, "Delay LCR shows no taps");
                 u.set("fx.rev.type", 0);
+                // A touch wah's picture: its dot, the release after the tone stops, sets the release across and the
+                // sensitivity up, a press anywhere taking it, and the wheel steps the sensitivity
+                u.set("fx.ins.type", 16);   // Touch Wah + Dist: sensitivity p1, release p16
+                u.settle();
+                press("ins_view_touch_");
+                u.set("fx.ins.p1", 64), u.set("fx.ins.p16", 60);
+                u.settle();
+                if (const Gui::Probe at = find("ins_touch_"); at.w) {
+                    const int x = at.r.x + at.r.w / 2, y = at.r.y + at.r.h / 2;
+                    u.drag(x, y, 0, -20);
+                    CHECK(u.get("fx.ins.p1") > 64 && u.get("fx.ins.p16") == 60, "dragging the touch wah's dot up left its sensitivity at %g and its release at %g, not 60",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p16"));
+                    const double sense = u.get("fx.ins.p1");
+                    u.drag(x, y, 30, 0);
+                    CHECK(u.get("fx.ins.p16") > 60 && u.get("fx.ins.p1") == sense, "dragging the touch wah's dot right left its release at %g and its sensitivity at %g, not %g",
+                          u.get("fx.ins.p16"), u.get("fx.ins.p1"), sense);
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p1") == sense - 1, "the wheel over the touch wah left its sensitivity at %g, not %g", u.get("fx.ins.p1"), sense - 1);
+                    u.gui.mouseMove(x, y, false);
+                    u.run(2);
+                    u.shot("fx_touch");
+                } else CHECK(false, "Touch Wah + Dist shows no touch picture");
+                press("ins_view_drive_");   // off the touch picture, and not onto an EQ, which would hide the tremolo's LFO
                 // An LFO's picture: its dot, where a cycle ends, sets the frequency across and the depth up, the axis holding
                 // still under it, and what is drawn is what the effect does
                 u.set("fx.ins.type", 11);   // Tremolo: frequency p1, AM depth p2
@@ -1022,7 +1046,7 @@ int main() {
                         }
                         u.set(type, 0);
                     }
-                    CHECK(missing.empty() && most == 3, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 3)", missing.c_str(), most);
+                    CHECK(missing.empty() && most == 4, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 4)", missing.c_str(), most);
                     CHECK(over.empty(), "a layout has something on top of something:%s", over.substr(0, 400).c_str());
                 }
                 // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and

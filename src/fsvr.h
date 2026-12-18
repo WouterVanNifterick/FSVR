@@ -101,6 +101,8 @@ public:
     // What the LFO of a modulation effect (block 1 or 2) does over time, for a plot: show 0 the delays, 1 the tones, 2
     // the level; levels holds 6 * rows * columns, see sweepResponse in effects/effects.h.
     static bool effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels);
+    // What a touch wah does over a tone at db that stops halfway, as effectSweep's tones, see touchResponse there.
+    static bool effectTouch(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels);
     // The level in dB of n tones after one filter of an effect or the master EQ, for a plot: `at` is the common byte of its
     // gain or cutoff, the first of two when wide, see filterResponse in effects/effects.h.
     static bool effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);

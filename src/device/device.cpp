@@ -215,6 +215,9 @@ double Device::effectLast(const uint8_t* common) { return vop3host::reflectionsL
 bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels) {
     return vop3host::sweepResponse(common, block, vop3host::Sweep(show), ms, columns, rows, lo, hi, levels);
 }
+bool Device::effectTouch(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels) {
+    return vop3host::touchResponse(common, block, db, ms, columns, rows, lo, hi, levels);
+}
 bool Device::effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db) {
     return vop3host::filterResponse(common, at, wide, hz, n, db);
 }

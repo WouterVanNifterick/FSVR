@@ -70,6 +70,16 @@ bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int 
 // the sound with its highs driven and mixed in. False when no filter follows the byte.
 bool filterResponse(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
 
+// Ours, for the plots (filter.cpp): sets the common bytes c so that the wah of block 1 or 2 is heard by itself: all wet,
+// with no distortion, EQ or delay, and what sweeps it (an LFO's depth or the sensitivity) at 0 unless `moving`. False
+// for a type with no wah.
+bool wahAlone(uint8_t* c, int block, bool moving);
+
+// Ours, for a plot (sweep.cpp): what a touch wah in block 1 or 2 does over the first `ms` of a 500 Hz tone at `db` that
+// stops halfway, heard by itself (wahAlone): `columns` moments, each the level of `rows` tones from lo to hi Hz a click
+// let in then leaves, laid out as sweepResponse's. False for any other type.
+bool touchResponse(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels);
+
 // Ours, for a plot (drive.cpp): what a compressor, gate, distortion, amp simulator, Lo-Fi or a wah's distortion in block 1 or 2 makes of a 500 Hz
 // sine held at each of n levels in dB, 0 a full-scale word's peak: the level that comes out of the left, and when wanted
 // into `wave` two periods of the sine at level `at` as it goes in and then as it comes out, DRIVE_WAVE samples each, 1

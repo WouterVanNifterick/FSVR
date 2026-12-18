@@ -306,6 +306,72 @@ int selftest(Synth& S) {
             if (!same) printf("  %s, block %d: off by %g of %g\n", q.name, q.block, worst, loudest);
             ck((std::string("the LFO of ") + q.name + " alone moves it as the whole section does").c_str(), same);
         }
+        // A touch wah's picture (touchResponse) is the section's own: a click on top of the tone, less the tone alone, through
+        // the whole section at three moments, two while the tone sounds and one after it stops
+        for (const Case& q : {Case{1, 12, "Touch Wah"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);
+            c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + (q.type >= 18 ? 21 : 1)] = 127;   // Sensitivity, all of it
+            const double ms = 800, db = -3;
+            const int columns = 8, rows = 16, samples = 2048, stop = int(ms * SR / 2000);
+            const double lo = 100, hi = 8000, column = 2.0 * stop / columns;
+            const double PI2 = 6.283185307179586;
+            std::vector<float> levels(6 * rows * columns);
+            bool same = V::touchResponse(c, q.block, db, ms, columns, rows, lo, hi, levels.data());
+            V::wahAlone(c, q.block, true);
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int reg;
+            reg = in;
+            double worst = 0, loudest = 0, moved = 0;
+            for (int k : {0, 3, 6}) {   // as the tone starts, once it has moved the wah, and as it lets go
+                const int at = int(std::floor((k + 0.5) * column));
+                std::vector<double> got[3][2];
+                for (int run = 0; run < 3; run++) {        // the tone alone, then a click on it by the left and by the right
+                    auto whole = std::make_unique<Effects>();
+                    whole->load(c);
+                    whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = put[0], s.r[reg + 1] = put[1]; };
+                    const double bus[8] = {};
+                    double l, r;
+                    for (int i = 0; i < at + samples; i++) {
+                        const double tone = i < stop ? std::pow(10.0, db / 20) * std::sin(PI2 * double(i % 96) / 96) : 0;
+                        put[0] = tone + (i == at && run == 1 ? 1.0 / 1024 : 0), put[1] = tone + (i == at && run == 2 ? 1.0 / 1024 : 0);
+                        whole->run(bus, l, r);
+                        for (int to = 0; to < 2; to++)
+                            if (i >= at) got[run][to].push_back(whole->state.r[out + to]);
+                    }
+                }
+                for (int to = 0; to < 2; to++)
+                    for (int row = 0; row < rows; row++) {
+                        const double bin = lo * std::pow(hi / lo, (row + 0.5) / rows) * samples / SR;
+                        const int b = std::clamp(int(bin), 1, samples / 2 - 2);
+                        const double part = std::clamp(bin - b, 0.0, 1.0);
+                        std::complex<double> h[2];
+                        for (int from = 0; from < 2; from++) {
+                            std::complex<double> x0 = 0, x1 = 0;
+                            for (int i = 0; i < samples; i++) {
+                                const double y = (got[from + 1][to][i] - got[0][to][i]) * 1024;
+                                x0 += y * std::polar(1.0, -PI2 * b * i / samples), x1 += y * std::polar(1.0, -PI2 * (b + 1) * i / samples);
+                            }
+                            h[from] = x0 * (1 - part) + x1 * part;
+                        }
+                        for (int from = 0; from < 3; from++) {
+                            const double want = std::abs(from < 2 ? h[from] : h[0] + h[1]);
+                            worst = std::fmax(worst, std::fabs(want - levels[((2 * from + to) * rows + row) * columns + k]));
+                            loudest = std::fmax(loudest, want);
+                        }
+                        const double then = levels[((4 + to) * rows + row) * columns + 0], now = levels[((4 + to) * rows + row) * columns + 3];
+                        moved = std::fmax(moved, std::fabs(then - now));
+                    }
+            }
+            // and the tone moves it: the two moments differ
+            same = same && worst < 2e-3 * std::fmax(1, loudest) && loudest > 0.01 && moved > 0.05 * loudest;
+            if (!same) printf("  %s, block %d: off by %g of %g, moved %g\n", q.name, q.block, worst, loudest, moved);
+            ck((std::string("the tone moves ") + q.name + " alone as it moves it in the whole section").c_str(), same);
+        }
         // With no depth a tremolo is as loud at every moment, and the three pictures agree on how loud
         uint8_t c[V::COMMON_BYTES] = {};
         auto fx = std::make_unique<Effects>();
