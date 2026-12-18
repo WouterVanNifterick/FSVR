@@ -763,6 +763,18 @@ int main() {
                     u.gui.wheel(x, y, -1, false);
                     u.run(2);
                     CHECK(u.get("fx.ins.p3") == th - 1, "the wheel over the compressor left its threshold at %g, not %g", u.get("fx.ins.p3"), th - 1);
+                    // and the dots at its right Attack (p1) and Release (p2), across the half each stands on
+                    for (auto [id, v] : {std::pair{"fx.ins.p1", 5}, {"fx.ins.p2", 8}}) u.set(id, v);
+                    u.settle();
+                    const int side = x0 + wide + 10, half = wide / 2, mid = at.r.y + at.r.h / 2;
+                    u.drag(side + half / 2, mid, 20, 0);
+                    u.drag(side + half + half / 2, mid, -20, 0);
+                    CHECK(u.get("fx.ins.p1") > 5 && u.get("fx.ins.p2") < 8, "dragging the compressor's time dots left Attack at %g (was 5) and Release at %g (was 8)",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p2"));
+                    const double release = u.get("fx.ins.p2");
+                    u.gui.wheel(side + half + half / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p2") == release + 1, "the wheel over the compressor's off half left Release at %g, not %g", u.get("fx.ins.p2"), release + 1);
                     u.set("fx.ins.type", 28);   // Distortion: its EQ in place of its curve
                     u.settle();
                     press("ins_view_eq_");

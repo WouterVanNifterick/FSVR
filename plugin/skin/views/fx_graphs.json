@@ -9587,167 +9587,13 @@
    }
   },
   {
-   "type": "plate",
-   "name": "ins_p1_label_23",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Attack: *1~40(1)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 23
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p1_23",
-   "rect": [
-    460,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 23
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 24
-     }
-    ]
-   },
-   "range": [
-    0,
-    19
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 11,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p2_label_23",
-   "rect": [
-    460,
-    113,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: *10~680(140)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 23
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p2_23",
-   "rect": [
-    460,
-    133,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p2",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 23
-   },
-   "range": [
-    0,
-    15
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 0
-   }
-  },
-  {
    "type": "custom",
    "kind": "drive",
    "name": "ins_drive_23",
    "rect": [
-    554,
+    460,
     57,
-    661,
+    755,
     102
    ],
    "fill": {
@@ -9757,7 +9603,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -9815,35 +9661,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 23
-   }
-  },
-  {
-   "type": "plate",
-   "name": "ins_p1_label_24",
-   "rect": [
-    460,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
    },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
    },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Attack: *1~40(12)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 24
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -9851,7 +9690,7 @@
    "name": "ins_p4_label_24",
    "rect": [
     460,
-    113,
+    65,
     88,
     18
    ],
@@ -9880,7 +9719,7 @@
    "name": "ins_p4_24",
    "rect": [
     460,
-    133,
+    85,
     88,
     20
    ],
@@ -9920,86 +9759,13 @@
    }
   },
   {
-   "type": "plate",
-   "name": "ins_p2_label_24",
-   "rect": [
-    554,
-    65,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: *10~680(25)",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 24
-   }
-  },
-  {
-   "type": "number",
-   "name": "ins_p2_24",
-   "rect": [
-    554,
-    85,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.ins.p2",
-   "showIf": {
-    "param": "fx.ins.type",
-    "equals": 24
-   },
-   "range": [
-    0,
-    15
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 0
-   }
-  },
-  {
    "type": "custom",
    "kind": "drive",
    "name": "ins_drive_24",
    "rect": [
-    648,
+    554,
     57,
-    567,
+    661,
     102
    ],
    "fill": {
@@ -10009,7 +9775,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -10067,6 +9833,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 24
+   },
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -18966,167 +18754,13 @@
    }
   },
   {
-   "type": "plate",
-   "name": "var_p1_label_15",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Attack: 1~40(1)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p1_15",
-   "rect": [
-    460,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p1",
-   "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 15
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 16
-     }
-    ]
-   },
-   "range": [
-    0,
-    19
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 11,
-    "first": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p2_label_15",
-   "rect": [
-    460,
-    241,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: 10~680(140)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 15
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p2_15",
-   "rect": [
-    460,
-    261,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p2",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 15
-   },
-   "range": [
-    0,
-    15
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 0
-   }
-  },
-  {
    "type": "custom",
    "kind": "drive",
    "name": "var_drive_15",
    "rect": [
-    554,
+    460,
     185,
-    661,
+    755,
     102
    ],
    "fill": {
@@ -19136,7 +18770,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -19194,35 +18828,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 15
-   }
-  },
-  {
-   "type": "plate",
-   "name": "var_p1_label_16",
-   "rect": [
-    460,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
    },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
    },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Attack: 1~40(12)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 16
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -19230,7 +18857,7 @@
    "name": "var_p4_label_16",
    "rect": [
     460,
-    241,
+    193,
     88,
     18
    ],
@@ -19259,7 +18886,7 @@
    "name": "var_p4_16",
    "rect": [
     460,
-    261,
+    213,
     88,
     20
    ],
@@ -19299,86 +18926,13 @@
    }
   },
   {
-   "type": "plate",
-   "name": "var_p2_label_16",
-   "rect": [
-    554,
-    193,
-    88,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Release",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "tip": "Release: 10~680(25)",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 16
-   }
-  },
-  {
-   "type": "number",
-   "name": "var_p2_16",
-   "rect": [
-    554,
-    213,
-    88,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "sensitivity": 0.3,
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "fx.var.p2",
-   "showIf": {
-    "param": "fx.var.type",
-    "equals": 16
-   },
-   "range": [
-    0,
-    15
-   ],
-   "clampShown": true,
-   "valueText": {
-    "table": "fx_values",
-    "row": 12,
-    "first": 0
-   }
-  },
-  {
    "type": "custom",
    "kind": "drive",
    "name": "var_drive_16",
    "rect": [
-    648,
+    554,
     185,
-    567,
+    661,
     102
    ],
    "fill": {
@@ -19388,7 +18942,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -19446,6 +19000,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 16
+   },
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
