@@ -40778,7 +40778,7 @@
    "rect": [
     72,
     441,
-    372,
+    272,
     22
    ],
    "layer": 1,
@@ -40804,7 +40804,7 @@
    "rect": [
     72,
     463,
-    372,
+    272,
     2
    ],
    "layer": 1,
@@ -40816,7 +40816,7 @@
    "type": "button",
    "name": "eq_low_shape_shelf",
    "rect": [
-    342,
+    242,
     443,
     50,
     20
@@ -40852,7 +40852,7 @@
    "type": "button",
    "name": "eq_low_shape_peak",
    "rect": [
-    393,
+    293,
     443,
     50,
     20
@@ -40888,7 +40888,7 @@
    "type": "plate",
    "name": "eq_low_freq_label",
    "rect": [
-    94,
+    77,
     466,
     80,
     18
@@ -40911,7 +40911,7 @@
    "type": "number",
    "name": "eq_low_freq_value",
    "rect": [
-    98,
+    81,
     528,
     74,
     15
@@ -40937,7 +40937,7 @@
    "type": "dial",
    "name": "eq_low_freq",
    "rect": [
-    112,
+    95,
     484,
     44,
     44
@@ -40954,7 +40954,7 @@
    "type": "plate",
    "name": "eq_low_gain_label",
    "rect": [
-    218,
+    168,
     466,
     80,
     18
@@ -40977,7 +40977,7 @@
    "type": "number",
    "name": "eq_low_gain_value",
    "rect": [
-    222,
+    172,
     528,
     74,
     15
@@ -41005,7 +41005,7 @@
    "type": "dial",
    "name": "eq_low_gain",
    "rect": [
-    236,
+    186,
     484,
     44,
     44
@@ -41022,7 +41022,7 @@
    "type": "plate",
    "name": "eq_low_q_label",
    "rect": [
-    342,
+    258,
     466,
     80,
     18
@@ -41049,7 +41049,7 @@
    "type": "number",
    "name": "eq_low_q_value",
    "rect": [
-    346,
+    262,
     528,
     74,
     15
@@ -41079,7 +41079,7 @@
    "type": "dial",
    "name": "eq_low_q",
    "rect": [
-    360,
+    276,
     484,
     44,
     44
@@ -41100,9 +41100,9 @@
    "type": "plate",
    "name": "eq_mid_head",
    "rect": [
-    456,
+    356,
     441,
-    372,
+    272,
     22
    ],
    "layer": 1,
@@ -41126,9 +41126,9 @@
    "type": "plate",
    "name": "eq_mid_line",
    "rect": [
-    456,
+    356,
     463,
-    372,
+    272,
     2
    ],
    "layer": 1,
@@ -41140,7 +41140,7 @@
    "type": "plate",
    "name": "eq_mid_freq_label",
    "rect": [
-    478,
+    361,
     466,
     80,
     18
@@ -41163,7 +41163,7 @@
    "type": "number",
    "name": "eq_mid_freq_value",
    "rect": [
-    482,
+    365,
     528,
     74,
     15
@@ -41189,7 +41189,7 @@
    "type": "dial",
    "name": "eq_mid_freq",
    "rect": [
-    496,
+    379,
     484,
     44,
     44
@@ -41206,7 +41206,7 @@
    "type": "plate",
    "name": "eq_mid_gain_label",
    "rect": [
-    602,
+    452,
     466,
     80,
     18
@@ -41229,7 +41229,7 @@
    "type": "number",
    "name": "eq_mid_gain_value",
    "rect": [
-    606,
+    456,
     528,
     74,
     15
@@ -41257,7 +41257,7 @@
    "type": "dial",
    "name": "eq_mid_gain",
    "rect": [
-    620,
+    470,
     484,
     44,
     44
@@ -41274,7 +41274,7 @@
    "type": "plate",
    "name": "eq_mid_q_label",
    "rect": [
-    726,
+    542,
     466,
     80,
     18
@@ -41297,7 +41297,7 @@
    "type": "number",
    "name": "eq_mid_q_value",
    "rect": [
-    730,
+    546,
     528,
     74,
     15
@@ -41323,7 +41323,7 @@
    "type": "dial",
    "name": "eq_mid_q",
    "rect": [
-    744,
+    560,
     484,
     44,
     44
@@ -41340,9 +41340,9 @@
    "type": "plate",
    "name": "eq_high_head",
    "rect": [
-    840,
+    640,
     441,
-    372,
+    272,
     22
    ],
    "layer": 1,
@@ -41366,9 +41366,9 @@
    "type": "plate",
    "name": "eq_high_line",
    "rect": [
-    840,
+    640,
     463,
-    372,
+    272,
     2
    ],
    "layer": 1,
@@ -41380,7 +41380,7 @@
    "type": "button",
    "name": "eq_high_shape_shelf",
    "rect": [
-    1110,
+    810,
     443,
     50,
     20
@@ -41416,7 +41416,7 @@
    "type": "button",
    "name": "eq_high_shape_peak",
    "rect": [
-    1161,
+    861,
     443,
     50,
     20
@@ -41452,7 +41452,7 @@
    "type": "plate",
    "name": "eq_high_freq_label",
    "rect": [
-    862,
+    645,
     466,
     80,
     18
@@ -41475,7 +41475,7 @@
    "type": "number",
    "name": "eq_high_freq_value",
    "rect": [
-    866,
+    649,
     528,
     74,
     15
@@ -41501,7 +41501,7 @@
    "type": "dial",
    "name": "eq_high_freq",
    "rect": [
-    880,
+    663,
     484,
     44,
     44
@@ -41518,7 +41518,7 @@
    "type": "plate",
    "name": "eq_high_gain_label",
    "rect": [
-    986,
+    736,
     466,
     80,
     18
@@ -41541,7 +41541,7 @@
    "type": "number",
    "name": "eq_high_gain_value",
    "rect": [
-    990,
+    740,
     528,
     74,
     15
@@ -41569,7 +41569,7 @@
    "type": "dial",
    "name": "eq_high_gain",
    "rect": [
-    1004,
+    754,
     484,
     44,
     44
@@ -41586,7 +41586,7 @@
    "type": "plate",
    "name": "eq_high_q_label",
    "rect": [
-    1110,
+    826,
     466,
     80,
     18
@@ -41613,7 +41613,7 @@
    "type": "number",
    "name": "eq_high_q_value",
    "rect": [
-    1114,
+    830,
     528,
     74,
     15
@@ -41643,7 +41643,7 @@
    "type": "dial",
    "name": "eq_high_q",
    "rect": [
-    1128,
+    844,
     484,
     44,
     44

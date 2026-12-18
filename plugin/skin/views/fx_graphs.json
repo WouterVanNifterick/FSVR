@@ -25775,9 +25775,9 @@
    "model": "fsvr.fx_filter",
    "name": "eq_master",
    "rect": [
-    248,
+    554,
     441,
-    967,
+    661,
     102
    ],
    "fill": {
