@@ -3648,6 +3648,13 @@ static int eqPick(Gui& g, const Hit& h, const EqGeo& e, const EqState& st, int x
     return width ? w : i;
 }
 
+static std::vector<int> eqParams(Gui& g, const Hit& h, const EqBand& b) {
+    if (!b.j) return {};
+    return {eqHandle(g, h, (*b.j)["freq"]).p, eqHandle(g, h, (*b.j)["gain"]).p, eqHandle(g, h, (*b.j)["q"]).p};
+}
+
+static bool anyLit(Gui& g, const std::vector<int>& ps) { return std::any_of(ps.begin(), ps.end(), [&](int p) { return g.isLit(p); }); }
+
 static std::string eqReadout(const EqBand& b) {
     if (b.open) return b.label + " open";
     char s[96];
@@ -3726,7 +3733,8 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
             fillRect(c, {x0 + (int)std::lround(d), y0 + (int)std::lround(d), (int)std::lround(2 * d), (int)std::lround(8 * d)}, b.colour);
         }
     }
-    for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, (st.drag >= 0 ? st.drag : e.chosen) == (int)i);
+    for (size_t i = 0; i < e.bands.size(); ++i)
+        handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, (st.drag >= 0 ? st.drag : e.chosen) == (int)i || anyLit(g, eqParams(g, h, e.bands[i])));
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (shown >= 0 && shown < (int)e.bands.size() && w.text.font >= 0) {   // the readout, on the side away from its handle
         const Font& f = g.skin().fonts[w.text.font];
@@ -3811,7 +3819,9 @@ static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest
 static void eqHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     EqState& st = kindState<EqState>(g, h);
     bool width = false;
-    int i = r.contains(x, y) ? eqPick(g, h, eqGeo(g, h, r), st, x, y, width) : -1;
+    const EqGeo e = eqGeo(g, h, r);
+    int i = r.contains(x, y) ? eqPick(g, h, e, st, x, y, width) : -1;
+    g.light(i >= 0 ? eqParams(g, h, e.bands[(size_t)i]) : std::vector<int>{});
     if (i != st.hover || width != st.widthHover) {
         st.hover = i;
         st.widthHover = width;
@@ -4019,6 +4029,11 @@ static EqMap tapsHandle(Gui& g, const Hit& h, const Json& j) {   // the param a 
     return last;
 }
 
+static std::vector<int> tapsParams(Gui& g, const Hit& h, const Tap& t) {
+    if (!t.handle) return {};
+    return {tapsHandle(g, h, (*t.j)["time"]).p, tapsHandle(g, h, (*t.j)["level"]).p};
+}
+
 // An axis from 0 that holds `span` ms in at most five steps of 1, 2 or 5
 static void timeAxis(double span, double& end, double& step) {
     for (double k : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0})
@@ -4200,7 +4215,8 @@ static void tapsDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     for (auto& t : e.items)
         if (t.loop || e.heard.empty()) bar(t.lane, t.t, t.g, t.colour);
     for (size_t i = 0; i < e.items.size(); ++i)
-        if (const Tap& t = e.items[i]; t.handle) handleDot(g, c, e.X(t.at) + dp / 2.0, e.Y(t.lane, t.loud), t.colour, ring, st.drag == (int)i);
+        if (const Tap& t = e.items[i]; t.handle)
+            handleDot(g, c, e.X(t.at) + dp / 2.0, e.Y(t.lane, t.loud), t.colour, ring, st.drag == (int)i || (st.drag < 0 && anyLit(g, tapsParams(g, h, t))));
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (f && shown >= 0 && shown < (int)e.items.size()) {   // the readout, at the right, where the repeats are faintest
         const Tap& t = e.items[(size_t)shown];
@@ -4280,7 +4296,9 @@ static void tapsUp(Gui& g, const Hit& h, Rect r, int, int) {
 
 static void tapsHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     TapsState& st = kindState<TapsState>(g, h);
-    const int i = r.contains(x, y) ? tapsNearest(tapsGeo(g, h, r), x, y) : -1;
+    const TapsGeo e = tapsGeo(g, h, r);
+    const int i = r.contains(x, y) ? tapsNearest(e, x, y) : -1;
+    g.light(i >= 0 ? tapsParams(g, h, e.items[(size_t)i]) : std::vector<int>{});
     if (i != st.hover) {
         st.hover = i;
         g.invalidate(r);
@@ -4477,7 +4495,7 @@ static void sweepDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
     if (e.touch) vline(c, (int)e.X(e.stop()), e.in.y, e.in.h, zero);   // where the tone stops
     if (e.hasDot()) {
         vline(c, (int)e.handleX(), e.in.y, e.in.h, (handle & 0xffffff) | (handle >> 24) / 3 << 24);
-        handleDot(g, c, e.handleX(), e.handleY(), handle, ring, st.held);
+        handleDot(g, c, e.handleX(), e.handleY(), handle, ring, st.held || anyLit(g, {e.freq.p, e.depth.p, e.release.p}));
     }
     const std::string said = f && (st.held || st.over) ? sweepReadout(g, h, e, st, k) : "";
     if (!said.empty()) {
@@ -4532,6 +4550,10 @@ static void sweepUp(Gui& g, const Hit& h, Rect r, int, int) {
 static void sweepHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     SweepState& st = kindState<SweepState>(g, h);
     const bool over = r.contains(x, y);
+    if (over) {
+        const SweepGeo e = sweepGeo(g, h, r);
+        g.light({e.freq.p, e.depth.p, e.release.p});
+    } else if (st.over) g.light({});
     if (!over && !st.over) return;
     st.over = over, st.x = x, st.y = y;
     g.invalidate(r);
@@ -4732,9 +4754,9 @@ static void driveDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         vline(c, (int)e.X(e.view.at), e.in.y, e.in.h, (wave & 0xffffff) | (wave >> 24) / 2 << 24);   // the level it is at
         label(std::to_string(std::lround(e.view.at)) + " dB in", {e.side.x, below, e.side.w, high}, 1);
     }
-    if (e.across.p >= 0) handleDot(g, c, e.X(e.handle), e.handleY, handle, ring, st.held && !st.grip);
+    if (e.across.p >= 0) handleDot(g, c, e.X(e.handle), e.handleY, handle, ring, st.held ? !st.grip : anyLit(g, {e.across.p, e.up.p}));
     for (int k = 0; k < 2; ++k)
-        if (e.known && e.view.time && e.times[k].p >= 0) handleDot(g, c, e.timeX[k], e.timeY[k], handle, ring, st.held && st.grip == k + 1);
+        if (e.known && e.view.time && e.times[k].p >= 0) handleDot(g, c, e.timeX[k], e.timeY[k], handle, ring, st.held ? st.grip == k + 1 : g.isLit(e.times[k].p));
     const std::string said = f && (st.held || st.over) ? driveReadout(g, h, e, st) : "";
     if (!said.empty()) {
         const int tw = std::min(r.w, f->width(said) + g.skin().dp(4)), right = e.side.x + e.side.w;
@@ -4796,6 +4818,11 @@ static void driveUp(Gui& g, const Hit& h, Rect r, int, int) {
 static void driveHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     DriveState& st = kindState<DriveState>(g, h);
     const bool over = r.contains(x, y);
+    if (over) {   // a press in a time half takes its dot, anywhere else the levels' dot
+        const DriveGeo e = driveGeo(g, h, r);
+        const int k = x >= e.half(1) ? 1 : 0;
+        g.light(e.view.time && e.side.contains(x, y) && e.times[k].p >= 0 ? std::vector<int>{e.times[k].p} : std::vector<int>{e.across.p, e.up.p});
+    } else if (st.over) g.light({});
     if (!over && !st.over) return;
     st.over = over, st.x = x, st.y = y;
     g.invalidate(r);
@@ -4919,7 +4946,7 @@ static void decayDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         drawCurve(g, c, line, colours[i], (colours[i] & 0xffffff) | 0x22000000, w.json["width"].num(1));
     }
     c.clip = plot;
-    if (e.time.p >= 0) handleDot(g, c, e.X(1000 * e.seconds), e.handleY(), handle, ring, st.held);
+    if (e.time.p >= 0) handleDot(g, c, e.X(1000 * e.seconds), e.handleY(), handle, ring, st.held || anyLit(g, {e.time.p, e.up.p}));
     const std::string said = f && (st.held || st.over) ? decayReadout(g, h, e, st) : "";
     const int right = e.in.x + e.in.w;
     if (!said.empty()) {
@@ -4973,6 +5000,10 @@ static void decayUp(Gui& g, const Hit& h, Rect r, int, int) {
 static void decayHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     DecayState& st = kindState<DecayState>(g, h);
     const bool over = r.contains(x, y);
+    if (over) {
+        const DecayGeo e = decayGeo(g, h, r);
+        g.light({e.time.p, e.up.p});
+    } else if (st.over) g.light({});
     if (!over && !st.over) return;
     st.over = over, st.x = x, st.y = y;
     g.invalidate(r);
