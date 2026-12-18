@@ -25549,15 +25549,12 @@
    "type": "plate",
    "name": "eq_low_head",
    "rect": [
-    72,
+    378,
     449,
     60,
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op1_line/40"
-   },
    "text": {
     "text": "Low",
     "font": "value_dark_12",
@@ -25565,7 +25562,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -25575,7 +25572,7 @@
    "type": "plate",
    "name": "eq_low_line",
    "rect": [
-    72,
+    378,
     471,
     164,
     2
@@ -25589,7 +25586,7 @@
    "type": "button",
    "name": "eq_low_shape_shelf",
    "rect": [
-    135,
+    441,
     450,
     50,
     20
@@ -25625,7 +25622,7 @@
    "type": "button",
    "name": "eq_low_shape_peak",
    "rect": [
-    186,
+    492,
     450,
     50,
     20
@@ -25661,15 +25658,12 @@
    "type": "plate",
    "name": "eq_high_head",
    "rect": [
-    72,
+    378,
     495,
     60,
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op6_line/40"
-   },
    "text": {
     "text": "High",
     "font": "value_dark_12",
@@ -25677,7 +25671,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -25687,7 +25681,7 @@
    "type": "plate",
    "name": "eq_high_line",
    "rect": [
-    72,
+    378,
     517,
     164,
     2
@@ -25701,7 +25695,7 @@
    "type": "button",
    "name": "eq_high_shape_shelf",
    "rect": [
-    135,
+    441,
     496,
     50,
     20
@@ -25737,7 +25731,7 @@
    "type": "button",
    "name": "eq_high_shape_peak",
    "rect": [
-    186,
+    492,
     496,
     50,
     20
@@ -25775,9 +25769,9 @@
    "model": "fsvr.fx_filter",
    "name": "eq_master",
    "rect": [
-    248,
+    554,
     441,
-    967,
+    661,
     102
    ],
    "fill": {
