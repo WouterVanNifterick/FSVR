@@ -143,7 +143,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -206,7 +206,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -337,7 +337,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -507,7 +507,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -591,7 +591,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -707,7 +707,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -791,7 +791,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -845,7 +845,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -1501,7 +1501,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -1517,7 +1521,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.rev_send.p1"
+   "param": "part.rev_send.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -1543,7 +1551,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.rev_send.p1"
+   "param": "part.rev_send.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -1565,7 +1577,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -1581,7 +1597,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.var_send.p1"
+   "param": "part.var_send.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -1607,7 +1627,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.var_send.p1"
+   "param": "part.var_send.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -1629,7 +1653,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -1645,7 +1673,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.dry.p1"
+   "param": "part.dry.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -1671,7 +1703,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.dry.p1"
+   "param": "part.dry.p1",
+   "enableIf": {
+    "param": "part.ins_sw.p1",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -2135,7 +2171,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2198,7 +2234,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2329,7 +2365,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2499,7 +2535,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2583,7 +2619,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2699,7 +2735,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2783,7 +2819,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -2837,7 +2873,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -3493,7 +3529,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -3509,7 +3549,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.rev_send.p2"
+   "param": "part.rev_send.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -3535,7 +3579,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.rev_send.p2"
+   "param": "part.rev_send.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -3557,7 +3605,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -3573,7 +3625,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.var_send.p2"
+   "param": "part.var_send.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -3599,7 +3655,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.var_send.p2"
+   "param": "part.var_send.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -3621,7 +3681,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -3637,7 +3701,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.dry.p2"
+   "param": "part.dry.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -3663,7 +3731,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.dry.p2"
+   "param": "part.dry.p2",
+   "enableIf": {
+    "param": "part.ins_sw.p2",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -4127,7 +4199,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4190,7 +4262,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4364,7 +4436,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4448,7 +4520,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4564,7 +4636,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4648,7 +4720,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -4702,7 +4774,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -5358,7 +5430,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -5374,7 +5450,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.rev_send.p3"
+   "param": "part.rev_send.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -5400,7 +5480,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.rev_send.p3"
+   "param": "part.rev_send.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -5422,7 +5506,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -5438,7 +5526,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.var_send.p3"
+   "param": "part.var_send.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -5464,7 +5556,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.var_send.p3"
+   "param": "part.var_send.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -5486,7 +5582,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -5502,7 +5602,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.dry.p3"
+   "param": "part.dry.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -5528,7 +5632,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.dry.p3"
+   "param": "part.dry.p3",
+   "enableIf": {
+    "param": "part.ins_sw.p3",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -5992,7 +6100,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6055,7 +6163,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6229,7 +6337,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6313,7 +6421,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6429,7 +6537,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6513,7 +6621,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -6567,7 +6675,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "font": "caption_grey_12",
@@ -7223,7 +7331,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -7239,7 +7351,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.rev_send.p4"
+   "param": "part.rev_send.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -7265,7 +7381,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.rev_send.p4"
+   "param": "part.rev_send.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -7287,7 +7407,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -7303,7 +7427,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.var_send.p4"
+   "param": "part.var_send.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -7329,7 +7457,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.var_send.p4"
+   "param": "part.var_send.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -7351,7 +7483,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "dial",
@@ -7367,7 +7503,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.dry.p4"
+   "param": "part.dry.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "number",
@@ -7393,7 +7533,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.dry.p4"
+   "param": "part.dry.p4",
+   "enableIf": {
+    "param": "part.ins_sw.p4",
+    "equals": 0
+   }
   },
   {
    "type": "plate",

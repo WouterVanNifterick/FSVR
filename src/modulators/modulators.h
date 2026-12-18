@@ -7,6 +7,7 @@
 struct Modulators {
     uint16_t lfoReg[16][4] = {};            // LFO_SPEED, LFO_WAVE, LFO_DEPTH and LFO_DIRECTION
     uint32_t phase[16] = {}, rnd = 1;
+    uint16_t written = 0xffff;              // ours: the LFOs whose registers changed since their level was worked out
     float hold[16] = {};                    // sample and hold
     // An EG generator: its EG_RATE, EG_TARGET and EG_AIM.
     struct Eg { double level = 0, k = 0; int16_t target = 0, aim = 0; uint8_t rate = 0; int8_t side = 0; int flat = 0; };

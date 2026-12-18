@@ -919,7 +919,19 @@
    "image": "knobs/rotary_small_orange",
    "param": "op.{op}.{layer}.coarse.{part}",
    "fine": 0.2,
-   "wheel": 0.05
+   "wheel": 0.05,
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -939,7 +951,19 @@
    },
    "fine": 0.2,
    "reset": false,
-   "editable": true
+   "editable": true,
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -969,7 +993,19 @@
    "image": "knobs/rotary_small_orange",
    "param": "op.{op}.{layer}.fine.{part}",
    "fine": 0.2,
-   "wheel": 0.05
+   "wheel": 0.05,
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -989,7 +1025,19 @@
    },
    "fine": 0.2,
    "reset": false,
-   "editable": true
+   "editable": true,
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1127,13 +1175,13 @@
    "type": "plate",
    "name": "bandwidth_label",
    "rect": [
-    128,
+    122,
     180,
-    58,
+    70,
     16
    ],
    "text": {
-    "text": "Width",
+    "text": "Bandwidth",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle"
@@ -1606,7 +1654,7 @@
     22
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Fixed",
@@ -1673,6 +1721,18 @@
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "u"
+     },
+     {
+      "param": "op.{op}.v.form.{part}",
+      "notEquals": 0
+     }
+    ]
    }
   },
   {
@@ -1738,13 +1798,13 @@
    "type": "plate",
    "name": "band_ratio_label",
    "rect": [
-    186,
+    180,
     256,
-    58,
+    70,
     16
    ],
    "text": {
-    "text": "Width",
+    "text": "Bandwidth",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle"
@@ -1764,19 +1824,23 @@
       "notEquals": 6
      }
     ]
+   },
+   "enableIf": {
+    "param": "op.{op}.v.form.{part}",
+    "atLeast": 5
    }
   },
   {
    "type": "plate",
    "name": "band_ratio_res_label",
    "rect": [
-    186,
+    180,
     256,
-    58,
+    70,
     16
    ],
    "text": {
-    "text": "Reson",
+    "text": "Resonance",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle"
@@ -1857,13 +1921,13 @@
    "type": "plate",
    "name": "resonance_label",
    "rect": [
-    186,
+    180,
     256,
-    58,
+    70,
     16
    ],
    "text": {
-    "text": "Reson",
+    "text": "Resonance",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle"
@@ -1986,7 +2050,7 @@
      "op.{op}.{layer}.eg_l4.{part}"
     ]
    ],
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "grid": "#ffffff24",
    "area": "@op{op}_line/40",
    "curve": "@op{op}_line",
@@ -1997,6 +2061,7 @@
    "ring": "#25292cff",
    "width": 1,
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.{op}.{layer}.eg_l1.{part}",
     "L2": "op.{op}.{layer}.eg_l2.{part}",

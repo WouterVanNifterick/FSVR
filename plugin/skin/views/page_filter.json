@@ -311,7 +311,11 @@
    ],
    "captionFromItem": true,
    "param": "voice.filter.type.{part}",
-   "tip": "Selects the filter type"
+   "tip": "Selects the filter type",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -323,7 +327,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Gain",
@@ -335,7 +339,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -365,7 +373,11 @@
    "reset": false,
    "editable": true,
    "param": "voice.filter.gain.{part}",
-   "tip": "Filter input gain"
+   "tip": "Filter input gain",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -387,7 +399,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -403,7 +419,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "voice.filter.cutoff.{part}"
+   "param": "voice.filter.cutoff.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -429,7 +449,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.cutoff.{part}"
+   "param": "voice.filter.cutoff.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -451,7 +475,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -467,7 +495,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "voice.filter.resonance.{part}"
+   "param": "voice.filter.resonance.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -493,7 +525,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.resonance.{part}"
+   "param": "voice.filter.resonance.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -505,7 +541,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Key Depth",
@@ -517,7 +553,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -546,7 +586,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.key_depth.{part}"
+   "param": "voice.filter.key_depth.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -558,7 +602,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Key Point",
@@ -570,7 +614,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -599,7 +647,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.key_point.{part}"
+   "param": "voice.filter.key_point.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -611,7 +663,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Reso Vel",
@@ -623,7 +675,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -652,7 +708,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.reso_vel.{part}"
+   "param": "voice.filter.reso_vel.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -664,7 +724,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "EG Vel",
@@ -676,7 +736,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -705,7 +769,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_vel.{part}"
+   "param": "voice.filter.eg_vel.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -727,7 +795,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -743,7 +815,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "voice.filter.eg_depth.{part}"
+   "param": "voice.filter.eg_depth.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -769,7 +845,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_depth.{part}"
+   "param": "voice.filter.eg_depth.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -791,7 +871,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -807,7 +891,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "voice.filter.eg_attack_vel.{part}"
+   "param": "voice.filter.eg_attack_vel.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -833,7 +921,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_attack_vel.{part}"
+   "param": "voice.filter.eg_attack_vel.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -855,7 +947,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -871,7 +967,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "voice.filter.eg_time_scale.{part}"
+   "param": "voice.filter.eg_time_scale.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -897,7 +997,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_time_scale.{part}"
+   "param": "voice.filter.eg_time_scale.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -953,7 +1057,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "LFO1",
@@ -965,7 +1069,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -994,7 +1102,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.lfo1.{part}"
+   "param": "voice.filter.lfo1.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1006,7 +1118,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "LFO2",
@@ -1018,7 +1130,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1047,7 +1163,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.lfo2.{part}"
+   "param": "voice.filter.lfo2.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1059,7 +1179,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Cutoff",
@@ -1071,7 +1191,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1100,7 +1224,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.cutoff.{part}"
+   "param": "part.cutoff.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1112,7 +1240,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Reso",
@@ -1124,7 +1252,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1153,7 +1285,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.resonance.{part}"
+   "param": "part.resonance.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1165,7 +1301,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "EG Depth",
@@ -1177,7 +1313,11 @@
     2,
     1,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1206,7 +1346,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.filter_eg.{part}"
+   "param": "part.filter_eg.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1256,12 +1400,17 @@
    "kind": "stage_env",
    "surface": false,
    "start": "voice.filter.eg_l4.{part}",
-   "sustain": 2,
+   "sustain": 3,
    "range": [
     -50,
     50
    ],
+   "levelScale": 5,
    "points": [
+    [
+     0,
+     "voice.filter.eg_l4.{part}"
+    ],
     [
      "voice.filter.eg_t1.{part}",
      "voice.filter.eg_l1.{part}"
@@ -1288,6 +1437,7 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "model": "fsvr.feg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "voice.filter.eg_l1.{part}",
     "L2": "voice.filter.eg_l2.{part}",
@@ -1303,7 +1453,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The first point is Level 4, where the filter EG starts and where its release ends, as on the FS1R. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Filter Envelope",
@@ -1331,7 +1481,11 @@
       }
      }
     }
-   ]
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1360,7 +1514,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_t1.{part}"
+   "param": "voice.filter.eg_t1.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1389,7 +1547,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_t2.{part}"
+   "param": "voice.filter.eg_t2.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1418,7 +1580,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_t3.{part}"
+   "param": "voice.filter.eg_t3.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1447,7 +1613,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_t4.{part}"
+   "param": "voice.filter.eg_t4.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1476,7 +1646,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_l1.{part}"
+   "param": "voice.filter.eg_l1.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1505,7 +1679,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_l2.{part}"
+   "param": "voice.filter.eg_l2.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1534,7 +1712,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.filter.eg_l3.{part}"
+   "param": "voice.filter.eg_l3.{part}",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -1564,7 +1746,11 @@
    "reset": false,
    "editable": true,
    "param": "voice.filter.eg_l4.{part}",
-   "tip": "Release level, where the release ends; also the level the envelope starts from"
+   "tip": "Release level, where the release ends; also the level the envelope starts from",
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -1588,10 +1774,14 @@
     2
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "showIf": {
     "param": "gui.eg_modern",
+    "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
     "equals": 1
    }
   },
@@ -1617,10 +1807,14 @@
     2
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "showIf": {
     "param": "gui.eg_modern",
+    "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
     "equals": 1
    }
   },
@@ -1649,6 +1843,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1675,6 +1873,10 @@
    ],
    "showIf": {
     "param": "gui.eg_modern",
+    "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
     "equals": 1
    }
   },
@@ -1703,6 +1905,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1730,6 +1936,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 1
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1742,7 +1952,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T1",
@@ -1758,6 +1968,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1770,7 +1984,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L1",
@@ -1786,6 +2000,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1798,7 +2016,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T2",
@@ -1814,6 +2032,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1826,7 +2048,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L2",
@@ -1842,6 +2064,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1854,7 +2080,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T3",
@@ -1870,6 +2096,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1882,7 +2112,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L3",
@@ -1898,6 +2128,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1910,7 +2144,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T4",
@@ -1926,6 +2160,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   },
   {
@@ -1938,7 +2176,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L4",
@@ -1954,6 +2192,10 @@
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
+   },
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
    }
   }
  ]

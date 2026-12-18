@@ -322,6 +322,10 @@ static void readValueText(const Json& vt, Widget::ValueText& out) {
     out.first = vt["first"].num(0);
     out.scale = vt["scale"].num(0);
     out.format = vt["format"].str();
+    const Json& alt = vt["alt"];
+    out.alt.reciprocal = alt["reciprocal"].num(0);
+    out.alt.multiply = alt["multiply"].num(0);
+    out.alt.format = alt["format"].str();
 }
 
 const Json& Skin::table(const std::string& key) const {
@@ -870,7 +874,9 @@ struct Loader {
         w.rangeMin = j["range"][0].num(0);
         w.rangeMax = j["range"][1].num(1);
         w.hasRange = j.has("range");
+        w.clampShown = j["clampShown"].flag();
         readValueText(j["valueText"], w.valueText);
+        w.valueText.alt.when = cond(j["valueText"]["alt"]["if"]);
         w.steps = std::max(0, j["steps"].integer());
         w.def = j["default"].num(w.rangeMin);
         std::string midi = j["midi"].str();
@@ -947,7 +953,7 @@ struct Loader {
                 }
             for (const char* f : {"image", "image2", "track", "thumb"}) image(j[f].str());
         }
-        if (w.kind == Kind::List || w.kind == Kind::Plot || w.kind == Kind::Meter) w.json = j;   // a chooser list's "values", "first" and "set"; a plot's width, glow and colours; a meter's bar colour
+        if (w.kind == Kind::List || w.kind == Kind::Plot || w.kind == Kind::Meter || (w.kind == Kind::Dial && j.has("arc"))) w.json = j;   // a chooser list's "values", "first" and "set"; a plot's width, glow and colours; a meter's bar colour; a dial's arc
         return w;
     }
 
@@ -1098,6 +1104,7 @@ std::shared_ptr<Skin> loadFiles(std::shared_ptr<const Files> all, std::string* e
     skin->focusOutline = Loader::colour(sj["focus"]["outline"].str(), skin->focusOutline);
     for (auto& g : sj["focus"]["groups"].items)
         if (int img = ld.image(g.str()); img >= 0) skin->focusGroups.push_back(img);
+    if (sj["disabled"].has("opacity")) skin->disabledOpacity = std::clamp((float)sj["disabled"]["opacity"].num(), 0.f, 1.f);
     // A modal: the root view ends with a veil over the whole window and an embed that shows the modal's
     // view, both hidden until the text data under kModalKey names one (editor.cpp, syncModal).
     skin->modalVeil = Loader::colour(sj["modal"]["veil"].str(), skin->modalVeil);

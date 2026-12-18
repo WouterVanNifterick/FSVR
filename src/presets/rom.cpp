@@ -141,7 +141,14 @@ bool write_param(Synth& S, int ah, int am, int al, int val) {
         }
         return true;
     }
-    if (ah == 0x10 && ((am == 0 && al >= 0x50) || am == 1)) { int i = am ? 48 + al : al - 0x50; if (i >= 112) return false; S.perf.fx[i] = v; return true; }
+    if (ah == 0x10 && ((am == 0 && al >= 0x50) || am == 1)) {
+        int i = am ? 48 + al : al - 0x50; if (i >= 112) return false;
+        S.perf.fx[i] = v;
+        // A type's handler runs on the write and puts the type's defaults into the performance there, so a
+        // dump or a request that follows reads them; the effect host left to the next render, they came late.
+        if (i == 88 || i == 91 || i == 95) S.fx.sync((uint8_t*)&S.perf);   // reverb, variation, insertion type
+        return true;
+    }
     if (ah >= 0x30 && ah <= 0x33 && am == 0 && al < 52) {
         // The FS1R runs a part byte's handler on every write; only a change runs it here, so a host re-sending a value it already sent does not cut the part's notes.
         Part& pt = S.perf.part[ah - 0x30]; const int was = pt.p[al];

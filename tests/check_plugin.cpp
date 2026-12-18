@@ -523,7 +523,10 @@ int main() {
           a.lines("browse.perf.list"), a.data("live.message").c_str());
     a.st->setData("save.name", "Second");
     request("save.request", "1");
-    CHECK(a.until([&] { return a.lines("browse.perf.list") == 2; }), "a second name did not add a performance (%s)", a.data("live.message").c_str());
+    // Its message is the save's last word: the lists come first, then the bank and program it plays from, which a
+    // program change the moment the lists show would race.
+    CHECK(a.until([&] { return a.data("live.message").rfind("Saved \"Second\"", 0) == 0; }) && a.lines("browse.perf.list") == 2,
+          "a second name did not add a performance (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
 
     // A saved preset loads back as it was saved: its performance, its four voices and its Fseq, byte for
     // byte but the name, after another performance in between.

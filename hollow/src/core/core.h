@@ -248,10 +248,16 @@ struct Widget {
     bool vertical = true, slider = false, floorFrames = false;
     double sensitivity = 1, fine = 0.1, rangeMin = 0, rangeMax = 1, def = 0, wheel = 0;
     bool hasRange = false;       // a number bound to a param: "range" also bounds what a drag sets
+    bool clampShown = false;     // number: shows its value clamped to its "range"
     struct ValueText {           // number "valueText": the text from a data table's cell, or value * scale
         std::string table, rowParam, colParam, format;
         int row = -1, col = -1;  // a fixed row or column; -1: the param named, else the widget's value less first
         double first = 0, scale = 0;
+        struct Alt {             // "alt": another reading of the same number while "if" holds
+            Cond when;
+            double reciprocal = 0, multiply = 0;   // k / x, or x * k, of the number shown otherwise
+            std::string format;
+        } alt;
     } valueText;
     enum Reset { ResetDefault, ResetZero, ResetNone } reset = ResetDefault;
     int margin = 0, steps = 0;
@@ -349,6 +355,7 @@ public:
     std::vector<std::pair<int, std::string>> learnDefaults;   // CC and param id of a fresh instance
     uint32_t focusOutline = 0xc03c78d8;            // skin.json "focus": the ring on the control that has the keyboard,
     std::vector<int> focusGroups;                  // and the images of the plates that box a group of controls
+    float disabledOpacity = 1.f;                   // skin.json "disabled": how much of a disabled control shows over what lies under it
     std::map<std::string, Json> tables;            // data/<name>.json
     std::map<std::string, std::string> colours;    // skin.json "colours": the palette a view's "@name" colours name
     uint32_t modalVeil = 0x80000000;               // skin.json "modal": the veil over the window behind a modal
@@ -425,6 +432,7 @@ void platformClose(PlatformWindow* w);
 // thread of its own, so elsewhere this does nothing.
 void platformHold(PlatformWindow* w, bool hold);
 void platformInvalidate(PlatformWindow* w, Rect r);                 // canvas pixels
+void platformFrames(PlatformWindow* w, bool on);                    // the frame clock: Gui::frame about 60 Hz while on
 void platformSize(PlatformWindow* w, int width, int height);        // window pixels
 // The host did not resize its frame: resize the windows around ours that closely fit it.
 void platformResizeParents(PlatformWindow* w, int width, int height);
@@ -543,6 +551,9 @@ public:
     void releaseKeys();                          // hands the keyboard back, unless the skin has shortcuts
     void focusLost();                            // commits text entry, closes menus, drops the focus
     void tick();                                 // about 30 Hz: automation, repeats, tooltips, caret, animation
+    void frame();                                // about 60 Hz while something is dragged or a kind asks: redraws what changed since
+    void wantFrames();                           // from a kind's draw or tick: frames until a tick finds nobody asking
+    bool framing() const { return framesOn_; }
 
     void watch(std::shared_ptr<Skin> skin);     // Editor: keep this skin, reload it when Skin::dir changes
     PlatformWindow* window = nullptr;
@@ -567,6 +578,7 @@ public:
     // For tests that drive the GUI without a window (tools/check_gui.cpp).
     bool widgetRect(const std::string& path, Rect& r);   // a visible widget's rect, by embed path and name
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
+    std::string textOf(const std::string& path);          // the text it shows: a number's value as formatted
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
@@ -601,6 +613,7 @@ public:
     int held = -1;                               // what the current press holds (the piano's key)
     std::map<std::string, double> kindData;      // values kinds share across widgets and pages (a selection by data key)
     bool loaded = false;                         // during the tick in which the host loaded a state
+    bool altShown(const Node& n, int i) const;   // "valueText" "alt": its "if" holds
 
 private:
     struct Menu {                                // one open skinned menu (a submenu follows its parent)
@@ -694,6 +707,7 @@ private:
     bool learnOn_ = false;
     unsigned midiSeen_ = 0;
     bool animating_ = false;
+    bool framesAsked_ = false, framesOn_ = false;   // someone asked since the last tick began; the clock runs
     uint32_t taus_[3] = {0, 0, 0};               // the random rows' generator (three-component Tausworthe)
     bool contextLit_ = false;                    // a list row lit by a right-click (Inst::context)
     int modalVeil_ = -1, modalBox_ = -1;         // the root's veil and embed for a modal (skin.cpp adds them)
@@ -744,10 +758,13 @@ private:
     std::string sourceValue(const Widget& w) const;
     std::string numberText(const Node& n, int i) const;
     const Json& valueCell(const Node& n, int i, double v) const;     // "valueText": the table's cell for value v
+    bool typedValue(const Node& n, int i, const std::string& t, double& v) const;   // typed text back through "valueText"
     Hit hit(Node& n, int x, int y);
     Hit tipAt(Node& n, int x, int y);
     Hit hit(int x, int y) { return hit(root_, x, y); }
     bool enabled(const Node& n, int i) const;
+    bool faded(const Node& n, int i) const;
+    void paintFaded(Canvas& c, Node& n, int i, Rect r);
     Node* shownIn(const std::string& stack, const std::string& view, const Vars& vars) const;
 
     int stepsOf(const Node& n, int i) const;
@@ -821,7 +838,7 @@ private:
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);
     void drag(const Hit& h, int x, int y, bool shift, bool start);
-    void checkValues(Node& n);
+    void checkValues(Node& n, bool frame = false);   // frame: between the ticks, when the meters rest
     void writeEmbeds(const Node& n, std::string& out) const;
     void writeHidden(const Node& n, std::string& out) const;
     void writeScroll(const Node& n, std::string& out) const;

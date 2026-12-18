@@ -91,6 +91,8 @@ inline double op_sample(OpState& s, const OpV& v, double f0, double fop, uint32_
         return gain * cal::FORM_LEVEL * 2.0 * fwin(v.form == 3 || v.form == 5, v.skirt, w) * fsin(c);
     }
     // The formant: grains under a window at the fundamental (its bandwidth curve in cal.h), the asymmetric window, each restarting its carrier, which is what holds its peak still while the fundamental moves.
+    // At 0 Hz (an Fseq frame of pitch 0) there is no grain rate: no grains, and the one in flight ends. Its step would be 0/0.
+    if (f0 <= 0) { s.g[0].on = s.g[1].on = false; return 0.0; }
     const bool modulated = pm != 0;   // ph0 is ours and does not keep a grain reading
     pm += ph0;
     const double wl = std::min(s.wl7, 2.0);

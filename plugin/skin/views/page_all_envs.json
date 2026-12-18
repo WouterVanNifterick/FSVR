@@ -267,7 +267,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -343,6 +343,7 @@
    "glow": "@op1_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.1.{layer}.eg_l1.{part}",
     "L2": "op.1.{layer}.eg_l2.{part}",
@@ -363,7 +364,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 1 Envelope",
@@ -509,7 +510,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -585,6 +586,7 @@
    "glow": "@op2_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.2.{layer}.eg_l1.{part}",
     "L2": "op.2.{layer}.eg_l2.{part}",
@@ -605,7 +607,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 2 Envelope",
@@ -751,7 +753,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -827,6 +829,7 @@
    "glow": "@op3_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.3.{layer}.eg_l1.{part}",
     "L2": "op.3.{layer}.eg_l2.{part}",
@@ -847,7 +850,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 3 Envelope",
@@ -993,7 +996,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -1069,6 +1072,7 @@
    "glow": "@op4_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.4.{layer}.eg_l1.{part}",
     "L2": "op.4.{layer}.eg_l2.{part}",
@@ -1089,7 +1093,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 4 Envelope",
@@ -1235,7 +1239,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -1311,6 +1315,7 @@
    "glow": "@op5_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.5.{layer}.eg_l1.{part}",
     "L2": "op.5.{layer}.eg_l2.{part}",
@@ -1331,7 +1336,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 5 Envelope",
@@ -1477,7 +1482,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -1553,6 +1558,7 @@
    "glow": "@op6_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.6.{layer}.eg_l1.{part}",
     "L2": "op.6.{layer}.eg_l2.{part}",
@@ -1573,7 +1579,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 6 Envelope",
@@ -1719,7 +1725,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -1795,6 +1801,7 @@
    "glow": "@op7_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.7.{layer}.eg_l1.{part}",
     "L2": "op.7.{layer}.eg_l2.{part}",
@@ -1815,7 +1822,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 7 Envelope",
@@ -1961,7 +1968,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Level",
@@ -2037,6 +2044,7 @@
    "glow": "@op8_line/22",
    "ring": "#25292cff",
    "model": "fsvr.aeg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "L1": "op.8.{layer}.eg_l1.{part}",
     "L2": "op.8.{layer}.eg_l2.{part}",
@@ -2057,7 +2065,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Operator 8 Envelope",
