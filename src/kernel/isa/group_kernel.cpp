@@ -133,6 +133,7 @@ double feg_tick(int32_t* stage, int32_t* hold, double* cur, const double* target
 
 // ---- the formant on one lane: op_sample's grains ----
 double formant(Op& P, int l, double f0, double fop, double pm, double gain, const float* win) {
+    if (f0 <= 0) { P.gOn[0][l] = P.gOn[1][l] = 0; return 0.0; }   // as op_sample: at 0 Hz no grains
     const bool modulated = pm != 0;
     pm += P.ph0[l];
     const double wl = P.wl7[l] < 2.0 ? P.wl7[l] : 2.0;

@@ -8,7 +8,15 @@
   "layer": "v",
   "browse": "perf",
   "knobs": "tone",
-  "alg_grid": "3"
+  "alg_grid": "3",
+  "fx_time": "ms",
+  "fx_ins_band": "L",
+  "fx_var_band": "L",
+  "fx_rev_band": "L",
+  "fx_ins_view": "taps",
+  "fx_var_view": "taps",
+  "fx_rev_view": "taps",
+  "fx_show": "both"
  },
  "colours": {
   "op1": "#5e8fe0ff",
@@ -27,7 +35,8 @@
   "op6_line": "#ee7474ff",
   "op7_line": "#ee71dcff",
   "op8_line": "#a370eeff",
-  "level": "#85d1a3ff"
+  "level": "#85d1a3ff",
+  "caption": "#00000000"
  },
  "menu": {
   "font": "menu_black_10",
@@ -69,6 +78,9 @@
    "7": "master.volume",
    "10": "quick.stereo_width"
   }
+ },
+ "disabled": {
+  "opacity": 0.4
  },
  "focus": {
   "outline": "#82ca9cff",

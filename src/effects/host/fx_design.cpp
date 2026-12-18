@@ -31,7 +31,7 @@ float bump(float w, double by)
 //   square roots, w = 10 t / q. The words are b0, b1, -a1 (order 1) or b0, b1, b2, -a1, -a2
 //   (order 2), scaled by 2048 * (16 >> scale) and rounded with a sum-of-errors compensation.
 //   Lower-case names are single precision; T, T2 and the casts mark where the FS1R computes in double.
-void EffectHost::designFilter(int order, int scale, int kind, int freq, int gain, int q, const uint16_t* steps)
+FilterWords designWords(int order, int scale, int kind, int freq, int gain, int q)
 {
     order &= 0xFF; scale &= 0xFF; kind &= 0xFF; freq &= 0xFF;
     const uint32_t g = uint32_t(gain) & 0xFF, qb = uint32_t(q) & 0xFF;
@@ -167,10 +167,10 @@ void EffectHost::designFilter(int order, int scale, int kind, int freq, int gain
             break;
     }
 
-    // ---- the emitter ----
+    // ---- the words ----
     const float S = float(16 >> scale) * 2048.0f;
-    auto word = [&](float w) -> uint32_t { return uint32_t(int16_t(int(w))); };
-    auto raw = [&](float w) -> uint32_t { return uint32_t(int(w)); };
+    FilterWords out;
+    out.scale = S;
 
     if (order == 1) {
         float w0 = round_word(S, c0), w1 = round_word(S, c1);
@@ -181,11 +181,9 @@ void EffectHost::designFilter(int order, int scale, int kind, int freq, int gain
         } else if (0.5 < double(e1 + e0)) {
             if (e1 < e0) w0 = bump(w0, -1.0); else w1 = bump(w1, -1.0);
         }
-        coef[steps[0]] = word(w0);
-        coef[steps[1]] = word(w1);
-        coef[steps[2]] = raw(w2);
-        writeCoefs(3, steps);
-        return;
+        out.n = 3;
+        out.w[0] = w0, out.w[1] = w1, out.w[2] = w2;
+        return out;
     }
     // five words (b0, b1, b2, -a1, -a2), rounded in the FS1R's order
     float w0 = round_word(S, c0), w1 = round_word(S, c1), w3 = round_word(S, c3);
@@ -204,12 +202,21 @@ void EffectHost::designFilter(int order, int scale, int kind, int freq, int gain
     } else if (0.5 < double(e4 + e2)) {
         if (e4 < e2) w2 = bump(w2, -1.0); else w4 = bump(w4, -1.0);
     }
-    coef[steps[0]] = word(w0);
-    coef[steps[1]] = word(w1);
-    coef[steps[2]] = word(w3);
-    coef[steps[3]] = raw(w2);
-    coef[steps[4]] = word(w4);
-    writeCoefs(5, steps);
+    out.n = 5;
+    out.w[0] = w0, out.w[1] = w1, out.w[2] = w3, out.w[3] = w2, out.w[4] = w4;
+    return out;
+}
+
+// designWords' words into the constants of the listed steps: -a1 whole, the others as sixteen-bit words
+void EffectHost::designFilter(int order, int scale, int kind, int freq, int gain, int q, const uint16_t* steps)
+{
+    if (designs)
+        designs->push_back({order & 0xFF, scale & 0xFF, kind & 0xFF, freq & 0xFF, gain & 0xFF, q & 0xFF});
+    const FilterWords f = designWords(order, scale, kind, freq, gain, q);
+    const int whole = f.n == 3 ? 2 : 3;   // -a1
+    for (int i = 0; i < f.n; i++)
+        coef[steps[i]] = i == whole ? uint32_t(int(f.w[i])) : uint32_t(int16_t(int(f.w[i])));
+    writeCoefs(uint32_t(f.n), steps);
 }
 
 // two words from a mix byte v at 0 dB: k = (v + 8) / 18 gives (k, 1 - k), with 1.0 nudged below full

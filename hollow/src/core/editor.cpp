@@ -829,13 +829,7 @@ const std::vector<uint32_t>& Gui::pixels() {
         Canvas c{canvas_.data(), w_, h_, dirty_};
         dirty_ = {};
         for (int y = c.clip.y; y < c.clip.y + c.clip.h; ++y) std::fill_n(&canvas_[(size_t)y * w_ + c.clip.x], c.clip.w, 0u);
-        paint(c, root_);
-        if (live(focus_) && focusable(focus_)) {   // the focused control's ring, inside its rect
-            Rect saved = c.clip;
-            c.clip = c.clip & focus_.node->clip;
-            outline(c, rectOf(*focus_.node, focus_.i), skin_->focusOutline, skin_->lw());
-            c.clip = saved;
-        }
+        paint(c, root_);   // the focused control's ring with it (paint)
         if (learnOn_ && live(learnTarget_)) {   // the MIDI learn target's outline
             Rect saved = c.clip;
             c.clip = c.clip & learnTarget_.node->clip;
@@ -880,11 +874,24 @@ void Gui::paint(Canvas& c, Node& n) {
     if (!c.clip.empty()) {
         drawFill(c, n.view->fill, {n.x, n.y, n.view->w, n.h}, 0);
         Rect inner = c.clip;
+        // The focused control's ring, inside its rect, drawn once the control's layer is: what lies on a higher layer
+        // (a status box over a list, a modal) covers it, as menus and tooltips do.
+        bool ring = live(focus_) && focus_.node == &n && focusable(focus_);
+        const int ringLayer = ring ? n.view->widgets[(size_t)focus_.i].layer : 0;
+        auto drawRing = [&] {
+            c.clip = inner;
+            outline(c, rectOf(n, focus_.i), skin_->focusOutline, skin_->lw());
+            ring = false;
+        };
         for (int i : n.view->order) {
+            if (ring && n.view->widgets[(size_t)i].layer > ringLayer) drawRing();
             Rect r = rectOf(n, i);
             c.clip = inner & r;
-            if (visible(n.w[i]) && !c.clip.empty()) paintWidget(c, n, i, r);
+            if (!visible(n.w[i]) || c.clip.empty()) continue;
+            if (faded(n, i)) paintFaded(c, n, i, r);
+            else paintWidget(c, n, i, r);
         }
+        if (ring) drawRing();
     }
     c.clip = saved;
 }
@@ -910,6 +917,33 @@ bool Gui::activeAction(const Action& a) const {
 }
 
 bool Gui::active(const Node& n, int i) const { return activeAction(n.view->widgets[i].action); }
+
+// A disabled control is drawn at the skin's opacity over what lies under it, unless it has a tile of its own
+// for that. An embed is not: its controls fade one by one.
+bool Gui::faded(const Node& n, int i) const {
+    const Widget& w = n.view->widgets[(size_t)i];
+    return skin_->disabledOpacity < 1.f && !enabled(n, i) && !w.disabledTile && w.kind != Kind::Embed;
+}
+
+void Gui::paintFaded(Canvas& c, Node& n, int i, Rect r) {
+    const Rect k = c.clip;
+    std::vector<uint32_t> under((size_t)k.w * k.h);
+    for (int y = 0; y < k.h; ++y) std::copy_n(c.px + (size_t)(k.y + y) * c.w + k.x, k.w, under.begin() + (size_t)y * k.w);
+    paintWidget(c, n, i, r);
+    const uint32_t a = (uint32_t)std::lround(skin_->disabledOpacity * 256);
+    for (int y = 0; y < k.h; ++y) {
+        uint32_t* p = c.px + (size_t)(k.y + y) * c.w + k.x;
+        const uint32_t* u = under.data() + (size_t)y * k.w;
+        for (int x = 0; x < k.w; ++x) {
+            uint32_t o = 0;
+            for (int sh = 0; sh < 32; sh += 8) {
+                const uint32_t top = p[x] >> sh & 0xff, bot = u[x] >> sh & 0xff;
+                o |= ((bot * (256 - a) + top * a) >> 8) << sh;
+            }
+            p[x] = o;
+        }
+    }
+}
 
 bool Gui::enabled(const Node& n, int i) const { return n.enabled && !n.view->widgets[i].disabled && n.w[i].enabled; }
 
@@ -983,15 +1017,111 @@ const Json& Gui::valueCell(const Node& n, int i, double v) const {
     return r >= 0 && c >= 0 ? skin_->table(vt.table)[(size_t)r][(size_t)c] : skin_->table("");
 }
 
+// "valueText" "alt": the other reading of x, the number the widget shows otherwise, and back
+static double altReading(const Widget::ValueText::Alt& a, double x) {
+    if (a.reciprocal != 0) return x != 0 ? a.reciprocal / x : 0;
+    return a.multiply != 0 ? x * a.multiply : x;
+}
+static double altBack(const Widget::ValueText::Alt& a, double y) {
+    if (a.reciprocal != 0) return y != 0 ? a.reciprocal / y : 0;
+    return a.multiply != 0 ? y / a.multiply : y;
+}
+
+// A table cell, a label or typed text as a number: "4.0k" and "4.0 kHz" are 4000. False when it does not start with one.
+static bool cellNumber(const std::string& s, double& x) {
+    const char* p = s.c_str();
+    const char* end = p + s.size();
+    while (p < end && *p == ' ') ++p;
+    if (!parseNumber(p, end, x)) return false;
+    while (p < end && *p == ' ') ++p;
+    if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
+    return true;
+}
+
+bool Gui::altShown(const Node& n, int i) const {
+    const Cond& c = n.view->widgets[i].valueText.alt.when;
+    return c.op != Cond::None && test(n, c, c.param.empty() ? -1 : state_.indexOf(subst(n, c.param)));
+}
+
+// Typed text back into the widget's value through its "valueText": the alt reading undone, then the scale, or
+// among the values the widget takes the table's cell that reads the same, else the nearest by number. A param
+// whose labels are all numbers reads the same way. False otherwise, and the text is the plain value.
+bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) const {
+    const Widget& w = n.view->widgets[i];
+    const Widget::ValueText& vt = w.valueText;
+    const bool alt = altShown(n, i);
+    const ParamDef* labelled = vt.scale == 0 && vt.table.empty() && w.format.empty() && n.w[i].param >= 0 ? &state_.def(n.w[i].param) : nullptr;
+    if (labelled) {
+        double y;
+        if (labelled->labels.empty() || labelled->max - labelled->min != labelled->steps) return false;
+        for (auto& l : labelled->labels)
+            if (!cellNumber(l, y)) return false;
+    } else if (vt.scale == 0 && vt.table.empty()) {
+        return false;
+    }
+    double x = 0;
+    const bool number = cellNumber(t, x);
+    if (alt) {
+        if (!number) return false;
+        x = altBack(vt.alt, x);
+    }
+    const int p = n.w[i].param;
+    double lo = p >= 0 ? state_.def(p).min : w.rangeMin, hi = p >= 0 ? state_.def(p).max : w.rangeMax;
+    if (w.hasRange) lo = std::max(lo, std::min(w.rangeMin, w.rangeMax)), hi = std::min(hi, std::max(w.rangeMin, w.rangeMax));
+    if (vt.scale != 0 && vt.table.empty()) {
+        if (!number) return false;
+        v = std::clamp(x / vt.scale, lo, hi);
+        return true;
+    }
+    bool found = false;
+    double best = 0;
+    for (double c = std::ceil(lo); c <= hi; c += 1) {
+        const size_t k = labelled ? (size_t)(c - labelled->min) : 0;
+        const std::string cell = !labelled ? valueCell(n, i, c).str() : k < labelled->labels.size() ? labelled->labels[k] : "";
+        double y;
+        if (!alt && !t.empty() && cell == t) {
+            v = c;
+            return true;
+        }
+        if (number && cellNumber(cell, y) && (!found || std::fabs(y - x) < best)) {
+            best = std::fabs(y - x);
+            v = c;
+            found = true;
+        }
+    }
+    return found;
+}
+
+// A dial's "arc": its value as a lit stretch of the knob's rim, from 0 where the range holds it, else the minimum.
+static void drawArc(Canvas& c, Rect r, const Widget& w, double lo, double hi, double v, uint32_t col) {
+    const double from = lo < 0 && hi > 0 ? -lo / (hi - lo) : 0, sweep = w.json["arcSweep"].num(270) * 3.14159265358979 / 180;
+    const double width = std::max(2.0, r.w * 0.07), radius = std::min(r.w, r.h) / 2.0 - width / 2;
+    const int steps = (int)std::ceil(std::fabs(v - from) * sweep * radius / 3);   // a joint every three pixels
+    std::vector<std::pair<double, double>> pts;
+    for (int k = 0; k <= steps && steps > 0; ++k) {
+        const double a = (from + (v - from) * k / steps - 0.5) * sweep;
+        pts.emplace_back(r.x + r.w / 2.0 + radius * std::sin(a), r.y + r.h / 2.0 - radius * std::cos(a));
+    }
+    drawPolyline(c, pts, col, width);
+}
+
 std::string Gui::numberText(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     double v = plain(n, i);
+    if (w.clampShown && w.hasRange) v = std::clamp(v, std::min(w.rangeMin, w.rangeMax), std::max(w.rangeMin, w.rangeMax));
     if (w.hasZeroText && v == 0) return w.zeroText;
     const Widget::ValueText& vt = w.valueText;
-    if (vt.scale != 0 && vt.table.empty())   // "valueText" scaled: value * scale through its format
+    const char* altFormat = safeFormat(vt.alt.format) ? vt.alt.format.c_str() : "%g";
+    if (vt.scale != 0 && vt.table.empty()) {   // "valueText" scaled: value * scale through its format
+        if (altShown(n, i)) return formatNumber(altFormat, altReading(vt.alt, v * vt.scale));
         return formatNumber(safeFormat(vt.format) ? vt.format.c_str() : "%g", v * vt.scale);
+    }
     const Json& cell = valueCell(n, i, v);
-    if (cell.type == Json::String && !cell.s.empty()) return cell.s;   // "valueText" from a table, else the plain number
+    if (cell.type == Json::String && !cell.s.empty()) {   // "valueText" from a table, else the plain number
+        double x;
+        if (altShown(n, i) && cellNumber(cell.s, x)) return formatNumber(altFormat, altReading(vt.alt, x));
+        return cell.s;
+    }
     ParamDef local;
     local.min = w.rangeMin;
     local.max = w.rangeMax;
@@ -1080,6 +1210,8 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
             int tile = w.floorFrames ? std::min((int)std::floor(v * img.tiles), img.tiles - 1)
                                      : (int)std::lround(v * (img.tiles - 1));
             drawImage(c, img, tile, r, false, surf());
+            if (w.kind == Kind::Dial && w.json.has("arc")) drawArc(c, r, w, s.param >= 0 ? state_.def(s.param).min : w.rangeMin,
+                                                                   s.param >= 0 ? state_.def(s.param).max : w.rangeMax, v, colour(n, w.json["arc"].str(), 0));
         } else if (w.kind == Kind::Meter) {   // no image: its fill, then a bar in "colour", up from the bottom or ("vertical": false) from the left
             drawFill(c, fill, r, 0);
             const uint32_t ink = colour(n, w.json["colour"].str(), 0xffffffff);
@@ -2301,6 +2433,7 @@ void Gui::mouseMove(int x, int y, bool shift) {
         }
     }
     if (live(press_)) {
+        wantFrames();
         const Widget& w = wid(press_);
         if (w.kind == Kind::Dial || (w.kind == Kind::Number && !stepDir_)) {
             drag(press_, x, y, shift, false);
@@ -3335,7 +3468,7 @@ void Gui::startEdit(const Hit& h, bool atClick, int x, int y) {
             int p = inst(h).param;
             const char* s = t.c_str();
             while (*s == ' ') ++s;
-            if (!(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
+            if (!typedValue(*h.node, h.i, t, v) && !(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
             begin(h);
             setPlain(h, v);
             end();
@@ -3648,6 +3781,16 @@ std::string Gui::tipOf(const std::string& path) {
     return tipText(h);
 }
 
+// The text a widget shows, by embed path and name: a number's formatted value, a plate's or textbox's text.
+// For tools and tests.
+std::string Gui::textOf(const std::string& path) {
+    size_t slash = path.rfind('/');
+    Node* n = nodeAt(slash == std::string::npos ? "" : path.substr(0, slash));
+    Hit h;
+    if (!n || !findWidget(*n, path.substr(slash == std::string::npos ? 0 : slash + 1), h, false)) return {};
+    return wid(h).kind == Kind::Number ? numberText(*h.node, h.i) : shownText(*h.node, h.i);
+}
+
 std::vector<Gui::Probe> Gui::probes() {
     std::vector<Probe> out;
     std::function<void(Node&)> walk = [&](Node& n) {
@@ -3929,16 +4072,17 @@ void Gui::invalidateStatus(Node& n) {
 
 // ---- ticks: automation, sources, kinds, MIDI, repeats, tooltips, caret, animation, live reload ------
 
-void Gui::checkValues(Node& n) {
+void Gui::checkValues(Node& n, bool frame) {
     if (!n.view) return;
     for (size_t i = 0; i < n.w.size(); ++i) {
         const Widget& w = n.view->widgets[i];
         Inst& s = n.w[i];
         if (!visible(s)) continue;
         if (s.child) {
-            checkValues(*s.child);
+            checkValues(*s.child, frame);
             continue;
         }
+        if (frame && (w.source == Widget::LevelL || w.source == Widget::LevelR)) continue;   // they fall a step a tick
         Rect r = rectOf(n, (int)i);
         if ((r & n.clip).empty()) continue;
         bool changed = (s.param >= 0 && state_.get(s.param) != s.drawn) || (s.param2 >= 0 && state_.get(s.param2) != s.drawn2) ||
@@ -4006,6 +4150,17 @@ void Gui::checkValues(Node& n) {
     }
 }
 
+void Gui::wantFrames() {
+    framesAsked_ = true;
+    if (framesOn_) return;
+    framesOn_ = true;
+    if (window) platformFrames(window, true);
+}
+
+void Gui::frame() {
+    if (framesOn_) checkValues(root_, true);
+}
+
 void Gui::tick() {
     ++ticks_;
     auto now = Clock::now();
@@ -4048,7 +4203,12 @@ void Gui::tick() {
         closing_ = true;
         platformCloseApp(window);
     }
+    framesAsked_ = live(press_);   // a drag, and a kind that asks in its tick
     checkValues(root_);
+    if (framesOn_ != framesAsked_) {
+        framesOn_ = framesAsked_;
+        if (window) platformFrames(window, framesOn_);
+    }
     loaded = false;
     update();
     if (live(focus_) && !focusable(focus_)) {   // the focused control was hidden or disabled

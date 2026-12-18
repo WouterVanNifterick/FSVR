@@ -100,6 +100,24 @@ A lone filtered note at 128 voices costs 1.3 points over its 5.3 % at 32, the fi
 
 So 64 voices of the heaviest patch are about half a P-core and 128 are more than one, at Full and single-threaded; Quality / Speed takes a quarter to a third off (below). Past that the lever is threads, and the code is shaped for them: a channel's segment is a function of its own state and the tick-constant registers, and `render_segment` renders every channel over the segment into its own `chanOut` row before the mix sums the rows in channel order, so the groups can go to a pool while the mix stays serial and the output stays bit-identical at any thread count, provable by `abcheck` and the bench's hashes. What has to change first, read out of the code: `Synth::group` is one lane-kernel scratch and becomes one per worker; `busy[]` is written by every channel (`render.cpp`, `channel.cpp`) and becomes a row per worker; FTZ/DAZ is per thread (`tuning::NoDenormals` sets the caller's MXCSR) and every worker must take the audio thread's; a work item cannot be handed off part way, since the kernel and `render_chan` write the channel as they go, so the barrier has no timeout and a worker that stalls turns the pool off for the instance; a lane that flips mid-segment is re-rendered scalar from the segment's start, so an item is a group and its flipped lanes together; `init_tables()` rewrites the global tables on every `Device` construction and needs a once-only guard. Amdahl at 128 Vox Morph channels with the banks at rest: two threads about 1.9x, four about 3.4x, flat past that; the gate is on work size, since the plug-in splits blocks at every MIDI event. Off by default, since hosts already spread instances over cores; `FSVR_THREADS=N` beside `FSVR_SIMD` so `abcheck --tier A` proves 1, 2 and 4 threads hash alike; the bench to report wall time as well as the cycles summed over every thread, which `QueryThreadCycleTime` on the calling thread does not. The go/no-go was held64-voxmorph-p128 above 50 % with the banks at rest and the mix list in: it reads 108 %.
 
+## Dragging an effect's plot (2026-12-16)
+
+`dragbench` (`cmake --build <dir> --target dragbench`, `tools/dragbench.cpp`) drags the handle of every effect type's plots in the Graphs layout, 60 moves at 125 Hz on the window's own clocks. Held is how long one move holds the editor up, painting included: the middle one and the slowest but for one in a hundred. Exact is how long after the last move the plot shows the effect as it is then set: the middle one and the slowest type's. Milliseconds, on an i9-14900KF.
+
+| Plot | Plots | Held before | Held after | Exact before | Exact after |
+|---|---|---|---|---|---|
+| Delay and early reflections | 39 | 9.4, 30.2 | 4.7, 12.9 | 0, 0 | 9, 24 |
+| LFO, delay | 10 | 1.2, 12.0 | 4.9, 8.5 | 51, 139 | 19, 28 |
+| LFO, tone | 7 | 1.5, 13.3 | 2.8, 11.8 | 83, 100 | 18, 27 |
+| LFO, level | 5 | 0.9, 11.5 | 4.9, 7.5 | 52, 78 | 17, 30 |
+| Drive | 15 | 2.2, 32.5 | 6.5, 14.0 | 67, 172 | 9, 50 |
+| Reverb decay | 16 | 0.9, 23.2 | 0.8, 12.3 | 7, 630 | 0, 359 |
+| EQ and filters | 73 | 1.0, 21.5 | 1.1, 12.0 | 0, 0 | 0, 0 |
+
+What did it, most of it not the effects: a window timer asked for 33 ms comes every 31 or 47, and a late curve waited for it; now a frame clock runs at 60 Hz while something is held or late (`Gui::frame`). A press needs only where the dot is, so a move no longer asks for the curve as well. The delay plots are worked out beside the editor like the others.
+
+The curves themselves are still the effect programs'. They cost less because an LFO that stands still is worked out only when its registers are written (`Modulators::step`, 41 to 13 ns a sample, the synth's too, and the same output), a click is taken out of the delay memory by the words it wrote rather than by clearing 2 MB, and a tone into a compressor or distortion stops once its level has held still rather than after half a second (within 0.025 dB over 375 settings).
+
 ## What the patch asks for
 
 A020 is two layered parts of PrB 097 `SpacySweep` (algorithm 8) on the performance channel, so every key is two channels. Each channel runs five voiced sine operators (three sit at output level 0) and **all eight unvoiced operators** at levels 39 to 71 with their own EGs. The unvoiced path is a noise generator, two one-poles and a resonance carrier per operator per sample, and no other kind of preset uses eight of them at once. Eight held keys is 16 channels × (8 voiced + 8 unvoiced) = 256 operator paths per sample at 48 kHz. On the hardware this costs nothing extra: the YMP706 runs every slot of every channel whether it sounds or not.

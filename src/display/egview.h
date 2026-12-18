@@ -22,12 +22,12 @@
 
 namespace egview {
 
-enum EgKind { AMP, PITCH, FILTER };
+enum EgKind { AMP, PITCH, FILTER, FREQ };   // FREQ: an operator's frequency EG
 
 struct Input {
     int egKind = AMP;
-    double L[4] = {}, T[4] = {};   // levels and times 1-4, 0..99 (pitch and filter levels 0..100)
-    double init = 50, hold = 0;    // pitch level 0 (0..100), amplitude hold (0..99)
+    double L[4] = {}, T[4] = {};   // levels and times 1-4, 0..99 (pitch, filter and frequency levels 0..100; frequency: L1 the attack level, T1 and T2 attack and decay)
+    double init = 50, hold = 0;    // pitch level 0 and frequency initial level (0..100), amplitude hold (0..99)
     int timeScale = 0, velSens = 0, range = 0;
     int part[4] = {64, 64, 64, 64};   // part offsets. Amp and filter: attack, decay, release. Pitch: init, attack, release level, release time
     int note = 60, vel = 64;          // the note we assume: middle C, medium velocity
@@ -36,7 +36,8 @@ struct Input {
 // The curve as vertices: time in seconds, level in the EG's own unit.
 // Vertices [0, keyOff) run from key on. The rest is the release, with time starting at 0 again.
 // corner[i] is the vertex where point i is reached, -1 if never.
-// Amp has 5 points (end of hold, levels 1-4), pitch and filter have 4 (levels 1-4).
+// Each has 5 points, the first where it starts: amp the end of the hold, pitch level 0, filter level 4
+// (where it also ends). Then levels 1-4. The frequency EG has 3: its initial level, its attack level, 0.
 struct EgCurve {
     std::vector<float> t, v;
     int keyOff = 0;
@@ -53,7 +54,7 @@ template <class F> double between(double x, F f) {
     return u == 0 ? f(i) : f(i) + u * (f(i + 1) - f(i));
 }
 
-// Copies from tonegen/envelope.h (egrate, rate_secs, eg_ratescale, EG::lvl_db). Keep them in step.
+// Copies from tonegen/envelope.h (egrate, rate_secs, eg_ratescale, EG::lvl_db, FreqEG). Keep them in step.
 inline int eg_rate(int t) { return ((99 - ci(t, 0, 99)) * 0xA4) >> 8; }
 inline double rate_secs(int q) { q = ci(q, 0, 63); return std::pow(2.0, 26 - (q >> 2)) / (4 + (q & 3)) / SR; }
 inline int rate_scale(int tscale, int c0) {
@@ -117,57 +118,72 @@ inline EgCurve amp(const Input& in) {
     return p.c;
 }
 
-// The pitch and filter EGs run per tick, and the engine ends a stage on a whole tick.
-// We add half a tick instead of rounding up, so dragging stays smooth.
-inline double ticks(double n) { return std::max(1.0, n + 0.5); }
-
-// Pitch EG, after Synth::setup_peg and peg_tick. Levels in semitones.
-// Each stage is a straight ramp and lasts at least one tick.
-// Rate 255 (time 0) jumps to the level at once.
+// Pitch EG, after Synth::setup_peg and peg_tick, tick for tick. Levels in semitones.
+// Each stage moves its rate every tick, a straight line, and ends on tick floor(swing / rate) + 1: that tick takes
+// what is left of the swing, or waits on the level if the steps landed on it. Rate 255 (time 0) jumps there in one.
+// A rate of 0 (time 99 at a low velocity) never moves: the EG stays where it is until the key comes up.
+// While a value is dragged it is between whole ones, and a stage's length is then blended from those of the whole
+// values around it, so the points glide and land where the engine puts them.
 inline EgCurve pitch(const Input& in) {
     Path p;
     const int velP = in.velSens ? in.vel + 1 : 128, range = in.range & 3, kf = KEYFACT[ci(in.note, 0, 127)] >> 2;
     const double span = (((128 << 7) >> (range ? range + 1 : 0)) >> 2) * 12.0 / 1024;
-    p.c.lo = -span, p.c.hi = span, p.c.corner.assign(4, -1);
+    p.c.lo = -span, p.c.hi = span, p.c.corner.assign(5, -1);
     const double Lp[5] = {std::clamp(in.init + in.part[0] - 64, 0.0, 100.0), in.L[0], in.L[1], in.L[2], std::clamp(in.L[3] + in.part[2] - 64, 0.0, 100.0)};
     const double Tp[5] = {0, std::clamp(in.T[0] + in.part[1] - 64, 0.0, 99.0), in.T[1], in.T[2], std::clamp(in.T[3] + in.part[3] - 64, 0.0, 99.0)};
-    auto word = [&](int i) {
-        return between(Lp[i], [&](int l) {
-            int w = (((int)PEGLVL[ci(l, 0, 100)] - 128) << 7) * velP >> 7;
-            return double(range ? w >> (range + 1) : w);
-        });
+    auto wordAt = [&](int l) {
+        int w = (((int)PEGLVL[ci(l, 0, 100)] - 128) << 7) * velP >> 7;
+        return double(range ? w >> (range + 1) : w);
     };
-    auto rate = [&](int i) {
-        return between(Tp[i], [&](int t) {
-            int r = PEGTIME[ci(t, 0, 99)];
-            return double(r == 255 ? 255 : std::min(254, ((r * (velP + 1)) >> 7) + std::min(255, in.timeScale * kf)));
-        });
+    auto rateAt = [&](int t) {
+        int r = PEGTIME[ci(t, 0, 99)];
+        return double(r == 255 ? 255 : std::min(254, ((r * (velP + 1)) >> 7) + std::min(255, in.timeScale * kf)));
     };
+    auto word = [&](int i) { return between(Lp[i], wordAt); };
+    auto rate = [&](int i) { return between(Tp[i], rateAt); };
+    // Ticks a stage takes from word a to word b at rate r; endless at rate 0.
+    auto ticks = [](double a, double b, double r) { return r >= 255 || a == b ? 1.0 : r <= 0 ? HUGE_VAL : std::floor(std::abs(b - a) / r) + 1; };
     auto semis = [](double w) { return w / 4 * 12 / 1024; };   // the register takes word >> 2, at 1024 per octave
-    double w = word(rate(1) >= 255 ? 1 : 0);
+    int from = rate(1) >= 255 ? 1 : 0;   // the level the stage starts from
+    bool stuck = false;                  // a stage never ended: the EG is where it stopped
+    double w = word(from);
     auto segment = [&](int i) {
-        const double to = word(i), r = rate(i), n = r >= 255 ? 1 : ticks(std::abs(to - w) / r);
-        p.along(n / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));
+        const double to = word(i), r = rate(i);
+        // its length at each whole value around the ones it has, blended
+        const double n = stuck ? ticks(w, to, r) : between(Lp[from], [&](int a) { return between(Lp[i], [&](int b) { return between(Tp[i], [&](int t) { return ticks(wordAt(a), wordAt(b), rateAt(t)); }); }); });
+        if (!std::isfinite(n)) return !(stuck = true);
+        const double steps = std::min(n - 1, std::abs(to - w) / r);   // whole steps at the rate, as far as they go
+        if (steps > 0) p.along(steps / TICK_HZ, 1, [](double) { return 0.0; }, semis(w += (to > w ? steps : -steps) * r));
+        p.along((n - steps) / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));   // the rest: what is left of the swing, or a tick on it
+        from = i, stuck = false;
+        return true;
     };
     p.put(semis(w));
+    if (from == 0) p.corner(0);   // at time 0 the attack skips level 0
     p.along(1 / TICK_HZ, 1, [](double) { return 0.0; }, semis(w));   // the note-on's own tick moves nothing (Synth::peg_tick)
-    int s = 1;
-    if (rate(1) >= 255) p.corner(0), s = 2;
-    for (; s <= 3; ++s) segment(s), p.corner(s - 1);
+    if (from == 1) p.corner(1);
+    for (int s = from + 1; s <= 3 && !stuck; ++s)
+        if (segment(s)) p.corner(s);
     p.keyOff(semis(w));
-    segment(4);
-    p.corner(3);
+    if (segment(4)) p.corner(4);   // the release, from wherever the EG is
     return p.c;
 }
 
-// Filter EG, after the filter host and the chip's EG generators. Levels -50..50, starting at level 4.
-// The attack and decay 1 aim half their swing past their level and end when they reach it; with no swing
-// they take FEG_FLAT_S. Decay 2 and the release only approach theirs: they are drawn to within a unit.
+// Filter EG, the filter host's segments (filters/filter_host.cpp, from the firmware) as the chip model runs
+// them (modulators/modulators.cpp), solved per segment rather than stepped. Levels -50..50.
+// Each segment is what the host writes: a rate, a target where the chip reports the segment over, and an aim it
+// heads for, one sample at a time by the factor k. The note on puts the EG at level 4 at once, from where the
+// last release left it. The attack and decay 1 aim half their swing past their level and end, to the sample, when
+// they cross it; where two levels are equal the host nudges the target 2 and the aim 3 units on, and a segment
+// that starts within 2 units of its target holds FEG_FLAT_S and then lands on it. Decay 2 and the release have
+// a target the EG never reaches, so they never end: each is drawn until it is within a unit of its aim.
 inline EgCurve filter(const Input& in) {
     Path p;
-    p.c.lo = -50, p.c.hi = 50, p.c.corner.assign(4, -1);
-    auto word = [&](int i) {
-        return between(in.L[i], [](int l) { return static_cast<double>((l - 50) * 256 / 50); });
+    p.c.lo = -50, p.c.hi = 50, p.c.corner.assign(5, -1);
+    // The host's arithmetic on whole bytes, taken linearly between them while a value is dragged.
+    auto word = [&](double l) { return between(l, [](int b) { return static_cast<double>((b - 50) * 256 / 50); }); };
+    auto onSwing = [](double s, double same, double past) {   // same if the levels are equal, past times the swing's half
+        return between(s, [&](int d) { return d ? past * (d * 256 / 100) : same; });
     };
     // A segment's time: the part's offset, the key scaling, and on the attack the velocity.
     auto secs = [&](int i) {
@@ -179,27 +195,78 @@ inline EgCurve filter(const Input& in) {
             return cal::FEG_SEG_S * std::pow(2.0, fsvr::vop3host::rom::flt::EG_RATE[ci(t2, 0, 99)] / cal::FEG_RATE_OCT);
         });
     };
+    // The chip's step per sample, rounded to float as Modulators::egWrite rounds it.
+    auto factor = [](double s) { return static_cast<double>(static_cast<float>(1.0 - std::exp(-std::log(3.0) / (s * SR)))); };
+    auto clampAim = [](double v) { return std::clamp(v, -511.0, 511.0); };
     auto shown = [](double w) { return w * 50 / 256; };
-    double w = word(3);
-    auto arrive = [&](int i) {
-        const double to = word(i), c0 = w, tau = secs(i) / std::log(3.0);
-        if (to == c0) return p.along(cal::FEG_FLAT_S, 1, [](double) { return 0.0; }, shown(c0));
-        const double aim = std::clamp(to + (to - c0) / 2, -511.0, 511.0), d = tau * std::log((aim - c0) / (aim - to));
-        p.along(d, 12, [&](double u) { return shown(aim - (aim - c0) * std::exp(-d * u / tau)); }, shown(w = to));
+    double w = 0;
+    auto heading = [&](double aim, double k, double n, double end) {   // n samples towards aim from w, ending on end
+        const double c0 = w;
+        p.along(n / SR, 32, [&](double u) { return shown(aim - (aim - c0) * std::pow(1 - k, n * u)); }, shown(w = end));
     };
-    auto approach = [&](int i) {
-        const double to = word(i), c0 = w, tau = secs(i) / std::log(3.0), d = tau * std::log(std::max(1.0, std::fabs(to - c0)));
-        p.along(d, 12, [&](double u) { return shown(to - (to - c0) * std::exp(-d * u / tau)); }, shown(w = to));
+    // A segment the chip ends: the first sample it crosses its target, or after FEG_FLAT_S if it starts within 2.
+    auto ends = [&](double target, double aim, double s) {
+        if (std::fabs(w - target) <= 2) {   // holds, then lands on the target
+            p.along(static_cast<int>(cal::FEG_FLAT_S * SR) / static_cast<double>(SR), 1, [&](double) { return shown(w); }, shown(w));
+            p.put(shown(w = target));
+            return;
+        }
+        const double k = factor(s), r = (aim - target) / (aim - w);   // the part of the way to the aim still to go
+        heading(aim, k, r > 0 && r < 1 ? std::max(1.0, std::ceil(std::log(r) / std::log(1 - k))) : 1.0, target);
     };
-    p.put(shown(w));
-    arrive(0), p.corner(0);
-    arrive(1), p.corner(1);
-    approach(2), p.corner(2);
+    // A segment that never ends, drawn until it is within a unit of its aim.
+    auto approaches = [&](double aim, double s) {
+        const double k = factor(s), n = std::log(std::max(1.0, std::fabs(aim - w))) / -std::log(1 - k);
+        heading(aim, k, n, aim - (aim - w) * std::pow(1 - k, n));
+    };
+    const double L4 = word(in.L[3]), L1 = word(in.L[0]), L2 = word(in.L[1]), L3 = word(in.L[2]);
+    const double rest = clampAim(L4 - onSwing(in.L[2] - in.L[3], 3, 0));   // where the release leaves it
+    p.put(shown(rest));
+    p.put(shown(w = L4)), p.corner(0);
+    const double s1 = in.L[0] - in.L[3], s2 = in.L[1] - in.L[0];
+    ends(std::clamp(L1 + onSwing(s1, 2, 0), -511.0, 511.0), clampAim(L1 + onSwing(s1, 3, 1)), secs(0)), p.corner(1);
+    ends(std::clamp(L2 - onSwing(s2, 2, 0), -511.0, 511.0), clampAim(L2 + onSwing(s2, -3, 1)), secs(1)), p.corner(2);
+    approaches(clampAim(L3 + onSwing(in.L[2] - in.L[1], 3, 0)), secs(2)), p.corner(3);
     p.keyOff(shown(w));
-    approach(3), p.corner(3);
+    approaches(rest, secs(3)), p.corner(4);
     return p.c;
 }
 
-inline EgCurve curve(const Input& in) { return in.egKind == PITCH ? pitch(in) : in.egKind == FILTER ? filter(in) : amp(in); }
+// Operator frequency EG, after struct FreqEG in tonegen/envelope.h, sample for sample. Levels in semitones.
+// It holds its initial level for FEG_LATCH samples, ramps in a straight line to the attack level and then to 0, where
+// it stays: the key coming up does nothing to it. A ramp steps FEG_TRAVERSE semitones per rate_secs of its time,
+// so a larger swing takes longer: whole steps while more than one is left, then one sample onto the level, so it
+// lasts its swing over its step, rounded up, at least one sample. With both levels at 0 it never starts. While a
+// value is dragged between whole ones a ramp's length is blended from those around it. Points: the initial level,
+// the attack level, the end of the decay.
+inline int feg_rate(int t) { const int q = eg_rate(t); return q == 57 ? 58 : q == 58 ? 57 : q == 61 ? 62 : q == 62 ? 61 : q; }
+inline EgCurve freq(const Input& in) {
+    Path p;
+    p.c.lo = -cal::FEG_SEMIS, p.c.hi = cal::FEG_SEMIS, p.c.corner.assign(3, -1);
+    auto semis = [](double l) { return between(l, [](int v) { return (FEGLVL[ci(v, 0, 100)] - 128) * cal::FEG_SEMIS / 128.0; }); };
+    auto step = [](double t) { return between(t, [](int v) { return cal::FEG_TRAVERSE / (rate_secs(feg_rate(v)) * SR); }); };   // semitones a sample
+    auto samples = [](double swing, double k) { return std::max(1.0, std::ceil(std::abs(swing) / k - 1e-9)); };
+    double w = semis(in.init);
+    auto ramp = [&](double to, double k, double n) {   // n samples: whole steps of k while they fit, the last onto `to`
+        const double steps = std::min(n - 1, std::abs(to - w) / k);
+        if (steps > 0) p.along(steps / SR, 1, [](double) { return 0.0; }, w += (to > w ? steps : -steps) * k);
+        p.along((n - steps) / SR, 1, [](double) { return 0.0; }, w = to);
+    };
+    p.put(w), p.corner(0);
+    p.along(cal::FEG_LATCH / double(SR), 1, [](double) { return 0.0; }, w);
+    if (in.init != 50 || in.L[0] != 50) {   // FreqEG::start: with both at 0 it never runs, and only its start has a handle
+        const double att = semis(in.L[0]), ka = step(in.T[0]), kd = step(in.T[1]);
+        // each ramp's length at the whole values around the ones it has, blended
+        const double na = between(in.init, [&](int a) { return between(in.L[0], [&](int b) { return between(in.T[0], [&](int t) {
+            return samples(semis(b) - semis(a), step(t)); }); }); });
+        const double nd = between(in.L[0], [&](int b) { return between(in.T[1], [&](int t) { return samples(semis(b), step(t)); }); });
+        ramp(att, ka, na), p.corner(1);
+        ramp(0, kd, nd), p.corner(2);
+    }
+    p.keyOff(0);
+    return p.c;
+}
+
+inline EgCurve curve(const Input& in) { return in.egKind == PITCH ? pitch(in) : in.egKind == FILTER ? filter(in) : in.egKind == FREQ ? freq(in) : amp(in); }
 
 }  // namespace egview

@@ -64,7 +64,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "KN1",
@@ -88,7 +88,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "KN2",
@@ -112,7 +112,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "KN3",
@@ -136,7 +136,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "KN4",
@@ -160,7 +160,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "MC1",
@@ -184,7 +184,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "MC2",
@@ -208,7 +208,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "MC3",
@@ -232,7 +232,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "MC4",
@@ -256,7 +256,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "FC",
@@ -280,7 +280,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "BC",
@@ -304,7 +304,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "MW",
@@ -328,7 +328,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "CAT",
@@ -352,7 +352,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "PAT",
@@ -376,7 +376,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "PB",
@@ -400,7 +400,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Destination",
@@ -424,7 +424,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Depth",
@@ -448,7 +448,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "P1",
@@ -472,7 +472,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "P2",
@@ -496,7 +496,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "P3",
@@ -520,7 +520,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "P4",
@@ -1089,7 +1089,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.1.depth"
+   "param": "ctrl.1.depth",
+   "enableIf": {
+    "param": "ctrl.1.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -1109,7 +1113,19 @@
     2
    ],
    "param": "ctrl.1.part1",
-   "tip": "VC1 controls part 1"
+   "tip": "VC1 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.1.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.1.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1129,7 +1145,19 @@
     2
    ],
    "param": "ctrl.1.part2",
-   "tip": "VC1 controls part 2"
+   "tip": "VC1 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.1.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.1.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1149,7 +1177,19 @@
     2
    ],
    "param": "ctrl.1.part3",
-   "tip": "VC1 controls part 3"
+   "tip": "VC1 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.1.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.1.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1169,7 +1209,19 @@
     2
    ],
    "param": "ctrl.1.part4",
-   "tip": "VC1 controls part 4"
+   "tip": "VC1 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.1.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.1.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -1726,7 +1778,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.2.depth"
+   "param": "ctrl.2.depth",
+   "enableIf": {
+    "param": "ctrl.2.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -1746,7 +1802,19 @@
     2
    ],
    "param": "ctrl.2.part1",
-   "tip": "VC2 controls part 1"
+   "tip": "VC2 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.2.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.2.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1766,7 +1834,19 @@
     2
    ],
    "param": "ctrl.2.part2",
-   "tip": "VC2 controls part 2"
+   "tip": "VC2 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.2.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.2.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1786,7 +1866,19 @@
     2
    ],
    "param": "ctrl.2.part3",
-   "tip": "VC2 controls part 3"
+   "tip": "VC2 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.2.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.2.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -1806,7 +1898,19 @@
     2
    ],
    "param": "ctrl.2.part4",
-   "tip": "VC2 controls part 4"
+   "tip": "VC2 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.2.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.2.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -2363,7 +2467,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.3.depth"
+   "param": "ctrl.3.depth",
+   "enableIf": {
+    "param": "ctrl.3.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -2383,7 +2491,19 @@
     2
    ],
    "param": "ctrl.3.part1",
-   "tip": "VC3 controls part 1"
+   "tip": "VC3 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.3.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.3.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -2403,7 +2523,19 @@
     2
    ],
    "param": "ctrl.3.part2",
-   "tip": "VC3 controls part 2"
+   "tip": "VC3 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.3.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.3.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -2423,7 +2555,19 @@
     2
    ],
    "param": "ctrl.3.part3",
-   "tip": "VC3 controls part 3"
+   "tip": "VC3 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.3.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.3.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -2443,7 +2587,19 @@
     2
    ],
    "param": "ctrl.3.part4",
-   "tip": "VC3 controls part 4"
+   "tip": "VC3 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.3.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.3.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -3000,7 +3156,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.4.depth"
+   "param": "ctrl.4.depth",
+   "enableIf": {
+    "param": "ctrl.4.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -3020,7 +3180,19 @@
     2
    ],
    "param": "ctrl.4.part1",
-   "tip": "VC4 controls part 1"
+   "tip": "VC4 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.4.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.4.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3040,7 +3212,19 @@
     2
    ],
    "param": "ctrl.4.part2",
-   "tip": "VC4 controls part 2"
+   "tip": "VC4 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.4.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.4.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3060,7 +3244,19 @@
     2
    ],
    "param": "ctrl.4.part3",
-   "tip": "VC4 controls part 3"
+   "tip": "VC4 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.4.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.4.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3080,7 +3276,19 @@
     2
    ],
    "param": "ctrl.4.part4",
-   "tip": "VC4 controls part 4"
+   "tip": "VC4 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.4.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.4.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -3637,7 +3845,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.5.depth"
+   "param": "ctrl.5.depth",
+   "enableIf": {
+    "param": "ctrl.5.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -3657,7 +3869,19 @@
     2
    ],
    "param": "ctrl.5.part1",
-   "tip": "VC5 controls part 1"
+   "tip": "VC5 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.5.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.5.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3677,7 +3901,19 @@
     2
    ],
    "param": "ctrl.5.part2",
-   "tip": "VC5 controls part 2"
+   "tip": "VC5 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.5.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.5.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3697,7 +3933,19 @@
     2
    ],
    "param": "ctrl.5.part3",
-   "tip": "VC5 controls part 3"
+   "tip": "VC5 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.5.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.5.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -3717,7 +3965,19 @@
     2
    ],
    "param": "ctrl.5.part4",
-   "tip": "VC5 controls part 4"
+   "tip": "VC5 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.5.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.5.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -4274,7 +4534,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.6.depth"
+   "param": "ctrl.6.depth",
+   "enableIf": {
+    "param": "ctrl.6.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -4294,7 +4558,19 @@
     2
    ],
    "param": "ctrl.6.part1",
-   "tip": "VC6 controls part 1"
+   "tip": "VC6 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.6.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.6.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4314,7 +4590,19 @@
     2
    ],
    "param": "ctrl.6.part2",
-   "tip": "VC6 controls part 2"
+   "tip": "VC6 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.6.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.6.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4334,7 +4622,19 @@
     2
    ],
    "param": "ctrl.6.part3",
-   "tip": "VC6 controls part 3"
+   "tip": "VC6 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.6.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.6.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4354,7 +4654,19 @@
     2
    ],
    "param": "ctrl.6.part4",
-   "tip": "VC6 controls part 4"
+   "tip": "VC6 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.6.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.6.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -4911,7 +5223,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.7.depth"
+   "param": "ctrl.7.depth",
+   "enableIf": {
+    "param": "ctrl.7.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -4931,7 +5247,19 @@
     2
    ],
    "param": "ctrl.7.part1",
-   "tip": "VC7 controls part 1"
+   "tip": "VC7 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.7.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.7.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4951,7 +5279,19 @@
     2
    ],
    "param": "ctrl.7.part2",
-   "tip": "VC7 controls part 2"
+   "tip": "VC7 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.7.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.7.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4971,7 +5311,19 @@
     2
    ],
    "param": "ctrl.7.part3",
-   "tip": "VC7 controls part 3"
+   "tip": "VC7 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.7.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.7.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -4991,7 +5343,19 @@
     2
    ],
    "param": "ctrl.7.part4",
-   "tip": "VC7 controls part 4"
+   "tip": "VC7 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.7.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.7.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -5548,7 +5912,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "ctrl.8.depth"
+   "param": "ctrl.8.depth",
+   "enableIf": {
+    "param": "ctrl.8.dest",
+    "notEquals": 0
+   }
   },
   {
    "type": "button",
@@ -5568,7 +5936,19 @@
     2
    ],
    "param": "ctrl.8.part1",
-   "tip": "VC8 controls part 1"
+   "tip": "VC8 controls part 1",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.8.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.8.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -5588,7 +5968,19 @@
     2
    ],
    "param": "ctrl.8.part2",
-   "tip": "VC8 controls part 2"
+   "tip": "VC8 controls part 2",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.8.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.8.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -5608,7 +6000,19 @@
     2
    ],
    "param": "ctrl.8.part3",
-   "tip": "VC8 controls part 3"
+   "tip": "VC8 controls part 3",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.8.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.8.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "button",
@@ -5628,7 +6032,19 @@
     2
    ],
    "param": "ctrl.8.part4",
-   "tip": "VC8 controls part 4"
+   "tip": "VC8 controls part 4",
+   "enableIf": {
+    "all": [
+     {
+      "param": "ctrl.8.dest",
+      "atLeast": 17
+     },
+     {
+      "param": "ctrl.8.dest",
+      "atMost": 45
+     }
+    ]
+   }
   },
   {
    "type": "plate",
@@ -6314,7 +6730,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Phase",
@@ -6538,7 +6954,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Dest",
@@ -6562,7 +6978,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "V/N",
@@ -6586,7 +7002,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Op",
@@ -6610,7 +7026,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Depth",
@@ -7551,7 +7967,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Dest",
@@ -7575,7 +7991,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "V/N",
@@ -7599,7 +8015,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Op",
@@ -7623,7 +8039,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Depth",

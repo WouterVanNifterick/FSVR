@@ -235,7 +235,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Note Shift",
@@ -288,7 +288,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Detune",
@@ -341,7 +341,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Bend Up",
@@ -394,7 +394,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Bend Down",
@@ -501,6 +501,10 @@
    "param": "part.porta_mode.{part}",
    "action": {
     "value": 1
+   },
+   "enableIf": {
+    "param": "part.porta.{part}",
+    "equals": 1
    }
   },
   {
@@ -536,6 +540,10 @@
    "param": "part.porta_mode.{part}",
    "action": {
     "value": 0
+   },
+   "enableIf": {
+    "param": "part.porta.{part}",
+    "equals": 1
    }
   },
   {
@@ -558,7 +566,11 @@
     2,
     2,
     2
-   ]
+   ],
+   "enableIf": {
+    "param": "part.porta.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "dial",
@@ -574,7 +586,11 @@
    "fine": 0.2,
    "wheel": 0.029,
    "reset": "default",
-   "param": "part.porta_time.{part}"
+   "param": "part.porta_time.{part}",
+   "enableIf": {
+    "param": "part.porta.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "number",
@@ -600,7 +616,11 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "part.porta_time.{part}"
+   "param": "part.porta_time.{part}",
+   "enableIf": {
+    "param": "part.porta.{part}",
+    "equals": 1
+   }
   },
   {
    "type": "plate",
@@ -612,7 +632,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Range",
@@ -857,7 +877,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Init",
@@ -910,7 +930,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Attack",
@@ -963,7 +983,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Release",
@@ -1016,7 +1036,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "Rel Lvl",
@@ -1107,12 +1127,20 @@
    "kind": "stage_env",
    "surface": false,
    "start": "voice.peg.l0.{part}",
-   "sustain": 2,
+   "sustain": 3,
    "range": [
     -50,
     50
    ],
+   "levelScale": 5,
+   "timeMin": 1,
+   "readout": true,
+   "levelUnit": " st",
    "points": [
+    [
+     0,
+     "voice.peg.l0.{part}"
+    ],
     [
      "voice.peg.t1.{part}",
      "voice.peg.l1.{part}"
@@ -1139,6 +1167,7 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "model": "fsvr.peg",
+   "stepsParam": "gui.eg_steps",
    "inputs": {
     "init": "voice.peg.l0.{part}",
     "L1": "voice.peg.l1.{part}",
@@ -1160,7 +1189,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point: up and down sets its level and slides it along its slope, sideways its time. The curve is the engine's own, for middle C at velocity 64; the levels are in semitones",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length where it can. Shift: finer. The first point is Level 0, where the pitch EG starts. A stage's time sets how fast its level moves, so a level moved a long way takes longer. The curve is the engine's own, for middle C at velocity 64; the levels are in semitones",
    "context": [
     {
      "label": "Pitch Envelope",
@@ -1474,7 +1503,7 @@
     2
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "showIf": {
     "param": "gui.eg_modern",
@@ -1503,7 +1532,7 @@
     2
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "showIf": {
     "param": "gui.eg_modern",
@@ -1655,7 +1684,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L0",
@@ -1683,7 +1712,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T1",
@@ -1711,7 +1740,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L1",
@@ -1739,7 +1768,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T2",
@@ -1767,7 +1796,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L2",
@@ -1795,7 +1824,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T3",
@@ -1823,7 +1852,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L3",
@@ -1851,7 +1880,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "T4",
@@ -1879,7 +1908,7 @@
     18
    ],
    "fill": {
-    "image": "panels/label_plate"
+    "colour": "@caption"
    },
    "text": {
     "text": "L4",

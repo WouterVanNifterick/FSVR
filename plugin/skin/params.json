@@ -37100,8 +37100,34 @@
   "host": false
  },
  {
+  "id": "gui.eg_freq",
+  "name": "Operator EG Plot Shows the Frequency EG",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Amp",
+   "Freq"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
   "id": "gui.eg_sync",
   "name": "EG Plots Share a Time Axis",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 1,
+  "host": false
+ },
+ {
+  "id": "gui.eg_steps",
+  "name": "EG Drag Shows Steps",
   "min": 0,
   "max": 1,
   "steps": 1,

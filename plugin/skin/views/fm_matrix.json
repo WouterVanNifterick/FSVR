@@ -4941,7 +4941,23 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "voice.feedback.{part}"
+   "param": "voice.feedback.{part}",
+   "enableIf": {
+    "all": [
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 66
+     }
+    ]
+   }
   },
   {
    "type": "dial",
@@ -4959,7 +4975,23 @@
    "wheel": 0.142857,
    "reset": "default",
    "param": "voice.feedback.{part}",
-   "tip": "Feedback level"
+   "tip": "Feedback level",
+   "enableIf": {
+    "all": [
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 4
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 5
+     },
+     {
+      "param": "voice.alg.{part}",
+      "notEquals": 66
+     }
+    ]
+   }
   }
  ]
 }
