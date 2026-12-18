@@ -1141,6 +1141,42 @@ int main() {
                     u.set("fx.eq.high_gain", 6);
                     u.settle();
                     CHECK(below && !lit(), "the High Gain knob's rim does not light from 0 down to -6");
+                    // The mid peak's Q handles: with the pointer on its dot a yellow bar stands each side of it on 0 dB,
+                    // and one dragged outwards widens the bell, so its Q falls
+                    for (auto [id, v] : {std::pair{"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}})
+                        u.set(id, v);
+                    u.settle();
+                    auto yellow = [&] {   // the centres of the runs of the mid band's colour along 0 dB
+                        std::vector<int> at;
+                        int from = -1;
+                        for (int x = r.x; x <= r.x + r.w; ++x) {
+                            const uint32_t px = x < r.x + r.w ? u.gui.pixels()[(size_t)mid * u.gui.width() + x] : 0;
+                            const bool on = (px >> 16 & 255) > 180 && (px >> 8 & 255) > 150 && (px & 255) < 110;
+                            if (on && from < 0) from = x;
+                            if (!on && from >= 0) at.push_back((from + x - 1) / 2), from = -1;
+                        }
+                        return at;
+                    };
+                    const std::vector<int> dot = yellow();
+                    CHECK(dot.size() == 1, "the mid band's dot is %d runs of yellow along 0 dB", (int)dot.size());
+                    if (dot.size() == 1) {
+                        u.gui.mouseMove(dot[0], mid, false);
+                        u.run(2);
+                        const std::vector<int> bars = yellow();
+                        CHECK(bars.size() == 3 && bars[0] < dot[0] - 8 && bars[2] > dot[0] + 8, "the pointer on the mid dot shows %d runs of yellow, not its dot and two Q handles",
+                              (int)bars.size());
+                        if (bars.size() == 3) {
+                            u.drag(bars[2], mid, 12, 0);
+                            CHECK(u.get("fx.eq.mid_q") < 1.0 && u.get("fx.eq.mid_freq") == 18.0, "dragging the mid band's Q handle out left Q %g and moved its frequency to %g",
+                                  u.get("fx.eq.mid_q"), u.get("fx.eq.mid_freq"));
+                            const double wide = u.get("fx.eq.mid_q");
+                            u.gui.mouseMove(dot[0], mid, false);
+                            u.run(2);
+                            const std::vector<int> moved = yellow();
+                            if (moved.size() == 3) u.drag(moved[0], mid, 10, 0);
+                            CHECK(u.get("fx.eq.mid_q") > wide, "dragging the mid band's lower Q handle in left Q at %g", u.get("fx.eq.mid_q"));
+                        }
+                    }
                     u.shot("fx_eq_master");
                 }
                 for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 28.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},

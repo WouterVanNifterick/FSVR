@@ -3385,6 +3385,7 @@ static void velUp(Gui& g, const Hit& h, Rect r, int, int) {
 // filter that moves as it plays; its own curve is then drawn as strong as the sum.
 struct EqState : SigState {
     int drag = -1, hover = -1;
+    bool width = false, widthHover = false;   // the drag holds, or the pointer is on, a Q handle
 };
 
 struct EqBand {
@@ -3612,6 +3613,41 @@ static int eqNearest(const EqGeo& e, int x, int y) {
     return best;
 }
 
+// A peak whose Q is a param has a handle each side of its dot, where its bell is half its gain: at hz times
+// and over k, where k - 1/k = 1/Q. They stand on the band's own curve, for the band under the pointer, held or
+// chosen, and a drag across sets the Q whose handle lands nearest the pointer.
+static bool eqHasWidth(Gui& g, const Hit& h, const EqBand& b) { return b.shape == EqBand::Peak && b.j && eqHandle(g, h, (*b.j)["q"]).p >= 0; }
+
+static double eqSpread(double q) {
+    const double s = 0.5 / std::max(q, 0.01);
+    return s + std::sqrt(s * s + 1);
+}
+
+static int eqWidthBand(const EqState& st, const EqGeo& e) {
+    const int i = st.drag >= 0 ? st.drag : st.hover >= 0 ? st.hover : e.chosen;
+    return i < (int)e.bands.size() ? i : -1;
+}
+
+static std::pair<double, double> eqWidthAt(const EqGeo& e, const EqBand& b, int side) {   // side -1 below, 1 above
+    const double x = e.X(side < 0 ? b.hz / eqSpread(b.q) : b.hz * eqSpread(b.q));
+    return {x, e.Y(e.at((int)std::floor(x), b))};
+}
+
+// The band under the pointer, and whether a Q handle of the band showing them is nearer than any dot.
+static int eqPick(Gui& g, const Hit& h, const EqGeo& e, const EqState& st, int x, int y, bool& width) {
+    width = false;
+    const int i = eqNearest(e, x, y);
+    if (i < 0) return i;
+    const int w = eqWidthBand(st, e);
+    if (w < 0 || !eqHasWidth(g, h, e.bands[(size_t)w])) return i;
+    double best = std::hypot(x - e.X(e.bands[(size_t)i].hz), y - e.Y(e.bands[(size_t)i].db));
+    for (int side : {-1, 1}) {
+        const auto [hx, hy] = eqWidthAt(e, e.bands[(size_t)w], side);
+        if (const double d = std::hypot(x - hx, y - hy); d < best) best = d, width = true;
+    }
+    return width ? w : i;
+}
+
 static std::string eqReadout(const EqBand& b) {
     if (b.open) return b.label + " open";
     char s[96];
@@ -3678,6 +3714,18 @@ static void eqDraw(Gui& g, Canvas& c, const Hit& h, Rect r) {
         drawCurve(g, c, pts, curve, colourField(g, h, "glow", 0), w.json["width"].num(1));
     c.clip = whole;
     const uint32_t ring = colourField(g, h, "ring", 0);
+    if (const int wb = eqWidthBand(st, e); wb >= 0 && eqHasWidth(g, h, e.bands[(size_t)wb])) {   // a peak's Q handles: upright bars
+        const EqBand& b = e.bands[(size_t)wb];
+        const double d = g.skin().density;
+        const bool on = st.drag == wb ? st.width : st.hover == wb && st.widthHover;
+        for (int side : {-1, 1}) {
+            const auto [hx, hy] = eqWidthAt(e, b, side);
+            const int x0 = (int)std::lround(hx - 2 * d), y0 = (int)std::lround(hy - 5 * d);
+            if (on) fillRect(c, {x0 - (int)d, y0 - (int)d, (int)std::lround(6 * d), (int)std::lround(12 * d)}, (b.colour & 0xffffff) | (b.colour >> 24) / 4 << 24);
+            fillRect(c, {x0, y0, (int)std::lround(4 * d), (int)std::lround(10 * d)}, ring);
+            fillRect(c, {x0 + (int)std::lround(d), y0 + (int)std::lround(d), (int)std::lround(2 * d), (int)std::lround(8 * d)}, b.colour);
+        }
+    }
     for (size_t i = 0; i < e.bands.size(); ++i) handleDot(g, c, e.X(e.bands[i].hz), e.Y(e.bands[i].db), e.bands[i].colour, ring, (st.drag >= 0 ? st.drag : e.chosen) == (int)i);
     const int shown = st.drag >= 0 ? st.drag : st.hover;
     if (shown >= 0 && shown < (int)e.bands.size() && w.text.font >= 0) {   // the readout, on the side away from its handle
@@ -3696,6 +3744,13 @@ static void eqDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
     EqGeo e = eqGeo(g, h, r);
     if (st.drag < 0 || st.drag >= (int)e.bands.size()) return;
     const Json& bj = *e.bands[(size_t)st.drag].j;
+    if (st.width) {   // a Q handle: the Q whose half-gain point is where the pointer is across
+        EqMap m = eqHandle(g, h, bj["q"]);
+        const double k = std::max(1.001, std::exp(std::fabs(std::log(e.F(x) / e.bands[(size_t)st.drag].hz))));
+        const double v = m.nearest(g, 1 / (k - 1 / k), true);
+        if (m.p >= 0 && v != g.state().get(m.p)) g.editParam(m.p, v);
+        return g.invalidate(r);
+    }
     const double f0 = std::pow(10.0, e.lf0), f1 = std::pow(10.0, e.lf1);
     if (EqMap m = eqHandle(g, h, bj["freq"]); m.p >= 0) {
         if (e.bands[(size_t)st.drag].filter()) m.open = e.bands[(size_t)st.drag].shape == EqBand::Highpass ? f0 : f1;
@@ -3716,10 +3771,14 @@ static void eqDrag(Gui& g, const Hit& h, Rect r, int x, int y, bool) {
 static bool eqDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
     EqGeo e = eqGeo(g, h, r);
     EqState& st = kindState<EqState>(g, h);
-    st.drag = eqNearest(e, x, y);
+    st.drag = eqPick(g, h, e, st, x, y, st.width);
     if (st.drag < 0) return false;
     eqSelect(g, h, e, st.drag);
     const Json& bj = *e.bands[(size_t)st.drag].j;
+    if (st.width) {
+        g.beginParams({eqHandle(g, h, bj["q"]).p});
+        return true;   // the handle stays where it was until the pointer moves
+    }
     g.beginParams({eqHandle(g, h, bj["freq"]).p, eqHandle(g, h, bj["gain"]).p, e.bands[(size_t)st.drag].filter() ? eqHandle(g, h, bj["q"]).p : -1});
     eqDrag(g, h, r, x, y, shift);
     return true;
@@ -3727,6 +3786,7 @@ static bool eqDown(Gui& g, const Hit& h, Rect r, int x, int y, bool shift) {
 
 static void eqUp(Gui& g, const Hit& h, Rect r, int, int) {
     kindState<EqState>(g, h).drag = -1;
+    kindState<EqState>(g, h).width = false;
     g.invalidate(r);
 }
 
@@ -3750,9 +3810,11 @@ static void eqDbl(Gui& g, const Hit& h, Rect r, int x, int y) {   // the nearest
 
 static void eqHover(Gui& g, const Hit& h, Rect r, int x, int y) {
     EqState& st = kindState<EqState>(g, h);
-    int i = r.contains(x, y) ? eqNearest(eqGeo(g, h, r), x, y) : -1;
-    if (i != st.hover) {
+    bool width = false;
+    int i = r.contains(x, y) ? eqPick(g, h, eqGeo(g, h, r), st, x, y, width) : -1;
+    if (i != st.hover || width != st.widthHover) {
         st.hover = i;
+        st.widthHover = width;
         g.invalidate(r);
     }
 }
