@@ -1742,6 +1742,20 @@ int main() {
                     for (int x = env.x; x < env.x + env.w; ++x) h = (h ^ px[(size_t)y * u.gui.width() + x]) * 1099511628211ull;
                 return h;
             };
+            // Drags handle a by (dx, dy), and gives the handles mid-drag; shot, if given, is taken then, and seen gets the
+            // plot's picture then.
+            auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot = nullptr, uint64_t* seen = nullptr) {
+                u.gui.mouseMove(a.first, a.second, false);
+                u.gui.mouseDown(a.first, a.second, false, false, false);
+                for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
+                u.run(1);
+                if (shot) u.shot(shot);
+                if (seen) *seen = picture();
+                auto mid = handles();
+                u.gui.mouseUp(a.first + dx, a.second + dy, false);
+                u.run(2);
+                return mid;
+            };
             if (u.rect("pages/envelope", env)) {
                 auto hs = handles();
                 CHECK(hs.size() == 5, "the amplitude EG plot shows %zu handles, not 5", hs.size());
@@ -1783,19 +1797,6 @@ int main() {
                         CHECK(off <= 1, "a point dragged straight down strayed %d px from the pointer", off);
                     }
                     // A level dragged leaves the stage after it as long as it was; a time dragged moves the points after it.
-                    // Drags handle a by (dx, dy), and gives the handles mid-drag; seen, if given, gets the plot's picture then.
-                    auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot, uint64_t* seen = nullptr) {
-                        u.gui.mouseMove(a.first, a.second, false);
-                        u.gui.mouseDown(a.first, a.second, false, false, false);
-                        for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
-                        u.run(1);
-                        if (shot) u.shot(shot);
-                        if (seen) *seen = picture();
-                        auto mid = handles();
-                        u.gui.mouseUp(a.first + dx, a.second + dy, false);
-                        u.run(2);
-                        return mid;
-                    };
                     const double t3 = vals[5];
                     reset(vals[6]);
                     if (auto a = handles(); a.size() == 5) {
@@ -1952,15 +1953,7 @@ int main() {
                 auto hs = handles();
                 CHECK(hs.size() == 3, "the frequency EG plot shows %zu handles, not 3", hs.size());
                 if (hs.size() == 3) {
-                    const auto p = hs[1];
-                    u.gui.mouseMove(p.first, p.second, false);
-                    u.gui.mouseDown(p.first, p.second, false, false, false);
-                    for (int k = 1; k <= 8; ++k) u.gui.mouseMove(p.first, p.second - 6 * k / 8, false);
-                    u.run(1);
-                    auto mid = handles();
-                    u.shot("eg_freq_held");
-                    u.gui.mouseUp(p.first, p.second - 6, false);
-                    u.run(2);
+                    auto mid = hold(hs[1], 0, -6, "eg_freq_held");
                     CHECK(u.get(id("feg_attack_level")) > fvals[1], "the frequency EG's attack level dragged up stayed at %g", u.get(id("feg_attack_level")));
                     CHECK(mid.size() == 3 && std::abs(mid[2].first - hs[2].first) <= 1 && std::abs(mid[1].first - hs[1].first) <= 1,
                           "the frequency EG's attack level dragged up moved a point in time mid-drag");
@@ -1969,12 +1962,7 @@ int main() {
                     // refits its time axis after the drag, so the end is read off the params, not the pixels.
                     hs = handles();
                     const double decay = u.get(id("feg_decay")), level = u.get(id("feg_attack_level"));
-                    u.gui.mouseMove(hs[2].first, hs[2].second, false);
-                    u.gui.mouseDown(hs[2].first, hs[2].second, false, false, false);
-                    const int dx = std::min(120, env.x + env.w - 12 - hs[2].first);   // a time step is about 100 px here
-                    for (int k = 1; k <= 8; ++k) u.gui.mouseMove(hs[2].first + dx * k / 8, hs[2].second, false);
-                    u.gui.mouseUp(hs[2].first + dx, hs[2].second, false);
-                    u.run(2);
+                    hold(hs[2], std::min(120, env.x + env.w - 12 - hs[2].first), 0);   // a time step is about 100 px here
                     CHECK(u.get(id("feg_decay")) > decay && u.get(id("feg_attack_level")) == level,
                           "the frequency EG's decay end dragged right set decay %g from %g, attack level %g from %g", u.get(id("feg_decay")), decay,
                           u.get(id("feg_attack_level")), level);
@@ -2006,12 +1994,13 @@ int main() {
                 std::sort(c.begin(), c.end());
                 return c;
             };
-            // Holds handle a moved by (dx, dy) and gives the handles mid-drag.
-            auto hold = [&](std::pair<int, int> a, int dx, int dy) {
+            // Holds handle a moved by (dx, dy) and gives the handles mid-drag; shot, if given, is taken then.
+            auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot = nullptr) {
                 u.gui.mouseMove(a.first, a.second, false);
                 u.gui.mouseDown(a.first, a.second, false, false, false);
                 for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
                 u.run(1);
+                if (shot) u.shot(shot);
                 auto mid = handles();
                 u.gui.mouseUp(a.first + dx, a.second + dy, false);
                 u.run(2);
@@ -2098,10 +2087,13 @@ int main() {
                 struct Drag { int patch, point, dx, dy; };
                 const Drag drags[] = {{0, 1, 1, 0}, {0, 2, -1, 0}, {0, 3, 1, 0}, {0, 2, 0, 1}, {0, 4, 1, 0}, {1, 1, -1, 0}, {1, 2, 0, -1},
                                       {1, 3, 0, 1}, {1, 4, 0, 1}, {2, 1, 1, 0}, {2, 2, -1, 0}, {2, 3, 0, 1}};
-                for (const Drag& d : drags) {
-                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[d.patch][i]);
+                auto load = [&](const double* patch) {   // the patch's params, and the handles it gives
+                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patch[i]);
                     u.run(3);
-                    auto a = handles();
+                    return handles();
+                };
+                for (const Drag& d : drags) {
+                    auto a = load(patches[d.patch]);
                     if (a.size() != 5) { CHECK(false, "the pitch EG plot shows %zu handles before a sweep", a.size()); break; }
                     double lv[5];
                     for (int k = 0; k < 5; ++k) lv[k] = u.get(pid(pids[k]));
@@ -2132,28 +2124,17 @@ int main() {
                 }
                 // Level 3 equals level 4 in the plain patch, so the release has no swing and its time does nothing:
                 // dragging level 3 down leaves time 4 alone rather than making the release instant to keep its one tick.
-                for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
-                u.run(3);
-                auto a = handles();
+                auto a = load(patches[0]);
                 if (a.size() == 5) {
                     hold(a[3], 0, 15);
                     CHECK(u.get(pid("t4")) == patches[0][8], "the pitch EG's Level 3 dragged off Level 4 set T4 to %g", u.get(pid("t4")));
                     // and a sideways drag of the release's end, a stage with no swing, still sets its time
-                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
-                    u.run(3);
-                    a = handles();
+                    a = load(patches[0]);
                     hold(a[4], 30, 0);
                     CHECK(u.get(pid("t4")) > patches[0][8], "the pitch EG's release end dragged right left T4 at %g", u.get(pid("t4")));
                     // A picture of Level 2 held, its values by it, for the eye.
-                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patches[0][i]);
-                    u.run(3);
-                    a = handles();
-                    u.gui.mouseMove(a[2].first, a[2].second, false);
-                    u.gui.mouseDown(a[2].first, a[2].second, false, false, false);
-                    u.gui.mouseMove(a[2].first, a[2].second + 3, false), u.run(1);
-                    u.shot("eg_pitch_held");
-                    u.gui.mouseUp(a[2].first, a[2].second + 3, false);
-                    u.run(2);
+                    a = load(patches[0]);
+                    hold(a[2], 0, 3, "eg_pitch_held");
                 }
             }
         }

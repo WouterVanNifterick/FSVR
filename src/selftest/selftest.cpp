@@ -1817,6 +1817,12 @@ int selftest(Synth& S) {
           EG e = c->op[0].eg;
           agree("egview: the amplitude EG ends its hold and stages where the engine does", egview::curve(in),
                 ends([&] { e.tick(); }, [&] { return e.stage; }, SR, 3), 0.001);
+          // The plot's level at t, between vertices from and to.
+          auto level = [](const egview::EgCurve& g, size_t from, size_t to, double t) {
+              for (size_t i = from + 1; i < to; i++)
+                  if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
+              return (double)g.v[to - 1];
+          };
           // The pitch EG runs on the tick, so the view holds to the engine at every tick: before the key comes up and
           // after it. A plain setting, time 1 at 0 (the attack skips level 0), equal neighbours, every stage landing
           // exactly on its level (which waits a tick there), the range, velocity and key scaling at both ends, and a stage that never ends.
@@ -1826,11 +1832,6 @@ int selftest(Synth& S) {
                                   {{50, 50, 70, 70, 50}, {30, 40, 50, 60}, 0, 0, 0}, {{40, 60, 45, 52, 50}, {71, 71, 71, 71}, 0, 0, 0},
                                   {{0, 100, 20, 80, 50}, {20, 30, 10, 25}, 1, 3, 7}, {{45, 55, 48, 52, 50}, {60, 70, 80, 90}, 0, 2, 0},
                                   {{40, 60, 45, 52, 50}, {30, 99, 50, 40}, 1, 0, 0}};   // time 99 at velocity 100 is rate 0: decay 1 never ends
-              auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
-                  for (size_t i = from + 1; i < to; i++)
-                      if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
-                  return (double)g.v[to - 1];
-              };
               for (const Peg& pg : pegs) {
                   S.all_off();
                   for (int i = 0; i < 5; i++) V.pegL[i] = pg.L[i];
@@ -1850,11 +1851,11 @@ int selftest(Synth& S) {
                   int k = 0, held = 0;
                   while (ok && held < 10 && k < 100000) {   // to stage 3 and ten ticks on
                       S.peg_tick(pc), k++;
-                      ok = std::fabs(semis() - at(g, 0, ko, k / TICK_HZ)) < 1e-4;
+                      ok = std::fabs(semis() - level(g, 0, ko, k / TICK_HZ)) < 1e-4;
                       if (pc.pegStage == 3) held++;
                   }
                   S.release(pc);
-                  for (int j = 1; ok && j < 100000 && pc.pegStage == 4; j++) S.peg_tick(pc), ok = std::fabs(semis() - at(g, ko, g.t.size(), j / TICK_HZ)) < 1e-4;
+                  for (int j = 1; ok && j < 100000 && pc.pegStage == 4; j++) S.peg_tick(pc), ok = std::fabs(semis() - level(g, ko, g.t.size(), j / TICK_HZ)) < 1e-4;
                   char what[160];
                   std::snprintf(what, sizeof what, "egview: the pitch EG %d %d %d %d %d, times %d %d %d %d, is the engine's at every tick", pg.L[0], pg.L[1], pg.L[2], pg.L[3], pg.L[4], pg.T[0], pg.T[1], pg.T[2], pg.T[3]);
                   ck(what, ok && pc.pegStage == 5);
@@ -1864,11 +1865,6 @@ int selftest(Synth& S) {
           // The operator frequency EG: the view is FreqEG's own ramps, sample for sample, to the end of the decay.
           // Plain, one swing up and one down, equal levels, an attack to 0, the fastest times, and both at 0.
           {
-              auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
-                  for (size_t i = from + 1; i < to; i++)
-                      if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
-                  return (double)g.v[to - 1];
-              };
               const int fegs[][4] = {{25, -10, 40, 40}, {-50, 50, 20, 60}, {0, 30, 64, 0}, {10, 10, 50, 50}, {-30, 0, 70, 10}, {50, -50, 0, 1}, {0, 0, 40, 40}};
               for (const auto& fc : fegs) {
                   egview::Input fin;
@@ -1879,7 +1875,7 @@ int selftest(Synth& S) {
                   // plot's within a twentieth of a sample either way.
                   auto near = [&](double v, int k) {
                       const size_t ko = (size_t)g.keyOff;
-                      const double a = at(g, 0, ko, (k - 0.05) / SR), b = at(g, 0, ko, (k + 0.05) / SR), c = at(g, 0, ko, k / double(SR));
+                      const double a = level(g, 0, ko, (k - 0.05) / SR), b = level(g, 0, ko, (k + 0.05) / SR), c = level(g, 0, ko, k / double(SR));
                       return v > std::min({a, b, c}) - 1e-4 && v < std::max({a, b, c}) + 1e-4;
                   };
                   bool ok = near(f.cur, 0);
