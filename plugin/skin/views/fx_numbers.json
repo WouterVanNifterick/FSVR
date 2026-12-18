@@ -157,8 +157,8 @@
    "type": "plate",
    "name": "ins_p4_label_1",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -186,8 +186,8 @@
    "type": "number",
    "name": "ins_p4_1",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -375,7 +375,7 @@
    "type": "plate",
    "name": "ins_p15_label_1",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -412,7 +412,7 @@
    "type": "button",
    "name": "ins_p15_1_0",
    "rect": [
-    554,
+    460,
     133,
     41,
     20
@@ -460,7 +460,7 @@
    "type": "button",
    "name": "ins_p15_1_1",
    "rect": [
-    596,
+    502,
     133,
     46,
     20
@@ -597,7 +597,7 @@
    "type": "plate",
    "name": "ins_p10_label_1",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -626,7 +626,7 @@
    "type": "number",
    "name": "ins_p10_1",
    "rect": [
-    648,
+    554,
     133,
     88,
     20
@@ -663,10 +663,6 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 32
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 36
      }
     ]
@@ -683,10 +679,54 @@
    }
   },
   {
+   "type": "number",
+   "name": "ins_p10_1_t32",
+   "rect": [
+    648,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p10",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 32
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 38,
+    "first": 1
+   }
+  },
+  {
    "type": "plate",
    "name": "ins_p6_label_1",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -722,19 +762,43 @@
      {
       "param": "fx.ins.type",
       "equals": 10
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p6_label_1_t11",
+   "rect": [
+    742,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "number",
    "name": "ins_p6_1",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -786,19 +850,59 @@
      {
       "param": "fx.ins.type",
       "equals": 10
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p6_1_t11",
+   "rect": [
+    742,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "ins_p7_label_1",
    "rect": [
-    742,
+    836,
     113,
     88,
     18
@@ -834,19 +938,43 @@
      {
       "param": "fx.ins.type",
       "equals": 10
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p7_label_1_t11",
+   "rect": [
+    742,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "number",
    "name": "ins_p7_1",
    "rect": [
-    742,
+    836,
     133,
     88,
     20
@@ -898,19 +1026,59 @@
      {
       "param": "fx.ins.type",
       "equals": 10
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p7_1_t11",
+   "rect": [
+    742,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "ins_p11_label_1",
    "rect": [
-    836,
+    930,
     65,
     88,
     18
@@ -942,19 +1110,43 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p11_label_1_t11",
+   "rect": [
+    836,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "number",
    "name": "ins_p11_1",
    "rect": [
-    836,
+    930,
     85,
     88,
     20
@@ -1002,19 +1194,59 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p11_1_t11",
+   "rect": [
+    836,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p11",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "ins_p12_label_1",
    "rect": [
-    836,
+    930,
     113,
     88,
     18
@@ -1046,19 +1278,43 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p12_label_1_t11",
+   "rect": [
+    836,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "number",
    "name": "ins_p12_1",
    "rect": [
-    836,
+    930,
     133,
     88,
     20
@@ -1106,19 +1362,59 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p12_1_t11",
+   "rect": [
+    836,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p12",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "ins_p13_label_1",
    "rect": [
-    930,
+    1024,
     65,
     88,
     18
@@ -1150,19 +1446,43 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p13_label_1_t11",
+   "rect": [
+    930,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Q",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "number",
    "name": "ins_p13_1",
    "rect": [
-    930,
+    1024,
     85,
     88,
     20
@@ -1210,19 +1530,59 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 11
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p13_1_t11",
+   "rect": [
+    930,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "ins_p8_label_1",
    "rect": [
-    1024,
+    1118,
     65,
     88,
     18
@@ -1254,7 +1614,35 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p8_label_1_t11",
+   "rect": [
+    1024,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "any": [
      {
       "param": "fx.ins.type",
       "equals": 11
@@ -1282,7 +1670,7 @@
    "type": "number",
    "name": "ins_p8_1",
    "rect": [
-    1024,
+    1118,
     85,
     88,
     20
@@ -1330,7 +1718,51 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p8_1_t11",
+   "rect": [
+    1024,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.ins.type",
       "equals": 11
@@ -1358,7 +1790,7 @@
    "type": "plate",
    "name": "ins_p9_label_1",
    "rect": [
-    1024,
+    1118,
     113,
     88,
     18
@@ -1390,7 +1822,35 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p9_label_1_t11",
+   "rect": [
+    1024,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "any": [
      {
       "param": "fx.ins.type",
       "equals": 11
@@ -1418,7 +1878,7 @@
    "type": "number",
    "name": "ins_p9_1",
    "rect": [
-    1024,
+    1118,
     133,
     88,
     20
@@ -1466,7 +1926,51 @@
      {
       "param": "fx.ins.type",
       "equals": 3
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p9_1_t11",
+   "rect": [
+    1024,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.ins.type",
       "equals": 11
@@ -1523,8 +2027,8 @@
    "type": "plate",
    "name": "ins_p4_label_2",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -1610,6 +2114,35 @@
    "type": "plate",
    "name": "ins_p10_label_2",
    "rect": [
+    554,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Dry/Wet",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Dry/Wet: *D63>W,D=W,D<W63(D<W63)",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 2
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p10_label_2_t32",
+   "rect": [
     648,
     113,
     88,
@@ -1631,16 +2164,8 @@
    ],
    "tip": "Dry/Wet: *D63>W,D=W,D<W63(D<W63)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 2
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 32
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 32
    }
   },
   {
@@ -1676,8 +2201,8 @@
    "type": "plate",
    "name": "ins_p4_label_3",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -1812,19 +2337,63 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 28
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 30
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 33
      },
      {
       "param": "fx.ins.type",
       "equals": 34
+     }
+    ]
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 38,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p10_3_t28",
+   "rect": [
+    460,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p10",
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 28
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 30
      }
     ]
    },
@@ -1974,8 +2543,8 @@
    "type": "plate",
    "name": "ins_p3_label_4",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -2003,8 +2572,8 @@
    "type": "number",
    "name": "ins_p3_4",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -2084,6 +2653,34 @@
    "type": "plate",
    "name": "ins_p6_label_4",
    "rect": [
+    742,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p6_label_4_t9",
+   "rect": [
     648,
     65,
     88,
@@ -2105,10 +2702,6 @@
    ],
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 9
@@ -2152,6 +2745,50 @@
    "type": "number",
    "name": "ins_p6_4",
    "rect": [
+    742,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p6_4_t9",
+   "rect": [
     648,
     85,
     88,
@@ -2189,10 +2826,6 @@
    },
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 9
@@ -2252,6 +2885,34 @@
    "type": "plate",
    "name": "ins_p7_label_4",
    "rect": [
+    742,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p7_label_4_t9",
+   "rect": [
     648,
     113,
     88,
@@ -2273,10 +2934,6 @@
    ],
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 9
@@ -2320,6 +2977,50 @@
    "type": "number",
    "name": "ins_p7_4",
    "rect": [
+    742,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p7_4_t9",
+   "rect": [
     648,
     133,
     88,
@@ -2357,10 +3058,6 @@
    },
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 9
@@ -2420,6 +3117,34 @@
    "type": "plate",
    "name": "ins_p11_label_4",
    "rect": [
+    836,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p11_label_4_t9",
+   "rect": [
     742,
     65,
     88,
@@ -2440,16 +3165,8 @@
     2
    ],
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2483,6 +3200,50 @@
   {
    "type": "number",
    "name": "ins_p11_4",
+   "rect": [
+    836,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p11",
+   "range": [
+    14,
+    54
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 10,
+    "first": 14
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p11_4_t9",
    "rect": [
     742,
     85,
@@ -2520,16 +3281,8 @@
     "first": 14
    },
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2580,6 +3333,34 @@
    "type": "plate",
    "name": "ins_p12_label_4",
    "rect": [
+    836,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p12_label_4_t9",
+   "rect": [
     742,
     113,
     88,
@@ -2600,16 +3381,8 @@
     2
    ],
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2643,6 +3416,50 @@
   {
    "type": "number",
    "name": "ins_p12_4",
+   "rect": [
+    836,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p12",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p12_4_t9",
    "rect": [
     742,
     133,
@@ -2680,16 +3497,8 @@
     "first": 52
    },
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2740,6 +3549,34 @@
    "type": "plate",
    "name": "ins_p13_label_4",
    "rect": [
+    930,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Mid Q",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p13_label_4_t9",
+   "rect": [
     836,
     65,
     88,
@@ -2760,16 +3597,8 @@
     2
    ],
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2803,6 +3632,50 @@
   {
    "type": "number",
    "name": "ins_p13_4",
+   "rect": [
+    930,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.55,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p13",
+   "range": [
+    10,
+    120
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 33,
+    "first": 10
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p13_4_t9",
    "rect": [
     836,
     85,
@@ -2840,16 +3713,8 @@
     "first": 10
    },
    "showIf": {
-    "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.ins.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.ins.type",
+    "equals": 9
    }
   },
   {
@@ -2900,6 +3765,34 @@
    "type": "plate",
    "name": "ins_p8_label_4",
    "rect": [
+    1024,
+    65,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p8_label_4_t5",
+   "rect": [
     930,
     65,
     88,
@@ -2921,10 +3814,6 @@
    ],
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 5
@@ -2972,6 +3861,50 @@
    "type": "number",
    "name": "ins_p8_4",
    "rect": [
+    1024,
+    85,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p8_4_t5",
+   "rect": [
     930,
     85,
     88,
@@ -3009,10 +3942,6 @@
    },
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 5
@@ -3076,6 +4005,34 @@
    "type": "plate",
    "name": "ins_p9_label_4",
    "rect": [
+    1024,
+    113,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "ins_p9_label_4_t5",
+   "rect": [
     930,
     113,
     88,
@@ -3097,10 +4054,6 @@
    ],
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 5
@@ -3148,6 +4101,50 @@
    "type": "number",
    "name": "ins_p9_4",
    "rect": [
+    1024,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p9_4_t5",
+   "rect": [
     930,
     133,
     88,
@@ -3185,10 +4182,6 @@
    },
    "showIf": {
     "any": [
-     {
-      "param": "fx.ins.type",
-      "equals": 4
-     },
      {
       "param": "fx.ins.type",
       "equals": 5
@@ -3281,7 +4274,7 @@
    "type": "plate",
    "name": "ins_p10_label_5",
    "rect": [
-    460,
+    554,
     113,
     88,
     18
@@ -3310,7 +4303,7 @@
    "type": "number",
    "name": "ins_p10_5",
    "rect": [
-    460,
+    554,
     133,
     88,
     20
@@ -3347,13 +4340,53 @@
      },
      {
       "param": "fx.ins.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.ins.type",
       "equals": 9
      }
     ]
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 38,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "ins_p10_5_t7",
+   "rect": [
+    836,
+    133,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.ins.p10",
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 7
    },
    "range": [
     1,
@@ -3443,7 +4476,7 @@
    "type": "plate",
    "name": "ins_p11_label_5",
    "rect": [
-    554,
+    648,
     113,
     88,
     18
@@ -3472,7 +4505,7 @@
    "type": "number",
    "name": "ins_p11_5",
    "rect": [
-    554,
+    648,
     133,
     88,
     20
@@ -3613,7 +4646,7 @@
    "type": "plate",
    "name": "ins_p12_label_5",
    "rect": [
-    648,
+    742,
     113,
     88,
     18
@@ -3642,7 +4675,7 @@
    "type": "button",
    "name": "ins_p12_5_0",
    "rect": [
-    648,
+    742,
     133,
     41,
     20
@@ -3682,7 +4715,7 @@
    "type": "button",
    "name": "ins_p12_5_1",
    "rect": [
-    690,
+    784,
     133,
     46,
     20
@@ -4012,7 +5045,7 @@
    "type": "plate",
    "name": "ins_p10_label_6",
    "rect": [
-    460,
+    554,
     113,
     88,
     18
@@ -4070,7 +5103,7 @@
    "type": "plate",
    "name": "ins_p11_label_6",
    "rect": [
-    554,
+    648,
     113,
     88,
     18
@@ -4099,7 +5132,7 @@
    "type": "button",
    "name": "ins_p11_6_0",
    "rect": [
-    554,
+    648,
     133,
     22,
     20
@@ -4139,7 +5172,7 @@
    "type": "button",
    "name": "ins_p11_6_1",
    "rect": [
-    577,
+    671,
     133,
     21,
     20
@@ -4179,7 +5212,7 @@
    "type": "button",
    "name": "ins_p11_6_2",
    "rect": [
-    599,
+    693,
     133,
     21,
     20
@@ -4219,7 +5252,7 @@
    "type": "button",
    "name": "ins_p11_6_3",
    "rect": [
-    621,
+    715,
     133,
     21,
     20
@@ -4288,7 +5321,7 @@
    "type": "plate",
    "name": "ins_p13_label_6",
    "rect": [
-    648,
+    742,
     113,
     88,
     18
@@ -4317,7 +5350,7 @@
    "type": "number",
    "name": "ins_p13_6",
    "rect": [
-    648,
+    742,
     133,
     88,
     20
@@ -4463,7 +5496,7 @@
    "type": "plate",
    "name": "ins_p10_label_7",
    "rect": [
-    460,
+    836,
     113,
     88,
     18
@@ -4593,7 +5626,7 @@
    "type": "plate",
    "name": "ins_p11_label_7",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -4622,7 +5655,7 @@
    "type": "number",
    "name": "ins_p11_7",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -4739,7 +5772,7 @@
    "type": "plate",
    "name": "ins_p12_label_7",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -4768,7 +5801,7 @@
    "type": "number",
    "name": "ins_p12_7",
    "rect": [
-    648,
+    554,
     133,
     88,
     20
@@ -4885,7 +5918,7 @@
    "type": "plate",
    "name": "ins_p13_label_7",
    "rect": [
-    742,
+    648,
     113,
     88,
     18
@@ -4914,7 +5947,7 @@
    "type": "number",
    "name": "ins_p13_7",
    "rect": [
-    742,
+    648,
     133,
     88,
     20
@@ -5143,7 +6176,7 @@
    "type": "plate",
    "name": "ins_p14_label_7",
    "rect": [
-    836,
+    742,
     113,
     88,
     18
@@ -5172,7 +6205,7 @@
    "type": "number",
    "name": "ins_p14_7",
    "rect": [
-    836,
+    742,
     133,
     88,
     20
@@ -5289,8 +6322,8 @@
    "type": "plate",
    "name": "ins_p3_label_8",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -5420,7 +6453,7 @@
    "type": "plate",
    "name": "ins_p11_label_8",
    "rect": [
-    648,
+    742,
     65,
     88,
     18
@@ -5448,7 +6481,7 @@
    "type": "number",
    "name": "ins_p11_8",
    "rect": [
-    648,
+    742,
     85,
     88,
     20
@@ -5492,7 +6525,7 @@
    "type": "plate",
    "name": "ins_p12_label_8",
    "rect": [
-    648,
+    742,
     113,
     88,
     18
@@ -5520,7 +6553,7 @@
    "type": "number",
    "name": "ins_p12_8",
    "rect": [
-    648,
+    742,
     133,
     88,
     20
@@ -5564,7 +6597,7 @@
    "type": "plate",
    "name": "ins_p13_label_8",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -5592,7 +6625,7 @@
    "type": "number",
    "name": "ins_p13_8",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -5636,7 +6669,7 @@
    "type": "plate",
    "name": "ins_p14_label_8",
    "rect": [
-    742,
+    836,
     113,
     88,
     18
@@ -5664,7 +6697,7 @@
    "type": "number",
    "name": "ins_p14_8",
    "rect": [
-    742,
+    836,
     133,
     88,
     20
@@ -5745,7 +6778,7 @@
    "type": "plate",
    "name": "ins_p10_label_9",
    "rect": [
-    460,
+    554,
     113,
     88,
     18
@@ -5832,8 +6865,8 @@
    "type": "plate",
    "name": "ins_p4_label_10",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -5861,8 +6894,8 @@
    "type": "number",
    "name": "ins_p4_10",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -5934,7 +6967,7 @@
    "type": "plate",
    "name": "ins_p11_label_10",
    "rect": [
-    554,
+    648,
     113,
     88,
     18
@@ -5963,7 +6996,7 @@
    "type": "number",
    "name": "ins_p11_10",
    "rect": [
-    554,
+    648,
     133,
     88,
     20
@@ -6036,7 +7069,7 @@
    "type": "plate",
    "name": "ins_p12_label_10",
    "rect": [
-    648,
+    742,
     113,
     88,
     18
@@ -6065,7 +7098,7 @@
    "type": "number",
    "name": "ins_p12_10",
    "rect": [
-    648,
+    742,
     133,
     88,
     20
@@ -6109,7 +7142,7 @@
    "type": "plate",
    "name": "ins_p8_label_10",
    "rect": [
-    836,
+    930,
     65,
     88,
     18
@@ -6137,7 +7170,7 @@
    "type": "number",
    "name": "ins_p8_10",
    "rect": [
-    836,
+    930,
     85,
     88,
     20
@@ -6181,7 +7214,7 @@
    "type": "plate",
    "name": "ins_p9_label_10",
    "rect": [
-    836,
+    930,
     113,
     88,
     18
@@ -6209,7 +7242,7 @@
    "type": "number",
    "name": "ins_p9_10",
    "rect": [
-    836,
+    930,
     133,
     88,
     20
@@ -6580,8 +7613,8 @@
    "type": "number",
    "name": "ins_p3_22",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -12116,8 +13149,8 @@
    "type": "plate",
    "name": "ins_p3_label_22",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -12255,8 +13288,8 @@
    "type": "plate",
    "name": "ins_p3_label_23",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -12284,8 +13317,8 @@
    "type": "number",
    "name": "ins_p3_23",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -12409,8 +13442,8 @@
    "type": "plate",
    "name": "ins_p4_label_23",
    "rect": [
-    554,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -12438,8 +13471,8 @@
    "type": "number",
    "name": "ins_p4_23",
    "rect": [
-    554,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -12519,8 +13552,8 @@
    "type": "plate",
    "name": "ins_p4_label_24",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -12548,8 +13581,8 @@
    "type": "number",
    "name": "ins_p4_24",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -12621,8 +13654,8 @@
    "type": "plate",
    "name": "ins_p5_label_24",
    "rect": [
-    554,
-    113,
+    836,
+    65,
     88,
     18
    ],
@@ -12650,8 +13683,8 @@
    "type": "number",
    "name": "ins_p5_24",
    "rect": [
-    554,
-    133,
+    836,
+    85,
     88,
     20
    ],
@@ -14341,8 +15374,8 @@
    "type": "plate",
    "name": "ins_p5_label_28",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -14370,8 +15403,8 @@
    "type": "number",
    "name": "ins_p5_28",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     88,
     20
    ],
@@ -14507,7 +15540,7 @@
    "type": "plate",
    "name": "ins_p10_label_28",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -14625,7 +15658,7 @@
    "type": "plate",
    "name": "ins_p2_label_28",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -14661,7 +15694,7 @@
    "type": "number",
    "name": "ins_p2_28",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -14713,7 +15746,7 @@
    "type": "plate",
    "name": "ins_p3_label_28",
    "rect": [
-    742,
+    836,
     113,
     88,
     18
@@ -14749,7 +15782,7 @@
    "type": "number",
    "name": "ins_p3_28",
    "rect": [
-    742,
+    836,
     133,
     88,
     20
@@ -14801,7 +15834,7 @@
    "type": "plate",
    "name": "ins_p7_label_28",
    "rect": [
-    836,
+    930,
     65,
     88,
     18
@@ -14837,7 +15870,7 @@
    "type": "number",
    "name": "ins_p7_28",
    "rect": [
-    836,
+    930,
     85,
     88,
     20
@@ -14889,7 +15922,7 @@
    "type": "plate",
    "name": "ins_p8_label_28",
    "rect": [
-    836,
+    930,
     113,
     88,
     18
@@ -14925,7 +15958,7 @@
    "type": "number",
    "name": "ins_p8_28",
    "rect": [
-    836,
+    930,
     133,
     88,
     20
@@ -14977,7 +16010,7 @@
    "type": "plate",
    "name": "ins_p9_label_28",
    "rect": [
-    930,
+    1024,
     65,
     88,
     18
@@ -15013,7 +16046,7 @@
    "type": "number",
    "name": "ins_p9_28",
    "rect": [
-    930,
+    1024,
     85,
     88,
     20
@@ -15936,8 +16969,8 @@
    "type": "plate",
    "name": "ins_p5_label_30",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -16197,8 +17230,8 @@
    "type": "plate",
    "name": "ins_p3_label_32",
    "rect": [
-    460,
-    113,
+    648,
+    65,
     88,
     18
    ],
@@ -16226,8 +17259,8 @@
    "type": "number",
    "name": "ins_p3_32",
    "rect": [
-    460,
-    133,
+    648,
+    85,
     88,
     20
    ],
@@ -16299,8 +17332,8 @@
    "type": "plate",
    "name": "ins_p4_label_32",
    "rect": [
-    554,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -16328,8 +17361,8 @@
    "type": "plate",
    "name": "ins_p2_label_32",
    "rect": [
-    648,
-    65,
+    460,
+    113,
     182,
     18
    ],
@@ -16357,8 +17390,8 @@
    "type": "button",
    "name": "ins_p2_32_0",
    "rect": [
-    648,
-    85,
+    460,
+    133,
     34,
     20
    ],
@@ -16397,8 +17430,8 @@
    "type": "button",
    "name": "ins_p2_32_1",
    "rect": [
-    683,
-    85,
+    495,
+    133,
     48,
     20
    ],
@@ -16437,8 +17470,8 @@
    "type": "button",
    "name": "ins_p2_32_2",
    "rect": [
-    732,
-    85,
+    544,
+    133,
     55,
     20
    ],
@@ -16477,8 +17510,8 @@
    "type": "button",
    "name": "ins_p2_32_3",
    "rect": [
-    788,
-    85,
+    600,
+    133,
     42,
     20
    ],
@@ -18821,8 +19854,8 @@
    "type": "plate",
    "name": "ins_p4_label_36",
    "rect": [
-    460,
-    113,
+    742,
+    65,
     88,
     18
    ],
@@ -18850,8 +19883,8 @@
    "type": "button",
    "name": "ins_p4_36_0",
    "rect": [
-    460,
-    133,
+    742,
+    85,
     22,
     20
    ],
@@ -18890,8 +19923,8 @@
    "type": "button",
    "name": "ins_p4_36_1",
    "rect": [
-    483,
-    133,
+    765,
+    85,
     24,
     20
    ],
@@ -18930,8 +19963,8 @@
    "type": "button",
    "name": "ins_p4_36_2",
    "rect": [
-    508,
-    133,
+    790,
+    85,
     40,
     20
    ],
@@ -19070,7 +20103,7 @@
    "type": "plate",
    "name": "ins_p5_label_36",
    "rect": [
-    554,
+    460,
     113,
     88,
     18
@@ -19099,7 +20132,7 @@
    "type": "number",
    "name": "ins_p5_36",
    "rect": [
-    554,
+    460,
     133,
     88,
     20
@@ -19172,7 +20205,7 @@
    "type": "plate",
    "name": "ins_p10_label_36",
    "rect": [
-    648,
+    554,
     113,
     88,
     18
@@ -19201,7 +20234,7 @@
    "type": "plate",
    "name": "ins_p13_label_36",
    "rect": [
-    742,
+    836,
     65,
     88,
     18
@@ -19229,7 +20262,7 @@
    "type": "number",
    "name": "ins_p13_36",
    "rect": [
-    742,
+    836,
     85,
     88,
     20
@@ -19273,7 +20306,7 @@
    "type": "plate",
    "name": "ins_p14_label_36",
    "rect": [
-    742,
+    836,
     113,
     88,
     18
@@ -19301,7 +20334,7 @@
    "type": "plate",
    "name": "ins_p15_label_36",
    "rect": [
-    836,
+    930,
     65,
     88,
     18
@@ -19329,7 +20362,7 @@
    "type": "number",
    "name": "ins_p15_36",
    "rect": [
-    836,
+    930,
     85,
     88,
     20
@@ -19373,7 +20406,7 @@
    "type": "plate",
    "name": "ins_p16_label_36",
    "rect": [
-    836,
+    930,
     113,
     88,
     18
@@ -19401,7 +20434,7 @@
    "type": "number",
    "name": "ins_p16_36",
    "rect": [
-    836,
+    930,
     133,
     88,
     20
@@ -19447,7 +20480,7 @@
    "rect": [
     460,
     65,
-    276,
+    88,
     18
    ],
    "fill": {
@@ -21187,7 +22220,7 @@
    "rect": [
     460,
     65,
-    276,
+    88,
     18
    ],
    "fill": {
@@ -22051,8 +23084,8 @@
    "type": "plate",
    "name": "var_p4_label_1",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -22080,8 +23113,8 @@
    "type": "number",
    "name": "var_p4_1",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -22253,7 +23286,7 @@
    "type": "plate",
    "name": "var_p15_label_1",
    "rect": [
-    554,
+    460,
     241,
     88,
     18
@@ -22290,7 +23323,7 @@
    "type": "button",
    "name": "var_p15_1_0",
    "rect": [
-    554,
+    460,
     261,
     41,
     20
@@ -22338,7 +23371,7 @@
    "type": "button",
    "name": "var_p15_1_1",
    "rect": [
-    596,
+    502,
     261,
     46,
     20
@@ -22475,7 +23508,7 @@
    "type": "plate",
    "name": "var_p6_label_1",
    "rect": [
-    742,
+    836,
     193,
     88,
     18
@@ -22515,19 +23548,43 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p6_label_1_t9",
+   "rect": [
+    742,
+    193,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "number",
    "name": "var_p6_1",
    "rect": [
-    742,
+    836,
     213,
     88,
     20
@@ -22583,19 +23640,59 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p6_1_t9",
+   "rect": [
+    742,
+    213,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "plate",
    "name": "var_p7_label_1",
    "rect": [
-    742,
+    836,
     241,
     88,
     18
@@ -22635,19 +23732,43 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p7_label_1_t9",
+   "rect": [
+    742,
+    241,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "number",
    "name": "var_p7_1",
    "rect": [
-    742,
+    836,
     261,
     88,
     20
@@ -22703,19 +23824,59 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p7_1_t9",
+   "rect": [
+    742,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "plate",
    "name": "var_p8_label_1",
    "rect": [
-    836,
+    930,
     193,
     88,
     18
@@ -22755,19 +23916,43 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p8_label_1_t9",
+   "rect": [
+    836,
+    193,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "number",
    "name": "var_p8_1",
    "rect": [
-    836,
+    930,
     213,
     88,
     20
@@ -22823,19 +24008,59 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p8_1_t9",
+   "rect": [
+    836,
+    213,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "plate",
    "name": "var_p9_label_1",
    "rect": [
-    836,
+    930,
     241,
     88,
     18
@@ -22875,19 +24100,43 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p9_label_1_t9",
+   "rect": [
+    836,
+    241,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
    "type": "number",
    "name": "var_p9_1",
    "rect": [
-    836,
+    930,
     261,
     88,
     20
@@ -22943,12 +24192,52 @@
      {
       "param": "fx.var.type",
       "equals": 6
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p9_1_t9",
+   "rect": [
+    836,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 9
    }
   },
   {
@@ -22984,8 +24273,8 @@
    "type": "plate",
    "name": "var_p4_label_2",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -23100,8 +24389,8 @@
    "type": "plate",
    "name": "var_p4_label_3",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -23158,7 +24447,7 @@
    "type": "plate",
    "name": "var_p14_label_3",
    "rect": [
-    554,
+    460,
     241,
     88,
     18
@@ -23187,6 +24476,50 @@
    "type": "number",
    "name": "var_p14_3",
    "rect": [
+    460,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.6,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p14",
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 3
+   },
+   "range": [
+    4,
+    124
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 30,
+    "first": 4
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p14_3_t9",
+   "rect": [
     554,
     261,
     88,
@@ -23213,16 +24546,8 @@
    "editable": true,
    "param": "fx.var.p14",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.var.type",
+    "equals": 9
    },
    "range": [
     4,
@@ -23297,8 +24622,8 @@
    "type": "plate",
    "name": "var_p3_label_4",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -23326,8 +24651,8 @@
    "type": "number",
    "name": "var_p3_4",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -23407,7 +24732,7 @@
    "type": "plate",
    "name": "var_p6_label_4",
    "rect": [
-    648,
+    742,
     193,
     88,
     18
@@ -23434,13 +24759,37 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p6_label_4_t11",
+   "rect": [
+    836,
+    193,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23475,7 +24824,7 @@
    "type": "number",
    "name": "var_p6_4",
    "rect": [
-    648,
+    742,
     213,
     88,
     20
@@ -23518,13 +24867,53 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p6_4_t11",
+   "rect": [
+    836,
+    213,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p6",
+   "range": [
+    4,
+    40
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 5,
+    "first": 4
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23575,7 +24964,7 @@
    "type": "plate",
    "name": "var_p7_label_4",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -23602,13 +24991,37 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p7_label_4_t11",
+   "rect": [
+    836,
+    241,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23643,7 +25056,7 @@
    "type": "number",
    "name": "var_p7_4",
    "rect": [
-    648,
+    742,
     261,
     88,
     20
@@ -23686,13 +25099,53 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p7_4_t11",
+   "rect": [
+    836,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p7",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23743,7 +25196,7 @@
    "type": "plate",
    "name": "var_p8_label_4",
    "rect": [
-    742,
+    836,
     193,
     88,
     18
@@ -23770,13 +25223,37 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p8_label_4_t11",
+   "rect": [
+    930,
+    193,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23811,7 +25288,7 @@
    "type": "number",
    "name": "var_p8_4",
    "rect": [
-    742,
+    836,
     213,
     88,
     20
@@ -23854,13 +25331,53 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p8_4_t11",
+   "rect": [
+    930,
+    213,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p8",
+   "range": [
+    28,
+    58
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 6,
+    "first": 28
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23911,7 +25428,7 @@
    "type": "plate",
    "name": "var_p9_label_4",
    "rect": [
-    742,
+    836,
     241,
     88,
     18
@@ -23938,13 +25455,37 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p9_label_4_t11",
+   "rect": [
+    930,
+    241,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Gain",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -23979,7 +25520,7 @@
    "type": "number",
    "name": "var_p9_4",
    "rect": [
-    742,
+    836,
     261,
     88,
     20
@@ -24022,13 +25563,53 @@
      },
      {
       "param": "fx.var.type",
-      "equals": 11
-     },
-     {
-      "param": "fx.var.type",
       "equals": 12
      }
     ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p9_4_t11",
+   "rect": [
+    930,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p9",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 11
    }
   },
   {
@@ -24108,8 +25689,8 @@
    "type": "plate",
    "name": "var_p4_label_5",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -24145,8 +25726,8 @@
    "type": "number",
    "name": "var_p4_5",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -24226,7 +25807,7 @@
    "type": "plate",
    "name": "var_p11_label_5",
    "rect": [
-    554,
+    648,
     241,
     88,
     18
@@ -24255,7 +25836,7 @@
    "type": "number",
    "name": "var_p11_5",
    "rect": [
-    554,
+    648,
     261,
     88,
     20
@@ -24384,7 +25965,7 @@
    "type": "plate",
    "name": "var_p12_label_5",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -24413,7 +25994,7 @@
    "type": "button",
    "name": "var_p12_5_0",
    "rect": [
-    648,
+    742,
     261,
     41,
     20
@@ -24453,7 +26034,7 @@
    "type": "button",
    "name": "var_p12_5_1",
    "rect": [
-    690,
+    784,
     261,
     46,
     20
@@ -24551,7 +26132,7 @@
    "type": "plate",
    "name": "var_p11_label_6",
    "rect": [
-    554,
+    648,
     241,
     88,
     18
@@ -24580,7 +26161,7 @@
    "type": "button",
    "name": "var_p11_6_0",
    "rect": [
-    554,
+    648,
     261,
     29,
     20
@@ -24620,7 +26201,7 @@
    "type": "button",
    "name": "var_p11_6_1",
    "rect": [
-    584,
+    678,
     261,
     29,
     20
@@ -24660,7 +26241,7 @@
    "type": "button",
    "name": "var_p11_6_2",
    "rect": [
-    614,
+    708,
     261,
     28,
     20
@@ -24729,7 +26310,7 @@
    "type": "plate",
    "name": "var_p13_label_6",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -24758,7 +26339,7 @@
    "type": "number",
    "name": "var_p13_6",
    "rect": [
-    648,
+    742,
     261,
     88,
     20
@@ -24875,8 +26456,8 @@
    "type": "plate",
    "name": "var_p3_label_7",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -24977,7 +26558,7 @@
    "type": "plate",
    "name": "var_p11_label_7",
    "rect": [
-    648,
+    742,
     193,
     88,
     18
@@ -25005,7 +26586,7 @@
    "type": "number",
    "name": "var_p11_7",
    "rect": [
-    648,
+    742,
     213,
     88,
     20
@@ -25049,7 +26630,7 @@
    "type": "plate",
    "name": "var_p12_label_7",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -25077,7 +26658,7 @@
    "type": "number",
    "name": "var_p12_7",
    "rect": [
-    648,
+    742,
     261,
     88,
     20
@@ -25121,7 +26702,7 @@
    "type": "plate",
    "name": "var_p13_label_7",
    "rect": [
-    742,
+    836,
     193,
     88,
     18
@@ -25149,7 +26730,7 @@
    "type": "number",
    "name": "var_p13_7",
    "rect": [
-    742,
+    836,
     213,
     88,
     20
@@ -25193,7 +26774,7 @@
    "type": "plate",
    "name": "var_p14_label_7",
    "rect": [
-    742,
+    836,
     241,
     88,
     18
@@ -25221,7 +26802,7 @@
    "type": "number",
    "name": "var_p14_7",
    "rect": [
-    742,
+    836,
     261,
     88,
     20
@@ -25306,8 +26887,8 @@
    "type": "plate",
    "name": "var_p2_label_8",
    "rect": [
-    460,
-    241,
+    554,
+    193,
     88,
     18
    ],
@@ -25335,8 +26916,8 @@
    "type": "number",
    "name": "var_p2_8",
    "rect": [
-    460,
-    261,
+    554,
+    213,
     88,
     20
    ],
@@ -25379,6 +26960,34 @@
    "type": "plate",
    "name": "var_p6_label_8",
    "rect": [
+    648,
+    193,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Low Freq",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 8
+   }
+  },
+  {
+   "type": "plate",
+   "name": "var_p6_label_8_t13",
+   "rect": [
     554,
     193,
     88,
@@ -25399,23 +27008,15 @@
     2
    ],
    "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 8
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 13
-     }
-    ]
+    "param": "fx.var.type",
+    "equals": 13
    }
   },
   {
    "type": "number",
    "name": "var_p6_8",
    "rect": [
-    554,
+    648,
     213,
     88,
     20
@@ -25459,7 +27060,7 @@
    "type": "plate",
    "name": "var_p7_label_8",
    "rect": [
-    554,
+    648,
     241,
     88,
     18
@@ -25487,7 +27088,7 @@
    "type": "number",
    "name": "var_p7_8",
    "rect": [
-    554,
+    648,
     261,
     88,
     20
@@ -25531,7 +27132,7 @@
    "type": "plate",
    "name": "var_p8_label_8",
    "rect": [
-    648,
+    742,
     193,
     88,
     18
@@ -25559,7 +27160,7 @@
    "type": "number",
    "name": "var_p8_8",
    "rect": [
-    648,
+    742,
     213,
     88,
     20
@@ -25603,7 +27204,7 @@
    "type": "plate",
    "name": "var_p9_label_8",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -25631,7 +27232,7 @@
    "type": "number",
    "name": "var_p9_8",
    "rect": [
-    648,
+    742,
     261,
     88,
     20
@@ -25958,8 +27559,8 @@
    "type": "number",
    "name": "var_p3_11",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -26381,8 +27982,8 @@
    "type": "plate",
    "name": "var_p3_label_11",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -26439,8 +28040,8 @@
    "type": "plate",
    "name": "var_p4_label_11",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -26468,8 +28069,8 @@
    "type": "number",
    "name": "var_p4_11",
    "rect": [
-    554,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -26601,8 +28202,8 @@
    "type": "plate",
    "name": "var_p3_label_12",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -26630,8 +28231,8 @@
    "type": "number",
    "name": "var_p3_12",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -27064,11 +28665,51 @@
     "first": 52
    },
    "showIf": {
+    "param": "fx.var.type",
+    "equals": 13
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p3_13_t17",
+   "rect": [
+    836,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p3",
+   "range": [
+    52,
+    76
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 27,
+    "first": 52
+   },
+   "showIf": {
     "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 13
-     },
      {
       "param": "fx.var.type",
       "equals": 17
@@ -27373,8 +29014,8 @@
    "type": "plate",
    "name": "var_p3_label_14",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -27512,8 +29153,8 @@
    "type": "plate",
    "name": "var_p3_label_15",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -27541,8 +29182,8 @@
    "type": "number",
    "name": "var_p3_15",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -27666,8 +29307,8 @@
    "type": "plate",
    "name": "var_p4_label_15",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -27695,8 +29336,8 @@
    "type": "number",
    "name": "var_p4_15",
    "rect": [
-    554,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -27776,8 +29417,8 @@
    "type": "plate",
    "name": "var_p4_label_16",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -27805,8 +29446,8 @@
    "type": "number",
    "name": "var_p4_16",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -27878,8 +29519,8 @@
    "type": "plate",
    "name": "var_p5_label_16",
    "rect": [
-    554,
-    241,
+    836,
+    193,
     88,
     18
    ],
@@ -27907,8 +29548,52 @@
    "type": "number",
    "name": "var_p5_16",
    "rect": [
-    554,
-    261,
+    836,
+    213,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.635,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p5",
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 16
+   },
+   "range": [
+    0,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 21,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p5_16_t17",
+   "rect": [
+    742,
+    213,
     88,
     20
    ],
@@ -27934,10 +29619,6 @@
    "param": "fx.var.p5",
    "showIf": {
     "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 16
-     },
      {
       "param": "fx.var.type",
       "equals": 17
@@ -28065,8 +29746,8 @@
    "type": "plate",
    "name": "var_p4_label_17",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -28094,8 +29775,8 @@
    "type": "number",
    "name": "var_p4_17",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -28231,8 +29912,8 @@
    "type": "plate",
    "name": "var_p5_label_17",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -28260,7 +29941,7 @@
    "type": "plate",
    "name": "var_p2_label_17",
    "rect": [
-    648,
+    836,
     193,
     88,
     18
@@ -28296,7 +29977,7 @@
    "type": "number",
    "name": "var_p2_17",
    "rect": [
-    648,
+    836,
     213,
     88,
     20
@@ -28348,7 +30029,7 @@
    "type": "plate",
    "name": "var_p3_label_17",
    "rect": [
-    648,
+    836,
     241,
     88,
     18
@@ -28384,7 +30065,7 @@
    "type": "plate",
    "name": "var_p7_label_17",
    "rect": [
-    742,
+    930,
     193,
     88,
     18
@@ -28420,7 +30101,7 @@
    "type": "number",
    "name": "var_p7_17",
    "rect": [
-    742,
+    930,
     213,
     88,
     20
@@ -28472,7 +30153,7 @@
    "type": "plate",
    "name": "var_p8_label_17",
    "rect": [
-    742,
+    930,
     241,
     88,
     18
@@ -28508,7 +30189,7 @@
    "type": "number",
    "name": "var_p8_17",
    "rect": [
-    742,
+    930,
     261,
     88,
     20
@@ -28560,7 +30241,7 @@
    "type": "plate",
    "name": "var_p9_label_17",
    "rect": [
-    836,
+    1024,
     193,
     88,
     18
@@ -28596,7 +30277,7 @@
    "type": "number",
    "name": "var_p9_17",
    "rect": [
-    836,
+    1024,
     213,
     88,
     20
@@ -28677,8 +30358,8 @@
    "type": "plate",
    "name": "var_p4_label_18",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -28735,8 +30416,8 @@
    "type": "plate",
    "name": "var_p5_label_18",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -28793,8 +30474,8 @@
    "type": "plate",
    "name": "var_p3_label_19",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -28822,8 +30503,8 @@
    "type": "number",
    "name": "var_p3_19",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -28895,8 +30576,8 @@
    "type": "plate",
    "name": "var_p4_label_19",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -28924,8 +30605,8 @@
    "type": "plate",
    "name": "var_p2_label_19",
    "rect": [
-    648,
-    193,
+    460,
+    241,
     182,
     18
    ],
@@ -28953,8 +30634,8 @@
    "type": "button",
    "name": "var_p2_19_0",
    "rect": [
-    648,
-    213,
+    460,
+    261,
     34,
     20
    ],
@@ -28993,8 +30674,8 @@
    "type": "button",
    "name": "var_p2_19_1",
    "rect": [
-    683,
-    213,
+    495,
+    261,
     48,
     20
    ],
@@ -29033,8 +30714,8 @@
    "type": "button",
    "name": "var_p2_19_2",
    "rect": [
-    732,
-    213,
+    544,
+    261,
     55,
     20
    ],
@@ -29073,8 +30754,8 @@
    "type": "button",
    "name": "var_p2_19_3",
    "rect": [
-    788,
-    213,
+    600,
+    261,
     42,
     20
    ],
@@ -29457,16 +31138,52 @@
    "editable": true,
    "param": "fx.var.p5",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.var.type",
-      "equals": 20
-     },
-     {
-      "param": "fx.var.type",
-      "equals": 21
-     }
-    ]
+    "param": "fx.var.type",
+    "equals": 20
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 25,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "var_p5_20_t21",
+   "rect": [
+    460,
+    261,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.var.p5",
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 21
    },
    "range": [
     1,
@@ -30145,8 +31862,8 @@
    "type": "plate",
    "name": "var_p4_label_21",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -30174,8 +31891,8 @@
    "type": "number",
    "name": "var_p4_21",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -30274,7 +31991,7 @@
    "type": "plate",
    "name": "var_p5_label_21",
    "rect": [
-    554,
+    460,
     241,
     88,
     18
@@ -30332,7 +32049,7 @@
    "type": "plate",
    "name": "var_p6_label_21",
    "rect": [
-    648,
+    554,
     241,
     88,
     18
@@ -30361,7 +32078,7 @@
    "type": "number",
    "name": "var_p6_21",
    "rect": [
-    648,
+    554,
     261,
     88,
     20
@@ -30405,7 +32122,7 @@
    "type": "plate",
    "name": "var_p13_label_21",
    "rect": [
-    742,
+    836,
     193,
     88,
     18
@@ -30441,7 +32158,7 @@
    "type": "number",
    "name": "var_p13_21",
    "rect": [
-    742,
+    836,
     213,
     88,
     20
@@ -30493,7 +32210,7 @@
    "type": "plate",
    "name": "var_p14_label_21",
    "rect": [
-    742,
+    836,
     241,
     88,
     18
@@ -30529,7 +32246,7 @@
    "type": "plate",
    "name": "var_p15_label_21",
    "rect": [
-    836,
+    930,
     193,
     88,
     18
@@ -30565,7 +32282,7 @@
    "type": "number",
    "name": "var_p15_21",
    "rect": [
-    836,
+    930,
     213,
     88,
     20
@@ -30617,7 +32334,7 @@
    "type": "plate",
    "name": "var_p16_label_21",
    "rect": [
-    836,
+    930,
     241,
     88,
     18
@@ -30653,7 +32370,7 @@
    "type": "number",
    "name": "var_p16_21",
    "rect": [
-    836,
+    930,
     261,
     88,
     20
@@ -31442,8 +33159,8 @@
    "type": "plate",
    "name": "var_p4_label_23",
    "rect": [
-    460,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -31471,8 +33188,8 @@
    "type": "button",
    "name": "var_p4_23_0",
    "rect": [
-    460,
-    261,
+    742,
+    213,
     22,
     20
    ],
@@ -31511,8 +33228,8 @@
    "type": "button",
    "name": "var_p4_23_1",
    "rect": [
-    483,
-    261,
+    765,
+    213,
     24,
     20
    ],
@@ -31551,8 +33268,8 @@
    "type": "button",
    "name": "var_p4_23_2",
    "rect": [
-    508,
-    261,
+    790,
+    213,
     40,
     20
    ],
@@ -31691,7 +33408,7 @@
    "type": "plate",
    "name": "var_p5_label_23",
    "rect": [
-    554,
+    460,
     241,
     88,
     18
@@ -31720,7 +33437,7 @@
    "type": "number",
    "name": "var_p5_23",
    "rect": [
-    554,
+    460,
     261,
     88,
     20
@@ -31894,8 +33611,8 @@
    "type": "plate",
    "name": "var_p3_label_24",
    "rect": [
-    460,
-    241,
+    648,
+    193,
     88,
     18
    ],
@@ -31923,8 +33640,8 @@
    "type": "number",
    "name": "var_p3_24",
    "rect": [
-    460,
-    261,
+    648,
+    213,
     88,
     20
    ],
@@ -31996,8 +33713,8 @@
    "type": "plate",
    "name": "var_p4_label_24",
    "rect": [
-    554,
-    241,
+    742,
+    193,
     88,
     18
    ],
@@ -32025,8 +33742,8 @@
    "type": "number",
    "name": "var_p4_24",
    "rect": [
-    554,
-    261,
+    742,
+    213,
     88,
     20
    ],
@@ -32069,7 +33786,7 @@
    "type": "plate",
    "name": "var_p1_label_25",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -32098,7 +33815,7 @@
    "type": "number",
    "name": "var_p1_25",
    "rect": [
-    460,
+    404,
     213,
     88,
     20
@@ -32158,7 +33875,7 @@
    "type": "plate",
    "name": "var_p12_label_25",
    "rect": [
-    460,
+    404,
     241,
     88,
     18
@@ -32203,7 +33920,7 @@
    "type": "button",
    "name": "var_p12_25_0",
    "rect": [
-    460,
+    404,
     261,
     17,
     20
@@ -32259,7 +33976,7 @@
    "type": "button",
    "name": "var_p12_25_1",
    "rect": [
-    478,
+    422,
     261,
     17,
     20
@@ -32315,7 +34032,7 @@
    "type": "button",
    "name": "var_p12_25_2",
    "rect": [
-    496,
+    440,
     261,
     17,
     20
@@ -32371,7 +34088,7 @@
    "type": "button",
    "name": "var_p12_25_3",
    "rect": [
-    514,
+    458,
     261,
     17,
     20
@@ -32427,7 +34144,7 @@
    "type": "button",
    "name": "var_p12_25_4",
    "rect": [
-    532,
+    476,
     261,
     16,
     20
@@ -32483,7 +34200,7 @@
    "type": "plate",
    "name": "var_p2_label_25",
    "rect": [
-    554,
+    498,
     193,
     88,
     18
@@ -32528,7 +34245,7 @@
    "type": "number",
    "name": "var_p2_25",
    "rect": [
-    554,
+    498,
     213,
     88,
     20
@@ -32588,7 +34305,7 @@
    "type": "plate",
    "name": "var_p13_label_25",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -32617,7 +34334,7 @@
    "type": "number",
    "name": "var_p13_25",
    "rect": [
-    554,
+    498,
     261,
     88,
     20
@@ -32677,7 +34394,7 @@
    "type": "plate",
    "name": "var_p3_label_25",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -32706,7 +34423,7 @@
    "type": "number",
    "name": "var_p3_25",
    "rect": [
-    648,
+    592,
     213,
     88,
     20
@@ -32766,7 +34483,7 @@
    "type": "plate",
    "name": "var_p14_label_25",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -32803,7 +34520,7 @@
    "type": "number",
    "name": "var_p14_25",
    "rect": [
-    648,
+    592,
     261,
     88,
     20
@@ -32863,7 +34580,7 @@
    "type": "plate",
    "name": "var_p4_label_25",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -32892,7 +34609,7 @@
    "type": "number",
    "name": "var_p4_25",
    "rect": [
-    742,
+    686,
     213,
     88,
     20
@@ -32952,7 +34669,7 @@
    "type": "plate",
    "name": "var_p15_label_25",
    "rect": [
-    742,
+    686,
     241,
     88,
     18
@@ -32997,7 +34714,7 @@
    "type": "number",
    "name": "var_p15_25",
    "rect": [
-    742,
+    686,
     261,
     88,
     20
@@ -33057,7 +34774,7 @@
    "type": "plate",
    "name": "var_p5_label_25",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -33098,7 +34815,7 @@
    "type": "number",
    "name": "var_p5_25",
    "rect": [
-    836,
+    780,
     213,
     88,
     20
@@ -33158,7 +34875,7 @@
    "type": "plate",
    "name": "var_p1_label_26",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -33187,7 +34904,7 @@
    "type": "plate",
    "name": "var_p13_label_26",
    "rect": [
-    554,
+    498,
     241,
     88,
     18
@@ -33228,7 +34945,7 @@
    "type": "plate",
    "name": "var_p3_label_26",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -33265,7 +34982,7 @@
    "type": "plate",
    "name": "var_p4_label_26",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -33294,7 +35011,7 @@
    "type": "plate",
    "name": "var_p1_label_27",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -33323,7 +35040,7 @@
    "type": "plate",
    "name": "var_p14_label_27",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -33352,7 +35069,7 @@
    "type": "plate",
    "name": "var_p4_label_27",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -33381,7 +35098,7 @@
    "type": "plate",
    "name": "var_p5_label_27",
    "rect": [
-    836,
+    780,
     193,
     88,
     18
@@ -33410,7 +35127,7 @@
    "type": "plate",
    "name": "var_p1_label_28",
    "rect": [
-    460,
+    404,
     193,
     88,
     18
@@ -33439,7 +35156,7 @@
    "type": "plate",
    "name": "var_p3_label_28",
    "rect": [
-    648,
+    592,
     193,
     88,
     18
@@ -33468,7 +35185,7 @@
    "type": "plate",
    "name": "var_p14_label_28",
    "rect": [
-    648,
+    592,
     241,
     88,
     18
@@ -33497,7 +35214,7 @@
    "type": "plate",
    "name": "var_p4_label_28",
    "rect": [
-    742,
+    686,
     193,
     88,
     18
@@ -33526,7 +35243,7 @@
    "type": "plate",
    "name": "rev_p1_label_1",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -33555,7 +35272,7 @@
    "type": "number",
    "name": "rev_p1_1",
    "rect": [
-    460,
+    404,
     341,
     88,
     20
@@ -33613,7 +35330,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    0,
+    69
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 0,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p1_1_t9",
+   "rect": [
+    316,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.345,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p1",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -33647,7 +35408,7 @@
    "type": "plate",
    "name": "rev_p11_label_1",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -33676,7 +35437,7 @@
    "type": "number",
    "name": "rev_p11_1",
    "rect": [
-    460,
+    404,
     389,
     88,
     20
@@ -33734,7 +35495,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    0,
+    63
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 53,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p11_1_t9",
+   "rect": [
+    316,
+    389,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.315,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p11",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -33768,7 +35573,7 @@
    "type": "plate",
    "name": "rev_p2_label_1",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -33821,7 +35626,7 @@
    "type": "number",
    "name": "rev_p2_1",
    "rect": [
-    554,
+    498,
     341,
     88,
     20
@@ -33879,7 +35684,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    0,
+    10
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 43,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p2_1_t9",
+   "rect": [
+    410,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p2",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -33913,7 +35762,7 @@
    "type": "plate",
    "name": "rev_p12_label_1",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -33954,7 +35803,36 @@
      {
       "param": "fx.rev.type",
       "equals": 7
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p12_label_1_t9",
+   "rect": [
+    410,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Density",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Density: 0~4(4)",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -33974,7 +35852,7 @@
    "type": "button",
    "name": "rev_p12_1_0",
    "rect": [
-    554,
+    498,
     389,
     17,
     20
@@ -34037,7 +35915,47 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_0_t9",
+   "rect": [
+    410,
+    389,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "0",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 0
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34062,7 +35980,7 @@
    "type": "button",
    "name": "rev_p12_1_1",
    "rect": [
-    572,
+    516,
     389,
     17,
     20
@@ -34125,7 +36043,47 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_1_t9",
+   "rect": [
+    428,
+    389,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34150,7 +36108,7 @@
    "type": "button",
    "name": "rev_p12_1_2",
    "rect": [
-    590,
+    534,
     389,
     17,
     20
@@ -34213,7 +36171,47 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_2_t9",
+   "rect": [
+    446,
+    389,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 2
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34238,7 +36236,7 @@
    "type": "button",
    "name": "rev_p12_1_3",
    "rect": [
-    608,
+    552,
     389,
     17,
     20
@@ -34301,7 +36299,47 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_3_t9",
+   "rect": [
+    464,
+    389,
+    17,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 3
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34326,7 +36364,7 @@
    "type": "button",
    "name": "rev_p12_1_4",
    "rect": [
-    626,
+    570,
     389,
     16,
     20
@@ -34389,7 +36427,47 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "tip": "Density: 0~4(4)"
+  },
+  {
+   "type": "button",
+   "name": "rev_p12_1_4_t9",
+   "rect": [
+    482,
+    389,
+    16,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "fx.rev.p12",
+   "action": {
+    "value": 4
+   },
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34414,7 +36492,7 @@
    "type": "plate",
    "name": "rev_p3_label_1",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -34443,7 +36521,7 @@
    "type": "number",
    "name": "rev_p3_1",
    "rect": [
-    648,
+    592,
     341,
     88,
     20
@@ -34501,7 +36579,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    0,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 1,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p3_1_t9",
+   "rect": [
+    504,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.635,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p3",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34535,7 +36657,7 @@
    "type": "plate",
    "name": "rev_p13_label_1",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -34564,7 +36686,7 @@
    "type": "number",
    "name": "rev_p13_1",
    "rect": [
-    648,
+    592,
     389,
     88,
     20
@@ -34622,7 +36744,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 23,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p13_1_t9",
+   "rect": [
+    504,
+    389,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p13",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34656,7 +36822,7 @@
    "type": "plate",
    "name": "rev_p4_label_1",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -34685,7 +36851,7 @@
    "type": "number",
    "name": "rev_p4_1",
    "rect": [
-    742,
+    686,
     341,
     88,
     20
@@ -34743,7 +36909,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    0,
+    52
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 2,
+    "first": 0
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p4_1_t9",
+   "rect": [
+    598,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p4",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34777,7 +36987,7 @@
    "type": "plate",
    "name": "rev_p14_label_1",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -34810,7 +37020,36 @@
      {
       "param": "fx.rev.type",
       "equals": 3
-     },
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p14_label_1_t10",
+   "rect": [
+    598,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "High Damp",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "High Damp: 0.1~1.0(1.0)",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 10
@@ -34826,7 +37065,7 @@
    "type": "number",
    "name": "rev_p14_1",
    "rect": [
-    742,
+    686,
     389,
     88,
     20
@@ -34884,7 +37123,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    1,
+    10
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 24,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p14_1_t9",
+   "rect": [
+    598,
+    389,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p14",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -34918,7 +37201,7 @@
    "type": "plate",
    "name": "rev_p5_label_1",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -34947,7 +37230,7 @@
    "type": "number",
    "name": "rev_p5_1",
    "rect": [
-    836,
+    780,
     341,
     88,
     20
@@ -35005,7 +37288,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    34,
+    60
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 3,
+    "first": 34
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p5_1_t9",
+   "rect": [
+    692,
+    341,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.3,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p5",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -35039,7 +37366,7 @@
    "type": "plate",
    "name": "rev_p15_label_1",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -35088,7 +37415,7 @@
    "type": "number",
    "name": "rev_p15_1",
    "rect": [
-    836,
+    780,
     389,
     88,
     20
@@ -35146,7 +37473,51 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
+     }
+    ]
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 25,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p15_1_t9",
+   "rect": [
+    692,
+    389,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p15",
+   "showIf": {
+    "any": [
      {
       "param": "fx.rev.type",
       "equals": 9
@@ -35180,7 +37551,7 @@
    "type": "plate",
    "name": "rev_p1_label_2",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -35209,7 +37580,7 @@
    "type": "plate",
    "name": "rev_p11_label_2",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -35238,7 +37609,7 @@
    "type": "plate",
    "name": "rev_p12_label_2",
    "rect": [
-    554,
+    498,
     369,
     88,
     18
@@ -35271,19 +37642,44 @@
      {
       "param": "fx.rev.type",
       "equals": 8
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
      }
     ]
    }
   },
   {
    "type": "plate",
+   "name": "rev_p12_label_2_t11",
+   "rect": [
+    410,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Density",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Density: 0~4(3)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 11
+   }
+  },
+  {
+   "type": "plate",
    "name": "rev_p3_label_2",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -35312,7 +37708,7 @@
    "type": "plate",
    "name": "rev_p13_label_2",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -35341,7 +37737,7 @@
    "type": "plate",
    "name": "rev_p4_label_2",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -35378,7 +37774,7 @@
    "type": "plate",
    "name": "rev_p5_label_2",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -35415,7 +37811,7 @@
    "type": "plate",
    "name": "rev_p1_label_3",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -35444,7 +37840,7 @@
    "type": "plate",
    "name": "rev_p11_label_3",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -35473,7 +37869,7 @@
    "type": "plate",
    "name": "rev_p2_label_3",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -35502,7 +37898,7 @@
    "type": "plate",
    "name": "rev_p3_label_3",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -35531,7 +37927,7 @@
    "type": "plate",
    "name": "rev_p13_label_3",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -35552,23 +37948,44 @@
    ],
    "tip": "ER/Rev: E63>R~E=R~E<R63(E<R10)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 3
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 11
-     }
-    ]
+    "param": "fx.rev.type",
+    "equals": 3
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p13_label_3_t11",
+   "rect": [
+    504,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "ER/Rev",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "ER/Rev: E63>R~E=R~E<R63(E<R10)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 11
    }
   },
   {
    "type": "plate",
    "name": "rev_p4_label_3",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -35597,7 +38014,7 @@
    "type": "plate",
    "name": "rev_p5_label_3",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -35626,7 +38043,7 @@
    "type": "plate",
    "name": "rev_p1_label_4",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -35655,7 +38072,7 @@
    "type": "plate",
    "name": "rev_p11_label_4",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -35676,23 +38093,44 @@
    ],
    "tip": "Rev Delay: 0.1~99.3(17.4)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 4
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 12
-     }
-    ]
+    "param": "fx.rev.type",
+    "equals": 4
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p11_label_4_t12",
+   "rect": [
+    316,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Rev Delay",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Rev Delay: 0.1~99.3(17.4)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 12
    }
   },
   {
    "type": "plate",
    "name": "rev_p3_label_4",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -35721,7 +38159,7 @@
    "type": "plate",
    "name": "rev_p13_label_4",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -35758,7 +38196,7 @@
    "type": "plate",
    "name": "rev_p4_label_4",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -35795,7 +38233,7 @@
    "type": "plate",
    "name": "rev_p14_label_4",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -35832,7 +38270,7 @@
    "type": "plate",
    "name": "rev_p5_label_4",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -35861,7 +38299,7 @@
    "type": "plate",
    "name": "rev_p1_label_5",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -35890,7 +38328,7 @@
    "type": "plate",
    "name": "rev_p11_label_5",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -35919,7 +38357,7 @@
    "type": "plate",
    "name": "rev_p3_label_5",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -35948,19 +38386,44 @@
      {
       "param": "fx.rev.type",
       "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 9
      }
     ]
    }
   },
   {
    "type": "plate",
+   "name": "rev_p3_label_5_t9",
+   "rect": [
+    504,
+    321,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Init Delay",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Init Delay: 0.1~200.0(0.1)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 9
+   }
+  },
+  {
+   "type": "plate",
    "name": "rev_p13_label_5",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -35989,7 +38452,7 @@
    "type": "plate",
    "name": "rev_p14_label_5",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -36026,7 +38489,7 @@
    "type": "plate",
    "name": "rev_p1_label_6",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -36055,7 +38518,7 @@
    "type": "plate",
    "name": "rev_p11_label_6",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -36092,7 +38555,7 @@
    "type": "plate",
    "name": "rev_p3_label_6",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -36121,7 +38584,7 @@
    "type": "plate",
    "name": "rev_p13_label_6",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -36150,7 +38613,7 @@
    "type": "plate",
    "name": "rev_p4_label_6",
    "rect": [
-    742,
+    686,
     321,
     88,
     18
@@ -36179,7 +38642,7 @@
    "type": "plate",
    "name": "rev_p5_label_6",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -36208,7 +38671,7 @@
    "type": "plate",
    "name": "rev_p15_label_6",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -36237,7 +38700,7 @@
    "type": "plate",
    "name": "rev_p1_label_7",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -36266,7 +38729,36 @@
    "type": "plate",
    "name": "rev_p4_label_7",
    "rect": [
-    742,
+    686,
+    321,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "HPF Cutoff",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "HPF Cutoff: thru,22~8.0k(thru)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 7
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p4_label_7_t10",
+   "rect": [
+    598,
     321,
     88,
     18
@@ -36290,10 +38782,6 @@
     "any": [
      {
       "param": "fx.rev.type",
-      "equals": 7
-     },
-     {
-      "param": "fx.rev.type",
       "equals": 10
      },
      {
@@ -36311,7 +38799,7 @@
    "type": "plate",
    "name": "rev_p14_label_7",
    "rect": [
-    742,
+    686,
     369,
     88,
     18
@@ -36340,7 +38828,7 @@
    "type": "plate",
    "name": "rev_p5_label_7",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -36369,7 +38857,7 @@
    "type": "plate",
    "name": "rev_p15_label_7",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -36398,7 +38886,7 @@
    "type": "plate",
    "name": "rev_p1_label_8",
    "rect": [
-    460,
+    404,
     321,
     88,
     18
@@ -36427,7 +38915,7 @@
    "type": "plate",
    "name": "rev_p11_label_8",
    "rect": [
-    460,
+    404,
     369,
     88,
     18
@@ -36456,7 +38944,7 @@
    "type": "plate",
    "name": "rev_p2_label_8",
    "rect": [
-    554,
+    498,
     321,
     88,
     18
@@ -36477,23 +38965,44 @@
    ],
    "tip": "Diffusion: 0~10(5)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.rev.type",
+    "equals": 8
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p2_label_8_t9",
+   "rect": [
+    410,
+    321,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Diffusion",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "Diffusion: 0~10(5)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 9
    }
   },
   {
    "type": "plate",
    "name": "rev_p3_label_8",
    "rect": [
-    648,
+    592,
     321,
     88,
     18
@@ -36522,7 +39031,7 @@
    "type": "plate",
    "name": "rev_p13_label_8",
    "rect": [
-    648,
+    592,
     369,
     88,
     18
@@ -36543,23 +39052,44 @@
    ],
    "tip": "ER/Rev: E63>R~E=R~E<R63(E=R)",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 8
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 9
-     }
-    ]
+    "param": "fx.rev.type",
+    "equals": 8
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rev_p13_label_8_t9",
+   "rect": [
+    504,
+    369,
+    88,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "ER/Rev",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "tip": "ER/Rev: E63>R~E=R~E<R63(E=R)",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 9
    }
   },
   {
    "type": "plate",
    "name": "rev_p5_label_8",
    "rect": [
-    836,
+    780,
     321,
     88,
     18
@@ -36588,7 +39118,7 @@
    "type": "plate",
    "name": "rev_p15_label_8",
    "rect": [
-    836,
+    780,
     369,
     88,
     18
@@ -36617,7 +39147,7 @@
    "type": "plate",
    "name": "rev_p1_label_9",
    "rect": [
-    460,
+    316,
     321,
     88,
     18
@@ -36646,7 +39176,7 @@
    "type": "plate",
    "name": "rev_p11_label_9",
    "rect": [
-    460,
+    316,
     369,
     88,
     18
@@ -36675,7 +39205,7 @@
    "type": "plate",
    "name": "rev_p4_label_9",
    "rect": [
-    742,
+    598,
     321,
     88,
     18
@@ -36704,7 +39234,7 @@
    "type": "plate",
    "name": "rev_p14_label_9",
    "rect": [
-    742,
+    598,
     369,
     88,
     18
@@ -36741,7 +39271,7 @@
    "type": "plate",
    "name": "rev_p5_label_9",
    "rect": [
-    836,
+    692,
     321,
     88,
     18
@@ -36770,7 +39300,7 @@
    "type": "plate",
    "name": "rev_p15_label_9",
    "rect": [
-    836,
+    692,
     369,
     88,
     18
@@ -36799,7 +39329,7 @@
    "type": "plate",
    "name": "rev_p6_label_9",
    "rect": [
-    930,
+    786,
     321,
     88,
     18
@@ -36828,7 +39358,7 @@
    "type": "number",
    "name": "rev_p6_9",
    "rect": [
-    930,
+    786,
     341,
     88,
     20
@@ -36888,7 +39418,7 @@
    "type": "plate",
    "name": "rev_p8_label_9",
    "rect": [
-    930,
+    786,
     369,
     88,
     18
@@ -36917,7 +39447,7 @@
    "type": "number",
    "name": "rev_p8_9",
    "rect": [
-    930,
+    786,
     389,
     88,
     20
@@ -36977,7 +39507,7 @@
    "type": "plate",
    "name": "rev_p7_label_9",
    "rect": [
-    1024,
+    880,
     321,
     88,
     18
@@ -37006,7 +39536,7 @@
    "type": "number",
    "name": "rev_p7_9",
    "rect": [
-    1024,
+    880,
     341,
     88,
     20
@@ -37066,7 +39596,7 @@
    "type": "plate",
    "name": "rev_p9_label_9",
    "rect": [
-    1024,
+    880,
     369,
     88,
     18
@@ -37095,7 +39625,7 @@
    "type": "number",
    "name": "rev_p9_9",
    "rect": [
-    1024,
+    880,
     389,
     88,
     20
@@ -37155,7 +39685,7 @@
    "type": "plate",
    "name": "rev_p1_label_10",
    "rect": [
-    460,
+    316,
     321,
     88,
     18
@@ -37184,7 +39714,7 @@
    "type": "plate",
    "name": "rev_p11_label_10",
    "rect": [
-    460,
+    316,
     369,
     88,
     18
@@ -37213,7 +39743,7 @@
    "type": "plate",
    "name": "rev_p2_label_10",
    "rect": [
-    554,
+    410,
     321,
     88,
     18
@@ -37254,7 +39784,7 @@
    "type": "plate",
    "name": "rev_p3_label_10",
    "rect": [
-    648,
+    504,
     321,
     88,
     18
@@ -37283,7 +39813,7 @@
    "type": "plate",
    "name": "rev_p13_label_10",
    "rect": [
-    648,
+    504,
     369,
     88,
     18
@@ -37312,7 +39842,7 @@
    "type": "plate",
    "name": "rev_p5_label_10",
    "rect": [
-    836,
+    692,
     321,
     88,
     18
@@ -37341,7 +39871,7 @@
    "type": "plate",
    "name": "rev_p15_label_10",
    "rect": [
-    836,
+    692,
     369,
     88,
     18
@@ -37370,7 +39900,7 @@
    "type": "plate",
    "name": "rev_p6_label_10",
    "rect": [
-    930,
+    786,
     321,
     88,
     18
@@ -37399,7 +39929,7 @@
    "type": "plate",
    "name": "rev_p8_label_10",
    "rect": [
-    930,
+    786,
     369,
     88,
     18
@@ -37428,7 +39958,7 @@
    "type": "plate",
    "name": "rev_p7_label_10",
    "rect": [
-    1024,
+    880,
     321,
     88,
     18
@@ -37457,7 +39987,7 @@
    "type": "plate",
    "name": "rev_p9_label_10",
    "rect": [
-    1024,
+    880,
     369,
     88,
     18
@@ -37486,7 +40016,7 @@
    "type": "plate",
    "name": "rev_p1_label_11",
    "rect": [
-    460,
+    316,
     321,
     88,
     18
@@ -37515,7 +40045,7 @@
    "type": "plate",
    "name": "rev_p11_label_11",
    "rect": [
-    460,
+    316,
     369,
     88,
     18
@@ -37544,7 +40074,7 @@
    "type": "plate",
    "name": "rev_p3_label_11",
    "rect": [
-    648,
+    504,
     321,
     88,
     18
@@ -37573,7 +40103,7 @@
    "type": "plate",
    "name": "rev_p5_label_11",
    "rect": [
-    836,
+    692,
     321,
     88,
     18
@@ -37602,7 +40132,7 @@
    "type": "plate",
    "name": "rev_p15_label_11",
    "rect": [
-    836,
+    692,
     369,
     88,
     18
@@ -37631,7 +40161,7 @@
    "type": "plate",
    "name": "rev_p6_label_11",
    "rect": [
-    930,
+    786,
     321,
     88,
     18
@@ -37660,7 +40190,7 @@
    "type": "plate",
    "name": "rev_p8_label_11",
    "rect": [
-    930,
+    786,
     369,
     88,
     18
@@ -37689,7 +40219,7 @@
    "type": "plate",
    "name": "rev_p7_label_11",
    "rect": [
-    1024,
+    880,
     321,
     88,
     18
@@ -37718,7 +40248,7 @@
    "type": "plate",
    "name": "rev_p9_label_11",
    "rect": [
-    1024,
+    880,
     369,
     88,
     18
@@ -37747,7 +40277,7 @@
    "type": "plate",
    "name": "rev_p1_label_12",
    "rect": [
-    460,
+    316,
     321,
     88,
     18
@@ -37776,7 +40306,7 @@
    "type": "plate",
    "name": "rev_p3_label_12",
    "rect": [
-    648,
+    504,
     321,
     88,
     18
@@ -37805,7 +40335,7 @@
    "type": "plate",
    "name": "rev_p13_label_12",
    "rect": [
-    648,
+    504,
     369,
     88,
     18
@@ -37834,7 +40364,7 @@
    "type": "plate",
    "name": "rev_p5_label_12",
    "rect": [
-    836,
+    692,
     321,
     88,
     18
@@ -37863,7 +40393,7 @@
    "type": "plate",
    "name": "rev_p15_label_12",
    "rect": [
-    836,
+    692,
     369,
     88,
     18
@@ -37892,7 +40422,7 @@
    "type": "plate",
    "name": "rev_p6_label_12",
    "rect": [
-    930,
+    786,
     321,
     88,
     18
@@ -37921,7 +40451,7 @@
    "type": "plate",
    "name": "rev_p8_label_12",
    "rect": [
-    930,
+    786,
     369,
     88,
     18
@@ -37950,7 +40480,7 @@
    "type": "plate",
    "name": "rev_p7_label_12",
    "rect": [
-    1024,
+    880,
     321,
     88,
     18
@@ -37979,7 +40509,7 @@
    "type": "plate",
    "name": "rev_p9_label_12",
    "rect": [
-    1024,
+    880,
     369,
     88,
     18
@@ -38352,16 +40882,52 @@
    "editable": true,
    "param": "fx.rev.p5",
    "showIf": {
-    "any": [
-     {
-      "param": "fx.rev.type",
-      "equals": 13
-     },
-     {
-      "param": "fx.rev.type",
-      "equals": 14
-     }
-    ]
+    "param": "fx.rev.type",
+    "equals": 13
+   },
+   "range": [
+    1,
+    127
+   ],
+   "clampShown": true,
+   "valueText": {
+    "table": "fx_values",
+    "row": 25,
+    "first": 1
+   }
+  },
+  {
+   "type": "number",
+   "name": "rev_p5_13_t14",
+   "rect": [
+    460,
+    389,
+    88,
+    20
+   ],
+   "fill": {
+    "image": "panels/label_plate"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "sensitivity": 0.63,
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "fx.rev.p5",
+   "showIf": {
+    "param": "fx.rev.type",
+    "equals": 14
    },
    "range": [
     1,
@@ -39040,8 +41606,8 @@
    "type": "plate",
    "name": "rev_p4_label_14",
    "rect": [
-    460,
-    369,
+    742,
+    321,
     88,
     18
    ],
@@ -39069,8 +41635,8 @@
    "type": "number",
    "name": "rev_p4_14",
    "rect": [
-    460,
-    389,
+    742,
+    341,
     88,
     20
    ],
@@ -39169,7 +41735,7 @@
    "type": "plate",
    "name": "rev_p5_label_14",
    "rect": [
-    554,
+    460,
     369,
     88,
     18
@@ -39227,7 +41793,7 @@
    "type": "plate",
    "name": "rev_p6_label_14",
    "rect": [
-    648,
+    554,
     369,
     88,
     18
@@ -39256,7 +41822,7 @@
    "type": "number",
    "name": "rev_p6_14",
    "rect": [
-    648,
+    554,
     389,
     88,
     20
@@ -39300,7 +41866,7 @@
    "type": "plate",
    "name": "rev_p13_label_14",
    "rect": [
-    742,
+    836,
     321,
     88,
     18
@@ -39336,7 +41902,7 @@
    "type": "number",
    "name": "rev_p13_14",
    "rect": [
-    742,
+    836,
     341,
     88,
     20
@@ -39388,7 +41954,7 @@
    "type": "plate",
    "name": "rev_p14_label_14",
    "rect": [
-    742,
+    836,
     369,
     88,
     18
@@ -39424,7 +41990,7 @@
    "type": "number",
    "name": "rev_p14_14",
    "rect": [
-    742,
+    836,
     389,
     88,
     20
@@ -39476,7 +42042,7 @@
    "type": "plate",
    "name": "rev_p15_label_14",
    "rect": [
-    836,
+    930,
     321,
     88,
     18
@@ -39512,7 +42078,7 @@
    "type": "number",
    "name": "rev_p15_14",
    "rect": [
-    836,
+    930,
     341,
     88,
     20
@@ -39564,7 +42130,7 @@
    "type": "plate",
    "name": "rev_p16_label_14",
    "rect": [
-    836,
+    930,
     369,
     88,
     18
@@ -39600,7 +42166,7 @@
    "type": "number",
    "name": "rev_p16_14",
    "rect": [
-    836,
+    930,
     389,
     88,
     20
@@ -40381,8 +42947,8 @@
    "type": "plate",
    "name": "rev_p4_label_16",
    "rect": [
-    460,
-    369,
+    742,
+    321,
     88,
     18
    ],
@@ -40410,8 +42976,8 @@
    "type": "button",
    "name": "rev_p4_16_0",
    "rect": [
-    460,
-    389,
+    742,
+    341,
     22,
     20
    ],
@@ -40450,8 +43016,8 @@
    "type": "button",
    "name": "rev_p4_16_1",
    "rect": [
-    483,
-    389,
+    765,
+    341,
     24,
     20
    ],
@@ -40490,8 +43056,8 @@
    "type": "button",
    "name": "rev_p4_16_2",
    "rect": [
-    508,
-    389,
+    790,
+    341,
     40,
     20
    ],
@@ -40630,7 +43196,7 @@
    "type": "plate",
    "name": "rev_p5_label_16",
    "rect": [
-    554,
+    460,
     369,
     88,
     18
@@ -40659,7 +43225,7 @@
    "type": "number",
    "name": "rev_p5_16",
    "rect": [
-    554,
+    460,
     389,
     88,
     20
