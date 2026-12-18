@@ -1176,6 +1176,29 @@ int main() {
                             if (moved.size() == 3) u.drag(moved[0], mid, 10, 0);
                             CHECK(u.get("fx.eq.mid_q") > wide, "dragging the mid band's lower Q handle in left Q at %g", u.get("fx.eq.mid_q"));
                         }
+                        // The dot under the pointer outlines the fields it sets, and a field under it haloes the dot
+                        Rect f;
+                        CHECK(u.rect("pages/both/eq_mid_gain_value", f), "no eq_mid_gain_value");
+                        auto outlined = [&] { return (u.gui.pixels()[(size_t)f.y * u.gui.width() + f.x + f.w / 2] & 0xffffff) == 0x2fb487; };
+                        auto halo = [&] {   // the pixels around the dot
+                            std::vector<uint32_t> v;
+                            for (int y = mid - 8; y <= mid + 8; ++y)
+                                for (int x = dot[0] - 8; x <= dot[0] + 8; ++x) v.push_back(u.gui.pixels()[(size_t)y * u.gui.width() + x]);
+                            return v;
+                        };
+                        u.gui.mouseMove(r.x - 40, r.y - 40, false);
+                        u.run(2);
+                        const std::vector<uint32_t> bare = halo();
+                        CHECK(!outlined(), "Mid Gain's field is outlined with no dot under the pointer");
+                        u.gui.mouseMove(dot[0], mid, false);
+                        u.run(2);
+                        CHECK(outlined(), "the pointer on the mid band's dot leaves Mid Gain's field without its outline");
+                        u.shot("fx_eq_lit");
+                        u.gui.mouseMove(f.x + f.w / 2, f.y + f.h / 2, false);
+                        u.run(2);
+                        CHECK(!outlined() && halo() != bare, "the pointer on Mid Gain's field leaves the mid band's dot without its halo");
+                        u.gui.mouseMove(r.x - 40, r.y - 40, false);
+                        u.run(2);
                     }
                     u.shot("fx_eq_master");
                 }

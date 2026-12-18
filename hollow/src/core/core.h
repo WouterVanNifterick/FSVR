@@ -611,6 +611,11 @@ public:
     void openMenu(std::vector<MenuEntry> items, Rect at, const std::string& style, std::function<void(int)> pick);
     Rect menuAnchor(const Hit& h) const;         // where the widget's menu opens (its rect, or "menuAt")
     int held = -1;                               // what the current press holds (the piano's key)
+    // The params the pointer is on, lit wherever else they show: a plot's dot under the pointer or held names those it
+    // sets, a number field or dial its own. A number field draws a lit one's outline in the palette's "lit" colour, the
+    // plot kinds a lit dot with its halo, and everything is redrawn when they change.
+    void light(std::vector<int> ps);
+    bool isLit(int p) const { return p >= 0 && std::find(lit_.begin(), lit_.end(), p) != lit_.end(); }
     std::map<std::string, double> kindData;      // values kinds share across widgets and pages (a selection by data key)
     bool loaded = false;                         // during the tick in which the host loaded a state
     bool altShown(const Node& n, int i) const;   // "valueText" "alt": its "if" holds
@@ -653,6 +658,7 @@ private:
     Rect dirty_;
     unsigned gen_ = 1;                           // bumped whenever nodes may die; stale Hits are dead
     Hit hover_, press_;
+    std::vector<int> lit_;                       // light(): sorted, no -1
     std::vector<int> editing_;                   // params inside a begin/endEdit gesture
     int anchorPos_ = 0, anchorScroll_ = 0, mouseX_ = 0, mouseY_ = 0;
     double anchorNorm_ = 0, wheelAcc_ = 0, zone_ = 0;   // zone_: a number drag's units per pixel from its zone, 0 = none

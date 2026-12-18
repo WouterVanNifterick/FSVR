@@ -813,6 +813,15 @@ uint32_t Gui::colour(const Node& n, const std::string& s, uint32_t def) const {
     return parseColour(paletteColour(skin_->colours, subst(n, s)), def);
 }
 
+void Gui::light(std::vector<int> ps) {
+    ps.erase(std::remove(ps.begin(), ps.end(), -1), ps.end());
+    std::sort(ps.begin(), ps.end());
+    ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
+    if (ps == lit_) return;
+    lit_ = std::move(ps);
+    invalidateAll();
+}
+
 void Gui::paint(Canvas& c, Node& n) {
     if (!n.view) return;
     Rect saved = c.clip;
@@ -1185,6 +1194,8 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         }
         if (editing(n, i)) paintEdit(c);
         else drawCaption(c, w.text, numberText(n, i), r, pad, 0, 0, false);
+        if (isLit(s.param) && !(live(hover_) && hover_ == Hit{&n, i}))   // what a dot under the pointer sets
+            if (const uint32_t lit = colour(n, "@lit", 0)) outline(c, r, lit, skin_->lw());
         break;
     }
     case Kind::Textbox: {
@@ -2029,6 +2040,8 @@ void Gui::mouseMove(int x, int y, bool shift) {
         hover_ = h;
         wheelAcc_ = 0;
         if (h) invalidate(rectOf(*h.node, h.i));
+        const bool field = h && (wid(h).kind == Kind::Number || wid(h).kind == Kind::Dial) && inst(h).param >= 0;   // a plot over it lights its own
+        light(field ? std::vector<int>{inst(h).param} : std::vector<int>{});
     }
     if (h && wid(h).ops && wid(h).ops->hover) wid(h).ops->hover(*this, h, rectOf(*h.node, h.i), x, y);
     updateStatus();
@@ -2149,6 +2162,7 @@ void Gui::mouseLeave() {
     const Widget& o = wid(hover_);
     if (o.ops && o.ops->hover) o.ops->hover(*this, hover_, r, INT_MIN / 2, INT_MIN / 2);
     hover_ = {};
+    light({});
     updateStatus();
 }
 
