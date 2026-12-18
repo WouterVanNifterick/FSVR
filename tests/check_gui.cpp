@@ -425,15 +425,16 @@ int main() {
             CHECK(u.until([&] { return has("\"keysTop\": 1"); }), "Settings.json did not follow More Keys");
             u.click("pages/list/display/keys_top");
             CHECK(u.gui.height() == compact && u.shows("keys") && !u.shows("keys_top"), "the compact keyboard did not come back (%d px)", u.gui.height());
-            // Modern EG Labels: the column names and the Time and Level rows, in place of the T1 and L1 tags
+            // Modern EG Labels: the columns named by their stages, in place of the unit's numbers; the Time and Level rows either way
             u.click("opcol/edit");
-            CHECK(u.shows("pages/env_eg_t1_label") && !u.shows("pages/env_col_2"), "the EG boxes are not tagged T1 and L1 by default");
+            CHECK(u.shows("pages/env_num_2") && !u.shows("pages/env_col_2") && u.shows("pages/env_time_label"),
+                  "the EG columns are not numbered as the unit numbers them by default");
             u.click("tab_options");
             u.click("pages/list/display/eg_modern");
             u.click("opcol/edit");
-            CHECK(u.shows("pages/env_col_2") && u.shows("pages/env_time_label") && !u.shows("pages/env_eg_t1_label"), "Modern EG Labels did not name the columns");
+            CHECK(u.shows("pages/env_col_2") && u.shows("pages/env_time_label") && !u.shows("pages/env_num_2"), "Modern EG Labels did not name the columns");
             u.click("opcol/page_pitch");
-            CHECK(u.shows("pages/env_col_1") && !u.shows("pages/peg_l0_label"), "Modern EG Labels did not reach the Pitch page");
+            CHECK(u.shows("pages/env_col_1") && !u.shows("pages/env_num_1"), "Modern EG Labels did not reach the Pitch page");
             u.click("tab_options");
             u.click("pages/list/display/eg_modern");
             CHECK(u.until([&] { return has("\"egModern\": 0"); }), "Settings.json did not follow Modern EG Labels");
@@ -1381,17 +1382,21 @@ int main() {
                 CHECK(sum() != live, "Skirt is drawn the same for Sine, where it takes no input, as for All 1");
             }
             u.click("pages/unvoiced");
+            u.click("pages/env_tab_freq");   // the frequency EG's boxes are under its tab
             for (int mode : {0, 1, 2}) {
                 u.set("op.6.u.mode.p1", mode);
                 u.run(2);
                 for (const char* p : {"fine", "freq_mod", "freq_vel", "freq_bias", "note_scaling", "feg_init", "feg_decay"}) {
-                    const std::string path = std::string(p) == "fine" ? "pages/fine" : std::string("pages/sens_") + p;
+                    const std::string path = std::string(p) == "fine"      ? "pages/fine"
+                                             : std::string(p, 4) == "feg_" ? std::string("pages/freq_") + (p + 4)
+                                                                           : std::string("pages/sens_") + p;
                     CHECK(moves(path, std::string("op.6.u.") + p + ".p1") == (mode == 0), "%s of a Noise operator %s in %s mode", path.c_str(),
                           mode == 0 ? "does not move" : "moves", mode == 0 ? "Normal" : mode == 1 ? "Link FO" : "Link FF");
                 }
                 for (const char* p : {"skirt", "transpose"})
                     CHECK(moves(std::string("pages/osc_") + p, std::string("op.6.u.") + p + ".p1"), "pages/osc_%s of a Noise operator does not move", p);
             }
+            u.click("pages/env_tab_amp");
             u.click("pages/voiced");
             for (size_t k = 0; k < std::size(keep); ++k) u.set(keep[k], was[k]);
             u.run(2);
