@@ -78847,9 +78847,6 @@
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op1_line/40"
-   },
    "text": {
     "text": "Low",
     "font": "value_dark_12",
@@ -78857,7 +78854,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -79171,9 +79168,6 @@
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op4_line/40"
-   },
    "text": {
     "text": "Mid",
     "font": "value_dark_12",
@@ -79181,7 +79175,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -79411,9 +79405,6 @@
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op6_line/40"
-   },
    "text": {
     "text": "High",
     "font": "value_dark_12",
@@ -79421,7 +79412,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
