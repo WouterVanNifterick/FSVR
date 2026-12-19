@@ -2224,6 +2224,20 @@ int selftest(Synth& S) {
             ck(insertion ? "bypass: bypassed is No Effects to the bit, a part on the insertion" : "bypass: bypassed is No Effects to the bit",
                same && peak > 0.001f);
         }
+        // bypassed, the engine still sleeps once its note has gone, and wakes for the next
+        { auto T = std::make_unique<Synth>();
+          withEffects(*T, false);
+          T->fxBypass = true;
+          std::vector<float> l(256), r(256);
+          T->midi_in(0x90, 60, 100);
+          for (int k = 0; k < 40; k++) T->render(l.data(), r.data(), 256);
+          T->midi_in(0x80, 60, 0);
+          for (int k = 0; k < 20 * SR / 256 && !T->asleep; k++) T->render(l.data(), r.data(), 256);
+          const bool slept = T->asleep;
+          T->midi_in(0x90, 60, 100);
+          float peak = 0;
+          for (int k = 0; k < 20; k++) { T->render(l.data(), r.data(), 256); for (float x : l) peak = std::max(peak, std::fabs(x)); }
+          ck("bypass: the engine sleeps while bypassed and wakes for a note", slept && !T->asleep && peak > 0.001f); }
         // the switches, on fx_sample with a tone on the dry bus and both sends
         auto play = [](Synth& T, int from, int n, std::vector<double>& out) {
             for (int i = from; i < from + n; i++) {
