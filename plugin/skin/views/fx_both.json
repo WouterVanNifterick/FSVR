@@ -8,7 +8,7 @@
    "type": "plate",
    "name": "key_l",
    "rect": [
-    720,
+    640,
     34,
     10,
     10
@@ -675,7 +675,7 @@
    "type": "plate",
    "name": "key_l_label",
    "rect": [
-    732,
+    652,
     30,
     72,
     18
@@ -1351,7 +1351,7 @@
    "type": "plate",
    "name": "key_r",
    "rect": [
-    808,
+    728,
     34,
     10,
     10
@@ -2018,7 +2018,7 @@
    "type": "plate",
    "name": "key_r_label",
    "rect": [
-    820,
+    740,
     30,
     72,
     18
