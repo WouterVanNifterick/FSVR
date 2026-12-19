@@ -5,7 +5,7 @@ void Synth::render(float* outL, float* outR, int frames) {
     std::lock_guard<std::mutex> lk(mtx);
     const tuning::NoDenormals flush;
     ctlSerial++;                               // MIDI and edits land between render calls
-    fx.sync((uint8_t*)&perf);
+    fx_sync();
     filter_latch();
     for (int p = 0; p < 4; p++) if (fltSw >> p & 1) filter_sync(p);
     // Part routing: a part with its insertion switch on feeds the insertion bus only, any other the dry bus and both sends.
@@ -129,7 +129,7 @@ void Synth::mix_sample(float* outL, float* outR, int i, double v[MAX_CHAN], doub
         bus[4] += pl[p] * s.var[p]; bus[5] += pr[p] * s.var[p];
         bus[6] += pl[p] * s.rev[p]; bus[7] += pr[p] * s.rev[p];
     }
-    fx.run(bus, l, r);
+    fx_sample(bus, l, r);
     // Ours: whatever happens upstream, the host never gets a NaN. gain stands in for the analogue volume
     // pot, after the DAC.
     if (!std::isfinite(l) || !std::isfinite(r)) l = r = 0.0;
@@ -137,4 +137,55 @@ void Synth::mix_sample(float* outL, float* outR, int i, double v[MAX_CHAN], doub
     const bool held = outL[i] == lastL && outR[i] == lastR;
     lastL = outL[i]; lastR = outR[i];
     if (any || !held) { quiet = 0; asleep = false; } else if (++quiet >= SR) asleep = true;
+}
+
+// The effect section and its twin with No Effects (fxDry), each loaded and kept up with the performance.
+void Synth::fx_load(const uint8_t* common) {
+    uint8_t c[fsvr::vop3host::COMMON_BYTES];
+    std::memcpy(c, common, sizeof c);
+    Effects::noEffects(c);
+    fx.load(common);
+    fxDry.load(c);
+    if (fxDryOn) fx.fade = 0; else fxDry.fade = 0;   // the side not playing fades in by the switch, not by the load
+}
+
+void Synth::fx_sync() {
+    fx.sync((uint8_t*)&perf);
+    uint8_t c[fsvr::vop3host::COMMON_BYTES];
+    std::memcpy(c, &perf, sizeof c);
+    Effects::noEffects(c);
+    fxDry.sync(c);
+}
+
+// Ours: one sample of whichever side plays, and both across a switch. The side coming in takes over: the twin
+// from the section's registers, so its DC blockers and EQ carry on, and the section as a load of the performance
+// starts it, from silence, since what it held is from before the bypass. Either way it takes the bus words the
+// other wrote last sample, which its first pass reads: words left from before the bypass were an impulse into the
+// effects.
+void Synth::fx_sample(const double bus[8], double& l, double& r) {
+    if (fxSwap == 0 && fxDryOn != fxBypass) {
+        fxDryOn = fxBypass;
+        fxSwap = Effects::FADE_SAMPLES;
+        if (fxDryOn) {
+            std::copy(fx.state.r, fx.state.r + 128, fxDry.state.r);
+            std::copy(fx.state.m, fx.state.m + 64, fxDry.state.m);
+            std::copy(fx.state.in[0], fx.state.in[0] + 16, fxDry.state.in[0]);
+            fxDry.fade = 0;
+        } else {
+            std::copy(fxDry.state.in[0], fxDry.state.in[0] + 16, fx.state.in[0]);   // before the load, whose clear programs read them
+            fx.load((const uint8_t*)&perf);
+            fx.fade = 0;
+        }
+    }
+    if (fxSwap == 0) {
+        if (fxDryOn) fxDry.runDry(bus, l, r); else fx.run(bus, l, r);
+        return;
+    }
+    double wl, wr, dl, dr;
+    fx.run(bus, wl, wr);
+    fxDry.runDry(bus, dl, dr);
+    const double g = 0.5 - 0.5 * std::cos(3.14159265358979323846 * (Effects::FADE_SAMPLES - --fxSwap) / Effects::FADE_SAMPLES);
+    const double dry = fxDryOn ? g : 1 - g;      // the twin's share
+    l = wl + (dl - wl) * dry;
+    r = wr + (dr - wr) * dry;
 }

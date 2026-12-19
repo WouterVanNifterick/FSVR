@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, times as BPM, the EQ plots, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, the Bypass lamp, times as BPM, the EQ plots, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -496,6 +496,13 @@ int main() {
                         CHECK(u.get("fx.ins.p15") == v, "Chorus's %s key in %s set Mode to %g", v ? "stereo" : "mono", show, u.get("fx.ins.p15"));
                     }
                 }
+                // The Bypass lamp turns FX Bypass on and off, and what it bypasses still edits meanwhile
+                u.click("pages/fx_bypass");
+                CHECK(u.get("fx.bypass") == 1, "the Bypass lamp left FX Bypass at %g", u.get("fx.bypass"));
+                u.click("pages/both/ins_p15_1_1");
+                CHECK(u.get("fx.ins.p15") == 1, "bypassed, Chorus's stereo key left Mode at %g", u.get("fx.ins.p15"));
+                u.click("pages/fx_bypass");
+                CHECK(u.get("fx.bypass") == 0, "the Bypass lamp did not turn FX Bypass off (%g)", u.get("fx.bypass"));
                 for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
                 u.settle();
                 u.click("tab_options");

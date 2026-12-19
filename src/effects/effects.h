@@ -22,6 +22,11 @@ struct Effects final : fsvr::vop3host::WriteSink {
     void control(int dest, int offset);          // controller destinations 1..16, offset -128..127
     void run(const double bus[8], double& l, double& r);   // buses: dry, insertion, variation send, reverb send; L then R each
 
+    // Ours, for the bypass. runDry is run on a section loaded with No Effects (noEffects): the arithmetic of it that
+    // still reaches the DAC (dry.cpp), which is the same output to the bit for a fraction of the work.
+    void runDry(const double bus[8], double& l, double& r);
+    static void noEffects(uint8_t* common);      // the three types to No Effect and the EQ's gains to 0 dB
+
     // Ours: the samples a performance load still has to fade in over, out of FADE_SAMPLES. A load steps
     // every mixer gain, return, pan and EQ word of the section at once, and a step on live audio is a
     // click however clean the state behind it is, so the section comes back up rather than straight in.
@@ -33,6 +38,7 @@ struct Effects final : fsvr::vop3host::WriteSink {
     double level = 0;
 
 private:
+    void dac(double& l, double& r);              // the serial outputs to the DAC, and the load's fade
     uint16_t select = 0;                         // the register latch
     uint16_t slot[128][2] = {};                  // the delay slots' offsets as written, high and low
 };
