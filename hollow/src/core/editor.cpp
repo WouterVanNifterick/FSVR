@@ -25,6 +25,9 @@ static const char* const kCloseKey = "hollow.close";   // a processor's "1" clos
 // The standalone's settings modal: a param and a text data key of items per device list.
 static const char* const kDevices[6] = {"api", "output", "input", "rate", "buffer", "midi"};
 
+// A menu item that is one of a dropdown's choices: not a separator, a heading, a submenu or an action.
+static bool isChoice(const Item& it) { return !it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None; }
+
 static Vars toVars(const Json& j) {
     Vars v;
     for (auto& m : j.members) v.emplace_back(m.first, m.second.str());
@@ -1128,7 +1131,7 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         if (w.captionFromItem) {
             std::function<bool(const std::vector<Item>&)> find = [&](const std::vector<Item>& items) {
                 for (auto& it : items) {
-                    if (!it.separator && it.items.empty() && it.action.type == Action::None && std::abs(it.value - plain(n, i)) < 1e-9) {
+                    if (isChoice(it) && std::abs(it.value - plain(n, i)) < 1e-9) {
                         caption = it.shortLabel;
                         return true;
                     }
@@ -2492,7 +2495,7 @@ void Gui::stepDropdown(const Hit& h, int dir) {
     std::vector<double> values;
     std::function<void(const std::vector<Item>&)> walk = [&](const std::vector<Item>& its) {
         for (auto& it : its) {
-            if (!it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None) values.push_back(it.value);
+            if (isChoice(it)) values.push_back(it.value);
             walk(it.items);
         }
     };
@@ -3078,7 +3081,7 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
             if (!it.keys.empty()) e.shortcut = chordName(it.keys[0]);   // its own key, else a binding that does the same
             else if (const Binding* b = it.action.type != Action::None ? bindingFor(it.action) : nullptr) e.shortcut = chordName(*b);
             bool on = it.action.type != Action::None ? activeAction(it.action) : std::abs(it.value - v) < 1e-9;
-            e.current = current && !it.separator && it.items.empty() && it.action.type == Action::None && on;
+            e.current = current && isChoice(it) && on;
             e.checked = it.check && on;
             if (!it.separator && it.items.empty()) {
                 e.id = (int)flat->size();
@@ -3105,20 +3108,55 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
 
 void Gui::dropdown(const Hit& h) { itemMenu(h, itemsOf(*h.node, h.i), menuAnchor(h), wid(h).menuStyle, true); }
 
-// "itemsData": one item per line of that text data, valued by its index, for choices only the product knows.
+// "itemsData": one item per line of that text data, for choices only the product knows. A line "-" is a
+// separator, "#Text" a heading, and "Group>Label" puts the line in submenu Group (nested as deep as the
+// '>'s go). "Label<TAB>key=text" is a command: chosen, it stores text under key, as a "data" action does, and
+// leaves the value alone. The choices are valued 0, 1, 2 ... in line order, the rest not counted, so stepping
+// through them with the keys never runs a command. With "perColumn" a menu or submenu longer than n items
+// is laid out in as few columns as hold n each, the items shared evenly between them.
 std::vector<Item> Gui::itemsOf(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (w.itemsData.empty()) return w.items;
     std::vector<Item> out;
     std::string d = state_.data(subst(n, w.itemsData));
+    int value = 0;
     for (size_t p = 0; p < d.size();) {
         size_t e = std::min(d.find('\n', p), d.size());
-        Item it;
-        it.label = it.shortLabel = d.substr(p, e - p);
-        it.value = (double)out.size();
-        out.push_back(std::move(it));
+        std::string line = d.substr(p, e - p);
         p = e + 1;
+        std::vector<Item>* menu = &out;
+        for (size_t g; (g = line.find('>')) != std::string::npos; line.erase(0, g + 1)) {
+            const std::string group = line.substr(0, g);
+            auto sub = std::find_if(menu->begin(), menu->end(), [&](const Item& x) { return !x.items.empty() && x.label == group; });
+            if (sub == menu->end()) {
+                Item s;
+                s.label = s.shortLabel = group;
+                menu->push_back(std::move(s));
+                sub = menu->end() - 1;
+            }
+            menu = &sub->items;
+        }
+        Item it;
+        if (line == "-") it.separator = true;
+        else if (!line.empty() && line[0] == '#') it.label = it.shortLabel = line.substr(1), it.disabled = true;
+        else if (size_t tab = line.find('\t'), eq = line.find('=', tab); tab != std::string::npos && eq != std::string::npos) {
+            it.label = it.shortLabel = line.substr(0, tab);
+            it.action.type = Action::Data;
+            it.action.vars.push_back({line.substr(tab + 1, eq - tab - 1), line.substr(eq + 1)});
+        } else it.label = it.shortLabel = line, it.value = (double)value++;
+        menu->push_back(std::move(it));
     }
+    // as few columns as hold perColumn each, the items shared evenly, so no column is left nearly empty
+    std::function<void(std::vector<Item>&)> columns = [&](std::vector<Item>& menu) {
+        const size_t per = (size_t)std::max(0, w.perColumn), cols = per ? std::max<size_t>((menu.size() + per - 1) / per, 1) : 1;
+        for (size_t k = 0, c = 1; k < menu.size(); ++k) {
+            const size_t start = c * (menu.size() / cols) + std::min(c, menu.size() % cols);   // column c's first item
+            menu[k].columnBreak = c < cols && k == start;
+            c += menu[k].columnBreak;
+            columns(menu[k].items);
+        }
+    };
+    columns(out);
     return out;
 }
 

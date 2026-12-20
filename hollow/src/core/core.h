@@ -239,6 +239,7 @@ struct Widget {
     Action action;
     std::vector<Item> items, context;
     std::string itemsData;       // dropdown "itemsData": its items are this text data's lines (with {vars})
+    int perColumn = 0;           // dropdown with "itemsData": most items in a menu column, in each menu and submenu
     std::string menuStyle;       // a skin.json menu style name, "native", or "" for the default
     bool hasMenuAt = false;      // "menuAt": the menu opens with its top-left at this point of the view
     int menuAt[2] = {0, 0};
