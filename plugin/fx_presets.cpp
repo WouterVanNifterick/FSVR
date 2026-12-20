@@ -2,16 +2,16 @@
 #include "fx_presets.h"
 #include <hollow/hollow.h>
 #include "core/core.h"
-#include <cctype>
-#include <cstdlib>
+#include <algorithm>
 #include <initializer_list>
 
 namespace fsvr {
 
 using hollow::Json;
+using hollow::menuLine;
 using Entry = FxPresets::Entry;
 
-const char* const FxPresets::kBlock[kBlocks] = {"ins", "var", "rev"};
+const char* const FxPresets::kBlock[kBlocks + 1] = {"ins", "var", "rev", "section"};
 
 namespace {
 
@@ -19,15 +19,6 @@ std::vector<int> words(const Json& j) {
     std::vector<int> v;
     for (auto& x : j.items) v.push_back((int)x.integer());
     return v;
-}
-
-// A name as one menu line: no line break, no '>' (a submenu), not read as a heading or a separator.
-std::string line(std::string s) {
-    for (char& c : s)
-        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
-        else if (c == '>') c = '-';
-    while (!s.empty() && (s[0] == '#' || s[0] == ' ')) s.erase(0, 1);
-    return s == "-" || s.empty() ? "(unnamed)" : s;
 }
 
 std::string list(const std::vector<int>& v) {
@@ -59,25 +50,25 @@ int firstMatch(std::initializer_list<Entries> lists, const std::string& applied,
 }  // namespace
 
 int FxPresets::blockOf(const std::string& menu) {
-    for (int b = 0; b < kBlocks; ++b)
+    for (int b = 0; b <= kSection; ++b)
         if (menu == kBlock[b]) return b;
-    return menu == "section" ? kSection : -1;
+    return -1;
 }
 
 bool FxPresets::load(const std::string& generated) {
     Json j;
     if (!hollow::parseJson(generated, j)) return false;
     for (auto& p : j["sectionParams"].items) sectionParams_.push_back(p.str());
-    for (size_t i = 0; i < sectionParams_.size(); ++i) {   // "fx.ins.p3" is the insertion's slot 3; "fx.ins.pan" is none
-        std::array<int, 2> s{-1, -1};
-        for (int b = 0; b < kBlocks; ++b) {
-            const std::string blk = std::string("fx.") + kBlock[b] + ".";
-            const std::string& id = sectionParams_[i];
-            if (id == blk + "type") sectionType_[b] = (int)i;
-            else if (id.size() > blk.size() + 1 && id.compare(0, blk.size() + 1, blk + "p") == 0 && std::isdigit((unsigned char)id[blk.size() + 1]))
-                s = {b, std::atoi(id.c_str() + blk.size() + 1) - 1};
-        }
-        sectionSlot_.push_back(s);
+    sectionSlot_.assign(sectionParams_.size(), {-1, -1});
+    const auto at = [&](const std::string& id) {
+        const auto p = std::find(sectionParams_.begin(), sectionParams_.end(), id);
+        return p == sectionParams_.end() ? -1 : int(p - sectionParams_.begin());
+    };
+    for (int b = 0; b < kBlocks; ++b) {
+        const std::string blk = std::string("fx.") + kBlock[b] + ".";
+        sectionType_[b] = at(blk + "type");
+        for (int k = 0; k < 16; ++k)
+            if (const int i = at(blk + "p" + std::to_string(k + 1)); i >= 0) sectionSlot_[(size_t)i] = {b, k};
     }
     for (int b = 0; b < kBlocks; ++b)
         for (auto& t : j["blocks"][kBlock[b]].items) {
@@ -99,7 +90,8 @@ const std::string& FxPresets::typeName(int block, int type) const {
     return type >= 0 && type < types(block) ? types_[block][(size_t)type].name : none;
 }
 
-bool FxPresets::used(int block, int type, int slot) const {
+bool FxPresets::written(int block, int type, int slot) const {
+    if (block != 0 && slot == kDryWet) return false;
     return type > 0 && type < types(block) && (types_[block][(size_t)type].used >> slot & 1);
 }
 
@@ -111,9 +103,6 @@ std::vector<Entry>* FxPresets::userOf(int block, int type) {
 }
 
 void FxPresets::loadUser(const std::string& json) {
-    for (auto& ts : types_)
-        for (auto& t : ts) t.user.clear();
-    userSections_.clear();
     Json j;
     if (!hollow::parseJson(json, j)) return;
     for (int b = 0; b < kBlocks; ++b)
@@ -176,11 +165,11 @@ std::string FxPresets::menu(int block, int type) {
     const std::vector<Entry>* mine = userOf(block, type);
     if (block == kSection) {
         if (!mine->empty()) m += "#Mine\n";
-        for (auto& e : *mine) add(line(e.name), e);
+        for (auto& e : *mine) add(menuLine(e.name), e);
         if (!sections_.empty()) m += (mine->empty() ? "" : "-\n") + std::string("#From performances, by insertion type\n");
         for (auto& s : sections_) {
             const size_t a = s.group.find(" / ");
-            add(line(s.group.substr(0, a)) + ">" + line(s.group.substr(a + 3)) + ">" + line(s.name), s);
+            add(menuLine(s.group.substr(0, a)) + ">" + menuLine(s.group.substr(a + 3)) + ">" + menuLine(s.name), s);
         }
     } else {
         if (!mine) return "#No effect\n";
@@ -191,18 +180,18 @@ std::string FxPresets::menu(int block, int type) {
         for (size_t i = 0; i < t.presets.size(); ++i) effects += i == 0 || t.presets[i].group != t.presets[i - 1].group;
         const bool submenus = 1 + effects + t.presets.size() > kOneColumn;
         for (size_t i = 0; i < t.presets.size(); ++i) {
-            const std::string effect = line(t.presets[i].group);
+            const std::string effect = menuLine(t.presets[i].group);
             if (!submenus && (i == 0 || t.presets[i].group != t.presets[i - 1].group)) m += "#" + effect + "\n";
-            add((submenus ? effect + ">" : "") + line(t.presets[i].name), t.presets[i]);
+            add((submenus ? effect + ">" : "") + menuLine(t.presets[i].name), t.presets[i]);
         }
         if (!mine->empty()) m += "#Mine\n";
-        for (auto& e : *mine) add(line(e.name), e);
+        for (auto& e : *mine) add(menuLine(e.name), e);
     }
     // the commands: lines that set fxp.request rather than the menu's param, so the keys never step onto one
-    const std::string blk = block == kSection ? "section" : kBlock[block];
+    const std::string blk = kBlock[block];
     m += "-\n";
     m += std::string(block == kSection ? "Save the effects as..." : "Save as...") + "\tfxp.request=ask:" + blk + "\n";
-    for (size_t i = 0; i < mine->size(); ++i) m += "Delete>" + line((*mine)[i].name) + "\tfxp.request=delete:" + blk + ":" + std::to_string(i) + "\n";
+    for (size_t i = 0; i < mine->size(); ++i) m += "Delete>" + menuLine((*mine)[i].name) + "\tfxp.request=delete:" + blk + ":" + std::to_string(i) + "\n";
     return m;
 }
 
@@ -212,7 +201,7 @@ const Entry* FxPresets::choice(int block, size_t n) const {
 
 // ---- naming what plays ----------------------------------------------------------------------------------
 
-int FxPresets::find(int block, int type, const Words& w, const std::string& applied) const {
+int FxPresets::find(int block, int type, const std::vector<int>& w, const std::string& applied) const {
     if (type <= 0 || type >= types(block)) return -1;
     const Type& t = types_[block][(size_t)type];
     const auto same = [&](const std::vector<int>& v) {

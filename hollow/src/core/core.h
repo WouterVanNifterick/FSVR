@@ -35,6 +35,7 @@ struct Json {
 };
 bool parseJson(const std::string& text, Json& out, std::string* error = nullptr);
 std::string jsonQuote(const std::string& s);
+std::string menuLine(std::string label);   // a label as one plain line of a dropdown's "itemsData"
 std::string writeJson(const Json& j);                              // compact, members in order
 bool parseNumber(const char*& p, const char* end, double& out);   // locale-independent
 std::string formatNumber(const char* fmt, double v);               // printf, always '.' decimal

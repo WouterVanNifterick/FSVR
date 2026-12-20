@@ -17,11 +17,9 @@ class FxPresets {
 public:
     static constexpr int kBlocks = 3;                  // insertion, variation, reverb, as Block numbers them
     static constexpr int kSection = kBlocks;           // the Effects From menu, where a block number is asked
-    static const char* const kBlock[kBlocks];          // "ins", "var", "rev": the params' middle word
+    static const char* const kBlock[kBlocks + 1];      // "ins", "var", "rev", "section": the params' middle word
     static constexpr int kDryWet = 9;                  // a type's Dry/Wet slot, which the variation and reverb hold at full wet
     static constexpr size_t kOneColumn = 30;           // a type's Montage presets under headings up to this many rows, else in submenus
-
-    using Words = std::array<int, 16>;
 
     // A preset, and what a menu's choice writes: 16 words for a type, one per sectionParams() for a section.
     struct Entry {
@@ -30,7 +28,7 @@ public:
         std::string group;             // the Montage effect it is a preset of ("HD Hall"), or a section's chain
     };
 
-    static int blockOf(const std::string& menu);       // "ins", "var", "rev", "section"; -1 for anything else
+    static int blockOf(const std::string& menu);       // its number in kBlock, -1 for anything else
 
     bool load(const std::string& generated);           // false when the file does not parse
     void loadUser(const std::string& json);            // FxPresets.json; anything that is not one is no presets
@@ -38,9 +36,8 @@ public:
 
     int types(int block) const { return (int)types_[block].size(); }
     const std::string& typeName(int block, int type) const;
-    bool used(int block, int type, int slot) const;    // the slot is a parameter of the type
     // A slot a preset writes: a parameter of the type, and not the Dry/Wet of a send effect.
-    bool written(int block, int type, int slot) const { return used(block, type, slot) && !(block != 0 && slot == kDryWet); }
+    bool written(int block, int type, int slot) const;
 
     // A menu's lines, for a dropdown's "itemsData", and what its n-th choice writes. A block's menu is its
     // type's. Save as... and Delete are lines of their own that set the text data fxp.request: "ask:<menu>",
@@ -51,12 +48,12 @@ public:
 
     // Which choice of the type's menu has these words: the one last applied, else the first among the firmware's
     // values, the user's and the Montage's. -1 when none has.
-    int find(int block, int type, const Words& w, const std::string& applied) const;
+    int find(int block, int type, const std::vector<int>& w, const std::string& applied) const;
 
     const std::vector<std::string>& sectionParams() const { return sectionParams_; }
     int sectionType(int block) const { return sectionType_[block]; }   // where the block's type is among sectionParams()
     // The i-th section param's block and slot when it is one of a type's sixteen words, else {-1, -1}.
-    std::array<int, 2> sectionSlot(size_t i) const { return i < sectionSlot_.size() ? sectionSlot_[i] : std::array<int, 2>{-1, -1}; }
+    std::array<int, 2> sectionSlot(size_t i) const { return sectionSlot_[i]; }
     // Which choice of Effects From has these values, one per sectionParams(): the one last applied, else the
     // user's, else the performances' first. -1 when none has.
     int findSection(const std::vector<int>& v, const std::string& applied) const;

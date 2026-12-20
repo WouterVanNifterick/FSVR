@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ROM = ROOT / "src" / "fs1r" / "rom_tables.cpp"
 FACTORY = ROOT / "plugin" / "generated" / "fs1r_performances.syx"
-BONUS = [("Best of DX", "1_Best_of_DX.syx"), ("Popular", "2_Popular.syx"), ("Cyber", "3_Cyber.syx"), ("WX5", "4_WX5.syx")]
+BONUS = [ROOT / "presets" / "bonus" / f for f in ("1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx")]
 PARAMS = ROOT / "plugin" / "skin" / "params.json"
 SYSEX = ROOT / "plugin" / "skin" / "data" / "fs1r_sysex.json"
 MONTAGE = ROOT / "presets" / "fx" / "montage_effect_presets.json"
@@ -105,7 +105,6 @@ def norm(block, t, values):
 # ---- the params ----------------------------------------------------------------------------------
 
 params = json.loads(PARAMS.read_text(encoding="utf-8"))
-params = params if isinstance(params, list) else params["params"]
 LABELS = {b: next(p["labels"] for p in params if p["id"] == f"fx.{b}.type") for b in BLOCKS}
 SYS = json.loads(SYSEX.read_text(encoding="utf-8"))
 SECTION = [p["id"] for p in params if p["id"].startswith("fx.") and p["id"] in SYS]   # the performance's effect bytes
@@ -131,17 +130,7 @@ def bulks(blob):
         i = j + 1
 
 
-def performances():
-    out = []
-    for n, d in enumerate(bulks(FACTORY.read_bytes())):
-        out.append((f"{'ABC'[n // 128]}{n % 128 + 1:03d}", d))
-    for set_name, f in BONUS:
-        for n, d in enumerate(bulks((ROOT / "presets" / "bonus" / f).read_bytes())):
-            out.append((f"{set_name} {n + 1:03d}", d))
-    return [(where, bytes(d[:12]).decode("latin1").rstrip(), d) for where, d in out]
-
-
-PERFS = performances()
+PERFS = [d for f in [FACTORY, *BONUS] for d in bulks(f.read_bytes())]
 
 
 # ---- building ------------------------------------------------------------------------------------
@@ -170,8 +159,8 @@ def montage_presets():
     return out
 
 
-def entry_name(users):
-    names = list(dict.fromkeys(n for _, n in users))
+def entry_name(names):
+    names = list(dict.fromkeys(names))
     return names[0] + (f" (+{len(names) - 1})" if len(names) > 1 else "")
 
 
@@ -188,17 +177,12 @@ def build():
             types.append({"type": t, "name": tname, "used": used, "init": norm(b, t, ROMT[b][t][1]), "presets": presets[b][t]})
         blocks[b] = types
     sections = {}
-    for where, name, d in PERFS:
-        values = []
-        for pid in SECTION:
-            values.append(word(d, pid))
+    for d in PERFS:
+        v = {pid: word(d, pid) for pid in SECTION}
         for b in BLOCKS:   # unused slots as 0, as the per-type lists have them
-            t = values[SECTION.index(f"fx.{b}.type")]
-            for k in range(16):
-                i = SECTION.index(f"fx.{b}.p{k + 1}")
-                if ROMT[b][t][0][k] == UNUSED:
-                    values[i] = 0
-        sections.setdefault(tuple(values), []).append((where, name))
+            ids = [f"fx.{b}.p{k + 1}" for k in range(16)]
+            v.update(zip(ids, norm(b, v[f"fx.{b}.type"], [v[i] for i in ids])))
+        sections.setdefault(tuple(v.values()), []).append(bytes(d[:12]).decode("latin1").rstrip())
     chain = lambda v: " / ".join(LABELS[b][v[SECTION.index(f'fx.{b}.type')]] for b in BLOCKS)
     secs = [{"name": entry_name(u), "chain": chain(v), "values": list(v)} for v, u in sections.items()]
     secs.sort(key=lambda s: (s["chain"], s["name"].lower()))
@@ -207,43 +191,34 @@ def build():
             "sectionParams": SECTION, "blocks": blocks, "sections": secs}
 
 
+def rows(entries, pad):
+    return ",\n".join(pad + json.dumps(e, ensure_ascii=False) for e in entries)
+
+
+def type_text(t):
+    if t["type"] == 0:
+        return "   " + json.dumps(t)
+    head = json.dumps({k: v for k, v in t.items() if k != "presets"})[:-1]
+    presets = f'[\n{rows(t["presets"], "     ")}\n    ]' if t["presets"] else "[]"
+    return f'   {head},\n    "presets": {presets}\n   }}'
+
+
 def dump(data):
     """One entry per line, so a diff of the file reads entry by entry."""
-    lines = ["{", f' "_generated": {json.dumps(data["_generated"])},', f' "sectionParams": {json.dumps(data["sectionParams"])},', ' "blocks": {']
-    for bi, b in enumerate(BLOCKS):
-        lines.append(f'  "{b}": [')
-        types = data["blocks"][b]
-        for ti, t in enumerate(types):
-            if t["type"] == 0:
-                lines.append(f'   {json.dumps(t)}' + ("," if ti + 1 < len(types) else ""))
-                continue
-            lines.append(f'   {{"type": {t["type"]}, "name": {json.dumps(t["name"])}, "used": {t["used"]}, "init": {json.dumps(t["init"])},')
-            items = t["presets"]
-            lines.append('    "presets": [' + ("" if items else "]"))
-            for i, e in enumerate(items):
-                lines.append("     " + json.dumps(e, ensure_ascii=False) + ("," if i + 1 < len(items) else ""))
-            if items:
-                lines.append("    ]")
-            lines.append("   }" + ("," if ti + 1 < len(types) else ""))
-        lines.append("  ]" + ("," if bi + 1 < len(BLOCKS) else ""))
-    lines.append(" },")
-    lines.append(' "sections": [')
-    for i, s in enumerate(data["sections"]):
-        lines.append("  " + json.dumps(s, ensure_ascii=False) + ("," if i + 1 < len(data["sections"]) else ""))
-    lines.append(" ]")
-    lines.append("}")
-    return "\n".join(lines) + "\n"
+    blocks = ",\n".join(f'  "{b}": [\n' + ",\n".join(map(type_text, data["blocks"][b])) + "\n  ]" for b in BLOCKS)
+    return (f'{{\n "_generated": {json.dumps(data["_generated"])},\n "sectionParams": {json.dumps(data["sectionParams"])},\n'
+            f' "blocks": {{\n{blocks}\n }},\n "sections": [\n{rows(data["sections"], "  ")}\n ]\n}}\n')
 
 
 def main():
-    text = dump(build())
+    d = build()
+    text = dump(d)
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print(f"{OUT.relative_to(ROOT)} is not what tools/make_fx_presets.py writes: run it", file=sys.stderr)
             return 1
         return 0
     OUT.write_text(text, encoding="utf-8", newline="\n")
-    d = json.loads(text)
     counts = {b: sum(len(t.get("presets", [])) for t in d["blocks"][b]) for b in BLOCKS}
     print(f"wrote {OUT.relative_to(ROOT)}: {counts} Montage effect presets, {len(d['sections'])} sections of {len(PERFS)} performances")
     return 0

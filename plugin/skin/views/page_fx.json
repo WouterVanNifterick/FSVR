@@ -290,11 +290,6 @@
    "param": "fx.ins.preset",
    "itemsData": "live.fx.ins.presets",
    "perColumn": 36,
-   "action": {
-    "data": {
-     "fxp.request": "ins"
-    }
-   },
    "tip": "Presets for the insertion effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
   },
   {
@@ -790,11 +785,6 @@
    "param": "fx.var.preset",
    "itemsData": "live.fx.var.presets",
    "perColumn": 36,
-   "action": {
-    "data": {
-     "fxp.request": "var"
-    }
-   },
    "tip": "Presets for the variation effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
   },
   {
@@ -1178,11 +1168,6 @@
    "param": "fx.rev.preset",
    "itemsData": "live.fx.rev.presets",
    "perColumn": 36,
-   "action": {
-    "data": {
-     "fxp.request": "rev"
-    }
-   },
    "tip": "Presets for the reverb's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
   },
   {
@@ -1368,11 +1353,6 @@
    "param": "fx.section.preset",
    "itemsData": "live.fx.section.presets",
    "perColumn": 36,
-   "action": {
-    "data": {
-     "fxp.request": "section"
-    }
-   },
    "tip": "All three effects and the EQ at once, types and all: as a performance has them, or as you saved them"
   },
   {

@@ -3108,12 +3108,17 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
 
 void Gui::dropdown(const Hit& h) { itemMenu(h, itemsOf(*h.node, h.i), menuAnchor(h), wid(h).menuStyle, true); }
 
-// "itemsData": one item per line of that text data, for choices only the product knows. A line "-" is a
-// separator, "#Text" a heading, and "Group>Label" puts the line in submenu Group (nested as deep as the
-// '>'s go). "Label<TAB>key=text" is a command: chosen, it stores text under key, as a "data" action does, and
-// leaves the value alone. The choices are valued 0, 1, 2 ... in line order, the rest not counted, so stepping
-// through them with the keys never runs a command. With "perColumn" a menu or submenu longer than n items
-// is laid out in as few columns as hold n each, the items shared evenly between them.
+// No line break or tab, no '>' (a submenu), and nothing read as a heading or a separator.
+std::string menuLine(std::string label) {
+    for (char& c : label)
+        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+        else if (c == '>') c = '-';
+    while (!label.empty() && (label[0] == '#' || label[0] == ' ')) label.erase(0, 1);
+    return label == "-" || label.empty() ? "(unnamed)" : label;
+}
+
+// "itemsData" and "perColumn" (skin-format.md, Lists): only the choices are counted, so stepping through them
+// with the keys never runs a command.
 std::vector<Item> Gui::itemsOf(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (w.itemsData.empty()) return w.items;
@@ -3148,13 +3153,9 @@ std::vector<Item> Gui::itemsOf(const Node& n, int i) const {
     }
     // as few columns as hold perColumn each, the items shared evenly, so no column is left nearly empty
     std::function<void(std::vector<Item>&)> columns = [&](std::vector<Item>& menu) {
-        const size_t per = (size_t)std::max(0, w.perColumn), cols = per ? std::max<size_t>((menu.size() + per - 1) / per, 1) : 1;
-        for (size_t k = 0, c = 1; k < menu.size(); ++k) {
-            const size_t start = c * (menu.size() / cols) + std::min(c, menu.size() % cols);   // column c's first item
-            menu[k].columnBreak = c < cols && k == start;
-            c += menu[k].columnBreak;
-            columns(menu[k].items);
-        }
+        const size_t n = menu.size(), per = (size_t)w.perColumn, cols = per ? (n + per - 1) / per : 1;
+        for (size_t c = 1; c < cols; ++c) menu[c * (n / cols) + std::min(c, n % cols)].columnBreak = true;
+        for (Item& it : menu) columns(it.items);
     };
     columns(out);
     return out;
@@ -3982,7 +3983,7 @@ bool Gui::readDevices() {
         std::string items;
         for (size_t i = 0; i < l.items.size(); ++i) {
             bool on = std::find(l.on.begin(), l.on.end(), (int)i) != l.on.end();
-            items += l.items[i] + (k == 5 ? on ? "\t1" : "\t0" : "") + "\n";
+            items += (k == 5 ? l.items[i] + (on ? "\t1" : "\t0") : menuLine(l.items[i])) + "\n";   // the MIDI inputs are a list, the rest dropdowns
         }
         state_.setData(std::string("standalone.") + kDevices[k] + ".items", items);
         int p = state_.indexOf(std::string("standalone.") + kDevices[k]);

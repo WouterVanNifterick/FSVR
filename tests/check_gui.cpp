@@ -619,6 +619,8 @@ int main() {
                     u.settle();
                     CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_H"), "a type without the band chosen shows no band's numbers, or two");
                 }
+                // A name from outside is one plain choice of a menu, whatever it holds
+                CHECK(menuLine("#1 Out > L/R") == "1 Out - L/R" && menuLine("-") == "(unnamed)" && menuLine("Line 1/2") == "Line 1/2", "menuLine left a name that reads as menu syntax");
                 // The Preset menu under a Type: Init, the Montage's presets under their effect's name, Save as... a command;
                 // a pick sets the caption to its name
                 u.set("fx.rev.type", 1);   // Hall 1: HD, REV-X and SPX Hall
@@ -634,7 +636,7 @@ int main() {
                     u.run(2);
                     u.shot("fx_preset_menu");
                     const std::string pick = spx != top.end() && spx + 1 != top.end() ? spx[1] : "";
-                    CHECK(u.gui.chooseMenu(pick), "the pick \"%s\" is not in the menu", pick.c_str());
+                    u.choose(pick);
                     CHECK(u.until([&] { return u.data("live.fx.rev.preset_name") == pick; }), "picking \"%s\" left the caption \"%s\"", pick.c_str(),
                           u.data("live.fx.rev.preset_name").c_str());
                 }
@@ -650,8 +652,7 @@ int main() {
                 }
                 // Effects from... lists the insertion types in one column, as long as nobody has saved their own; its
                 // 3-Band EQ submenu, 79 chains, in columns of an even share
-                if (Rect at; u.rect("pages/fx_section_preset", at)) {
-                    u.clickAt(at.x + at.w / 2, at.y + at.h / 2);
+                if (u.click("pages/fx_section_preset")) {
                     const std::vector<std::string> top = u.gui.menuLabels();
                     const size_t rows = top.size();
                     const int left = rows ? u.gui.menuItemRect(0, 0).x : -1, last = rows ? u.gui.menuItemRect(0, (int)rows - 1).x : -2;
@@ -679,7 +680,7 @@ int main() {
                     u.shot("fx_section_sub");
                     u.gui.keyDown(KeyEscape, false, false);
                     // By the mouse the submenu stays open across the menu's edge and a row passed on the way to it
-                    u.clickAt(at.x + at.w / 2, at.y + at.h / 2);
+                    u.click("pages/fx_section_preset");
                     const int row = int(std::find(top.begin(), top.end(), "3-Band EQ") - top.begin());
                     const Rect from = u.gui.menuItemRect(0, row), menu = u.gui.menuItemRect(0, -1);
                     const int fy = from.y + from.h / 2, below = fy + from.h;   // the row's middle, and the next row's

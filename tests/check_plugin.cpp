@@ -4,7 +4,6 @@
 // morph square, Import Audio, program change, panic and the monitor, Save to Bank, .fsvr presets and the
 // browser's right-click menus. Exits non-zero on any failure.
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
-#include <functional>
 #include <hollow/hollow.h>
 #include <algorithm>
 #include <chrono>
@@ -194,25 +193,24 @@ static std::vector<uint8_t> vowelWav() {
     return w;
 }
 
-// The number a preset menu ("itemsData" lines) gives the first choice whose line passes `match`, and that line;
-// -1 when none does. Headings ("#"), separators ("-") and commands ("Label<TAB>key=text") are no choices, as Hollow counts them.
-static int choiceIn(const std::string& menu, const std::function<bool(const std::string&)>& match, std::string* line = nullptr) {
+// The number a preset menu ("itemsData" lines) gives the choice `want`, -1 when it has none. Headings ("#"),
+// separators ("-") and commands ("Label<TAB>key=text") are no choices, as Hollow counts them.
+static int choiceIn(const std::string& menu, const std::string& want) {
     int n = 0;
     for (size_t p = 0; p < menu.size();) {
-        size_t e = menu.find('\n', p);
-        if (e == std::string::npos) e = menu.size();
-        const std::string l = menu.substr(p, e - p);
+        const size_t e = std::min(menu.find('\n', p), menu.size());
+        const std::string l = menu.substr(p, e - p), leaf = l.substr(l.rfind('>') + 1);   // npos + 1 is 0
         p = e + 1;
-        const size_t g = l.rfind('>');
-        const std::string leaf = g == std::string::npos ? l : l.substr(g + 1);
-        if (leaf == "-" || (!leaf.empty() && leaf[0] == '#') || leaf.find('\t') != std::string::npos) continue;
-        if (match(l)) {
-            if (line) *line = l;
-            return n;
-        }
+        if (leaf == "-" || leaf.rfind('#', 0) == 0 || leaf.find('\t') != std::string::npos) continue;
+        if (l == want) return n;
         ++n;
     }
     return -1;
+}
+
+static std::string bytes(const fs::path& f) {
+    std::ifstream i(f, std::ios::binary);
+    return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>());
 }
 
 int main() {
@@ -1259,10 +1257,7 @@ int main() {
         Rig s;
         auto menu = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".presets").c_str()); };
         auto caption = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".preset_name").c_str()); };
-        auto pick = [&](const char* blk, int n) {
-            s.set(("fx." + std::string(blk) + ".preset").c_str(), n);
-            s.st->setData("fxp.request", blk);
-        };
+        auto pick = [&](const char* blk, int n) { s.set(("fx." + std::string(blk) + ".preset").c_str(), n); };
         auto words = [&](const char* blk) {
             std::vector<double> v;
             for (int k = 1; k <= 16; ++k) v.push_back(s.get(("fx." + std::string(blk) + ".p" + std::to_string(k)).c_str()));
@@ -1276,14 +1271,14 @@ int main() {
         CHECK(s.until([&] { return line(menu("rev"), "#HD Hall\n") && line(menu("rev"), "#SPX Hall\n") && !caption("rev").empty(); }),
               "Snow Decay's Hall1 menu has no HD Hall and SPX Hall headings, or no caption:\n%s", menu("rev").c_str());
         const std::vector<double> snow = words("rev");
-        std::string l;
+        const std::string init = "Init (the FS1R's own)";
         // the firmware's own values
-        pick("rev", choiceIn(menu("rev"), [&](const std::string& x) { return x.rfind("Init", 0) == 0; }));
+        pick("rev", choiceIn(menu("rev"), init));
         CHECK(s.until([&] { return caption("rev") == "Init" && words("rev") != snow; }), "Init left the reverb at \"%s\"", caption("rev").c_str());
         // a Montage preset, under its own name: SPX Hall's first
         const size_t spx = menu("rev").find("#SPX Hall\n") + 10;
         const std::string first = menu("rev").substr(spx, menu("rev").find('\n', spx) - spx);
-        pick("rev", choiceIn(menu("rev"), [&](const std::string& x) { return x == first; }));
+        pick("rev", choiceIn(menu("rev"), first));
         CHECK(s.until([&] { return caption("rev") == first && words("rev") != snow; }), "\"%s\" left the reverb at \"%s\"", first.c_str(), caption("rev").c_str());
         // a type with more than one column of them has a submenu per Montage effect
         s.set("fx.ins.type", 5);   // Phaser1
@@ -1309,24 +1304,19 @@ int main() {
         CHECK(s.until([&] { return fs::exists(tmp / "FxPresets.json") && line(menu("rev"), "#Mine\nMy Hall\n") && caption("rev") == "My Hall"; }),
               "Save wrote no user preset (caption \"%s\")", caption("rev").c_str());
         const std::vector<double> mine = words("rev");
-        pick("rev", choiceIn(menu("rev"), [&](const std::string& x) { return x.rfind("Init", 0) == 0; }));
+        pick("rev", choiceIn(menu("rev"), init));
         CHECK(s.until([&] { return caption("rev") == "Init"; }), "Init after the save left \"%s\"", caption("rev").c_str());
-        pick("rev", choiceIn(menu("rev"), [&](const std::string& x) { return x == "My Hall"; }));
+        pick("rev", choiceIn(menu("rev"), "My Hall"));
         CHECK(s.until([&] { return words("rev") == mine && caption("rev") == "My Hall"; }), "My Hall came back as \"%s\"", caption("rev").c_str());
         CHECK(command("rev", "Delete>My Hall"), "the menu has no Delete for My Hall");
         CHECK(s.until([&] { return !line(menu("rev"), "My Hall"); }), "Delete left My Hall in the menu");
-        {
-            std::ifstream f(tmp / "FxPresets.json", std::ios::binary);
-            const std::string saved((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-            CHECK(f.good() || f.eof(), "FxPresets.json is gone");
-            CHECK(saved.find("My Hall") == std::string::npos, "FxPresets.json still has My Hall");
-        }
+        CHECK(fs::exists(tmp / "FxPresets.json") && bytes(tmp / "FxPresets.json").find("My Hall") == std::string::npos, "FxPresets.json is gone, or still has My Hall");
         // another type: its own menu, and the firmware's values for it
         s.set("fx.rev.type", 3);   // Room1
         CHECK(s.until([&] { return caption("rev") == "Init" && line(menu("rev"), "#HD Room\n"); }), "Room1 shows \"%s\"", caption("rev").c_str());
         CHECK(s.until([&] { return s.is("fx.rev.preset", 0); }), "Room1's menu marks choice %g, not its Init", s.get("fx.rev.preset"));
         // Effects From: Shaman's section onto Snow Decay, its three types and the rest
-        const int shaman = choiceIn(s.data("live.fx.section.presets"), [&](const std::string& x) { return x == "3-Band EQ>HM Enhncer / Echo>Shaman"; });
+        const int shaman = choiceIn(s.data("live.fx.section.presets"), "3-Band EQ>HM Enhncer / Echo>Shaman");
         CHECK(shaman >= 0, "Effects From has no Shaman under 3-Band EQ, HM Enhncer / Echo");
         for (const char* pan : {"fx.ins.pan", "fx.var.pan", "fx.rev.pan"}) s.set(pan, s.get(pan) + (s.get(pan) > 20 ? -10 : 10));   // the section's pans, not Snow Decay's
         pick("section", shaman);
@@ -1427,7 +1417,6 @@ int main() {
         CHECK(sig > 1e-3 && diff == 0, "bypassed, A005 differed from itself with no effects by %g of %g", diff, sig);
         a.st->setData("sysex.export", (tmp / "fx_bypassed.syx").u8string());
         CHECK(a.until([&] { return fs::exists(tmp / "fx_bypassed.syx") && fs::file_size(tmp / "fx_bypassed.syx") > 3000; }), "no export while bypassed");
-        auto bytes = [](const fs::path& f) { std::ifstream i(f, std::ios::binary); return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>()); };
         CHECK(bytes(tmp / "fx_on.syx") == bytes(tmp / "fx_bypassed.syx"), "the bypass changed the exported dump");
         a.proc->saving();
         const std::string session = a.st->save();
