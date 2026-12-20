@@ -14,8 +14,8 @@ lists, and that every Fseq's frame count agrees with its length. An Fseq bulk's 
 express a 512 frame dump, which is exactly why the header is what says how long it is.
 
 plugin/generated/fs1r_fx_presets.json, the effect preset menus, must be what tools/make_fx_presets.py
-writes now. The firmware's defaults and the converted Montage presets must sit inside the firmware's range
-for their type and slot. A performance's effect section keeps the performance's bytes, which only have
+writes now. The firmware's defaults and the presets must sit inside the firmware's range
+for their type and slot, each name once in its type and short enough for the caption. A performance's effect section keeps the performance's bytes, which only have
 to fit their param: some performances store a value past the type's range (Glacial's Symphonic, the WX
 bank's reverbs), and the engine reads it clamped, as the unit does.
 
@@ -139,8 +139,13 @@ def check_fx_presets(fails):
 
     for b in gen.BLOCKS:
         for t in d["blocks"][b][1:]:
+            names = ["Init"]
             for e in t["presets"]:
-                inside(b, t["type"], e["values"], f"{b} {t['name']} {e['effect']}: {e['name']!r}", True)
+                where = f"{b} {t['name']}: {e['name']!r}"
+                if e["name"] in names or len(e["name"]) > 18:
+                    fails.append(f"{where} is there twice, or longer than 18 characters")
+                names.append(e["name"])
+                inside(b, t["type"], e["values"], where, True)
                 count += 1
             inside(b, t["type"], t["init"], f"{b} {t['name']} init", True)
     at = {p: i for i, p in enumerate(d["sectionParams"])}

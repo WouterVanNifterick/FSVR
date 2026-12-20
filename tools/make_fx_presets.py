@@ -8,11 +8,8 @@ Every insertion, variation and reverb type gets:
 
 - used: the slots that are parameters of the type, a bit each from slot 1;
 - init: the sixteen values the firmware loads when the type is chosen (src/fs1r/rom_tables.cpp);
-- presets: the Montage's effect presets converted onto the type (presets/fx/montage_effect_presets.json,
-  written by Montage's export-fs1r-fx-presets.ts), each with its Montage effect, each effect's
-  together. A preset the type's Init already is, or one an earlier preset already is, is left out,
-  and so is a near twin: one differing from an earlier preset in a single slot, by 5 % of that
-  slot's range or less.
+- presets: the ones presets/fx/effect_presets.json has for it, named per type, with a group where the
+  type has too many for one column.
 
 sections are the distinct effect sections of the factory and bonus performances: the 71 fx params,
 types included, each named after the first performance that has it.
@@ -32,12 +29,11 @@ FACTORY = ROOT / "plugin" / "generated" / "fs1r_performances.syx"
 BONUS = [ROOT / "presets" / "bonus" / f for f in ("1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx")]
 PARAMS = ROOT / "plugin" / "skin" / "params.json"
 SYSEX = ROOT / "plugin" / "skin" / "data" / "fs1r_sysex.json"
-MONTAGE = ROOT / "presets" / "fx" / "montage_effect_presets.json"
+PRESETS = ROOT / "presets" / "fx" / "effect_presets.json"
 OUT = ROOT / "plugin" / "generated" / "fs1r_fx_presets.json"
 
 BLOCKS = ("ins", "var", "rev")
 UNUSED = (0, 16383)
-NEAR = 20   # a near twin differs in one slot by at most 1/NEAR of that slot's range
 
 # ---- the firmware's tables -----------------------------------------------------------------------
 
@@ -135,37 +131,13 @@ PERFS = [d for f in [FACTORY, *BONUS] for d in bulks(f.read_bytes())]
 
 # ---- building ------------------------------------------------------------------------------------
 
-def near(block, t, a, b):
-    """The same setting, or one differing in a single slot by 1/NEAR of its range or less."""
-    ranges = ROMT[block][t][0]
-    d = [k for k in range(16) if a[k] != b[k]]
-    return not d or len(d) == 1 and abs(a[d[0]] - b[d[0]]) * NEAR <= ranges[d[0]][1] - ranges[d[0]][0]
-
-
-def montage_presets():
-    out = {b: [[] for _ in LABELS[b]] for b in BLOCKS}
-    short = {"insertion": "ins", "variation": "var", "reverb": "rev"}
-    for p in json.loads(MONTAGE.read_text(encoding="utf-8"))["presets"]:
-        b, t = short[p["block"]], p["type"]
-        v = norm(b, t, p["values"])
-        if v == norm(b, t, ROMT[b][t][1]) or any(near(b, t, e["values"], v) for e in out[b][t]):
-            continue                 # Init, or what an earlier preset already is: the first keeps it
-        out[b][t].append({"effect": p["effect"], "name": p["name"], "values": v})
-    for ps in (ps for b in BLOCKS for ps in out[b]):   # each effect's together, the effects in the order they first come
-        first = {}
-        for p in ps:
-            first.setdefault(p["effect"], len(first))
-        ps.sort(key=lambda p: first[p["effect"]])
-    return out
-
-
 def entry_name(names):
     names = list(dict.fromkeys(names))
     return names[0] + (f" (+{len(names) - 1})" if len(names) > 1 else "")
 
 
 def build():
-    presets = montage_presets()
+    presets = json.loads(PRESETS.read_text(encoding="utf-8"))
     blocks = {}
     for b in BLOCKS:
         types = []
@@ -174,7 +146,7 @@ def build():
                 types.append({"type": 0, "name": tname})
                 continue
             used = sum(1 << k for k in range(16) if ROMT[b][t][0][k] != UNUSED)
-            types.append({"type": t, "name": tname, "used": used, "init": norm(b, t, ROMT[b][t][1]), "presets": presets[b][t]})
+            types.append({"type": t, "name": tname, "used": used, "init": norm(b, t, ROMT[b][t][1]), "presets": presets[b].get(tname, [])})
         blocks[b] = types
     sections = {}
     for d in PERFS:
@@ -186,7 +158,7 @@ def build():
     chain = lambda v: " / ".join(LABELS[b][v[SECTION.index(f'fx.{b}.type')]] for b in BLOCKS)
     secs = [{"name": entry_name(u), "chain": chain(v), "values": list(v)} for v, u in sections.items()]
     secs.sort(key=lambda s: (s["chain"], s["name"].lower()))
-    return {"_generated": "by tools/make_fx_presets.py from presets/fx/montage_effect_presets.json, src/fs1r/rom_tables.cpp and the factory and "
+    return {"_generated": "by tools/make_fx_presets.py from presets/fx/effect_presets.json, src/fs1r/rom_tables.cpp and the factory and "
                           "bonus performances. Do not hand-edit.",
             "sectionParams": SECTION, "blocks": blocks, "sections": secs}
 
@@ -220,7 +192,7 @@ def main():
         return 0
     OUT.write_text(text, encoding="utf-8", newline="\n")
     counts = {b: sum(len(t.get("presets", [])) for t in d["blocks"][b]) for b in BLOCKS}
-    print(f"wrote {OUT.relative_to(ROOT)}: {counts} Montage effect presets, {len(d['sections'])} sections of {len(PERFS)} performances")
+    print(f"wrote {OUT.relative_to(ROOT)}: {counts} effect presets, {len(d['sections'])} sections of {len(PERFS)} performances")
     return 0
 
 
