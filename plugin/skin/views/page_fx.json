@@ -240,6 +240,65 @@
   },
   {
    "type": "plate",
+   "name": "ins_preset_title",
+   "rect": [
+    24,
+    107,
+    140,
+    21
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Preset",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "type": "dropdown",
+   "name": "ins_preset",
+   "rect": [
+    24,
+    131,
+    154,
+    18
+   ],
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "{data:live.fx.ins.preset_name|Init}",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "fx.ins.preset",
+   "itemsData": "live.fx.ins.presets",
+   "perColumn": 36,
+   "action": {
+    "data": {
+     "fxp.request": "ins"
+    }
+   },
+   "tip": "Presets for the insertion effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+  },
+  {
+   "type": "plate",
    "name": "ins_pan_label",
    "rect": [
     172,
@@ -681,6 +740,65 @@
   },
   {
    "type": "plate",
+   "name": "var_preset_title",
+   "rect": [
+    24,
+    235,
+    140,
+    21
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Preset",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "type": "dropdown",
+   "name": "var_preset",
+   "rect": [
+    24,
+    259,
+    154,
+    18
+   ],
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "{data:live.fx.var.preset_name|Init}",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "fx.var.preset",
+   "itemsData": "live.fx.var.presets",
+   "perColumn": 36,
+   "action": {
+    "data": {
+     "fxp.request": "var"
+    }
+   },
+   "tip": "Presets for the variation effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+  },
+  {
+   "type": "plate",
    "name": "var_pan_label",
    "rect": [
     172,
@@ -1010,6 +1128,65 @@
   },
   {
    "type": "plate",
+   "name": "rev_preset_title",
+   "rect": [
+    24,
+    363,
+    140,
+    21
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Preset",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "type": "dropdown",
+   "name": "rev_preset",
+   "rect": [
+    24,
+    387,
+    154,
+    18
+   ],
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "{data:live.fx.rev.preset_name|Init}",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "fx.rev.preset",
+   "itemsData": "live.fx.rev.presets",
+   "perColumn": 36,
+   "action": {
+    "data": {
+     "fxp.request": "rev"
+    }
+   },
+   "tip": "Presets for the reverb's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+  },
+  {
+   "type": "plate",
    "name": "rev_pan_label",
    "rect": [
     172,
@@ -1160,6 +1337,80 @@
    "fill": {
     "image": "panels/group_tab"
    }
+  },
+  {
+   "type": "dropdown",
+   "name": "fx_section_preset",
+   "rect": [
+    116,
+    31,
+    196,
+    18
+   ],
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "{data:live.fx.section.preset_name|Effects from...}",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "fx.section.preset",
+   "itemsData": "live.fx.section.presets",
+   "perColumn": 36,
+   "action": {
+    "data": {
+     "fxp.request": "section"
+    }
+   },
+   "tip": "All three effects and the EQ at once, types and all: as a performance has them, or as you saved them"
+  },
+  {
+   "type": "button",
+   "name": "fx_section_random",
+   "rect": [
+    318,
+    29,
+    62,
+    22
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Random",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "press": "up",
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "data": {
+     "fxp.request": "random:section"
+    }
+   },
+   "tip": "Another of the menu's settings at random: all three effects and the EQ, types and all"
   },
   {
    "type": "button",

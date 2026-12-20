@@ -10,6 +10,7 @@
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
+#include "fx_presets.h"
 #include "library.h"
 #include <algorithm>
 #include <array>
@@ -24,6 +25,7 @@
 #include <future>
 #include <map>
 #include <mutex>
+#include <random>
 #include <thread>
 #include <tuple>
 
@@ -467,6 +469,7 @@ public:
         libraryError();
         readOptions();
         readRatings();
+        fxLoad();
         // What the LCD and the browser name is what plays: the worker's first look loads the Init Patch (Options), else
         // that factory performance (A001), unless a session arrives first. The standalone's app brings back the state
         // it closed with as a session: Load Last Patch keeps it, and otherwise the Init Patch plays over it (restore).
@@ -589,7 +592,18 @@ private:
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
     int perfProgram = -1, perfBank = -1, perfUser = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
-    int fxType[3] = {-1, -1, -1};   // reverb, variation and insertion type
+    // The Effects page's preset menus (fx_presets.h), in FxPresets' order: insertion, variation, reverb, then the
+    // Effects From menu. A menu choice sets its preset param to the choice's number.
+    FxPresets fxp;
+    int fxPreset[FxPresets::kBlocks + 1] = {-1, -1, -1, -1};
+    int fxType[FxPresets::kBlocks] = {-1, -1, -1}, fxSlot[FxPresets::kBlocks][16];
+    std::vector<int> fxSectionParams;                 // fxp.sectionParams() as param indices
+    int fxShownType[FxPresets::kBlocks] = {-1, -1, -1};
+    FxPresets::Words fxShown[FxPresets::kBlocks] = {};
+    std::string fxApplied[FxPresets::kBlocks + 1];   // the name of what a menu last wrote, for the caption; the section's last
+    std::vector<int> fxSectionShown;                  // the section the caption names
+    std::mt19937 fxRandom{std::random_device{}()};    // Random's pick
+    bool fxStale = true;                              // the menus are to be written again
     int partBank[4], partProgram[4], partUser[4], morphX[4], morphY[4], jitterX[4], jitterY[4], morphSeed[4], morphEdit[4];
     int browseBank = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
@@ -679,7 +693,13 @@ private:
         perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user");
         fseqBank = P("fseq.bank"); fseqNumber = P("fseq.number"); fseqUser = P("fseq.user"); fseqPart = P("fseq.part"); fseqPos = P("fseq.position");
         panic = P("gui.panic");
-        fxType[0] = P("fx.rev.type"); fxType[1] = P("fx.var.type"); fxType[2] = P("fx.ins.type");
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            const std::string blk = std::string("fx.") + FxPresets::kBlock[b];
+            fxPreset[b] = P(blk + ".preset");
+            fxType[b] = P(blk + ".type");
+            for (int k = 0; k < 16; ++k) fxSlot[b][k] = P(blk + ".p" + std::to_string(k + 1));
+        }
+        fxPreset[FxPresets::kSection] = P("fx.section.preset");
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
         loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume"); fxBypass = P("fx.bypass");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
@@ -982,6 +1002,7 @@ private:
         selectors();
         voiceNames();
         lcdPerf();
+        fxFollow();
     }
 
     // The LCD's performance line: the preset it was loaded as while the engine still holds that name, else the
@@ -1046,6 +1067,7 @@ private:
         restoredOnce = true;
         for (auto& v : voiceShown) v.assign(1, '\0');   // the session brought back the names it saved, maybe stale: publish ours again
         lcdShown.assign(1, '\0');                       // State::load cleared live.lcd.perf: publish it again
+        fxStale = true;                                 // and the effect presets' menus and captions
         const std::vector<uint8_t> eng = unb64(st.data("fsvr.engine"));
         // const std::vector<uint8_t> mor = unb64(st.data("fsvr.morph"));
         for (size_t i = 0; i < st.size(); ++i) sel[i] = st.get(i);
@@ -1561,6 +1583,7 @@ private:
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
+        if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
         for (int p = 0; p < 4; ++p)
             if (take("morph.request.p" + std::to_string(p + 1)) == "normalize") {
@@ -1970,6 +1993,156 @@ private:
         if (std::filesystem::exists(std::filesystem::u8path(init))) return playInit(init);
         put(perfProgram, 0);
         loadFactoryPerf(0);
+    }
+
+    // ---- effect presets ------------------------------------------------------------------------------
+
+    // The menus' lists, built in, and the user's own from FxPresets.json beside the options.
+    void fxLoad() {
+        const std::vector<uint8_t> b = factoryBytes("fs1r_fx_presets.json");
+        if (!fxp.load(std::string(b.begin(), b.end()))) std::fprintf(stderr, "FSVR: fs1r_fx_presets.json does not parse\n");
+        for (const std::string& id : fxp.sectionParams()) fxSectionParams.push_back(P(id));
+        std::vector<uint8_t> raw;
+        if (readFile(optionsFile("FxPresets.json"), raw)) fxp.loadUser(std::string(raw.begin(), raw.end()));
+        fxStale = true;
+    }
+
+    static constexpr size_t kFxName = 18;   // what the Preset dropdown's caption holds
+
+    void fxWrite() {
+        const std::string j = fxp.userJson();
+        std::error_code ec;
+        std::filesystem::create_directories(std::filesystem::u8path(optionsFile("")), ec);
+        if (!writeFile(optionsFile("FxPresets.json"), std::vector<uint8_t>(j.begin(), j.end()))) message("Cannot write " + optionsFile("FxPresets.json"));
+        fxStale = true;
+    }
+
+    int fxRaw(int i) const { return i >= 0 ? fields[(size_t)i].toRaw(get(i)) : 0; }
+    int fxTypeNow(int b) const { return (int)std::lround(get(fxType[b])); }
+    std::vector<int> fxWords(int b) const {   // the block's sixteen, raw
+        std::vector<int> v;
+        for (int k = 0; k < 16; ++k) v.push_back(fxRaw(fxSlot[b][k]));
+        return v;
+    }
+    std::vector<int> fxSection() const {   // one per fxp.sectionParams(), raw
+        std::vector<int> v;
+        for (int i : fxSectionParams) v.push_back(fxRaw(i));
+        return v;
+    }
+    void fxChoose(int i, int raw) { if (i >= 0) choose(i, fields[(size_t)i].toPlain(raw)); }
+
+    static constexpr int kFxNoChoice = 65535;   // a preset param's value while its menu has nothing to mark
+
+    // The caption and the menu's mark: choice n, or none. A pick the worker has not taken yet keeps its number.
+    void fxShow(int b, int n, const char* none) {
+        const FxPresets::Entry* e = n < 0 ? nullptr : fxp.choice(b, (size_t)n);
+        st.setData(std::string("live.fx.") + (b == FxPresets::kSection ? "section" : FxPresets::kBlock[b]) + ".preset_name", e ? e->name : none);
+        const double mark = e ? n : kFxNoChoice;
+        if (get(fxPreset[b]) != mark && st.data("fxp.request").empty()) put(fxPreset[b], mark);
+    }
+
+    // Under ctl: each block's menu follows its type, and its caption and mark the setting it holds, whoever set it
+    // (a menu, a knob, a performance, the host): "Custom" when no entry has those values. Effects From's follow
+    // the section the same way, and it shows its own name while every effect is off.
+    void fxFollow() {
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            const int t = fxTypeNow(b);
+            FxPresets::Words w{};
+            for (int k = 0; k < 16; ++k) w[(size_t)k] = fxRaw(fxSlot[b][k]);
+            const std::string blk = std::string("live.fx.") + FxPresets::kBlock[b];
+            if (t != fxShownType[b] || fxStale) st.setData(blk + ".presets", fxp.menu(b, t));
+            if (t != fxShownType[b] || w != fxShown[b] || fxStale) fxShow(b, fxp.find(b, t, w, fxApplied[b]), t == 0 ? "" : "Custom");
+            fxShownType[b] = t;
+            fxShown[b] = w;
+        }
+        if (fxStale) st.setData("live.fx.section.presets", fxp.menu(FxPresets::kSection, 0));
+        if (std::vector<int> v = fxSection(); v != fxSectionShown || fxStale) {
+            bool off = true;
+            for (int b = 0; b < FxPresets::kBlocks; ++b) off &= fxTypeNow(b) == 0;
+            fxShow(FxPresets::kSection, fxp.findSection(v, fxApplied[FxPresets::kSection]), off ? "" : "Custom");
+            fxSectionShown = std::move(v);
+        }
+        fxStale = false;
+    }
+
+    // A preset menu's request: "ins", "var", "rev" or "section", a choice (its number in the menu's param); "ask:<menu>",
+    // its Save as..., which opens the name dialog; "save", the dialog's Save; "delete:<menu>:<n>", the user's n-th;
+    // "random:<menu>", any choice but the one it has.
+    void fxRequest(const std::string& r) {
+        std::lock_guard<std::mutex> g(ctl);
+        if (r == "save") return fxSave();
+        const size_t c1 = r.find(':'), c2 = r.find(':', c1 == std::string::npos ? r.size() : c1 + 1);
+        const std::string verb = c1 == std::string::npos ? "" : r.substr(0, c1), menu = c1 == std::string::npos ? r : r.substr(c1 + 1, c2 - c1 - 1);
+        const int b = FxPresets::blockOf(menu);
+        if (b < 0 || fxPreset[b] < 0) return;
+        const int t = b == FxPresets::kSection ? 0 : fxTypeNow(b);
+        if (verb == "ask") {
+            static const char* const what[] = {"insertion effect", "variation effect", "reverb"};
+            st.setData("fxp.block", menu);
+            st.setData("fxp.what", b == FxPresets::kSection ? "the effects, types and all" : std::string("the ") + what[b] + " (" + fxp.typeName(b, t) + ")");
+            st.setData("fxp.new_name", (b == FxPresets::kSection || fxApplied[b].empty() ? perfName() : fxApplied[b]).substr(0, kFxName));
+            st.setData("hollow.modal", "dialog_fx_save");
+        } else if (verb == "delete") {
+            const std::string name = fxp.deleteUser(b, t, std::atoi(r.c_str() + c2 + 1));
+            if (name.empty()) return;
+            fxWrite();
+            message("Deleted the effect preset \"" + name + "\"");
+        } else {
+            size_t n = (size_t)std::lround(get(fxPreset[b]));
+            if (verb == "random") {
+                const size_t count = fxp.choices(b), others = count - (n < count);
+                if (others == 0) return;
+                const size_t k = std::uniform_int_distribution<size_t>(0, others - 1)(fxRandom);
+                n = k + (k >= n);
+            } else if (!verb.empty()) {
+                return;
+            }
+            const FxPresets::Entry* c = fxp.choice(b, n);
+            if (!c) return;
+            if (b == FxPresets::kSection) {
+                fxApplySection(c->values);
+                message("Effects from \"" + c->name + "\"");
+            } else {
+                for (int k = 0; k < 16; ++k)
+                    if (fxp.written(b, t, k)) fxChoose(fxSlot[b][k], c->values[(size_t)k]);
+            }
+            fxApplied[b] = c->name;
+            fxStale = true;   // the caption and the mark, also when the choice moved no value
+        }
+    }
+
+    // A whole effect section: the three types first, so that the engine loads each type's own values before
+    // the ones after it overwrite them, as a hardware editor sends them; then every other effect byte, less
+    // the slots the new types do not have.
+    void fxApplySection(const std::vector<int>& values) {
+        if (values.size() != fxSectionParams.size()) return;
+        int type[FxPresets::kBlocks];
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            type[b] = values[(size_t)fxp.sectionType(b)];
+            if (fxRaw(fxType[b]) != type[b])   // the engine loads the new type's own values: every slot is sent again, the ones that stay too
+                for (int k = 0; k < 16; ++k)
+                    if (fxSlot[b][k] >= 0) base[(size_t)fxSlot[b][k]] = std::nan("");
+            fxChoose(fxType[b], type[b]);
+            fxApplied[b].clear();
+        }
+        for (size_t i = 0; i < values.size(); ++i) {
+            const std::array<int, 2> s = fxp.sectionSlot(i);
+            const bool isType = fxSectionParams[i] == fxType[0] || fxSectionParams[i] == fxType[1] || fxSectionParams[i] == fxType[2];
+            if (!isType && !(s[0] >= 0 && !fxp.written(s[0], type[s[0]], s[1]))) fxChoose(fxSectionParams[i], values[i]);
+        }
+    }
+
+    // The name dialog's Save: the block's sixteen words, or the whole section, as a preset of the user's.
+    void fxSave() {
+        const std::string r = take("fxp.block"), name = trimmed(take("fxp.new_name").substr(0, kFxName));
+        if (name.empty()) { message("An effect preset needs a name"); return; }
+        const int b = FxPresets::blockOf(r);
+        if (b < 0) return;
+        const bool section = b == FxPresets::kSection;
+        fxp.addUser(b, section ? 0 : fxTypeNow(b), name, section ? fxSection() : fxWords(b));
+        fxApplied[b] = name;
+        fxWrite();
+        message("Saved the effect preset \"" + name + "\"");
     }
 
     void optionRequest(const std::string& r) {
