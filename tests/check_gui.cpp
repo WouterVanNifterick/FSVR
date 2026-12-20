@@ -619,6 +619,86 @@ int main() {
                     u.settle();
                     CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_H"), "a type without the band chosen shows no band's numbers, or two");
                 }
+                // A name from outside is one plain choice of a menu, whatever it holds
+                CHECK(menuLine("#1 Out > L/R") == "1 Out - L/R" && menuLine("-") == "(unnamed)" && menuLine("Line 1/2") == "Line 1/2", "menuLine left a name that reads as menu syntax");
+                // The Preset menu under a Type: Init, the Montage's presets under their effect's name, Save as... a command;
+                // a pick sets the caption to its name
+                u.set("fx.rev.type", 1);   // Hall 1: HD, REV-X and SPX Hall
+                u.settle();
+                if (u.click("pages/rev_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    const auto spx = std::find(top.begin(), top.end(), "SPX Hall");
+                    std::string listed;
+                    for (const std::string& l : top) listed += l + "|";
+                    CHECK(!top.empty() && top[0] == "Init (the FS1R's own)" && std::count(top.begin(), top.end(), "HD Hall") == 1 && spx != top.end() && spx + 1 != top.end() &&
+                              std::count(top.begin(), top.end(), "Save as...") == 1,
+                          "Hall 1's Preset menu reads %s", listed.c_str());
+                    u.run(2);
+                    u.shot("fx_preset_menu");
+                    const std::string pick = spx != top.end() && spx + 1 != top.end() ? spx[1] : "";
+                    u.choose(pick);
+                    CHECK(u.until([&] { return u.data("live.fx.rev.preset_name") == pick; }), "picking \"%s\" left the caption \"%s\"", pick.c_str(),
+                          u.data("live.fx.rev.preset_name").c_str());
+                }
+                // Phaser1's are too many for one column: a submenu per Montage effect
+                u.set("fx.ins.type", 5);
+                u.settle();
+                if (u.click("pages/ins_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    CHECK(std::count(top.begin(), top.end(), "VCM Phaser Mono") == 1 && top.size() < 15, "Phaser1's Preset menu has %zu rows and no VCM Phaser Mono", top.size());
+                    u.run(2);
+                    u.shot("fx_preset_phaser");
+                    u.gui.keyDown(KeyEscape, false, false);
+                }
+                // Effects from... lists the insertion types in one column, as long as nobody has saved their own; its
+                // 3-Band EQ submenu, 79 chains, in columns of an even share
+                if (u.click("pages/fx_section_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    const size_t rows = top.size();
+                    const int left = rows ? u.gui.menuItemRect(0, 0).x : -1, last = rows ? u.gui.menuItemRect(0, (int)rows - 1).x : -2;
+                    CHECK(rows > 30 && left == last, "Effects from...'s %zu rows stand in more than one column", rows);
+                    u.run(2);
+                    u.shot("fx_section_menu");
+                    int downs = 0, eq = -1;
+                    for (const std::string& l : top) {
+                        if (l == "-" || l.rfind("From performances", 0) == 0) continue;   // what the arrows pass over
+                        ++downs;
+                        if (eq < 0 && l == "3-Band EQ") eq = downs;
+                    }
+                    u.gui.keyDown(KeyHome, false, false);
+                    for (int k = 1; k < eq; ++k) u.gui.keyDown(KeyDown, false, false);
+                    u.gui.keyDown(KeyRight, false, false);
+                    const std::vector<std::string> chains = u.gui.menuLabels();
+                    const size_t subs = chains.size();
+                    CHECK(eq > 0 && subs > 36 && chains != top, "the arrows reached a 3-Band EQ submenu of %zu items", subs);
+                    std::map<int, size_t> cols;   // its rows by column: shared evenly, none left nearly empty
+                    for (size_t k = 0; k < subs; ++k) ++cols[u.gui.menuItemRect(1, (int)k).x];
+                    size_t fewest = subs, most = 0;
+                    for (auto& c : cols) fewest = std::min(fewest, c.second), most = std::max(most, c.second);
+                    CHECK(cols.size() > 1 && most - fewest <= 1, "3-Band EQ's %zu rows stand in %zu columns of %zu to %zu", subs, cols.size(), fewest, most);
+                    u.run(2);
+                    u.shot("fx_section_sub");
+                    u.gui.keyDown(KeyEscape, false, false);
+                    // By the mouse the submenu stays open across the menu's edge and a row passed on the way to it
+                    u.click("pages/fx_section_preset");
+                    const int row = int(std::find(top.begin(), top.end(), "3-Band EQ") - top.begin());
+                    const Rect from = u.gui.menuItemRect(0, row), menu = u.gui.menuItemRect(0, -1);
+                    const int fy = from.y + from.h / 2, below = fy + from.h;   // the row's middle, and the next row's
+                    const auto open = [&] { return u.gui.menuLabels() == chains; };
+                    u.gui.mouseMove(from.x + 10, fy, false);
+                    CHECK(open(), "the pointer on 3-Band EQ opened no submenu");
+                    u.gui.mouseMove(menu.x + menu.w - 1, fy, false);
+                    CHECK(open(), "the menu's right edge closed the submenu");
+                    u.gui.mouseMove(from.x + 10, fy, false);
+                    u.gui.mouseMove(from.x + from.w - 4, below, false);
+                    CHECK(open(), "a row passed on the way to the submenu closed it");
+                    const Rect sub = u.gui.menuItemRect(1, -1);
+                    u.gui.mouseMove(sub.x + 2, sub.y + 2, false);   // its edge: a row there is a submenu of its own, and opens it
+                    CHECK(open(), "the submenu closed as the pointer reached it");
+                    u.gui.mouseMove(from.x + 10, below, false);   // back to the next row: it takes over
+                    CHECK(!open(), "the row under 3-Band EQ did not take over from its submenu");
+                    u.gui.keyDown(KeyEscape, false, false);
+                }
                 // Filters are dragged in the same plots: across the cutoff, up and down the resonance where there is one
                 u.set("fx.rev.type", 2);   // Hall 2: HPF p4, LPF p5, both thru
                 u.settle();

@@ -25,6 +25,9 @@ static const char* const kCloseKey = "hollow.close";   // a processor's "1" clos
 // The standalone's settings modal: a param and a text data key of items per device list.
 static const char* const kDevices[6] = {"api", "output", "input", "rate", "buffer", "midi"};
 
+// A menu item that is one of a dropdown's choices: not a separator, a heading, a submenu or an action.
+static bool isChoice(const Item& it) { return !it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None; }
+
 static Vars toVars(const Json& j) {
     Vars v;
     for (auto& m : j.members) v.emplace_back(m.first, m.second.str());
@@ -1128,7 +1131,7 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         if (w.captionFromItem) {
             std::function<bool(const std::vector<Item>&)> find = [&](const std::vector<Item>& items) {
                 for (auto& it : items) {
-                    if (!it.separator && it.items.empty() && it.action.type == Action::None && std::abs(it.value - plain(n, i)) < 1e-9) {
+                    if (isChoice(it) && std::abs(it.value - plain(n, i)) < 1e-9) {
                         caption = it.shortLabel;
                         return true;
                     }
@@ -1985,12 +1988,18 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift) {
 }
 
 void Gui::mouseMove(int x, int y, bool shift) {
+    const int fromX = mouseX_, fromY = mouseY_;
     mouseX_ = x;
     mouseY_ = y;
     if (!menus_.empty()) {   // the highlight follows the pointer; leaving the menus keeps it
         size_t level;
         int row;
-        if (menuAt(x, y, level, row)) hoverMenu(level, row);
+        if (!menuAt(x, y, level, row)) return;
+        // On the way to an open submenu the parent keeps its row: across the pad and shadow at its
+        // edge (no row), and across the rows a pointer heading for the submenu passes over
+        const bool subOpen = level + 1 < menus_.size();
+        if (subOpen && (row < 0 || aimsAt(menus_[level + 1].r, fromX, fromY, x, y))) return;
+        hoverMenu(level, row);
         return;
     }
     if (editDrag_ && editing_on_) {
@@ -2486,7 +2495,7 @@ void Gui::stepDropdown(const Hit& h, int dir) {
     std::vector<double> values;
     std::function<void(const std::vector<Item>&)> walk = [&](const std::vector<Item>& its) {
         for (auto& it : its) {
-            if (!it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None) values.push_back(it.value);
+            if (isChoice(it)) values.push_back(it.value);
             walk(it.items);
         }
     };
@@ -2675,7 +2684,7 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
         if (k == KeyLeft && level > 0) {
             closeMenus(level);
         } else if ((k == KeyEnter || k == KeyRight) && m.sel >= 0 && !m.items[m.sel].items.empty()) {
-            hoverMenu(level, m.sel);   // opens the submenu
+            openSubmenu(level, m.sel);
             if (menus_.size() > level + 1) keyDown(KeyHome, false, false);
         } else if (k == KeyEnter) {
             if (m.sel >= 0) pickMenu(m.items[m.sel].id);
@@ -3072,7 +3081,7 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
             if (!it.keys.empty()) e.shortcut = chordName(it.keys[0]);   // its own key, else a binding that does the same
             else if (const Binding* b = it.action.type != Action::None ? bindingFor(it.action) : nullptr) e.shortcut = chordName(*b);
             bool on = it.action.type != Action::None ? activeAction(it.action) : std::abs(it.value - v) < 1e-9;
-            e.current = current && !it.separator && it.items.empty() && it.action.type == Action::None && on;
+            e.current = current && isChoice(it) && on;
             e.checked = it.check && on;
             if (!it.separator && it.items.empty()) {
                 e.id = (int)flat->size();
@@ -3099,20 +3108,56 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
 
 void Gui::dropdown(const Hit& h) { itemMenu(h, itemsOf(*h.node, h.i), menuAnchor(h), wid(h).menuStyle, true); }
 
-// "itemsData": one item per line of that text data, valued by its index, for choices only the product knows.
+// No line break or tab, no '>' (a submenu), and nothing read as a heading or a separator.
+std::string menuLine(std::string label) {
+    for (char& c : label)
+        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+        else if (c == '>') c = '-';
+    while (!label.empty() && (label[0] == '#' || label[0] == ' ')) label.erase(0, 1);
+    return label == "-" || label.empty() ? "(unnamed)" : label;
+}
+
+// "itemsData" and "perColumn" (skin-format.md, Lists): only the choices are counted, so stepping through them
+// with the keys never runs a command.
 std::vector<Item> Gui::itemsOf(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (w.itemsData.empty()) return w.items;
     std::vector<Item> out;
     std::string d = state_.data(subst(n, w.itemsData));
+    int value = 0;
     for (size_t p = 0; p < d.size();) {
         size_t e = std::min(d.find('\n', p), d.size());
-        Item it;
-        it.label = it.shortLabel = d.substr(p, e - p);
-        it.value = (double)out.size();
-        out.push_back(std::move(it));
+        std::string line = d.substr(p, e - p);
         p = e + 1;
+        std::vector<Item>* menu = &out;
+        for (size_t g; (g = line.find('>')) != std::string::npos; line.erase(0, g + 1)) {
+            const std::string group = line.substr(0, g);
+            auto sub = std::find_if(menu->begin(), menu->end(), [&](const Item& x) { return !x.items.empty() && x.label == group; });
+            if (sub == menu->end()) {
+                Item s;
+                s.label = s.shortLabel = group;
+                menu->push_back(std::move(s));
+                sub = menu->end() - 1;
+            }
+            menu = &sub->items;
+        }
+        Item it;
+        if (line == "-") it.separator = true;
+        else if (!line.empty() && line[0] == '#') it.label = it.shortLabel = line.substr(1), it.disabled = true;
+        else if (size_t tab = line.find('\t'), eq = line.find('=', tab); tab != std::string::npos && eq != std::string::npos) {
+            it.label = it.shortLabel = line.substr(0, tab);
+            it.action.type = Action::Data;
+            it.action.vars.push_back({line.substr(tab + 1, eq - tab - 1), line.substr(eq + 1)});
+        } else it.label = it.shortLabel = line, it.value = (double)value++;
+        menu->push_back(std::move(it));
     }
+    // as few columns as hold perColumn each, the items shared evenly, so no column is left nearly empty
+    std::function<void(std::vector<Item>&)> columns = [&](std::vector<Item>& menu) {
+        const size_t n = menu.size(), per = (size_t)w.perColumn, cols = per ? (n + per - 1) / per : 1;
+        for (size_t c = 1; c < cols; ++c) menu[c * (n / cols) + std::min(c, n % cols)].columnBreak = true;
+        for (Item& it : menu) columns(it.items);
+    };
+    columns(out);
     return out;
 }
 
@@ -3318,6 +3363,22 @@ Rect Gui::menuRow(size_t level, int row) const {
     return {left, y, right - left, m.items[row].separator ? st.separatorHeight : st.rowHeight};
 }
 
+// Whether a pointer moving from (fx, fy) to (x, y) heads for the menu at r: it moves towards r's near
+// side and stays inside the triangle from where it was to that side's two ends.
+bool Gui::aimsAt(const Rect& r, int fx, int fy, int x, int y) {
+    const bool right = r.x >= fx, left = r.x + r.w <= fx;
+    if (!right && !left) return false;
+    const int edge = right ? r.x : r.x + r.w, run = edge - fx, step = x - fx;
+    if (run == 0 || (step > 0) != (run > 0) || step == 0) return false;
+    const double t = double(step) / run;   // how far along to the edge, 0 to 1
+    return y >= fy + (r.y - fy) * t && y <= fy + (r.y + r.h - fy) * t;
+}
+
+Rect Gui::menuItemRect(size_t level, int row) const {
+    if (level >= menus_.size()) return {};
+    return row < 0 ? menus_[level].r : menuRow(level, row);
+}
+
 // The topmost menu under the point, and the row under it (-1 outside the rows).
 bool Gui::menuAt(int x, int y, size_t& level, int& row) const {
     for (size_t k = menus_.size(); k-- > 0;) {
@@ -3345,11 +3406,16 @@ void Gui::hoverMenu(size_t level, int row) {
     }
     m.sel = row;
     invalidate(m.r);
+    openSubmenu(level, row);
+}
+
+// Row `row`'s submenu, if it has one, in place of any deeper menu.
+void Gui::openSubmenu(size_t level, int row) {
+    const Menu& m = menus_[level];
     closeMenus(level + 1);
-    if (!m.items[row].items.empty()) {
-        Rect r = menuRow(level, row);
-        openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
-    }
+    if (m.items[row].items.empty()) return;
+    const Rect r = menuRow(level, row);
+    openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
 }
 
 // The body (cut corners when there is no border), the shadow, then the rows: the hovered one in
@@ -3917,7 +3983,7 @@ bool Gui::readDevices() {
         std::string items;
         for (size_t i = 0; i < l.items.size(); ++i) {
             bool on = std::find(l.on.begin(), l.on.end(), (int)i) != l.on.end();
-            items += l.items[i] + (k == 5 ? on ? "\t1" : "\t0" : "") + "\n";
+            items += (k == 5 ? l.items[i] + (on ? "\t1" : "\t0") : menuLine(l.items[i])) + "\n";   // the MIDI inputs are a list, the rest dropdowns
         }
         state_.setData(std::string("standalone.") + kDevices[k] + ".items", items);
         int p = state_.indexOf(std::string("standalone.") + kDevices[k]);

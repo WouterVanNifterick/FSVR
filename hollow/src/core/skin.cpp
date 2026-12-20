@@ -855,6 +855,7 @@ struct Loader {
         w.items = items(j["items"]);
         w.context = items(j["context"]);
         w.itemsData = j["itemsData"].str();
+        w.perColumn = std::max(0, j["perColumn"].integer());
         w.menuStyle = j["menuStyle"].str();
         w.hasMenuAt = j.has("menuAt");
         w.menuAt[0] = px(j["menuAt"][0].num());

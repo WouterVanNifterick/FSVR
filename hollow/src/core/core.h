@@ -35,6 +35,7 @@ struct Json {
 };
 bool parseJson(const std::string& text, Json& out, std::string* error = nullptr);
 std::string jsonQuote(const std::string& s);
+std::string menuLine(std::string label);   // a label as one plain line of a dropdown's "itemsData"
 std::string writeJson(const Json& j);                              // compact, members in order
 bool parseNumber(const char*& p, const char* end, double& out);   // locale-independent
 std::string formatNumber(const char* fmt, double v);               // printf, always '.' decimal
@@ -239,6 +240,7 @@ struct Widget {
     Action action;
     std::vector<Item> items, context;
     std::string itemsData;       // dropdown "itemsData": its items are this text data's lines (with {vars})
+    int perColumn = 0;           // dropdown with "itemsData": most items in a menu column, in each menu and submenu
     std::string menuStyle;       // a skin.json menu style name, "native", or "" for the default
     bool hasMenuAt = false;      // "menuAt": the menu opens with its top-left at this point of the view
     int menuAt[2] = {0, 0};
@@ -580,6 +582,7 @@ public:
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::string textOf(const std::string& path);          // the text it shows: a number's value as formatted
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
+    Rect menuItemRect(size_t level, int row) const;       // an open menu's row, or with row < 0 the menu; empty when not open
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
     const std::string& modal() const { return modalShown_; }
@@ -803,8 +806,10 @@ private:
     void closeMenus(size_t from = 0);
     void pickMenu(int id);
     bool menuAt(int x, int y, size_t& level, int& row) const;
+    static bool aimsAt(const Rect& r, int fx, int fy, int x, int y);
     Rect menuRow(size_t level, int row) const;
     void hoverMenu(size_t level, int row);
+    void openSubmenu(size_t level, int row);
     void paintMenu(Canvas& c, const Menu& m);
     void showTip();
     void hideTip(bool block);

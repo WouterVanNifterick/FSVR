@@ -7,6 +7,7 @@
 #include <hollow/hollow.h>
 #include <algorithm>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -190,6 +191,26 @@ static std::vector<uint8_t> vowelWav() {
     const uint8_t* p = (const uint8_t*)s.data();
     w.insert(w.end(), p, p + n * 2);
     return w;
+}
+
+// The number a preset menu ("itemsData" lines) gives the choice `want`, -1 when it has none. Headings ("#"),
+// separators ("-") and commands ("Label<TAB>key=text") are no choices, as Hollow counts them.
+static int choiceIn(const std::string& menu, const std::string& want) {
+    int n = 0;
+    for (size_t p = 0; p < menu.size();) {
+        const size_t e = std::min(menu.find('\n', p), menu.size());
+        const std::string l = menu.substr(p, e - p), leaf = l.substr(l.rfind('>') + 1);   // npos + 1 is 0
+        p = e + 1;
+        if (leaf == "-" || leaf.rfind('#', 0) == 0 || leaf.find('\t') != std::string::npos) continue;
+        if (l == want) return n;
+        ++n;
+    }
+    return -1;
+}
+
+static std::string bytes(const fs::path& f) {
+    std::ifstream i(f, std::ios::binary);
+    return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>());
 }
 
 int main() {
@@ -1228,6 +1249,153 @@ int main() {
         }
     }
 
+    // The Effects page's preset menus. A type's menu follows its type, the Montage's presets under their effect's name;
+    // a pick writes its words and the caption names it; a setting no entry has reads "Custom"; the user's own
+    // save, recall and delete through FxPresets.json; and Effects From writes a performance's whole section, types
+    // and all.
+    {
+        Rig s;
+        auto menu = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".presets").c_str()); };
+        auto caption = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".preset_name").c_str()); };
+        auto pick = [&](const char* blk, int n) { s.set(("fx." + std::string(blk) + ".preset").c_str(), n); };
+        auto words = [&](const char* blk) {
+            std::vector<double> v;
+            for (int k = 1; k <= 16; ++k) v.push_back(s.get(("fx." + std::string(blk) + ".p" + std::to_string(k)).c_str()));
+            return v;
+        };
+        auto line = [](const std::string& l, const std::string& sub) { return l.find(sub) != std::string::npos; };
+        CHECK(s.until([&] { return !menu("rev").empty() && !s.data("live.fx.section.presets").empty(); }), "the effect preset menus were never written");
+        s.set("perf.bank", 0);      // the factory's, not the Init Patch an earlier case left
+        s.set("perf.program", 4);   // A005 Snow Decay: Chorus, Delay LCR, Hall1
+        CHECK(s.until([&] { return s.is("fx.rev.type", 1) && s.is("fx.ins.type", 1); }), "A005 did not load (reverb %g, insertion %g)", s.get("fx.rev.type"), s.get("fx.ins.type"));
+        CHECK(s.until([&] { return line(menu("rev"), "#HD Hall\n") && line(menu("rev"), "#SPX Hall\n") && !caption("rev").empty(); }),
+              "Snow Decay's Hall1 menu has no HD Hall and SPX Hall headings, or no caption:\n%s", menu("rev").c_str());
+        const std::vector<double> snow = words("rev");
+        const std::string init = "Init (the FS1R's own)";
+        // the firmware's own values
+        pick("rev", choiceIn(menu("rev"), init));
+        CHECK(s.until([&] { return caption("rev") == "Init" && words("rev") != snow; }), "Init left the reverb at \"%s\"", caption("rev").c_str());
+        // a Montage preset, under its own name: SPX Hall's first
+        const size_t spx = menu("rev").find("#SPX Hall\n") + 10;
+        const std::string first = menu("rev").substr(spx, menu("rev").find('\n', spx) - spx);
+        pick("rev", choiceIn(menu("rev"), first));
+        CHECK(s.until([&] { return caption("rev") == first && words("rev") != snow; }), "\"%s\" left the reverb at \"%s\"", first.c_str(), caption("rev").c_str());
+        // a type with more than one column of them has a submenu per Montage effect
+        s.set("fx.ins.type", 5);   // Phaser1
+        CHECK(s.until([&] { return line(menu("ins"), "\nVCM Phaser Mono>") && line(menu("ins"), "\nTempo Phaser>") && !line(menu("ins"), "#VCM"); }),
+              "Phaser1's menu has no submenu per Montage effect:\n%s", menu("ins").c_str());
+        // a knob turned is no preset
+        s.set("fx.rev.p1", s.get("fx.rev.p1") == 0 ? 1 : 0);
+        CHECK(s.until([&] { return caption("rev") == "Custom"; }), "a turned Reverb Time left the caption at \"%s\"", caption("rev").c_str());
+        // the user's own: Save as... opens the name dialog, its Save writes FxPresets.json and the menu lists it
+        auto command = [&](const char* blk, const std::string& label) {   // a command line, run as its menu item runs it
+            const std::string m = menu(blk);
+            const size_t at = m.find(label + "\t");
+            if (at == std::string::npos) return false;
+            const size_t eq = m.find('=', at), end = m.find('\n', at);
+            s.st->setData(m.substr(at + label.size() + 1, eq - at - label.size() - 1).c_str(), m.substr(eq + 1, end - eq - 1));
+            return true;
+        };
+        CHECK(command("rev", "Save as..."), "Hall1's menu has no Save as...");
+        CHECK(s.until([&] { return s.data("hollow.modal") == "dialog_fx_save"; }), "Save as... opened \"%s\"", s.data("hollow.modal").c_str());
+        s.st->setData("hollow.modal", "");
+        s.st->setData("fxp.new_name", "My Hall");
+        s.st->setData("fxp.request", "save");
+        CHECK(s.until([&] { return fs::exists(tmp / "FxPresets.json") && line(menu("rev"), "#Mine\nMy Hall\n") && caption("rev") == "My Hall"; }),
+              "Save wrote no user preset (caption \"%s\")", caption("rev").c_str());
+        const std::vector<double> mine = words("rev");
+        pick("rev", choiceIn(menu("rev"), init));
+        CHECK(s.until([&] { return caption("rev") == "Init"; }), "Init after the save left \"%s\"", caption("rev").c_str());
+        pick("rev", choiceIn(menu("rev"), "My Hall"));
+        CHECK(s.until([&] { return words("rev") == mine && caption("rev") == "My Hall"; }), "My Hall came back as \"%s\"", caption("rev").c_str());
+        CHECK(command("rev", "Delete>My Hall"), "the menu has no Delete for My Hall");
+        CHECK(s.until([&] { return !line(menu("rev"), "My Hall"); }), "Delete left My Hall in the menu");
+        CHECK(fs::exists(tmp / "FxPresets.json") && bytes(tmp / "FxPresets.json").find("My Hall") == std::string::npos, "FxPresets.json is gone, or still has My Hall");
+        // another type: its own menu, and the firmware's values for it
+        s.set("fx.rev.type", 3);   // Room1
+        CHECK(s.until([&] { return caption("rev") == "Init" && line(menu("rev"), "#HD Room\n"); }), "Room1 shows \"%s\"", caption("rev").c_str());
+        CHECK(s.until([&] { return s.is("fx.rev.preset", 0); }), "Room1's menu marks choice %g, not its Init", s.get("fx.rev.preset"));
+        // Effects From: Shaman's section onto Snow Decay, its three types and the rest
+        const int shaman = choiceIn(s.data("live.fx.section.presets"), "3-Band EQ>HM Enhncer / Echo>Shaman");
+        CHECK(shaman >= 0, "Effects From has no Shaman under 3-Band EQ, HM Enhncer / Echo");
+        for (const char* pan : {"fx.ins.pan", "fx.var.pan", "fx.rev.pan"}) s.set(pan, s.get(pan) + (s.get(pan) > 20 ? -10 : 10));   // the section's pans, not Snow Decay's
+        pick("section", shaman);
+        CHECK(s.until([&] { return s.is("fx.ins.type", 21) && s.is("fx.var.type", 14) && s.is("fx.rev.type", 15) && !caption("rev").empty() && !caption("var").empty() && !caption("ins").empty() && caption("section") == "Shaman"; }),
+              "Shaman's section left the types at %g, %g, %g and the captions \"%s\", \"%s\", \"%s\", \"%s\"", s.get("fx.ins.type"), s.get("fx.var.type"), s.get("fx.rev.type"),
+              caption("ins").c_str(), caption("var").c_str(), caption("rev").c_str(), caption("section").c_str());
+        // and it is Shaman's: loading Shaman itself moves no type, send, pan, return or EQ, and names the same three settings
+        auto section = [&] {
+            std::vector<double> v;
+            for (int k = 0; k < (int)s.st->size(); ++k) {
+                const std::string& id = s.st->def((size_t)k).id;
+                const size_t p = id.rfind(".p");   // a slot word, fx.ins.p3, which the new types' own values may move; fx.ins.pan is not one
+                if (id.rfind("fx.", 0) == 0 && id.find(".preset") == std::string::npos && !(p != std::string::npos && p + 2 < id.size() && std::isdigit((unsigned char)id[p + 2])))
+                    v.push_back(s.st->get((size_t)k));
+            }
+            return v;
+        };
+        s.until([] { return false; }, 600);   // the engine's own values for the new types, read back, then the section's over them
+        const std::vector<double> applied = section();
+        const std::string names[3] = {caption("ins"), caption("var"), caption("rev")};
+        s.set("perf.program", 1);   // A002 Shaman
+        CHECK(s.until([&] { return s.data("perf.name") == "Shaman" && s.is("fx.rev.type", 15); }), "A002 did not load: \"%s\", program %g, types %g %g %g", s.data("perf.name").c_str(), s.get("perf.program"), s.get("fx.ins.type"), s.get("fx.var.type"), s.get("fx.rev.type"));
+        CHECK(s.until([&] { return section() == applied && caption("ins") == names[0] && caption("var") == names[1] && caption("rev") == names[2] && caption("section") == "Shaman"; }),
+              "Shaman's section and Shaman differ: captions \"%s\", \"%s\", \"%s\", \"%s\" were \"%s\", \"%s\", \"%s\", Shaman", caption("ins").c_str(), caption("var").c_str(),
+              caption("rev").c_str(), caption("section").c_str(), names[0].c_str(), names[1].c_str(), names[2].c_str());
+        // a knob turned: the section is no longer Shaman's
+        s.set("fx.rev.return", s.get("fx.rev.return") > 50 ? 20 : 100);
+        CHECK(s.until([&] { return caption("section") == "Custom"; }), "a turned Return left Effects From at \"%s\"", caption("section").c_str());
+        // Random: another section, named, and the menu's mark on it
+        for (int round = 0; round < 2; ++round) {
+            const double before = s.get("fx.section.preset");
+            s.st->setData("fxp.request", "random:section");
+            CHECK(s.until([&] { return s.get("fx.section.preset") != before && !caption("section").empty() && caption("section") != "Custom"; }),
+                  "Random left choice %g and the caption \"%s\"", s.get("fx.section.preset"), caption("section").c_str());
+        }
+        // saved as it is, the section has two names: the one saved, then the one picked again; the mark goes with it
+        const int random = (int)s.get("fx.section.preset");
+        const std::string was = caption("section");
+        s.st->setData("fxp.block", "section");
+        s.st->setData("fxp.new_name", "Twin");
+        s.st->setData("fxp.request", "save");
+        CHECK(s.until([&] { return caption("section") == "Twin" && s.is("fx.section.preset", 0); }), "the section saved reads \"%s\", choice %g",
+              caption("section").c_str(), s.get("fx.section.preset"));
+        pick("section", random + 1);   // Mine stands above it now
+        CHECK(s.until([&] { return caption("section") == was && s.is("fx.section.preset", random + 1); }), "\"%s\" picked over its twin reads \"%s\", choice %g",
+              was.c_str(), caption("section").c_str(), s.get("fx.section.preset"));
+        // a session brought back clears what the processor shows: the menus and the names are written again
+        const std::string rev = caption("rev");
+        s.st->load(s.st->save());
+        CHECK(s.until([&] { return caption("section") == was && caption("rev") == rev && !menu("section").empty() && !menu("rev").empty(); }),
+              "the session came back with the captions \"%s\" and \"%s\", not \"%s\" and \"%s\"", caption("section").c_str(), caption("rev").c_str(), was.c_str(), rev.c_str());
+        // two instances share FxPresets.json: a save or a delete in one keeps what the other saved since it read the file
+        const fs::path file = tmp / "FxPresets.json";
+        auto save = [](Rig& r, const char* name) {
+            r.st->setData("fxp.block", "section");
+            r.st->setData("fxp.new_name", name);
+            r.st->setData("fxp.request", "save");
+        };
+        auto has = [&](const char* name) { return line(bytes(file), "\"" + std::string(name) + "\""); };
+        Rig other;
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nTwin\n"); }), "a second instance does not list Twin");
+        save(s, "From One");
+        CHECK(s.until([&] { return has("From One"); }), "the first instance saved nothing");
+        save(other, "From Two");
+        CHECK(other.until([&] { return has("From Two"); }), "the second instance saved nothing");
+        CHECK(has("Twin") && has("From One"), "the second instance's save lost the first's:\n%s", bytes(file).c_str());
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nFrom One\n"); }), "the second instance's menu has no From One after its save");
+        s.st->setData("fxp.request", "delete:section:0");   // Twin, in the menu that has no From Two yet
+        CHECK(s.until([&] { return !has("Twin"); }), "Delete left Twin in the file");
+        CHECK(has("From One") && has("From Two"), "Delete took more than Twin:\n%s", bytes(file).c_str());
+        // a file that does not parse is not written over
+        const std::string good = bytes(file), broken = good.substr(0, good.size() / 2);
+        writeBytes(file, std::vector<uint8_t>(broken.begin(), broken.end()));
+        save(s, "From Three");
+        CHECK(s.until([&] { return line(s.data("live.message"), "Cannot read"); }), "a save over a broken FxPresets.json says \"%s\"", s.data("live.message").c_str());
+        CHECK(bytes(file) == broken, "a save wrote over a broken FxPresets.json");
+        writeBytes(file, std::vector<uint8_t>(good.begin(), good.end()));
+    }
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {
@@ -1275,7 +1443,6 @@ int main() {
         CHECK(sig > 1e-3 && diff == 0, "bypassed, A005 differed from itself with no effects by %g of %g", diff, sig);
         a.st->setData("sysex.export", (tmp / "fx_bypassed.syx").u8string());
         CHECK(a.until([&] { return fs::exists(tmp / "fx_bypassed.syx") && fs::file_size(tmp / "fx_bypassed.syx") > 3000; }), "no export while bypassed");
-        auto bytes = [](const fs::path& f) { std::ifstream i(f, std::ios::binary); return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>()); };
         CHECK(bytes(tmp / "fx_on.syx") == bytes(tmp / "fx_bypassed.syx"), "the bypass changed the exported dump");
         a.proc->saving();
         const std::string session = a.st->save();
@@ -1287,6 +1454,6 @@ int main() {
         CHECK(bytes(tmp / "Settings.json").find("ypass") == std::string::npos, "FX Bypass went into Settings.json");
     }
 
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, an unreadable library and FX Bypass all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the effect presets, an unreadable library and FX Bypass all pass\n");
     return fails ? 1 : 0;
 }
