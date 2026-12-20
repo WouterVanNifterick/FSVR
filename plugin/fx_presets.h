@@ -31,7 +31,7 @@ public:
     static int blockOf(const std::string& menu);       // its number in kBlock, -1 for anything else
 
     bool load(const std::string& generated);           // false when the file does not parse
-    void loadUser(const std::string& json);            // FxPresets.json; anything that is not one is no presets
+    bool loadUser(const std::string& json);            // FxPresets.json in place of the user's lists, "" for none; false, and they stay, when it does not parse
     std::string userJson() const;
 
     int types(int block) const { return (int)types_[block].size(); }
@@ -59,7 +59,8 @@ public:
     int findSection(const std::vector<int>& v, const std::string& applied) const;
 
     void addUser(int block, int type, const std::string& name, const std::vector<int>& values);   // a section with block kSection, type 0
-    std::string deleteUser(int block, int type, int index);   // its name, "" when there is none
+    std::string userName(int block, int type, int index);   // the menu's n-th of the user's, "" when there is none
+    bool deleteUser(int block, int type, const std::string& name);   // false when there is none
 
 private:
     struct Type {

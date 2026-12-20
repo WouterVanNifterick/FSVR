@@ -102,9 +102,12 @@ std::vector<Entry>* FxPresets::userOf(int block, int type) {
     return block >= 0 && block < kBlocks && type > 0 && type < types(block) ? &types_[block][(size_t)type].user : nullptr;
 }
 
-void FxPresets::loadUser(const std::string& json) {
+bool FxPresets::loadUser(const std::string& json) {
     Json j;
-    if (!hollow::parseJson(json, j)) return;
+    if (!json.empty() && !hollow::parseJson(json, j)) return false;
+    for (auto& types : types_)
+        for (auto& t : types) t.user.clear();
+    userSections_.clear();
     for (int b = 0; b < kBlocks; ++b)
         for (auto& m : j[kBlock[b]].members)
             for (auto& t : types_[b])
@@ -113,6 +116,7 @@ void FxPresets::loadUser(const std::string& json) {
                         if (e["values"].items.size() == 16) t.user.push_back({e["name"].str(), words(e["values"])});
     for (auto& e : j["sections"].items)
         if (e["values"].items.size() == sectionParams_.size()) userSections_.push_back({e["name"].str(), words(e["values"])});
+    return true;
 }
 
 std::string FxPresets::userJson() const {
@@ -144,12 +148,18 @@ void FxPresets::addUser(int block, int type, const std::string& name, const std:
     es->push_back({name, values});
 }
 
-std::string FxPresets::deleteUser(int block, int type, int index) {
+std::string FxPresets::userName(int block, int type, int index) {
+    const std::vector<Entry>* es = userOf(block, type);
+    return es && index >= 0 && index < (int)es->size() ? (*es)[(size_t)index].name : "";
+}
+
+bool FxPresets::deleteUser(int block, int type, const std::string& name) {
     std::vector<Entry>* es = userOf(block, type);
-    if (!es || index < 0 || index >= (int)es->size()) return "";
-    const std::string name = (*es)[(size_t)index].name;
-    es->erase(es->begin() + index);
-    return name;
+    if (!es) return false;
+    const auto e = std::find_if(es->begin(), es->end(), [&](const Entry& x) { return x.name == name; });
+    if (e == es->end()) return false;
+    es->erase(e);
+    return true;
 }
 
 // ---- the menus ------------------------------------------------------------------------------------------

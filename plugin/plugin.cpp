@@ -2003,8 +2003,22 @@ private:
         const std::vector<uint8_t> b = factoryBytes("fs1r_fx_presets.json");
         if (!fxp.load(std::string(b.begin(), b.end()))) std::fprintf(stderr, "FSVR: fs1r_fx_presets.json does not parse\n");
         for (const std::string& id : fxp.sectionParams()) fxSectionParams.push_back(P(id));
+        fxReadUser();
+    }
+
+    // The user's presets as the file has them now. Read again before each save and delete, so that one instance
+    // keeps what another saved; a file that is there but cannot be read is left as it is.
+    bool fxReadUser() {
+        const std::string path = optionsFile("FxPresets.json");
         std::vector<uint8_t> raw;
-        if (readFile(optionsFile("FxPresets.json"), raw)) fxp.loadUser(std::string(raw.begin(), raw.end()));
+        std::error_code ec;
+        const bool there = std::filesystem::exists(std::filesystem::u8path(path), ec);
+        if ((there && !readFile(path, raw)) || !fxp.loadUser(std::string(raw.begin(), raw.end()))) {
+            message("Cannot read " + path);
+            return false;
+        }
+        fxMenusStale = fxStale = true;
+        return true;
     }
 
     static constexpr size_t kFxName = 18;   // what the Preset dropdown's caption holds
@@ -2097,8 +2111,8 @@ private:
             st.setData("fxp.new_name", (b == FxPresets::kSection || fxApplied[b].empty() ? perfName() : fxApplied[b]).substr(0, kFxName));
             st.setData("hollow.modal", "dialog_fx_save");
         } else if (verb == "delete") {
-            const std::string name = fxp.deleteUser(b, t, std::atoi(r.c_str() + c2 + 1));
-            if (name.empty()) return;
+            const std::string name = fxp.userName(b, t, std::atoi(r.c_str() + c2 + 1));   // by name: the file's list may be another
+            if (name.empty() || !fxReadUser() || !fxp.deleteUser(b, t, name)) return;
             fxWrite();
             message("Deleted the effect preset \"" + name + "\"");
         } else if (verb == "random") {
@@ -2134,7 +2148,7 @@ private:
         const std::string r = take("fxp.block"), name = trimmed(take("fxp.new_name").substr(0, kFxName));
         if (name.empty()) { message("An effect preset needs a name"); return; }
         const int b = FxPresets::blockOf(r);
-        if (b < 0) return;
+        if (b < 0 || !fxReadUser()) return;
         fxp.addUser(b, fxTypeNow(b), name, b == FxPresets::kSection ? fxSection() : fxWords(b));
         fxApplied[b] = name;
         fxWrite();

@@ -1368,6 +1368,32 @@ int main() {
         s.st->load(s.st->save());
         CHECK(s.until([&] { return caption("section") == was && caption("rev") == rev && !menu("section").empty() && !menu("rev").empty(); }),
               "the session came back with the captions \"%s\" and \"%s\", not \"%s\" and \"%s\"", caption("section").c_str(), caption("rev").c_str(), was.c_str(), rev.c_str());
+        // two instances share FxPresets.json: a save or a delete in one keeps what the other saved since it read the file
+        const fs::path file = tmp / "FxPresets.json";
+        auto save = [](Rig& r, const char* name) {
+            r.st->setData("fxp.block", "section");
+            r.st->setData("fxp.new_name", name);
+            r.st->setData("fxp.request", "save");
+        };
+        auto has = [&](const char* name) { return line(bytes(file), "\"" + std::string(name) + "\""); };
+        Rig other;
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nTwin\n"); }), "a second instance does not list Twin");
+        save(s, "From One");
+        CHECK(s.until([&] { return has("From One"); }), "the first instance saved nothing");
+        save(other, "From Two");
+        CHECK(other.until([&] { return has("From Two"); }), "the second instance saved nothing");
+        CHECK(has("Twin") && has("From One"), "the second instance's save lost the first's:\n%s", bytes(file).c_str());
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nFrom One\n"); }), "the second instance's menu has no From One after its save");
+        s.st->setData("fxp.request", "delete:section:0");   // Twin, in the menu that has no From Two yet
+        CHECK(s.until([&] { return !has("Twin"); }), "Delete left Twin in the file");
+        CHECK(has("From One") && has("From Two"), "Delete took more than Twin:\n%s", bytes(file).c_str());
+        // a file that does not parse is not written over
+        const std::string good = bytes(file), broken = good.substr(0, good.size() / 2);
+        writeBytes(file, std::vector<uint8_t>(broken.begin(), broken.end()));
+        save(s, "From Three");
+        CHECK(s.until([&] { return line(s.data("live.message"), "Cannot read"); }), "a save over a broken FxPresets.json says \"%s\"", s.data("live.message").c_str());
+        CHECK(bytes(file) == broken, "a save wrote over a broken FxPresets.json");
+        writeBytes(file, std::vector<uint8_t>(good.begin(), good.end()));
     }
 
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
