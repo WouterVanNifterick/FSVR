@@ -1249,6 +1249,44 @@ int main() {
     }
 
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, and an unreadable library all pass\n");
+    // FX Bypass, a host param of ours: the instance plays as it would with No Effects, the session keeps it,
+    // Settings.json does not, and the performance's bytes are the same with it on. The two instances run block for
+    // block, so their LFOs and noise stay in step.
+    {
+        Rig a, b;
+        auto both = [&](auto done) { return a.until([&] { b.run(); return done(); }); };
+        a.set("perf.program", 4);
+        b.set("perf.program", 4);
+        CHECK(both([&] { return a.data("perf.name") == "Snow Decay" && b.data("perf.name") == "Snow Decay"; }), "A005 did not load for the bypass");
+        a.st->setData("sysex.export", (tmp / "fx_on.syx").u8string());
+        CHECK(both([&] { return fs::exists(tmp / "fx_on.syx") && fs::file_size(tmp / "fx_on.syx") > 3000; }), "no export before the bypass");
+        a.set("fx.bypass", 1);
+        for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type", "fx.eq.low_gain", "fx.eq.mid_gain", "fx.eq.high_gain"}) b.set(id, 0);
+        for (int k = 0; k < 20; ++k) { a.run(); b.run(); }
+        a.midi({0x90, 60, 100});
+        b.midi({0x90, 60, 100});
+        double diff = 0, sig = 0;
+        for (int k = 0; k < 60; ++k) {
+            if (k == 30) { a.midi({0x80, 60, 0}); b.midi({0x80, 60, 0}); }
+            a.run();
+            b.run();
+            for (int i = 0; i < 512; ++i) { diff = std::max(diff, (double)std::fabs(a.l[i] - b.l[i])); sig = std::max(sig, (double)std::fabs(b.l[i])); }
+        }
+        CHECK(sig > 1e-3 && diff == 0, "bypassed, A005 differed from itself with no effects by %g of %g", diff, sig);
+        a.st->setData("sysex.export", (tmp / "fx_bypassed.syx").u8string());
+        CHECK(a.until([&] { return fs::exists(tmp / "fx_bypassed.syx") && fs::file_size(tmp / "fx_bypassed.syx") > 3000; }), "no export while bypassed");
+        auto bytes = [](const fs::path& f) { std::ifstream i(f, std::ios::binary); return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>()); };
+        CHECK(bytes(tmp / "fx_on.syx") == bytes(tmp / "fx_bypassed.syx"), "the bypass changed the exported dump");
+        a.proc->saving();
+        const std::string session = a.st->save();
+        Rig c;
+        c.st->load(session);
+        c.run(4);
+        CHECK(c.is("fx.bypass", 1), "the session brought FX Bypass back as %g", c.get("fx.bypass"));
+        a.until([] { return false; }, 300);   // the worker writes Settings.json when an option moves
+        CHECK(bytes(tmp / "Settings.json").find("ypass") == std::string::npos, "FX Bypass went into Settings.json");
+    }
+
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, an unreadable library and FX Bypass all pass\n");
     return fails ? 1 : 0;
 }

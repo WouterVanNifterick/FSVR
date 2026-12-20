@@ -58,7 +58,8 @@ struct Scenario { const char* name; int perf; Drive drive; int notes; double sec
                   int voice = -1;     // a factory voice (0..1407) loaded into every part, -1 for the performance's own
                   int filter = -1;    // every part's filter switch written 0 or 1, -1 for the performance's own
                   int poly = -1;      // every part's Mono/Poly byte written 0 or 1, -1 for the performance's own
-                  int chans = -1; };  // the polyphony (Device::setPolyphony: 32, 64, 96 or 128), -1 for the FS1R's 32
+                  int chans = -1;     // the polyphony (Device::setPolyphony: 32, 64, 96 or 128), -1 for the FS1R's 32
+                  bool fxBypass = false; };   // the effects bypassed (Device::setFxBypass)
 
 // Performances by their EPROM index: A001 Zap! 0, A014 Homy 13, A020 Vox Morph 19, A088 Fat Line 87,
 // B014 Full Tines 141, B053 Teck Hook 180. A chord is the first `notes` of CHORD; more than eight notes run up from 36.
@@ -72,6 +73,7 @@ struct Scenario { const char* name; int perf; Drive drive; int notes; double sec
 // Vox Morph's two layered parts are 128 channels, 32 keys of the four-part pad likewise, with or without its 128
 // filter slots; held1-zap-p128 is one filtered note with eight filter banks to run, what the setting costs before a
 // chord is played. More than eight notes run up from 36, so 64 keys end at 99.
+// held8-zap-fxbypass is held8-zap with the effects bypassed, which is what the bypass saves.
 // For a song, secs is the tail after its last event. A scenario's definition never changes: one that
 // must gets a new name, so a number stays comparable over the record.
 const int SCHEMA = 1;
@@ -79,6 +81,7 @@ const Scenario SCENARIOS[] = {
     {"idle-zap",          0,   IDLE,   0,  10, nullptr,                         QUICK},
     {"held1-zap",         0,   HELD,   1,  10, nullptr,                         STANDARD},
     {"held8-zap",         0,   HELD,   8,  10, nullptr,                         STANDARD},
+    {"held8-zap-fxbypass",     0,   HELD, 8,  10, nullptr,                      STANDARD, 0, -1,  -1, -1, -1, true},
     {"held8-homy",        13,  HELD,   8,  10, nullptr,                         STANDARD},
     {"held8-voxmorph",    19,  HELD,   8,  10, nullptr,                         QUICK},
     {"held8-fatline",     87,  HELD,   8,  10, nullptr,                         STANDARD},
@@ -204,6 +207,7 @@ Run render(const Scenario& s, const std::vector<Event>& ev, double secs, const f
     dev.setSampleRate(rate);
     dev.setSpeed(speed);
     if (s.chans > 0) dev.setPolyphony(s.chans);
+    dev.setFxBypass(s.fxBypass);
     if (s.drive != SMF) dev.forceChannel(0);     // every part with a receive channel plays the chord
     if (s.perf >= 0 && !(rom ? dev.loadRomPerformance(s.perf) : fsvr_factory::performance(dev, b, s.perf))) {
         printf("cannot load performance %d\n", s.perf); exit(1);

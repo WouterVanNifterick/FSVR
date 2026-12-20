@@ -1273,6 +1273,38 @@
   },
   {
    "type": "button",
+   "name": "fx_bypass",
+   "rect": [
+    836,
+    30,
+    70,
+    18
+   ],
+   "fill": {
+    "image": "buttons/lamp_row"
+   },
+   "text": {
+    "text": "Bypass",
+    "font": "caption_grey_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    24,
+    0,
+    2,
+    0
+   ],
+   "toggle": true,
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "fx.bypass",
+   "tip": "Bypass the effects: every part plays dry, as with no effects, and the effect section stops costing CPU. The performance keeps its effects"
+  },
+  {
+   "type": "button",
    "name": "fx_show_graphs",
    "rect": [
     916,

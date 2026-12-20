@@ -153,6 +153,10 @@ The unit draws an EG as its points with each stage's time laid end to end, and s
 - **Panic** (the bezel's top button) is all notes off while held.
 - **The LCD's POLY** counts the channels the allocator still owns, out of the polyphony the Options page sets, the unit's 32 by default: one per part a key plays, and a released note keeps counting until its release is over, which is the same test note-on reads when it looks for a free channel. CPU is the audio thread's load.
 
+### The effects bypass
+
+The Effects page's top strip has a Bypass lamp left of Graphs, Both and Numbers (`fx.bypass`, the host param FX Bypass, off by default). Lit, every part plays dry, as with No Effects, and the effect section stops costing what it does (`docs/Differences.md`, Bypass effects). The effect controls stay live and undimmed meanwhile, and an edit is heard when the lamp goes out. It is kept with the project, in the host's state rather than `Settings.json`, and never reaches a patch, a dump or the MIDI link. It has no shortcut and no CC.
+
 ### The Options page
 
 The last tab, `page_options`: one list, top to bottom, centred on the page and scrolled when it runs past it, the scrollbar at the page's right edge (`options_list`, a column of the sections `options_display`, `options_startup`, `options_special` and, in the standalone, `options_audio`). Every option is kept for every instance rather than with a session, in `<Documents>/FSVR/Settings.json` (beside the library), which the processor reads as it starts and writes when an option changes; a session brings back its own values for them and the processor puts the file's back over them.

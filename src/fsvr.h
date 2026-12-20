@@ -42,6 +42,10 @@ public:
     void setBend14(bool on);
     // Ours: a new filter cutoff glides over 10 ms (the default), or steps a semitone a byte as on the FS1R (off).
     void setCutoffGlide(bool on);
+    // Ours: the effects bypassed (on) or not (the default). Bypassed, the output is the performance's with No Effects,
+    // its three types off and its EQ flat, for a fraction of the effect section's work; the performance keeps its
+    // effects. A switch crossfades over 8 ms. Call it from the audio thread, between process calls.
+    void setFxBypass(bool on);
 
     // ---- MIDI. One channel message or one complete sysex message per call.
     void sendMidi(const uint8_t* bytes, size_t len);

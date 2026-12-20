@@ -2193,6 +2193,102 @@ int selftest(Synth& S) {
         ck("engine: a part on the insertion is heard through it", inserted > direct * 0.1f);
         ck("engine: a part on the insertion has no dry path", silent < direct * 0.001f);
         init_perf(S.perf); }
+      // 6c. ours, the effects bypass (Synth::fx_sample). Bypassed, the engine plays the performance as it would with
+      // No Effects, to the bit once the switch's crossfade is over, a part on the insertion included. Turned back on,
+      // the section starts from silence rather than from the tail it held; neither switch steps the output; and an
+      // effect edited while bypassed plays as a fresh load of the edited performance would.
+      { auto withEffects = [](Synth& T, bool insertion) {   // Hall 1, a chorus, an insertion and a tilted EQ
+            uint8_t* c = (uint8_t*)&T.perf;
+            const int set[][2] = {{168, 1}, {170, 100}, {171, 1}, {173, 90}, {175, 1}, {176, 64}, {179, 127}, {180, 76}, {184, 50}, {187, 90}};
+            for (auto& b : set) c[b[0]] = (uint8_t)b[1];
+            T.perf.part[0].p[0x14] = insertion;
+            T.fx_sync(); };                                    // the types' own parameters with them
+        for (bool insertion : {false, true}) {
+            auto A = std::make_unique<Synth>(), B = std::make_unique<Synth>();
+            withEffects(*A, insertion);
+            A->fxBypass = true;
+            withEffects(*B, insertion);
+            Effects::noEffects((uint8_t*)&B->perf);
+            B->fx_load((uint8_t*)&B->perf);
+            std::vector<float> al(256), ar(256), bl(256), br(256);
+            bool same = true; float peak = 0;
+            for (int k = 0; k < 120; k++) {
+                if (k == 0) { A->midi_in(0x90, 60, 100); B->midi_in(0x90, 60, 100); }
+                if (k == 60) { A->midi_in(0x80, 60, 0); B->midi_in(0x80, 60, 0); }
+                A->render(al.data(), ar.data(), 256); B->render(bl.data(), br.data(), 256);
+                for (int i = 0; i < 256; i++) {
+                    if (k * 256 + i >= Effects::FADE_SAMPLES && (al[i] != bl[i] || ar[i] != br[i])) same = false;
+                    peak = std::max(peak, std::fabs(bl[i]));
+                }
+            }
+            ck(insertion ? "bypass: bypassed is No Effects to the bit, a part on the insertion" : "bypass: bypassed is No Effects to the bit",
+               same && peak > 0.001f);
+        }
+        // bypassed, the engine still sleeps once its note has gone, and wakes for the next
+        { auto T = std::make_unique<Synth>();
+          withEffects(*T, false);
+          T->fxBypass = true;
+          std::vector<float> l(256), r(256);
+          T->midi_in(0x90, 60, 100);
+          for (int k = 0; k < 40; k++) T->render(l.data(), r.data(), 256);
+          T->midi_in(0x80, 60, 0);
+          for (int k = 0; k < 20 * SR / 256 && !T->asleep; k++) T->render(l.data(), r.data(), 256);
+          const bool slept = T->asleep;
+          T->midi_in(0x90, 60, 100);
+          float peak = 0;
+          for (int k = 0; k < 20; k++) { T->render(l.data(), r.data(), 256); for (float x : l) peak = std::max(peak, std::fabs(x)); }
+          ck("bypass: the engine sleeps while bypassed and wakes for a note", slept && !T->asleep && peak > 0.001f); }
+        // the switches, on fx_sample with a tone on the dry bus and both sends
+        auto play = [](Synth& T, int from, int n, std::vector<double>& out) {
+            for (int i = from; i < from + n; i++) {
+                const double x = i < SR * 3 / 10 ? 0.3 * sin(2 * PI * 200.0 * i / SR) : 0.0;
+                const double bus[8] = {x, x, 0, 0, x, x, x, x};
+                double l, r;
+                T.fx_sample(bus, l, r);
+                out.push_back(l);
+            } };
+        const int off = SR * 7 / 10, F = Effects::FADE_SAMPLES;   // bypassed from 0.35 s to 0.7 s, the tone stopping at 0.3
+        auto tail = [&](bool bypass) {
+            auto T = std::make_unique<Synth>(); withEffects(*T, false);
+            std::vector<double> o;
+            play(*T, 0, SR * 35 / 100, o);
+            T->fxBypass = bypass;
+            play(*T, SR * 35 / 100, off - SR * 35 / 100, o);
+            T->fxBypass = false;
+            play(*T, off, F + SR / 5, o);
+            double m = 0;
+            for (int i = off + F; i < (int)o.size(); i++) m = std::max(m, fabs(o[i]));
+            return m; };
+        const double rings = tail(false), after = tail(true);
+        ck("bypass: the section comes back from silence, not from the tail it held", rings > 1e-3 && after == 0);
+        { auto T = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o;
+          play(*T, 0, SR / 10, o);
+          T->fxBypass = true;
+          play(*T, SR / 10, SR / 10, o);
+          T->fxBypass = false;
+          play(*T, SR / 5, SR / 10, o);
+          auto step = [&](int a, int b) { double m = 0; for (int i = a + 1; i < b; i++) m = std::max(m, fabs(o[i] - o[i - 1])); return m; };
+          const double steady = step(SR / 20, SR / 10), on = step(SR / 10 - 8, SR / 10 + 2 * F), back = step(SR / 5 - 8, SR / 5 + 2 * F);
+          ck("bypass: switching it on or off does not step the output", steady > 1e-4 && on < 1.5 * steady && back < 1.5 * steady); }
+        { auto T = std::make_unique<Synth>(), U = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o, u;
+          T->fxBypass = true;
+          play(*T, 0, SR / 10, o);
+          T->perf.fx[168 - 80] = 3; T->perf.fx[170 - 80] = 120;   // Hall 2, louder, while bypassed
+          T->fx_sync();
+          play(*T, SR / 10, SR / 10, o);
+          memcpy(&U->perf, &T->perf, 192);
+          U->perf.part[0].p[0x14] = 0;
+          std::copy(T->fxDry.state.in[0], T->fxDry.state.in[0] + 16, U->fx.state.in[0]);   // the words a load finds, as T's will
+          std::copy(T->fx.state.lfo, T->fx.state.lfo + 16, U->fx.state.lfo);
+          U->fx_load((uint8_t*)&U->perf);
+          T->fxBypass = false;
+          play(*T, SR / 5, F + SR / 10, o);
+          play(*U, SR / 5, F + SR / 10, u);
+          double worst = 0;
+          for (int i = F; i < (int)u.size(); i++) worst = std::max(worst, fabs(o[SR / 5 + i] - u[i]));
+          ck("bypass: an effect edited while bypassed plays as a fresh load of it", worst == 0); } }
       // 6b. taking a performance cuts the sound first, as the FS1R does: all sound off, so the channels go where they are rather than releasing.
       // Before this only the plug-in's preset browser did it and a performance bulk from a host or the MIDI in left notes playing on through the new voices.
       { std::vector<float> a(256), b(256);
