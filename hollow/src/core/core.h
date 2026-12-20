@@ -580,6 +580,7 @@ public:
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::string textOf(const std::string& path);          // the text it shows: a number's value as formatted
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
+    Rect menuItemRect(size_t level, int row) const;       // an open menu's row, or with row < 0 the menu; empty when not open
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
     const std::string& modal() const { return modalShown_; }
@@ -803,8 +804,10 @@ private:
     void closeMenus(size_t from = 0);
     void pickMenu(int id);
     bool menuAt(int x, int y, size_t& level, int& row) const;
+    static bool aimsAt(const Rect& r, int fx, int fy, int x, int y);
     Rect menuRow(size_t level, int row) const;
     void hoverMenu(size_t level, int row);
+    void openSubmenu(size_t level, int row);
     void paintMenu(Canvas& c, const Menu& m);
     void showTip();
     void hideTip(bool block);

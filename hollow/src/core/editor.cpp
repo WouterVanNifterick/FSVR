@@ -1985,12 +1985,18 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift) {
 }
 
 void Gui::mouseMove(int x, int y, bool shift) {
+    const int fromX = mouseX_, fromY = mouseY_;
     mouseX_ = x;
     mouseY_ = y;
     if (!menus_.empty()) {   // the highlight follows the pointer; leaving the menus keeps it
         size_t level;
         int row;
-        if (menuAt(x, y, level, row)) hoverMenu(level, row);
+        if (!menuAt(x, y, level, row)) return;
+        // On the way to an open submenu the parent keeps its row: across the pad and shadow at its
+        // edge (no row), and across the rows a pointer heading for the submenu passes over
+        const bool subOpen = level + 1 < menus_.size();
+        if (subOpen && (row < 0 || aimsAt(menus_[level + 1].r, fromX, fromY, x, y))) return;
+        hoverMenu(level, row);
         return;
     }
     if (editDrag_ && editing_on_) {
@@ -2675,7 +2681,7 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
         if (k == KeyLeft && level > 0) {
             closeMenus(level);
         } else if ((k == KeyEnter || k == KeyRight) && m.sel >= 0 && !m.items[m.sel].items.empty()) {
-            hoverMenu(level, m.sel);   // opens the submenu
+            openSubmenu(level, m.sel);
             if (menus_.size() > level + 1) keyDown(KeyHome, false, false);
         } else if (k == KeyEnter) {
             if (m.sel >= 0) pickMenu(m.items[m.sel].id);
@@ -3318,6 +3324,22 @@ Rect Gui::menuRow(size_t level, int row) const {
     return {left, y, right - left, m.items[row].separator ? st.separatorHeight : st.rowHeight};
 }
 
+// Whether a pointer moving from (fx, fy) to (x, y) heads for the menu at r: it moves towards r's near
+// side and stays inside the triangle from where it was to that side's two ends.
+bool Gui::aimsAt(const Rect& r, int fx, int fy, int x, int y) {
+    const bool right = r.x >= fx, left = r.x + r.w <= fx;
+    if (!right && !left) return false;
+    const int edge = right ? r.x : r.x + r.w, run = edge - fx, step = x - fx;
+    if (run == 0 || (step > 0) != (run > 0) || step == 0) return false;
+    const double t = double(step) / run;   // how far along to the edge, 0 to 1
+    return y >= fy + (r.y - fy) * t && y <= fy + (r.y + r.h - fy) * t;
+}
+
+Rect Gui::menuItemRect(size_t level, int row) const {
+    if (level >= menus_.size()) return {};
+    return row < 0 ? menus_[level].r : menuRow(level, row);
+}
+
 // The topmost menu under the point, and the row under it (-1 outside the rows).
 bool Gui::menuAt(int x, int y, size_t& level, int& row) const {
     for (size_t k = menus_.size(); k-- > 0;) {
@@ -3345,11 +3367,16 @@ void Gui::hoverMenu(size_t level, int row) {
     }
     m.sel = row;
     invalidate(m.r);
+    openSubmenu(level, row);
+}
+
+// Row `row`'s submenu, if it has one, in place of any deeper menu.
+void Gui::openSubmenu(size_t level, int row) {
+    const Menu& m = menus_[level];
     closeMenus(level + 1);
-    if (!m.items[row].items.empty()) {
-        Rect r = menuRow(level, row);
-        openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
-    }
+    if (m.items[row].items.empty()) return;
+    const Rect r = menuRow(level, row);
+    openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
 }
 
 // The body (cut corners when there is no border), the shadow, then the rows: the hovered one in
