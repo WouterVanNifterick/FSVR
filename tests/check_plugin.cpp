@@ -1249,7 +1249,7 @@ int main() {
         }
     }
 
-    // The Effects page's preset menus. A type's menu follows its type, the Montage's presets under their effect's name;
+    // The Effects page's preset menus. A type's menu follows its type, its presets in one list, or in submenus when there are many;
     // a pick writes its words and the caption names it; a setting no entry has reads "Custom"; the user's own
     // save, recall and delete through FxPresets.json; and Effects From writes a performance's whole section, types
     // and all.
@@ -1268,22 +1268,21 @@ int main() {
         s.set("perf.bank", 0);      // the factory's, not the Init Patch an earlier case left
         s.set("perf.program", 4);   // A005 Snow Decay: Chorus, Delay LCR, Hall1
         CHECK(s.until([&] { return s.is("fx.rev.type", 1) && s.is("fx.ins.type", 1); }), "A005 did not load (reverb %g, insertion %g)", s.get("fx.rev.type"), s.get("fx.ins.type"));
-        CHECK(s.until([&] { return line(menu("rev"), "#HD Hall\n") && line(menu("rev"), "#SPX Hall\n") && !caption("rev").empty(); }),
-              "Snow Decay's Hall1 menu has no HD Hall and SPX Hall headings, or no caption:\n%s", menu("rev").c_str());
+        CHECK(s.until([&] { return line(menu("rev"), "\nBasic 1\nBasic 2\n") && !line(menu("rev"), ">Basic") && !caption("rev").empty(); }),
+              "Snow Decay's Hall1 menu has no Basic 1 and Basic 2, or no caption:\n%s", menu("rev").c_str());
         const std::vector<double> snow = words("rev");
         const std::string init = "Init (the FS1R's own)";
         // the firmware's own values
         pick("rev", choiceIn(menu("rev"), init));
         CHECK(s.until([&] { return caption("rev") == "Init" && words("rev") != snow; }), "Init left the reverb at \"%s\"", caption("rev").c_str());
-        // a Montage preset, under its own name: SPX Hall's first
-        const size_t spx = menu("rev").find("#SPX Hall\n") + 10;
-        const std::string first = menu("rev").substr(spx, menu("rev").find('\n', spx) - spx);
+        // a preset of the type, under its own name
+        const std::string first = "Basic 2";
         pick("rev", choiceIn(menu("rev"), first));
         CHECK(s.until([&] { return caption("rev") == first && words("rev") != snow; }), "\"%s\" left the reverb at \"%s\"", first.c_str(), caption("rev").c_str());
-        // a type with more than one column of them has a submenu per Montage effect
+        // a type with more than one column of them has submenus
         s.set("fx.ins.type", 5);   // Phaser1
-        CHECK(s.until([&] { return line(menu("ins"), "\nVCM Phaser Mono>") && line(menu("ins"), "\nTempo Phaser>") && !line(menu("ins"), "#VCM"); }),
-              "Phaser1's menu has no submenu per Montage effect:\n%s", menu("ins").c_str());
+        CHECK(s.until([&] { return line(menu("ins"), "\nStages>4-Stage 1\n") && line(menu("ins"), "\nGuitar>"); }),
+              "Phaser1's menu has no submenus:\n%s", menu("ins").c_str());
         // a knob turned is no preset
         s.set("fx.rev.p1", s.get("fx.rev.p1") == 0 ? 1 : 0);
         CHECK(s.until([&] { return caption("rev") == "Custom"; }), "a turned Reverb Time left the caption at \"%s\"", caption("rev").c_str());
@@ -1313,7 +1312,7 @@ int main() {
         CHECK(fs::exists(tmp / "FxPresets.json") && bytes(tmp / "FxPresets.json").find("My Hall") == std::string::npos, "FxPresets.json is gone, or still has My Hall");
         // another type: its own menu, and the firmware's values for it
         s.set("fx.rev.type", 3);   // Room1
-        CHECK(s.until([&] { return caption("rev") == "Init" && line(menu("rev"), "#HD Room\n"); }), "Room1 shows \"%s\"", caption("rev").c_str());
+        CHECK(s.until([&] { return caption("rev") == "Init" && line(menu("rev"), "\nGarage\n"); }), "Room1 shows \"%s\"", caption("rev").c_str());
         CHECK(s.until([&] { return s.is("fx.rev.preset", 0); }), "Room1's menu marks choice %g, not its Init", s.get("fx.rev.preset"));
         // Effects From: Shaman's section onto Snow Decay, its three types and the rest
         const int shaman = choiceIn(s.data("live.fx.section.presets"), "3-Band EQ>HM Enhncer / Echo>Shaman");

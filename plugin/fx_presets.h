@@ -3,9 +3,8 @@
 // the performance's effect bytes, as a hardware editor would send them; nothing here renders.
 //
 // The lists come from plugin/generated/fs1r_fx_presets.json (tools/make_fx_presets.py): per insertion,
-// variation and reverb type the firmware's own values and the Montage's effect presets converted onto the
-// type, by Montage effect; and every distinct effect section of the factory and bonus performances. The user's own
-// are kept in FxPresets.json beside the options.
+// variation and reverb type the firmware's own values and its presets, grouped where a type has many;
+// and every distinct effect section of the factory and bonus performances. The user's own are kept in FxPresets.json beside the options.
 #pragma once
 #include <array>
 #include <string>
@@ -19,13 +18,12 @@ public:
     static constexpr int kSection = kBlocks;           // the Effects From menu, where a block number is asked
     static const char* const kBlock[kBlocks + 1];      // "ins", "var", "rev", "section": the params' middle word
     static constexpr int kDryWet = 9;                  // a type's Dry/Wet slot, which the variation and reverb hold at full wet
-    static constexpr size_t kOneColumn = 30;           // a type's Montage presets under headings up to this many rows, else in submenus
 
     // A preset, and what a menu's choice writes: 16 words for a type, one per sectionParams() for a section.
     struct Entry {
         std::string name;
         std::vector<int> values;
-        std::string group;             // the Montage effect it is a preset of ("HD Hall"), or a section's chain
+        std::string group;             // the submenu it is in, "" for none; a section's chain
     };
 
     static int blockOf(const std::string& menu);       // its number in kBlock, -1 for anything else
@@ -47,7 +45,7 @@ public:
     size_t choices(int block) const { return block >= 0 && block <= kSection ? choices_[block].size() : 0; }
 
     // Which choice of the type's menu has these words: the one last applied, else the first among the firmware's
-    // values, the user's and the Montage's. -1 when none has.
+    // values, the user's and the built-in presets. -1 when none has.
     int find(int block, int type, const std::vector<int>& w, const std::string& applied) const;
 
     const std::vector<std::string>& sectionParams() const { return sectionParams_; }
@@ -67,7 +65,7 @@ private:
         std::string name;
         int used = 0;
         Entry init;
-        std::vector<Entry> presets;    // the Montage's, grouped by effect
+        std::vector<Entry> presets;    // the built-in ones, each group's together
         std::vector<Entry> user;
     };
     std::vector<Type> types_[kBlocks];

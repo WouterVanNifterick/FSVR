@@ -621,31 +621,30 @@ int main() {
                 }
                 // A name from outside is one plain choice of a menu, whatever it holds
                 CHECK(menuLine("#1 Out > L/R") == "1 Out - L/R" && menuLine("-") == "(unnamed)" && menuLine("Line 1/2") == "Line 1/2", "menuLine left a name that reads as menu syntax");
-                // The Preset menu under a Type: Init, the Montage's presets under their effect's name, Save as... a command;
+                // The Preset menu under a Type: Init, the type's presets, Save as... a command;
                 // a pick sets the caption to its name
-                u.set("fx.rev.type", 1);   // Hall 1: HD, REV-X and SPX Hall
+                u.set("fx.rev.type", 1);   // Hall 1
                 u.settle();
                 if (u.click("pages/rev_preset")) {
                     const std::vector<std::string> top = u.gui.menuLabels();
-                    const auto spx = std::find(top.begin(), top.end(), "SPX Hall");
                     std::string listed;
                     for (const std::string& l : top) listed += l + "|";
-                    CHECK(!top.empty() && top[0] == "Init (the FS1R's own)" && std::count(top.begin(), top.end(), "HD Hall") == 1 && spx != top.end() && spx + 1 != top.end() &&
+                    CHECK(!top.empty() && top[0] == "Init (the FS1R's own)" && std::count(top.begin(), top.end(), "Basic 1") == 1 && std::count(top.begin(), top.end(), "Basic 2") == 1 &&
                               std::count(top.begin(), top.end(), "Save as...") == 1,
                           "Hall 1's Preset menu reads %s", listed.c_str());
                     u.run(2);
                     u.shot("fx_preset_menu");
-                    const std::string pick = spx != top.end() && spx + 1 != top.end() ? spx[1] : "";
+                    const std::string pick = "Basic 2";
                     u.choose(pick);
                     CHECK(u.until([&] { return u.data("live.fx.rev.preset_name") == pick; }), "picking \"%s\" left the caption \"%s\"", pick.c_str(),
                           u.data("live.fx.rev.preset_name").c_str());
                 }
-                // Phaser1's are too many for one column: a submenu per Montage effect
+                // Phaser1's are too many for one column: submenus
                 u.set("fx.ins.type", 5);
                 u.settle();
                 if (u.click("pages/ins_preset")) {
                     const std::vector<std::string> top = u.gui.menuLabels();
-                    CHECK(std::count(top.begin(), top.end(), "VCM Phaser Mono") == 1 && top.size() < 15, "Phaser1's Preset menu has %zu rows and no VCM Phaser Mono", top.size());
+                    CHECK(std::count(top.begin(), top.end(), "Stages") == 1 && top.size() < 15, "Phaser1's Preset menu has %zu rows, or no Stages", top.size());
                     u.run(2);
                     u.shot("fx_preset_phaser");
                     u.gui.keyDown(KeyEscape, false, false);

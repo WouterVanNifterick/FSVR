@@ -290,7 +290,7 @@
    "param": "fx.ins.preset",
    "itemsData": "live.fx.ins.presets",
    "perColumn": 36,
-   "tip": "Presets for the insertion effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+   "tip": "Presets for the insertion effect's type: the FS1R's own values, presets for it, and your own"
   },
   {
    "type": "plate",
@@ -785,7 +785,7 @@
    "param": "fx.var.preset",
    "itemsData": "live.fx.var.presets",
    "perColumn": 36,
-   "tip": "Presets for the variation effect's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+   "tip": "Presets for the variation effect's type: the FS1R's own values, presets for it, and your own"
   },
   {
    "type": "plate",
@@ -1168,7 +1168,7 @@
    "param": "fx.rev.preset",
    "itemsData": "live.fx.rev.presets",
    "perColumn": 36,
-   "tip": "Presets for the reverb's type: the FS1R's own values, the Montage's effect presets converted onto it, by Montage effect, and your own"
+   "tip": "Presets for the reverb's type: the FS1R's own values, presets for it, and your own"
   },
   {
    "type": "plate",

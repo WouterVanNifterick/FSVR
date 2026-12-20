@@ -76,7 +76,7 @@ bool FxPresets::load(const std::string& generated) {
             ty.name = t["name"].str();
             ty.used = (int)t["used"].integer();
             ty.init = {"Init", words(t["init"])};
-            for (auto& e : t["presets"].items) ty.presets.push_back({e["name"].str(), words(e["values"]), e["effect"].str()});
+            for (auto& e : t["presets"].items) ty.presets.push_back({e["name"].str(), words(e["values"]), e["group"].str()});
             types_[b].push_back(std::move(ty));
         }
     for (auto& s : j["sections"].items) sections_.push_back({s["name"].str(), words(s["values"]), s["chain"].str()});
@@ -185,15 +185,7 @@ std::string FxPresets::menu(int block, int type) {
         if (!mine) return "#No effect\n";
         const Type& t = types_[block][(size_t)type];
         add("Init (the FS1R's own)", t.init);
-        // the Montage's presets under their effect's name: a heading each while they fit one column, else a submenu
-        size_t effects = 0;
-        for (size_t i = 0; i < t.presets.size(); ++i) effects += i == 0 || t.presets[i].group != t.presets[i - 1].group;
-        const bool submenus = 1 + effects + t.presets.size() > kOneColumn;
-        for (size_t i = 0; i < t.presets.size(); ++i) {
-            const std::string effect = menuLine(t.presets[i].group);
-            if (!submenus && (i == 0 || t.presets[i].group != t.presets[i - 1].group)) m += "#" + effect + "\n";
-            add((submenus ? effect + ">" : "") + menuLine(t.presets[i].name), t.presets[i]);
-        }
+        for (auto& e : t.presets) add((e.group.empty() ? "" : menuLine(e.group) + ">") + menuLine(e.name), e);
         if (!mine->empty()) m += "#Mine\n";
         for (auto& e : *mine) add(menuLine(e.name), e);
     }
