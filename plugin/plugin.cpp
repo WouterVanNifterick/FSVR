@@ -578,7 +578,8 @@ private:
     std::vector<double> sel;           // and as the worker last acted on it (loads, pages, requests)
     std::vector<Field> fields;
     std::vector<int> fieldParams;      // params with a field, in skin order
-    // The operators' amplitude envelopes, for the Envelopes page's links: [part][voiced, unvoiced][operator]
+    // The operators' amplitude envelopes, for the Envelopes page's links: [part][voiced, unvoiced][operator].
+    // The bias stays each operator's own.
     static constexpr const char* kEgNames[] = {"l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4", "hold", "time_scale"};
     using Envelope = std::array<int, std::size(kEgNames)>;
     Envelope envelopes[4][2][8];
@@ -872,9 +873,9 @@ private:
         for (int i : fieldParams) {
             const double v = st.get((size_t)i);
             if (v == base[(size_t)i]) continue;
-            const bool edit = !std::isnan(base[(size_t)i]);   // not a session's params going out for the first time
+            const bool first = std::isnan(base[(size_t)i]);   // a session's params going out, not an edit
             changed(i, v);
-            if (edit) copyToLinked(i, changed);
+            if (!first) copyToLinked(i, changed);
         }
         for (int p = 0; p < 4; ++p) {
             // the morph square is off: a position change moves nothing
