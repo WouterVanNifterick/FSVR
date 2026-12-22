@@ -11,8 +11,8 @@ namespace {
 // A MIDI cable carries 31,250 bits a second, ten to a byte. An interface on USB takes bytes faster than that
 // and has to hold them, so the link sends no faster than the cable does.
 constexpr auto kByte = 320us;
-// Ours, not the FS1R's: the pause after a bulk, for the unit to store it before the next one. Its own dumps
-// leave 50 to 300 ms between blocks (Dump Interval).
+// Ours, not the FS1R's: the pause after a bulk or a newly picked Fseq, for the unit to store or load it before
+// what comes next. Its own dumps leave 50 to 300 ms between blocks (Dump Interval).
 constexpr auto kBulkGap = 100ms;
 // Ours: how long the search waits for an answer after the last question. An answer is ten bytes.
 constexpr auto kAnswer = 500ms;
@@ -30,6 +30,10 @@ constexpr size_t kInbox = 1024;        // messages the worker has not asked for 
 
 bool bulk(const std::vector<uint8_t>& m) { return m.size() >= 11 && fs1rKind(m.data(), m.size()) == 0x00; }
 bool change(const std::vector<uint8_t>& m) { return m.size() >= 10 && fs1rKind(m.data(), m.size()) == 0x10; }
+
+// A change of the performance's Fseq part, bank or number, which has the unit load the Fseq in its own time and
+// take that Fseq's start, loop and pitch settings with it: FSVR's have to come after.
+bool picksFseq(const std::vector<uint8_t>& m) { return change(m) && m[4] == 0x10 && m[5] == 0 && m[6] >= 0x15 && m[6] <= 0x17; }
 
 // The memory a parameter change writes, as the address high byte of that memory's bulk: a part's bytes are
 // the performance's, an operator's its voice's.
@@ -184,7 +188,7 @@ void MidiLink::run() {
             m = std::move(queue.front());
             queue.pop_front();
         }
-        put(bulk(m));
+        put(bulk(m) || picksFseq(m));
     }
     for (uint8_t ch = 0; notes && ch < 16; ++ch) {   // a note held as the port closes would sound on
         const uint8_t off[3] = {(uint8_t)(0xB0 | ch), 123, 0};

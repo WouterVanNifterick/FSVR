@@ -79,6 +79,8 @@ struct Studio {
     int outsOpen = 0;
     std::vector<std::vector<uint8_t>> got;     // what reached the unit's MIDI IN
     int strays = 0;                            // what went to another output and was not a search's question
+    bool loading = false;                      // an Fseq was picked, and the unit loads it in its own time
+    std::chrono::steady_clock::time_point picked;
     bool viaHost = false;                      // the unit's MIDI OUT is on a port only the host has open
     std::vector<std::vector<uint8_t>> host;    // what it sent there, for the check to play in as the host does
 
@@ -87,11 +89,94 @@ struct Studio {
         const auto it = open.find(unitOut);
         for (size_t at = 0; it != open.end() && at < m.size(); at += 1024) it->second(m.data() + at, std::min<size_t>(1024, m.size() - at));
     }
+    // The Fseq is there after a while (ours: 50 ms), and the performance takes its start, loop, pitch mode and delay
+    // from it, zeros here. True once nothing is loading.
+    bool loaded() {
+        if (loading && std::chrono::steady_clock::now() - picked > std::chrono::milliseconds(50)) {
+            for (uint8_t l : {0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x23, 0x26}) put(0x10, 0, l, 0);
+            loading = false;
+        }
+        return !loading;
+    }
+    bool settled() { std::lock_guard<std::mutex> g(lock); return loaded(); }
+    void put(int h, int m, int l, int v) {   // a change the unit makes by itself
+        std::vector<uint8_t> d;
+        unit.getState(d);
+        const uint8_t c[10] = {0xF0, 0x43, (uint8_t)(0x10 | d[9 + 0x49]), 0x5E, (uint8_t)h, (uint8_t)m, (uint8_t)l, (uint8_t)(v >> 7), (uint8_t)(v & 127), 0xF7};
+        unit.sendMidi(c, 10);
+    }
+    // What the firmware does with a message besides storing it and FSVR's engine does not: a value it limits or
+    // refuses by what it holds, and others it sets.
+    void store(const uint8_t* b, size_t n) {
+        const bool bulk = n > 10 && b[0] == 0xF0 && (b[2] & 0xF0) == 0, change = n == 10 && b[0] == 0xF0 && (b[2] & 0xF0) == 0x10;
+        const int h = change ? b[4] : 0, m = change ? b[5] : 0, l = change ? b[6] : 0;
+        if ((bulk && b[6] == 0x60) || (h == 0x10 && m == 0 && l >= 0x15 && l <= 0x17)) { loading = true; picked = std::chrono::steady_clock::now(); }
+        if (h < 0x30 || (h >= 0x40 && h < 0x60)) return unit.sendMidi(b, n);
+        std::vector<uint8_t> d;
+        unit.getState(d);
+        const uint8_t* part = d.data() + 87 + 9 + 192;   // past the system's bulk, in the performance's
+        int v = b[7] << 7 | b[8];
+        if (h < 0x40) {
+            const int p = h - 0x30;
+            const auto at = [&](int q, int k) { return (int)part[52 * q + k]; };
+            int filters = 0, others = 0;                 // the parts with a filter, and the channels the other parts take
+            for (int q = 0; q < 4; ++q) {
+                filters += at(q, 7) != 0;
+                const int ch = at(q, 4), mx = at(q, 3);
+                if (q != p && ch <= 16) others += q < 2 && ch < 16 && mx < 16 ? ((mx - ch) & 15) + 1 : 1;
+            }
+            const auto shared = [&] { return filters ? 16 : 32; };   // the notes the parts with a filter share, and those without
+            if (l == 0) {
+                int left = shared();
+                for (int q = 0; q < 4; ++q)
+                    if (q != p && (at(q, 7) != 0) == (at(p, 7) != 0)) left -= at(q, 0);
+                v = std::min(v, std::max(left, 0));
+            } else if (l == 4 && others >= 16 && v != 127) {
+                return;
+            } else if (l == 3 && p < 2) {
+                const int lo = at(p, 4), hi = others ? (lo - others + 15) & 15 : 15;
+                if (lo >= 16 ? v != 127 : v > 15 || (!others ? false : hi < lo ? v > hi && v < lo : v < lo || v > hi)) return;
+            }
+            put(h, m, l, v);
+            if (l == 4 && v != 16) put(h, m, 3, v);
+            if (l == 7) {                                // the reserves are brought within what there is, the largest first
+                int r[4];
+                for (int q = 0; q < 4; ++q) r[q] = at(q, 0);
+                filters += (v != 0) - (at(p, 7) != 0);
+                for (bool filter : {true, false})
+                    for (;;) {
+                        int sum = 0, most = -1;
+                        for (int q = 0; q < 4; ++q)
+                            if (((q == p ? v : at(q, 7)) != 0) == filter) {
+                                sum += r[q];
+                                if (most < 0 || r[q] > r[most]) most = q;
+                            }
+                        if (sum <= shared()) break;
+                        --r[most];
+                    }
+                for (int q = 0; q < 4; ++q)
+                    if (r[q] != at(q, 0)) put(0x30 + q, 0, 0, r[q]);
+            }
+            return;
+        }
+        const uint8_t* op = d.data() + 87 + 411 + 619 * (h - 0x60) + 9 + 112 + 62 * m;
+        const bool fixed = op[5] & 0x40, formant = (v & 7) == 7;
+        if (l == 1 && fixed) v = std::min(v, 21);
+        if (l == 2 && !fixed && v > 99) {
+            if (op[1] < 31) put(h, m, 1, op[1] + 1);
+            v = op[1] < 31 ? 0 : 99;
+        }
+        put(h, m, l, v);
+        if (l != 4 || formant == ((op[4] & 7) == 7)) return;
+        put(h, m, 5, formant ? op[5] | 0x40 : op[5] & 0x3F);
+        if (!formant && op[0x24] >> 5 == 2) put(h, m, 0x24, (op[0x24] & 0x1F) | 0x20);
+    }
     void take(const std::string& port, const uint8_t* b, size_t n) {   // a message on an output
         std::lock_guard<std::mutex> g(lock);
         if (port != unitIn) { strays += !(n == 8 && b[0] == 0xF0 && (b[2] & 0xF0) == 0x30); return; }
         got.emplace_back(b, b + n);
-        unit.sendMidi(b, n);
+        loaded();
+        store(b, n);
         float l[64], r[64];
         unit.process(l, r, 64);   // a new effect type's parameters reach the performance as the engine renders
         std::vector<uint8_t> m;
@@ -1369,7 +1454,11 @@ int main() {
             return m;
         };
         const auto memory = [&] { x.run(2); x.proc->saving(); return memoryOf(unb64(x.data("fsvr.engine"))); };
-        const auto unitMemory = [&] { std::vector<uint8_t> d; s.unit.getState(d); return memoryOf(d); };
+        const auto unitMemory = [&] {
+            std::vector<uint8_t> d;
+            if (s.settled()) s.unit.getState(d);
+            return memoryOf(d);
+        };
         const auto agree = [&] { return x.until([&] { return memory() == unitMemory(); }); };
         const auto follows = [&](const std::function<void()>& act) {   // what act changes here reaches the unit
             const auto was = memory();
@@ -1419,7 +1508,49 @@ int main() {
         CHECK(follows([&] { nudge("fx.ins.type"); }), "another insertion type after Effects From left the FS1R with other parameters");
         CHECK(follows([&] { slots([&](const char* id, int k) { x.set(id, shaman[k]); }); }), "the insertion's parameters did not reach the FS1R");
         CHECK(follows([&] { effectsFrom("3-Band EQ>HM Enhncer / Echo>Shaman"); }), "Effects From left the FS1R with the insertion type's own values");
+        // what has the FS1R set or limit others of its own leaves it with FSVR's all the same
+        const auto put = [&](std::initializer_list<std::pair<const char*, double>> v) { for (auto& [id, n] : v) x.set(id, n); };
+        const auto held = [&](int bulk, int at) {   // a byte of the unit's performance (0x10) or a part's voice (0x40)
+            for (auto& [h, d] : unitMemory()) if (h == bulk) return (int)d[(size_t)at];
+            return -1;
+        };
+        put({{"op.1.v.form.p1", 7}, {"op.1.v.mode.p1", 1}, {"op.1.u.mode.p1", 2}, {"op.2.v.form.p1", 0}, {"op.2.v.mode.p1", 0}, {"op.2.v.coarse.p1", 1},
+             {"op.2.v.fine.p1", 0}, {"op.3.v.form.p1", 0}, {"op.3.v.mode.p1", 1}, {"op.3.v.coarse.p1", 12}, {"op.3.v.fine.p1", 110}, {"part.rcv_ch.p1", 0},
+             {"part.rcv_max.p1", 5}, {"fseq.bank", 1}, {"fseq.number", 3}, {"fseq.part", 1}, {"fseq.start", 40}, {"fseq.delay", 20}, {"fseq.pitch_mode", 1},
+             {"part.filter_sw.p1", 0}, {"part.filter_sw.p2", 0}, {"part.filter_sw.p3", 0}, {"part.filter_sw.p4", 0}, {"part.note_reserve.p1", 4},
+             {"part.note_reserve.p2", 20}, {"part.note_reserve.p3", 0}, {"part.note_reserve.p4", 0}});
+        idle(x);
+        CHECK(agree(), "a set of edits left the FS1R with others");
+        CHECK(follows([&] { put({{"op.1.v.form.p1", 0}}); }), "Form off Formant left the FS1R with another Mode");
+        CHECK(follows([&] { put({{"op.2.v.mode.p1", 1}, {"op.2.v.coarse.p1", 12}, {"op.2.v.fine.p1", 110}}); }), "Fixed with its Coarse and Fine did not reach the FS1R");
+        CHECK(follows([&] { put({{"op.3.v.mode.p1", 0}, {"op.3.v.coarse.p1", 31}, {"op.3.v.fine.p1", 0}}); }), "Ratio with its Coarse did not reach the FS1R");
+        CHECK(follows([&] { put({{"op.3.v.coarse.p1", 3}}); }), "Coarse did not reach the FS1R");
+        for (int fine : {100, 101, 110}) {   // the FS1R turns these into the next Coarse at Fine 0, which plays the same
+            put({{"op.3.v.fine.p1", (double)fine}});
+            idle(x);
+            CHECK(held(0x40, 112 + 124 + 1) == 4 && held(0x40, 112 + 124 + 2) == 0, "Fine %d over Coarse 3 left the FS1R at Coarse %d Fine %d", fine,
+                  held(0x40, 112 + 124 + 1), held(0x40, 112 + 124 + 2));
+        }
+        CHECK(follows([&] { put({{"op.3.v.fine.p1", 40}}); }), "Fine back under 100 left the FS1R with another Coarse");
+        CHECK(follows([&] { put({{"part.rcv_ch.p1", 1}}); }), "a Receive Channel left the FS1R with another Receive Max");
+        put({{"part.rcv_max.p1", 16}});
+        CHECK(x.until([&] { return held(0x10, 192 + 3) == 1; }), "Receive Max Off left the FS1R's part 1 hearing channels 2 to %d", held(0x10, 192 + 3) + 1);
+        CHECK(follows([&] { put({{"part.rcv_max.p1", 5}}); }), "Receive Max did not reach the FS1R");
+        CHECK(follows([&] { put({{"fseq.number", 4}}); }), "another Fseq left the FS1R with its own start, pitch mode or delay");
+        CHECK(follows([&] { put({{"part.note_reserve.p1", 20}, {"part.note_reserve.p2", 4}}); }), "note reserves that trade places did not reach the FS1R");
+        put({{"part.note_reserve.p2", 30}});   // more than there is, until part 1 gives
+        idle(x);
+        CHECK(held(0x10, 192 + 52) == 12, "the FS1R reserved part 2 %d notes of the 12 left", held(0x10, 192 + 52));
+        CHECK(follows([&] { put({{"part.note_reserve.p1", 2}}); }), "a note reserve that had to wait did not reach the FS1R");
+        put({{"part.filter_sw.p2", 1}});       // a filter leaves fewer notes
+        idle(x);
+        CHECK(held(0x10, 192 + 52) == 16, "the FS1R reserved part 2 %d notes of a filter's 16", held(0x10, 192 + 52));
+        CHECK(follows([&] { put({{"part.filter_sw.p2", 0}}); }), "the filter off left the FS1R with fewer notes reserved");
         CHECK(s.count(0x00) == bulksThen, "%d edits went as bulks", s.count(0x00) - bulksThen);
+        CHECK(follows([&] { put({{"fseq.bank", 0}, {"fseq.user", 1}}); }), "a user Fseq did not reach the FS1R");
+        const int bulksNow = s.count(0x00);
+        x.st->setData("midi.request", "send.fseq");
+        CHECK(x.until([&] { return s.count(0x00) > bulksNow; }) && agree(), "Send Fseq left the FS1R with that Fseq's start, pitch mode or delay (%s)", status(x).c_str());
         // a load goes as bulks: a performance, a part's voice, and a program change the FS1R never hears
         CHECK(follows([&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");
         CHECK(follows([&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");

@@ -1593,6 +1593,12 @@ private:
     static constexpr int kDeviceByte = 0x49;    // the system's device number, which stays each one's own
     static constexpr size_t kChangeBytes = 10;  // a parameter change, and what a bulk carries around its data
     static constexpr size_t kBulkFrame = 11;
+    // The bytes the FS1R ties to others of its own (syncUnit): the performance's, a part's in its 52 and an
+    // operator's in its 62.
+    static constexpr int kFseqPart = 0x15, kFseqBank = 0x16, kFseqNumber = 0x17;
+    static constexpr int kFseqOwn[] = {0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x23, 0x26};   // start, loop start and end, loop mode, speed velocity, pitch mode, start delay
+    static constexpr int kReserve = 0, kRcvMax = 3, kRcvCh = 4, kFilterSw = 7, kMaxOff = 127;
+    static constexpr int kCoarse = 1, kFine = 2, kForm = 4, kMode = 5, kNoiseMode = 0x24;
     static constexpr int kListTicks = 30;       // worker ticks between two looks at the system's ports: a second
     static constexpr int kLampTicks = 4;        // and an activity lamp's, an eighth of a second
     static constexpr int kNoteTicks = 180;      // and a note on the status line's, six seconds
@@ -1667,6 +1673,32 @@ private:
         if (any) adopt(Unit);
     }
 
+    // Of the performance's bytes that go as parameter changes, some have the FS1R set others of its own, or limit
+    // them. Those go along, the ones it had right too (docs/editor.md, The link to a real FS1R).
+    void addTied(bool* goes) const {
+        for (int b = 0; b < FxPresets::kBlocks; ++b)
+            for (int slot : fxSlot[b])
+                if (fxAt[b] >= 0 && goes[fxAt[b]] && slot >= 0) goes[fields[(size_t)slot].off] = true;
+        goes[kFseqNumber] |= goes[kFseqBank];
+        for (int o : kFseqOwn) goes[o] |= goes[kFseqPart] || goes[kFseqNumber];
+        bool notes = false, channels = false;
+        for (int b = 192; b < 400; b += 52) {
+            goes[b + kRcvCh] |= goes[b + kRcvMax] && model.perf[b + kRcvMax] == kMaxOff;   // Off is refused beside a channel, and the channel sets it
+            notes |= goes[b + kReserve] || goes[b + kFilterSw];
+            channels |= goes[b + kRcvCh] || goes[b + kRcvMax];
+        }
+        for (int b = 192; b < 400; b += 52) {   // a part gets what the other three leave of the notes and of the channels
+            goes[b + kReserve] |= notes;
+            goes[b + kRcvMax] |= channels;
+        }
+    }
+    // The order they go in: what sets others first, and of what the parts share, what goes down before what goes up.
+    int rank(int o) const {
+        const int l = o < 192 ? -1 : (o - 192) % 52;
+        if (o == fxAt[0] || o == fxAt[1] || o == fxAt[2] || (o >= kFseqPart && o <= kFseqNumber) || l == kRcvCh || l == kFilterSw) return -128;
+        return l == kReserve || l == kRcvMax ? model.perf[o] - unit.perf[o] : 0;
+    }
+
     // Under ctl: the FS1R's performance and voices follow FSVR's. What differs from what the FS1R was last told
     // goes out, as parameter changes while those are fewer bytes than the bulk. A performance bulk has the FS1R
     // load its own four voices, and a part's new voice bank or number that part's: FSVR's voice goes after it.
@@ -1676,22 +1708,19 @@ private:
             unit = model;
             return;
         }
-        bool whole[4] = {};
-        std::vector<int> at;   // the performance's bytes that differ, a two-byte parameter by its first
+        bool whole[4] = {}, goes[608] = {};   // goes: a two-byte parameter by its first
+        size_t n = 0;
         for (int o = 0; o < 400; o += widePerf[o] ? 2 : 1)
-            if (unit.perf[o] != model.perf[o] || (widePerf[o] && unit.perf[o + 1] != model.perf[o + 1])) at.push_back(o);
-        if (at.size() * kChangeBytes >= 400 + kBulkFrame) {
+            n += goes[o] = unit.perf[o] != model.perf[o] || (widePerf[o] && unit.perf[o + 1] != model.perf[o + 1]);
+        if (n * kChangeBytes >= 400 + kBulkFrame) {
             link.send(bulk(0x10, 0, 0, model.perf, 400));
             std::fill(whole, whole + 4, true);
-        } else {
-            // a new effect type has the FS1R reset that effect's parameters, so the type goes ahead of them and
-            // they all follow, the ones it had right too
-            for (int b = 0; b < FxPresets::kBlocks; ++b) {
-                if (fxAt[b] < 0 || unit.perf[fxAt[b]] == model.perf[fxAt[b]]) continue;
-                for (int slot : fxSlot[b])
-                    if (const int o = slot < 0 ? -1 : fields[(size_t)slot].off; o >= 0 && std::find(at.begin(), at.end(), o) == at.end()) at.push_back(o);
-            }
-            std::stable_partition(at.begin(), at.end(), [&](int o) { return o == fxAt[0] || o == fxAt[1] || o == fxAt[2]; });
+        } else if (n) {
+            addTied(goes);
+            std::vector<int> at;
+            for (int o = 0; o < 400; ++o)
+                if (goes[o]) at.push_back(o);
+            std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return rank(a) < rank(b); });
             for (int o : at) {
                 Field f = Field::at(Performance, 0, o);
                 f.wide = widePerf[o];
@@ -1702,12 +1731,23 @@ private:
         std::memcpy(unit.perf, model.perf, 400);
         for (int p = 0; p < 4; ++p) {
             const uint8_t *was = unit.voice[p], *is = model.voice[p];
-            size_t n = 0;
-            for (int o = 0; o < 608; ++o) n += was[o] != is[o];
-            if (whole[p] || n * kChangeBytes >= 608 + kBulkFrame) link.send(bulk(0x40 + p, 0, 0, is, 608));
-            else
-                for (int o = 0; o < 608 && n; ++o)
-                    if (was[o] != is[o]) toUnit(Field::at(Voice, p, o), is);
+            n = 0;
+            for (int o = 0; o < 608; ++o) n += goes[o] = was[o] != is[o];
+            if (whole[p] || n * kChangeBytes >= 608 + kBulkFrame) {
+                link.send(bulk(0x40 + p, 0, 0, is, 608));
+            } else if (n) {
+                for (int b = 112; b < 608; b += 62) {   // Form sets the two modes, and Mode limits Coarse and Fine, a Fine over 99 stepping Coarse
+                    goes[b + kMode] |= goes[b + kForm];
+                    goes[b + kNoiseMode] |= goes[b + kForm];
+                    goes[b + kCoarse] |= goes[b + kMode] || goes[b + kFine];
+                    goes[b + kFine] |= goes[b + kCoarse];
+                }
+                for (bool first : {true, false})
+                    for (int o = 0; o < 608; ++o) {
+                        const int l = o < 112 ? -1 : (o - 112) % 62;
+                        if (goes[o] && first == (l == kForm || l == kMode)) toUnit(Field::at(Voice, p, o), is);
+                    }
+            }
             std::memcpy(unit.voice[p], is, 608);
         }
     }
@@ -1840,6 +1880,7 @@ private:
             if (held.empty()) return say("No Fseq is loaded");
             if (preset) return say("The performance plays a preset Fseq, which the FS1R has");
             link.send(bulk(0x60, 0, fseq, held.data(), held.size()));
+            for (int o : kFseqOwn) unit.perf[o] = 0xFF;   // the FS1R loads it, and takes these from it: syncUnit sends FSVR's
             say("Sent the Fseq to the FS1R's " + slot);
         } else if (r == "send.system") {   // a byte at a time, as the engine takes them: the FS1R's loader takes no system bulk
             for (int l = 0; l < 76; ++l)
