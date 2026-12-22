@@ -13253,12 +13253,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -19810,12 +19810,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -20113,12 +20113,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -20249,12 +20249,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -20420,12 +20420,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -21216,12 +21216,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -21352,12 +21352,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -21488,12 +21488,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -21668,12 +21668,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -23204,12 +23204,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -23368,12 +23368,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -24252,12 +24252,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -24432,12 +24432,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -26039,12 +26039,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -27139,12 +27139,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -28091,12 +28091,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -28298,12 +28298,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -28505,12 +28505,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -28676,12 +28676,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -28859,12 +28859,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -29158,12 +29158,12 @@
     "equals": 21
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -29329,12 +29329,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -29551,12 +29551,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -29734,12 +29734,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -33921,12 +33921,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     6
@@ -34013,12 +34013,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     12
@@ -34088,12 +34088,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag the filter's dot for its cutoff and resonance, the wheel for the resonance alone; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -18,
     24
@@ -34160,12 +34160,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag the wah's dot for its resting cutoff and resonance, the wheel for the resonance alone",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -18,
     24
@@ -34238,9 +34238,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -34287,12 +34287,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -34305,7 +34305,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -34397,9 +34397,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -34446,12 +34446,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -34464,7 +34464,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -34558,9 +34558,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -34607,12 +34607,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -34625,7 +34625,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -34647,7 +34647,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -34660,7 +34660,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -34765,9 +34765,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -34814,12 +34814,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -34839,7 +34839,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -34859,7 +34859,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -34897,7 +34897,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -35370,9 +35370,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -35420,12 +35420,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": [
       0,
       1
@@ -35512,9 +35512,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -35562,12 +35562,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": [
       0,
       1
@@ -35780,9 +35780,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -35830,12 +35830,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -35857,7 +35857,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -35941,10 +35941,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36130,10 +36130,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36319,10 +36319,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36508,10 +36508,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36697,10 +36697,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36886,10 +36886,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37079,10 +37079,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37272,10 +37272,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37477,10 +37477,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37682,10 +37682,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37871,10 +37871,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -38060,10 +38060,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -38159,12 +38159,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -38258,12 +38258,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -38447,12 +38447,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -38618,12 +38618,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -38789,12 +38789,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -38960,12 +38960,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -39131,12 +39131,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -39302,12 +39302,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -39473,12 +39473,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -39644,12 +39644,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -43292,12 +43292,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -45201,12 +45201,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -45425,12 +45425,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -45693,12 +45693,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -47537,12 +47537,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -47673,12 +47673,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -49168,12 +49168,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -49611,12 +49611,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -49876,12 +49876,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -50112,12 +50112,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -50557,12 +50557,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -50721,12 +50721,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -51110,12 +51110,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -52191,12 +52191,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -52677,12 +52677,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -53301,12 +53301,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -53473,12 +53473,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -53645,12 +53645,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -53809,12 +53809,12 @@
     "equals": 13
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -56503,12 +56503,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     6
@@ -56595,12 +56595,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     6
@@ -56671,12 +56671,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     12
@@ -56745,9 +56745,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -56794,12 +56794,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -56812,7 +56812,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -56904,9 +56904,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -56953,12 +56953,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -56971,7 +56971,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -57065,9 +57065,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -57114,12 +57114,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -57132,7 +57132,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -57154,7 +57154,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -57167,7 +57167,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -57272,9 +57272,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -57321,12 +57321,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -57346,7 +57346,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -57366,7 +57366,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -57404,7 +57404,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -57877,9 +57877,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -57927,12 +57927,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": [
       0,
       1
@@ -58096,10 +58096,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58285,10 +58285,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58474,10 +58474,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58663,10 +58663,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58852,10 +58852,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the delays: up is later, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59041,10 +59041,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59234,10 +59234,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59427,10 +59427,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the filter: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59620,10 +59620,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59809,10 +59809,10 @@
     "font": "plot_tiny"
    },
    "tip": "The LFO moving the loudness, blue came in by the left input, red by the right. Drag the dot, where a cycle ends, for the frequency and the depth",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59908,12 +59908,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -60007,12 +60007,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -60196,12 +60196,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -60367,12 +60367,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -60538,12 +60538,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -66962,12 +66962,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -67521,12 +67521,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -68078,12 +68078,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -68606,12 +68606,12 @@
     ]
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -75714,12 +75714,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     6
@@ -75822,12 +75822,12 @@
     "font": "plot_tiny"
    },
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -24,
     6
@@ -75913,9 +75913,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -75962,12 +75962,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -75980,7 +75980,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -76072,9 +76072,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -76121,12 +76121,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L",
      "time": {
@@ -76139,7 +76139,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R",
      "time": {
@@ -76233,9 +76233,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -76282,12 +76282,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -76300,7 +76300,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -76322,7 +76322,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -76335,7 +76335,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -76440,9 +76440,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag a dot for a tap's time and level; FB is the feedback",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -76489,12 +76489,12 @@
     },
     {
      "label": "FB",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     }
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -76514,7 +76514,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -76534,7 +76534,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -76572,7 +76572,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -77045,9 +77045,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_click",
     "type": "fx.rev.type",
@@ -77086,7 +77086,7 @@
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -77112,7 +77112,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "Rev Delay",
      "stands": "other",
@@ -77212,9 +77212,9 @@
     "font": "plot_tiny"
    },
    "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_tail",
     "type": "fx.rev.type",
@@ -77237,7 +77237,7 @@
      "fx.rev.p16"
     ]
    },
-   "handle": "#eef3f4ff",
+   "handle": "@plot_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -77249,7 +77249,7 @@
     {
      "hz": 2000,
      "label": "2k",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     },
     {
      "hz": 8000,
@@ -77585,9 +77585,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init and Rev Delay, up and down for ER/Rev",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_click",
     "type": "fx.rev.type",
@@ -77626,7 +77626,7 @@
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -77652,7 +77652,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "Rev Delay",
      "stands": "other",
@@ -77736,9 +77736,9 @@
     "font": "plot_tiny"
    },
    "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_tail",
     "type": "fx.rev.type",
@@ -77761,7 +77761,7 @@
      "fx.rev.p16"
     ]
    },
-   "handle": "#eef3f4ff",
+   "handle": "@plot_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -77773,7 +77773,7 @@
     {
      "hz": 2000,
      "label": "2k",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     },
     {
      "hz": 8000,
@@ -78045,9 +78045,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. The dots stand on the first reflection and where the reverb begins: across for Init Delay, up and down for ER/Rev",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_click",
     "type": "fx.var.type",
@@ -78086,7 +78086,7 @@
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -78112,7 +78112,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "Reverb",
      "stands": "first",
@@ -78175,9 +78175,9 @@
     "font": "plot_tiny"
    },
    "tip": "How much of the reverb is still to come, for low, middle and high tones. It is over at -60 dB. Drag the dot across for the Reverb Time, up and down for High Damp",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_tail",
     "type": "fx.var.type",
@@ -78200,7 +78200,7 @@
      "fx.var.p16"
     ]
    },
-   "handle": "#eef3f4ff",
+   "handle": "@plot_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -78212,7 +78212,7 @@
     {
      "hz": 2000,
      "label": "2k",
-     "colour": "#86eac2ff"
+     "colour": "@plot_curve"
     },
     {
      "hz": 8000,
@@ -78484,9 +78484,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right. Drag the dots: the dry sound and the first reflection up and down for Dry/Wet, the first reflection across for Init Delay, the last for Room Size",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "model": {
     "name": "fsvr.fx_click",
     "type": "fx.ins.type",
@@ -78525,7 +78525,7 @@
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Dry",
      "once": true,
@@ -78542,7 +78542,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -78567,7 +78567,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 1,
      "label": "Room Size",
      "stands": "last",
@@ -78770,12 +78770,12 @@
     "font": "plot_tiny"
    },
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "bands": [
     {
      "label": "L",
@@ -79734,10 +79734,10 @@
     "font": "plot_tiny"
    },
    "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -79809,10 +79809,10 @@
     "font": "plot_tiny"
    },
    "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -79981,10 +79981,10 @@
     "font": "plot_tiny"
    },
    "tip": "The delays that make the pitch, sliding: a line going down plays higher, one going up lower, the steeper the further. Blue came in by the left input, red by the right",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -80153,9 +80153,9 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out of L and R when a click goes in: blue from the left input, red from the right, hanging from the top where it is turned over. Drag the dots: up and down for Dry/Wet, the second across for Delay Time",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
    "valueText": {
     "alt": {
      "if": {
@@ -80203,7 +80203,7 @@
    ],
    "taps": [
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Dry",
      "once": true,
@@ -80220,7 +80220,7 @@
      }
     },
     {
-     "colour": "#eef3f4ff",
+     "colour": "@taps_colour",
      "lane": 0,
      "label": "Delay",
      "time": {
@@ -80366,12 +80366,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the sample frequency and the output gain",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -80544,12 +80544,12 @@
     "font": "plot_tiny"
    },
    "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -18,
     30
@@ -80601,12 +80601,12 @@
     "font": "plot_tiny"
    },
    "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "area": "@plot_area",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "ring": "@plot_ring",
    "db": [
     -18,
     30
@@ -80702,12 +80702,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -80828,12 +80828,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -80999,12 +80999,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -81170,12 +81170,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -81304,12 +81304,12 @@
     "font": "plot_tiny"
    },
    "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
-   "grid": "#ffffff24",
-   "zero": "#ffffff70",
-   "curve": "#86eac2ff",
-   "wave": "#ffb06aff",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@drive_zero",
+   "curve": "@plot_curve",
+   "wave": "@plot_wave",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "db": [
     -60,
     6
@@ -81483,10 +81483,10 @@
     "font": "plot_tiny"
    },
    "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot up for the sensitivity",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81621,10 +81621,10 @@
     "font": "plot_tiny"
    },
    "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81778,10 +81778,10 @@
     "font": "plot_tiny"
    },
    "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81935,10 +81935,10 @@
     "font": "plot_tiny"
    },
    "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
-   "grid": "#ffffff24",
-   "zero": "#ffffff50",
-   "ring": "#25292cff",
-   "handle": "#eef3f4ff",
+   "grid": "@plot_grid",
+   "zero": "@plot_zero",
+   "ring": "@plot_ring",
+   "handle": "@plot_handle",
    "show": "touch",
    "db": 12,
    "model": {

@@ -5,7 +5,7 @@
  ],
  "enter": "close_x",
  "fill": {
-  "colour": "#ffffffff"
+  "colour": "@about_fill"
  },
  "widgets": [
   {
@@ -33,7 +33,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#e8e8e8ff"
+    "colour": "@about_frame"
    }
   },
   {
@@ -47,7 +47,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#e8e8e8ff"
+    "colour": "@about_frame"
    }
   },
   {
@@ -61,7 +61,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#e8e8e8ff"
+    "colour": "@about_frame"
    }
   },
   {
@@ -75,7 +75,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#e8e8e8ff"
+    "colour": "@about_frame"
    }
   },
   {
@@ -89,7 +89,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#c8c8c8ff"
+    "colour": "@about_edge"
    }
   },
   {
@@ -103,7 +103,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#c8c8c8ff"
+    "colour": "@about_edge"
    }
   },
   {
@@ -117,7 +117,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#c8c8c8ff"
+    "colour": "@about_edge"
    }
   },
   {
@@ -131,7 +131,7 @@
    ],
    "layer": 0,
    "fill": {
-    "colour": "#c8c8c8ff"
+    "colour": "@about_edge"
    }
   },
   {

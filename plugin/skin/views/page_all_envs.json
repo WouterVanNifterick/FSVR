@@ -364,14 +364,14 @@
      "op.1.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op1_line/40",
    "curve": "@op1_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op1_line/05",
    "glow": "@op1_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -637,14 +637,14 @@
      "op.2.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op2_line/40",
    "curve": "@op2_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op2_line/05",
    "glow": "@op2_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -910,14 +910,14 @@
      "op.3.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op3_line/40",
    "curve": "@op3_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op3_line/05",
    "glow": "@op3_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1183,14 +1183,14 @@
      "op.4.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op4_line/40",
    "curve": "@op4_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op4_line/05",
    "glow": "@op4_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1456,14 +1456,14 @@
      "op.5.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op5_line/40",
    "curve": "@op5_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op5_line/05",
    "glow": "@op5_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1729,14 +1729,14 @@
      "op.6.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op6_line/40",
    "curve": "@op6_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op6_line/05",
    "glow": "@op6_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -2002,14 +2002,14 @@
      "op.7.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op7_line/40",
    "curve": "@op7_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op7_line/05",
    "glow": "@op7_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -2275,14 +2275,14 @@
      "op.8.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op8_line/40",
    "curve": "@op8_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op8_line/05",
    "glow": "@op8_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {

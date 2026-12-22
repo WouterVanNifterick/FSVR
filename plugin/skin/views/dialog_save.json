@@ -20,7 +20,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#232a2bff"
+    "colour": "@dialog_title_fill"
    },
    "text": {
     "text": "Save to Bank",
@@ -46,7 +46,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#5d6d6eff"
+    "colour": "@dialog_title_line"
    }
   },
   {
@@ -110,7 +110,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -124,7 +124,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -138,7 +138,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -152,7 +152,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -190,7 +190,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
@@ -219,9 +219,9 @@
    "tip": "The built-in banks are read only, so they are not listed",
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -276,7 +276,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#6f8081ff"
+    "colour": "@field_rim"
    }
   },
   {
@@ -290,7 +290,7 @@
    ],
    "layer": 3,
    "fill": {
-    "colour": "#1e2728ff"
+    "colour": "@field_fill"
    },
    "key": "save.name",
    "editable": true,
@@ -370,7 +370,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#6f8081ff"
+    "colour": "@field_rim"
    },
    "showIf": {
     "param": "save.bank",
@@ -388,7 +388,7 @@
    ],
    "layer": 3,
    "fill": {
-    "colour": "#1e2728ff"
+    "colour": "@field_fill"
    },
    "key": "save.bank_name",
    "editable": true,
