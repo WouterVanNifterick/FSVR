@@ -203,6 +203,8 @@ struct Synth {
     // ---------------------------------------------------------------- Fseq
     // The loop points are the performance's own bytes and nothing else. Every trigger reads performance bytes 0x1C-0x1F straight into the loop points; the Fseq header's own pair is the default the panel copies into a performance when you select the Fseq, not a fallback the player reaches for. This used to fall back when the two were equal, which turned a performance that the FS1R freezes on its first frame into one that plays. Eight factory performances set them equal on purpose, "Zap !" at 127 and "Replicant" at 94.
     void fseq_loop(int& lo, int& hi, int& dir) const;
+    // An Fseq picked by its bank or number, or sent as the current one, sets the performance to play it as its header says. One that comes with a performance does not: the performance has settings of its own.
+    void fseq_pick();
     void fseq_start(int vel);
     // One frame forward. oneway loops the section between the loop points while a key is held and then
     // plays out the rest; round ping-pongs between them (owner's manual page 34).

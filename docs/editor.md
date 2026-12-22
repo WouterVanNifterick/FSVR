@@ -378,7 +378,7 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `gui.panic` | param (not the host's) | GUI | All notes off while held |
 | `fsvr.engine`, `fsvr.morph` | text data | processor | The engine's bulk dumps and the morph corners, saved with the instance |
 
-Choosing an Fseq (the browser, the Fseq page, Import, Import Audio) copies its header's loop start and end into the performance, as the unit's panel does: the player reads the performance's pair and nothing else, so without the copy a new Fseq would play the loop the performance had, and hold one frame when that was 0 to 0. Loading a performance keeps its own pair.
+Choosing an Fseq (the browser, the Fseq page, Import, Import Audio) copies its header's settings into the performance, as the unit's panel does: loop start and end, loop mode, speed velocity, pitch mode and start delay, with the start offset at 0. The player reads the performance's and nothing else, so without the copy a new Fseq would play the loop the performance had, and hold one frame when that was 0 to 0. Loading a performance keeps its own. Sysex from the host does as it does on the unit: a change of the Fseq bank or number loads that Fseq, and it and a bulk dump to the current Fseq bring their header's settings, while a performance's bulk dump keeps its own.
 
 Program change reaches the same params the unit's way: on the performance channel in Performance mode a performance of the bank selected (bank select 3F then 40 for the user's, 41 to 43 for Preset A to C), in Multi mode a voice for each part on the channel.
 

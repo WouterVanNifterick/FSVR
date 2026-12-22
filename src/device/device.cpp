@@ -104,7 +104,10 @@ void Device::sendMidi(const uint8_t* b, size_t len) {
     if (!len) return;
     if (b[0] == 0xF0) {
         std::lock_guard<std::mutex> lk(p->s.mtx);
-        if (load_sysex(p->s, p->rom.ok ? &p->rom : nullptr, b, len, 0, 0)) return;
+        if (load_sysex(p->s, p->rom.ok ? &p->rom : nullptr, b, len, 0, 0)) {
+            if (b[3] == 0x5E && b[6] == 0x60) p->s.fseq_pick();   // the current Fseq's bulk
+            return;
+        }
         if (apply_param_change_locked(p->s, b, len) && p->echo && len >= 10 && (b[2] & 0xF0) == 0x10)
             p->s.push_param(b[4], b[5], b[6], b[7] << 7 | b[8]);
         return;
