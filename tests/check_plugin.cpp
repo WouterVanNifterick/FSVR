@@ -1407,6 +1407,18 @@ int main() {
         const int bulksThen = s.count(0x00);
         CHECK(follows([&] { nudge("part.pan.p2"); nudge("fx.rev.p1"); nudge("op.2.v.eg_l3.p1"); }), "a part's, an effect's and a voice's edit did not reach the FS1R");
         CHECK(follows([&] { nudge("fx.ins.type"); }), "a new insertion type left the FS1R with other parameters");
+        // Effects From, over another insertion type that already has the preset's values: only the type differs, and
+        // the FS1R resets the parameters with it
+        const auto effectsFrom = [&](const char* name) { x.set("fx.section.preset", choiceIn(x.data("live.fx.section.presets"), name)); };
+        CHECK(follows([&] { effectsFrom("3-Band EQ>HM Enhncer / Echo>Shaman"); }), "Effects From did not reach the FS1R");
+        const auto slots = [&](const std::function<void(const char*, int)>& each) {
+            for (int k = 0; k < 16; ++k) each(("fx.ins.p" + std::to_string(k + 1)).c_str(), k);
+        };
+        double shaman[16];
+        slots([&](const char* id, int k) { shaman[k] = x.get(id); });
+        CHECK(follows([&] { nudge("fx.ins.type"); }), "another insertion type after Effects From left the FS1R with other parameters");
+        CHECK(follows([&] { slots([&](const char* id, int k) { x.set(id, shaman[k]); }); }), "the insertion's parameters did not reach the FS1R");
+        CHECK(follows([&] { effectsFrom("3-Band EQ>HM Enhncer / Echo>Shaman"); }), "Effects From left the FS1R with the insertion type's own values");
         CHECK(s.count(0x00) == bulksThen, "%d edits went as bulks", s.count(0x00) - bulksThen);
         // a load goes as bulks: a performance, a part's voice, and a program change the FS1R never hears
         CHECK(follows([&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");

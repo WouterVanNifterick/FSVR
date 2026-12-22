@@ -1684,7 +1684,13 @@ private:
             link.send(bulk(0x10, 0, 0, model.perf, 400));
             std::fill(whole, whole + 4, true);
         } else {
-            // a new effect type has the FS1R reset that effect's parameters, so the type goes ahead of them
+            // a new effect type has the FS1R reset that effect's parameters, so the type goes ahead of them and
+            // they all follow, the ones it had right too
+            for (int b = 0; b < FxPresets::kBlocks; ++b) {
+                if (fxAt[b] < 0 || unit.perf[fxAt[b]] == model.perf[fxAt[b]]) continue;
+                for (int slot : fxSlot[b])
+                    if (const int o = slot < 0 ? -1 : fields[(size_t)slot].off; o >= 0 && std::find(at.begin(), at.end(), o) == at.end()) at.push_back(o);
+            }
             std::stable_partition(at.begin(), at.end(), [&](int o) { return o == fxAt[0] || o == fxAt[1] || o == fxAt[2]; });
             for (int o : at) {
                 Field f = Field::at(Performance, 0, o);
