@@ -578,6 +578,13 @@ private:
     std::vector<double> sel;           // and as the worker last acted on it (loads, pages, requests)
     std::vector<Field> fields;
     std::vector<int> fieldParams;      // params with a field, in skin order
+    // The operators' amplitude envelopes, for the Envelopes page's links: [part][voiced, unvoiced][operator]
+    static constexpr const char* kEgNames[] = {"l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4", "hold", "time_scale"};
+    using Envelope = std::array<int, std::size(kEgNames)>;
+    Envelope envelopes[4][2][8];
+    struct EnvelopeOf { int part, layer, op; };
+    std::map<int, EnvelopeOf> envelopeOf;   // and which one a param belongs to
+    int egLink[8];
     std::vector<int> voiceParams[4];   // a part's voice params
     Model model;
     std::array<std::array<uint8_t, 608>, 4> corners[4];
@@ -654,7 +661,7 @@ private:
     std::mutex wakeLock;
     std::condition_variable wake;
     bool quit = false;
-    bool notify = false;               // the worker changed params; the host re-reads them
+    std::atomic<bool> notify{false};   // we changed params; the host re-reads them
     std::vector<int> browsed[3];       // the browsed bank's rows as U numbers: performances, voices, Fseqs
     std::map<std::pair<int, int>, int> listed;   // factory voices by bank and number: their category in the browser
     std::vector<uint8_t> fseqShown;    // the Fseq the page's display last had
@@ -713,6 +720,17 @@ private:
             browseVoice[p] = P("browse.voice." + s);
             partOn[p] = P("part.on." + s);
             knob[p] = P("knob." + std::to_string(p + 1));
+        }
+        for (int op = 0; op < 8; ++op) {
+            const std::string o = std::to_string(op + 1);
+            egLink[op] = P("gui.eg_link." + o);
+            for (int p = 0; p < 4; ++p)
+                for (int layer = 0; layer < 2; ++layer)
+                    for (size_t k = 0; k < std::size(kEgNames); ++k) {
+                        const int i = P("op." + o + (layer ? ".u.eg_" : ".v.eg_") + kEgNames[k] + ".p" + std::to_string(p + 1));
+                        envelopes[p][layer][op][k] = i;
+                        envelopeOf[i] = {p, layer, op};
+                    }
         }
         for (int c = 0; c < 16; ++c) bankMsb[c] = bankLsb[c] = -1;
     }
@@ -797,12 +815,30 @@ private:
         sendVoice(p, v);
     }
 
+    // An edit to a linked operator's envelope gives the other linked operators the whole envelope, same part and layer.
+    template <class Changed> void copyToLinked(int i, Changed&& changed) {
+        const auto it = envelopeOf.find(i);
+        if (it == envelopeOf.end()) return;
+        const auto [part, layer, op] = it->second;
+        if (get(egLink[op]) == 0) return;
+        const Envelope& from = envelopes[part][layer][op];
+        for (int o = 0; o < 8; ++o) {
+            if (o == op || get(egLink[o]) == 0) continue;
+            const Envelope& to = envelopes[part][layer][o];
+            for (size_t k = 0; k < from.size(); ++k) {
+                const double v = base[(size_t)from[k]];
+                if (base[(size_t)to[k]] == v) continue;
+                st.set((size_t)to[k], v);
+                changed(to[k], v);
+                notify = true;
+            }
+        }
+    }
+
     // Audio thread: every param that moved since the engine last heard of it.
     void syncParams() {
         bool morphed[4] = {false, false, false, false};
-        for (int i : fieldParams) {
-            const double v = st.get((size_t)i);
-            if (v == base[(size_t)i]) continue;
+        auto changed = [&](int i, double v) {
             base[(size_t)i] = v;
             if (edited >= 0) st.set((size_t)edited, 1);   // the performance differs from what was loaded or saved
             const Field& f = fields[(size_t)i];
@@ -815,23 +851,30 @@ private:
                 // A new effect type brings its own parameters, which the engine puts into the performance
                 // when it renders, before the worker's next step reads them back
                 if (i == fxType[0] || i == fxType[1] || i == fxType[2]) adoptWanted = true;
-                continue;
+                return;
             }
             const int p = f.part, e = edit(p);
             for (int c = 0; c < 4; ++c)
                 if (e == 4 || e == c) f.set(corners[p][c].data(), raw);
             if (!f.morph) {   // a choice: the nearest corner's, the rest by the blend
                 morphed[p] = true;
-                continue;
+                return;
             }
             double x, y;
             position(p, x, y);
             const double w[4] = {(1 - x) * y, x * y, (1 - x) * (1 - y), x * (1 - y)};
             double b = 0;
             for (int c = 0; c < 4; ++c) b += w[c] * f.word(corners[p][c].data());
-            if ((int)std::lround(b) == f.word(model.voice[p])) continue;
+            if ((int)std::lround(b) == f.word(model.voice[p])) return;
             f.set(model.voice[p], (int)std::lround(b));
             send(f, model.voice[p]);
+        };
+        for (int i : fieldParams) {
+            const double v = st.get((size_t)i);
+            if (v == base[(size_t)i]) continue;
+            const bool edit = !std::isnan(base[(size_t)i]);   // not a session's params going out for the first time
+            changed(i, v);
+            if (edit) copyToLinked(i, changed);
         }
         for (int p = 0; p < 4; ++p) {
             // the morph square is off: a position change moves nothing

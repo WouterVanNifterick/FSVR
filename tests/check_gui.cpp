@@ -2587,6 +2587,34 @@ int main() {
             }
         }
 
+        // ---- linked envelopes: an edit to one goes to the other linked ones, the whole envelope, on its layer --
+        {
+            u.click("opcol/layer_v");
+            u.click("opcol/page_all_envs");
+            u.set("op.1.v.eg_l1.p1", 91), u.set("op.1.v.eg_t2.p1", 33);
+            for (const char* o : {"2", "3"}) u.set(std::string("op.") + o + ".v.eg_l1.p1", 12), u.set(std::string("op.") + o + ".v.eg_t2.p1", 13);
+            u.set("op.2.u.eg_l1.p1", 14), u.set("op.2.v.eg_bias.p1", 3), u.set("op.1.v.eg_bias.p1", 5);
+            u.settle();
+            u.click("pages/env_1_link");
+            u.click("pages/env_2_link_icon");   // the icon is part of the button
+            u.settle();
+            u.shot("eg_linked");
+            CHECK(u.get("gui.eg_link.1") == 1 && u.get("gui.eg_link.2") == 1, "the link buttons did not turn the links on");
+            CHECK(u.get("op.2.v.eg_l1.p1") == 12, "turning a link on changed operator 2's envelope");
+            u.set("op.1.v.eg_l1.p1", 77);
+            CHECK(u.until([&] { return u.get("op.2.v.eg_l1.p1") == 77 && u.get("op.2.v.eg_t2.p1") == 33; }),
+                  "linked, operator 2 did not take operator 1's envelope: L1 %g, T2 %g", u.get("op.2.v.eg_l1.p1"), u.get("op.2.v.eg_t2.p1"));
+            CHECK(u.get("op.3.v.eg_l1.p1") == 12, "an unlinked operator took the envelope");
+            CHECK(u.get("op.2.u.eg_l1.p1") == 14 && u.get("op.2.v.eg_bias.p1") == 3, "the link reached past the voiced envelope");
+            u.set("op.2.v.eg_t2.p1", 44);
+            CHECK(u.until([&] { return u.get("op.1.v.eg_t2.p1") == 44; }), "an edit to operator 2 did not reach operator 1");
+            u.click("pages/env_1_link");
+            u.click("pages/env_2_link");
+            u.set("op.1.v.eg_l1.p1", 20);
+            u.settle();
+            CHECK(u.get("op.2.v.eg_l1.p1") == 77, "unlinked, operator 2 still followed operator 1");
+        }
+
         // ---- copy and paste from the right-click menus: an operator, an envelope from V to N, a part --------
         {
             Rect r;
