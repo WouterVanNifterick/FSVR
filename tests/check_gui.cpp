@@ -7,7 +7,7 @@
 // the Parts page's steppers, keyboard, velocity curve and Poly/Mono radios, copy and paste of an operator, an envelope and a part, the
 // Fseq speed's steppers across the values it skips, the browser and its right-click menus, every dialog, the modal's veil,
 // Escape and close X, the close prompt, the Options page (the scales, the keyboard's two layouts, Modern EG Labels, the Init
-// Patch, Turn off all Effects, an effect type's parameters, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
+// Patch, Turn off all Effects, an effect type's parameters, the Bypass lamp, times as BPM, the EQ plots, Init Current Patch, Init All and Quality / Speed) and the About box; then a sweep of every page's
 // dials, faders, dropdowns and toggles. Exits non-zero on any failure.
 //   build/<dir>/Release/check_gui      (ctest runs it as "gui")
 // With FSVR_GUI_SHOTS set to a folder it also saves the window as a PNG at each u.shot("name"), to look at.
@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <array>
+#include <set>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -42,6 +44,12 @@
 
 using namespace hollow;
 namespace fs = std::filesystem;
+
+// Windows refuses to look at a file while another thread writes or deletes it, and exists() without an error code throws
+static bool there(const fs::path& p) {
+    std::error_code ec;
+    return fs::exists(p, ec);
+}
 
 static int fails = 0;
 #define CHECK(c, ...) do { if (!(c)) { std::printf("check_gui: FAIL line %d: ", __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); ++fails; } } while (0)
@@ -431,15 +439,16 @@ int main() {
             CHECK(u.until([&] { return has("\"keysTop\": 1"); }), "Settings.json did not follow More Keys");
             u.click("pages/list/display/keys_top");
             CHECK(u.gui.height() == compact && u.shows("keys") && !u.shows("keys_top"), "the compact keyboard did not come back (%d px)", u.gui.height());
-            // Modern EG Labels: the column names and the Time and Level rows, in place of the T1 and L1 tags
+            // Modern EG Labels: the columns named by their stages, in place of the unit's numbers; the Time and Level rows either way
             u.click("opcol/edit");
-            CHECK(u.shows("pages/env_eg_t1_label") && !u.shows("pages/env_col_2"), "the EG boxes are not tagged T1 and L1 by default");
+            CHECK(u.shows("pages/env_num_2") && !u.shows("pages/env_col_2") && u.shows("pages/env_time_label"),
+                  "the EG columns are not numbered as the unit numbers them by default");
             u.click("tab_options");
             u.click("pages/list/display/eg_modern");
             u.click("opcol/edit");
-            CHECK(u.shows("pages/env_col_2") && u.shows("pages/env_time_label") && !u.shows("pages/env_eg_t1_label"), "Modern EG Labels did not name the columns");
+            CHECK(u.shows("pages/env_col_2") && u.shows("pages/env_time_label") && !u.shows("pages/env_num_2"), "Modern EG Labels did not name the columns");
             u.click("opcol/page_pitch");
-            CHECK(u.shows("pages/env_col_1") && !u.shows("pages/peg_l0_label"), "Modern EG Labels did not reach the Pitch page");
+            CHECK(u.shows("pages/env_col_1") && !u.shows("pages/env_num_1"), "Modern EG Labels did not reach the Pitch page");
             u.click("tab_options");
             u.click("pages/list/display/eg_modern");
             CHECK(u.until([&] { return has("\"egModern\": 0"); }), "Settings.json did not follow Modern EG Labels");
@@ -486,12 +495,816 @@ int main() {
                 u.click("tab_effects");
                 u.set("fx.ins.p3", 127);
                 u.settle();
-                const std::string top = u.gui.textOf("pages/ins_p3_1");
+                const std::string top = u.gui.textOf("pages/both/ins_p3_1");
                 u.set("fx.ins.p3", 5000);
                 u.settle();
-                CHECK(u.gui.textOf("pages/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
-                      u.gui.textOf("pages/ins_p3_1").c_str(), top.c_str());
+                CHECK(u.gui.textOf("pages/both/ins_p3_1") == top, "Chorus's FB Level at 5000 reads \"%s\", not \"%s\" as at 127",
+                      u.gui.textOf("pages/both/ins_p3_1").c_str(), top.c_str());
+                // A param of a few values is keys side by side, in every layout, the one that holds lit
+                for (const char* show : {"graphs", "numbers", "both"}) {
+                    u.click(std::string("pages/fx_show_") + show);
+                    u.settle();
+                    const std::string at = std::string("pages/") + show + "/ins_p15_1_";
+                    for (int v : {1, 0}) {
+                        u.click(at + std::to_string(v));
+                        CHECK(u.get("fx.ins.p15") == v, "Chorus's %s key in %s set Mode to %g", v ? "stereo" : "mono", show, u.get("fx.ins.p15"));
+                    }
+                }
+                // The Bypass lamp turns FX Bypass on and off, and what it bypasses still edits meanwhile
+                u.click("pages/fx_bypass");
+                CHECK(u.get("fx.bypass") == 1, "the Bypass lamp left FX Bypass at %g", u.get("fx.bypass"));
+                u.click("pages/both/ins_p15_1_1");
+                CHECK(u.get("fx.ins.p15") == 1, "bypassed, Chorus's stereo key left Mode at %g", u.get("fx.ins.p15"));
+                u.click("pages/fx_bypass");
+                CHECK(u.get("fx.bypass") == 0, "the Bypass lamp did not turn FX Bypass off (%g)", u.get("fx.bypass"));
                 for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type"}) u.set(id, 0);
+                u.settle();
+                u.click("tab_options");
+            }
+            // BPM reads the delay times as the tempo they make a quarter note, 60000 / ms, and the LFO rates as the
+            // tempo of one cycle a beat, Hz * 60; a number typed then is a tempo, and the right-click menu goes back
+            {
+                auto text = [&](const char* w) { return u.gui.textOf(std::string("pages/both/") + w); };
+                auto bpm = [](double x) { char s[32]; std::snprintf(s, sizeof s, "%.1f", x); return std::string(s); };
+                auto typeInto = [&](const char* w, const char* t) {
+                    Rect r;
+                    if (!u.rect(std::string("pages/both/") + w, r)) return;
+                    u.clickAt(r.x + r.w / 2, r.y + r.h / 2, true);
+                    u.type(t);
+                };
+                u.click("tab_effects");
+                u.set("fx.ins.type", 33);   // Delay LCR: Lch Delay, 0.1 ms a step
+                u.settle();
+                u.set("fx.ins.p1", 5000);
+                u.settle();
+                CHECK(text("ins_p1_33") == "500.0", "Lch Delay at 5000 reads \"%s\" in ms", text("ins_p1_33").c_str());
+                u.click("pages/fx_time_bpm");
+                CHECK(text("ins_p1_33") == "120.0", "Lch Delay at 500 ms reads \"%s\" as BPM, not 120.0", text("ins_p1_33").c_str());
+                typeInto("ins_p1_33", "100");
+                CHECK(u.get("fx.ins.p1") == 6000, "100 BPM typed into Lch Delay left it at %g, not 6000 (600 ms)", u.get("fx.ins.p1"));
+                {
+                    Rect r;
+                    if (u.rect("pages/both/ins_p1_33", r)) u.rclickAt(r.x + r.w / 2, r.y + r.h / 2);
+                    u.menuIs({"Times in ms and Hz", "Times as BPM"}, "a delay time's right-click");
+                    u.choose("Times in ms and Hz");
+                }
+                CHECK(text("ins_p1_33") == "600.0", "Times in ms and Hz left Lch Delay reading \"%s\"", text("ins_p1_33").c_str());
+                u.set("fx.ins.type", 1);   // Chorus: LFO Freq in Hz
+                u.settle();
+                u.set("fx.ins.p1", 64);
+                u.settle();
+                const double hz = std::atof(text("ins_p1_1").c_str());
+                u.click("pages/fx_time_bpm");
+                CHECK(text("ins_p1_1") == bpm(hz * 60), "LFO Freq at %g Hz reads \"%s\" as BPM, not %s", hz, text("ins_p1_1").c_str(), bpm(hz * 60).c_str());
+                typeInto("ins_p1_1", "120");   // the nearest the table holds to 2 Hz
+                const double got = std::atof(text("ins_p1_1").c_str());
+                CHECK(got > 110 && got < 130 && u.get("fx.ins.p1") != 64, "120 BPM typed into LFO Freq left it reading %g", got);
+                u.click("pages/fx_time_ms");
+                CHECK(text("ins_p1_1").find('.') != std::string::npos && std::atof(text("ins_p1_1").c_str()) < 3,
+                      "back in ms and Hz, LFO Freq reads \"%s\"", text("ins_p1_1").c_str());
+                u.set("fx.ins.type", 24);   // Compressor: its Release counts from 0 where a wah's does from 52
+                CHECK(u.until([&] { return text("ins_p2_24") == "25"; }, 3000), "the compressor comes with Release at %g, which reads \"%s\", not 25 ms",
+                      u.get("fx.ins.p2"), text("ins_p2_24").c_str());
+                typeInto("ins_p2_24", "680");
+                CHECK(u.get("fx.ins.p2") == 15, "680 typed into the compressor's Release set %g, not 15", u.get("fx.ins.p2"));
+                u.set("fx.ins.type", 0);
+                u.settle();
+                u.click("tab_options");
+            }
+            // An insertion type's EQ is a plot in place of its numbers: a band's dot drags its frequency across and its
+            // gain up, a double-click puts the gain back to 0 dB, the wheel steps the mid band's Q, and no number of any
+            // type stands under its plot
+            {
+                u.click("tab_effects");
+                u.set("fx.ins.type", 1);   // Chorus: L p6 p7, M p11 p12 Q p13, H p8 p9
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p6", 4}, {"fx.ins.p7", 64}, {"fx.ins.p8", 58}, {"fx.ins.p9", 64}, {"fx.ins.p11", 34}, {"fx.ins.p12", 64}, {"fx.ins.p13", 10}})
+                    u.set(id, v);
+                u.settle();
+                auto find = [&](const std::string& prefix) {   // the first widget shown whose name starts so; a caption has no param
+                    Gui::Probe at{"", nullptr, {}, -1};
+                    for (auto& x : u.gui.probes())
+                        if (!at.w && x.path.rfind("pages/both/" + prefix, 0) == 0 && x.w->kind != Kind::Plate) at = x;
+                    return at;
+                };
+                auto shows = [&](const char* prefix) { return find(prefix).w != nullptr; };
+                auto press = [&](const std::string& prefix) {
+                    const Gui::Probe at = find(prefix);
+                    CHECK(at.w, "no %s to press", prefix.c_str());
+                    u.clickAt(at.r.x + at.r.w / 2, at.r.y + at.r.h / 2);
+                };
+                auto typeNumber = [&](const char* prefix, const char* text) {
+                    const Gui::Probe at = find(prefix);
+                    CHECK(at.w, "no %s to type into", prefix);
+                    u.clickAt(at.r.x + at.r.w / 2, at.r.y + at.r.h / 2, true);
+                    u.type(text);
+                };
+                Rect r;
+                press("ins_view_eq_");   // it opens on its LFO
+                if (u.rect("pages/both/ins_eq_1", r)) {
+                    const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
+                    u.drag(left, mid, 40, -20);
+                    CHECK(u.get("fx.ins.p6") > 4 && u.get("fx.ins.p7") > 64 && u.get("fx.ins.p12") == 64,
+                          "dragging the low band's dot left it at %g, gain %g (the mid band's %g)", u.get("fx.ins.p6"), u.get("fx.ins.p7"), u.get("fx.ins.p12"));
+                    u.set("fx.ins.p7", 70);   // +6 dB
+                    u.settle();
+                    u.clickAt(left + 40, mid - 20, true);
+                    CHECK(u.get("fx.ins.p7") == 64, "a double-click on the low band left its gain at %g, not 64 (0 dB)", u.get("fx.ins.p7"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p13") == 11, "the wheel over the mid band left its Q at %g, not 11", u.get("fx.ins.p13"));
+                    u.gui.mouseMove(r.x + r.w / 2, mid, false);   // the mid band's readout
+                    u.run(2);
+                    u.shot("fx_eq");
+                    // The numbers beside the plot are one band's: the band last pressed there, or on its key
+                    CHECK(shows("ins_eq_q_M") && !shows("ins_eq_freq_L"), "the wheel over the mid band did not bring its numbers");
+                    u.clickAt(left, mid);
+                    CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_M") && !shows("ins_eq_q"), "pressing the low band did not bring its numbers");
+                    press("ins_eq_band_M");
+                    typeNumber("ins_eq_gain_M", "-6");
+                    typeNumber("ins_eq_q_M", "2.0");
+                    CHECK(u.get("fx.ins.p12") == 58 && u.get("fx.ins.p13") == 20, "-6 and 2.0 typed for the mid band left its gain at %g and its Q at %g, not 58 and 20",
+                          u.get("fx.ins.p12"), u.get("fx.ins.p13"));
+                    typeNumber("ins_eq_freq_M", "2500");   // the table's 2.5k, and 1.2k as it reads
+                    const double typed = u.get("fx.ins.p11");
+                    typeNumber("ins_eq_freq_M", "1.2k");
+                    CHECK(typed == 42 && u.get("fx.ins.p11") == 36, "2500 and 1.2k typed for the mid band set %g and %g, not 42 and 36", typed, u.get("fx.ins.p11"));
+                    u.set("fx.ins.type", 5);   // Phaser 1 has no mid band: its first band's numbers
+                    u.settle();
+                    CHECK(shows("ins_eq_freq_L") && !shows("ins_eq_freq_H"), "a type without the band chosen shows no band's numbers, or two");
+                }
+                // A name from outside is one plain choice of a menu, whatever it holds
+                CHECK(menuLine("#1 Out > L/R") == "1 Out - L/R" && menuLine("-") == "(unnamed)" && menuLine("Line 1/2") == "Line 1/2", "menuLine left a name that reads as menu syntax");
+                // The Preset menu under a Type: Init, the type's presets, Save as... a command;
+                // a pick sets the caption to its name
+                u.set("fx.rev.type", 1);   // Hall 1
+                u.settle();
+                if (u.click("pages/rev_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    std::string listed;
+                    for (const std::string& l : top) listed += l + "|";
+                    CHECK(!top.empty() && top[0] == "Init (the FS1R's own)" && std::count(top.begin(), top.end(), "Basic 1") == 1 && std::count(top.begin(), top.end(), "Basic 2") == 1 &&
+                              std::count(top.begin(), top.end(), "Save as...") == 1,
+                          "Hall 1's Preset menu reads %s", listed.c_str());
+                    u.run(2);
+                    u.shot("fx_preset_menu");
+                    const std::string pick = "Basic 2";
+                    u.choose(pick);
+                    CHECK(u.until([&] { return u.data("live.fx.rev.preset_name") == pick; }), "picking \"%s\" left the caption \"%s\"", pick.c_str(),
+                          u.data("live.fx.rev.preset_name").c_str());
+                }
+                // Phaser1's are too many for one column: submenus
+                u.set("fx.ins.type", 5);
+                u.settle();
+                if (u.click("pages/ins_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    CHECK(std::count(top.begin(), top.end(), "Stages") == 1 && top.size() < 15, "Phaser1's Preset menu has %zu rows, or no Stages", top.size());
+                    u.run(2);
+                    u.shot("fx_preset_phaser");
+                    u.gui.keyDown(KeyEscape, false, false);
+                }
+                // Effects from... lists the insertion types in one column, as long as nobody has saved their own; its
+                // 3-Band EQ submenu, 79 chains, in columns of an even share
+                if (u.click("pages/fx_section_preset")) {
+                    const std::vector<std::string> top = u.gui.menuLabels();
+                    const size_t rows = top.size();
+                    const int left = rows ? u.gui.menuItemRect(0, 0).x : -1, last = rows ? u.gui.menuItemRect(0, (int)rows - 1).x : -2;
+                    CHECK(rows > 30 && left == last, "Effects from...'s %zu rows stand in more than one column", rows);
+                    u.run(2);
+                    u.shot("fx_section_menu");
+                    int downs = 0, eq = -1;
+                    for (const std::string& l : top) {
+                        if (l == "-" || l.rfind("From performances", 0) == 0) continue;   // what the arrows pass over
+                        ++downs;
+                        if (eq < 0 && l == "3-Band EQ") eq = downs;
+                    }
+                    u.gui.keyDown(KeyHome, false, false);
+                    for (int k = 1; k < eq; ++k) u.gui.keyDown(KeyDown, false, false);
+                    u.gui.keyDown(KeyRight, false, false);
+                    const std::vector<std::string> chains = u.gui.menuLabels();
+                    const size_t subs = chains.size();
+                    CHECK(eq > 0 && subs > 36 && chains != top, "the arrows reached a 3-Band EQ submenu of %zu items", subs);
+                    std::map<int, size_t> cols;   // its rows by column: shared evenly, none left nearly empty
+                    for (size_t k = 0; k < subs; ++k) ++cols[u.gui.menuItemRect(1, (int)k).x];
+                    size_t fewest = subs, most = 0;
+                    for (auto& c : cols) fewest = std::min(fewest, c.second), most = std::max(most, c.second);
+                    CHECK(cols.size() > 1 && most - fewest <= 1, "3-Band EQ's %zu rows stand in %zu columns of %zu to %zu", subs, cols.size(), fewest, most);
+                    u.run(2);
+                    u.shot("fx_section_sub");
+                    u.gui.keyDown(KeyEscape, false, false);
+                    // By the mouse the submenu stays open across the menu's edge and a row passed on the way to it
+                    u.click("pages/fx_section_preset");
+                    const int row = int(std::find(top.begin(), top.end(), "3-Band EQ") - top.begin());
+                    const Rect from = u.gui.menuItemRect(0, row), menu = u.gui.menuItemRect(0, -1);
+                    const int fy = from.y + from.h / 2, below = fy + from.h;   // the row's middle, and the next row's
+                    const auto open = [&] { return u.gui.menuLabels() == chains; };
+                    u.gui.mouseMove(from.x + 10, fy, false);
+                    CHECK(open(), "the pointer on 3-Band EQ opened no submenu");
+                    u.gui.mouseMove(menu.x + menu.w - 1, fy, false);
+                    CHECK(open(), "the menu's right edge closed the submenu");
+                    u.gui.mouseMove(from.x + 10, fy, false);
+                    u.gui.mouseMove(from.x + from.w - 4, below, false);
+                    CHECK(open(), "a row passed on the way to the submenu closed it");
+                    const Rect sub = u.gui.menuItemRect(1, -1);
+                    u.gui.mouseMove(sub.x + 2, sub.y + 2, false);   // its edge: a row there is a submenu of its own, and opens it
+                    CHECK(open(), "the submenu closed as the pointer reached it");
+                    u.gui.mouseMove(from.x + 10, below, false);   // back to the next row: it takes over
+                    CHECK(!open(), "the row under 3-Band EQ did not take over from its submenu");
+                    u.gui.keyDown(KeyEscape, false, false);
+                }
+                // Filters are dragged in the same plots: across the cutoff, up and down the resonance where there is one
+                u.set("fx.rev.type", 2);   // Hall 2: HPF p4, LPF p5, both thru
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.rev.p4", 0}, {"fx.rev.p5", 60}}) u.set(id, v);
+                u.settle();
+                press("rev_view_filter_");   // it opens on its decay
+                if (const Gui::Probe at = find("rev_filter_"); at.w) {
+                    const int zero = at.r.y + 9 + (at.r.h - 25) * 6 / 30, right = at.r.x + at.r.w - 10;   // 0 dB of -24 to 6
+                    u.drag(right, zero, -60, 10);
+                    const double cut = u.get("fx.rev.p5");
+                    CHECK(cut > 34 && cut < 60 && u.get("fx.rev.p4") == 0, "dragging the open LPF's dot left the LPF at %g and the HPF at %g", cut, u.get("fx.rev.p4"));
+                    u.gui.mouseMove(right - 60, zero, false);
+                    u.run(2);
+                    u.shot("fx_filter_rev");
+                    u.clickAt(right - 60, zero + 4, true);
+                    CHECK(u.get("fx.rev.p5") == 60, "a double-click on the LPF left it at %g, not 60 (thru)", u.get("fx.rev.p5"));
+                } else CHECK(false, "Hall 2 shows no filter plot");
+                press("rev_view_decay_");
+                u.set("fx.rev.type", 0);
+                u.set("fx.ins.type", 18);   // Wah + Dist + Delay: cutoff p12, resonance p13
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p12", 64}, {"fx.ins.p13", 10}}) u.set(id, v);
+                u.settle();
+                press("ins_view_eq_");   // it opens on its delay's taps
+                if (const Gui::Probe at = find("ins_filter_"); at.w) {
+                    const int zero = at.r.y + 9 + (at.r.h - 25) * 24 / 42, x = at.r.x + at.r.w / 2 + 18;
+                    u.drag(x, zero, 20, -20);
+                    CHECK(u.get("fx.ins.p12") > 64 && u.get("fx.ins.p13") > 20, "dragging the wah's dot up and right left its cutoff at %g and resonance at %g",
+                          u.get("fx.ins.p12"), u.get("fx.ins.p13"));
+                    const double q = u.get("fx.ins.p13");
+                    u.gui.wheel(x + 20, zero - 20, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p13") == q - 1, "the wheel over the wah left its resonance at %g, not %g", u.get("fx.ins.p13"), q - 1);
+                    u.gui.mouseMove(x + 20, zero - 20, false);
+                    u.run(2);
+                    u.shot("fx_filter_wah");
+                } else CHECK(false, "Wah + Dist + Delay shows no filter plot");
+                press("ins_view_taps_");
+                // A delay's taps: a dot dragged across sets its time and up its level, the axis holding still under it, the
+                // repeats' dot sets the feedback, and the keys under the band's numbers bring the EQ in its place
+                u.set("fx.rev.type", 13);   // Delay LCR: L p1, R p2, C p3 at level p6, feedback p4 at p5
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.rev.p1", 1000}, {"fx.rev.p2", 2000}, {"fx.rev.p3", 3000}, {"fx.rev.p4", 4000}, {"fx.rev.p5", 96}, {"fx.rev.p6", 90}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("rev_taps_"); at.w) {   // 0 to 1000 ms over the plot's inside: left, right and feedback
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, fbY = y0 + 64;
+                    u.drag(x0 + wide * 3 / 10, y0 + 39, 25, -6);   // C, heard on both sides, by its dot on the right
+                    CHECK(std::fabs(u.get("fx.rev.p3") - 4000) < 150 && u.get("fx.rev.p6") > 90 && u.get("fx.rev.p1") == 1000 && u.get("fx.rev.p2") == 2000,
+                          "dragging the C tap 100 ms later and up left it at %g, level %g (L %g, R %g)", u.get("fx.rev.p3"), u.get("fx.rev.p6"), u.get("fx.rev.p1"),
+                          u.get("fx.rev.p2"));
+                    u.set("fx.rev.p3", 3000);   // the axis back to 1000 ms
+                    u.settle();
+                    u.drag(x0 + wide * 4 / 10, fbY, 0, -4);
+                    CHECK(u.get("fx.rev.p5") > 96 && u.get("fx.rev.p4") == 4000, "dragging the feedback up left it at %g, at %g", u.get("fx.rev.p5"),
+                          u.get("fx.rev.p4"));
+                    const double fb = u.get("fx.rev.p5");
+                    u.gui.wheel(x0 + wide * 4 / 10, fbY - 4, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.rev.p5") == fb - 1, "the wheel over the feedback left it at %g, not %g", u.get("fx.rev.p5"), fb - 1);
+                    u.gui.mouseMove(x0 + wide * 4 / 10, fbY - 4, false);
+                    u.run(2);
+                    u.shot("fx_taps");
+                    // A bar is in the colours of the inputs it came from: Delay LCR adds both up, Echo keeps them apart
+                    auto blueOnTheRight = [&] {
+                        int n = 0;
+                        for (int y = y0 + 27; y < y0 + 49; ++y)
+                            for (int x = x0 + 2; x < x0 + wide; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                n += int(p & 255) > int(p >> 16 & 255) + 60;
+                            }
+                        return n;
+                    };
+                    const int mixed = blueOnTheRight();
+                    u.set("fx.rev.type", 15);
+                    u.settle();
+                    const int apart = blueOnTheRight();
+                    u.set("fx.rev.type", 13);
+                    u.settle();
+                    CHECK(mixed > 10 && apart == 0, "the left input's colour on the right output: %d pixels in Delay LCR, %d in Echo", mixed, apart);
+                    press("rev_view_eq_");
+                    CHECK(shows("rev_eq_13") && !shows("rev_taps_"), "the EQ key did not bring Delay LCR's EQ in place of its taps");
+                    press("rev_view_taps_");
+                    CHECK(!shows("rev_eq_13") && shows("rev_taps_"), "the Delay key did not bring the taps back");
+                } else CHECK(false, "Delay LCR shows no taps");
+                u.set("fx.rev.type", 0);
+                // A touch wah's picture: its dot, the release after the tone stops, sets the release across and the
+                // sensitivity up, a press anywhere taking it, and the wheel steps the sensitivity
+                u.set("fx.ins.type", 16);   // Touch Wah + Dist: sensitivity p1, release p16
+                u.settle();
+                press("ins_view_touch_");
+                u.set("fx.ins.p1", 64), u.set("fx.ins.p16", 60);
+                u.settle();
+                if (const Gui::Probe at = find("ins_touch_"); at.w) {
+                    const int x = at.r.x + at.r.w / 2, y = at.r.y + at.r.h / 2;
+                    u.drag(x, y, 0, -20);
+                    CHECK(u.get("fx.ins.p1") > 64 && u.get("fx.ins.p16") == 60, "dragging the touch wah's dot up left its sensitivity at %g and its release at %g, not 60",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p16"));
+                    const double sense = u.get("fx.ins.p1");
+                    u.drag(x, y, 30, 0);
+                    CHECK(u.get("fx.ins.p16") > 60 && u.get("fx.ins.p1") == sense, "dragging the touch wah's dot right left its release at %g and its sensitivity at %g, not %g",
+                          u.get("fx.ins.p16"), u.get("fx.ins.p1"), sense);
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p1") == sense - 1, "the wheel over the touch wah left its sensitivity at %g, not %g", u.get("fx.ins.p1"), sense - 1);
+                    u.gui.mouseMove(x, y, false);
+                    u.run(2);
+                    u.shot("fx_touch");
+                } else CHECK(false, "Touch Wah + Dist shows no touch picture");
+                press("ins_view_drive_");   // off the touch picture, and not onto an EQ, which would hide the tremolo's LFO
+                // An LFO's picture: its dot, where a cycle ends, sets the frequency across and the depth up, the axis holding
+                // still under it, and what is drawn is what the effect does
+                u.set("fx.ins.type", 11);   // Tremolo: frequency p1, AM depth p2
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p1", 20}, {"fx.ins.p2", 64}, {"fx.ins.p14", 64}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("ins_lfo_"); at.w) {   // 0.92 Hz: a cycle is 1092 ms, of 2500 over the plot's inside
+                    const int x0 = at.r.x + at.r.w - 254, wide = 247, y0 = at.r.y + 6, x = x0 + wide * 1092 / 2500, y = y0 + 42;
+                    auto lit = [&](int column, int lane) {   // how high the curve stands there
+                        int n = 0;
+                        for (int row = y0 + 43 * lane; row < y0 + 43 * (lane + 1) - 2; ++row) {
+                            const uint32_t p = u.gui.pixels()[(size_t)row * u.gui.width() + x0 + column];
+                            n += std::abs(int(p & 255) - int(p >> 16 & 255)) > 60;
+                        }
+                        return n;
+                    };
+                    auto swing = [&] {
+                        int low = 1000, high = 0;
+                        for (int c = 2; c < wide * 1092 / 2500 - 4; ++c) low = std::min(low, lit(c, 1)), high = std::max(high, lit(c, 1));
+                        return high - low;
+                    };
+                    const int some = swing();
+                    u.drag(x, y, 0, -20);
+                    CHECK(u.get("fx.ins.p1") == 20 && u.get("fx.ins.p2") > 84, "dragging the LFO's dot straight up left its frequency at %g, not 20, and its depth at %g",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p2"));
+                    u.gui.mouseMove(5, 5, false);
+                    u.settle();   // the new curve is worked out beside the editor
+                    const int more = swing();
+                    CHECK(some > 8 && more > some, "the tremolo swings %d pixels at depth 64 and %d at %g", some, more, u.get("fx.ins.p2"));
+                    const double deep = u.get("fx.ins.p2");
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p2") == deep - 1, "the wheel over the LFO left its depth at %g, not %g", u.get("fx.ins.p2"), deep - 1);
+                    u.drag(x, y - 20, -wide * 546 / 2500, 0);   // half the cycle: twice the frequency
+                    CHECK(std::fabs(u.get("fx.ins.p1") - 40) < 2, "dragging the LFO's dot to half its time left its frequency at %g, not 40", u.get("fx.ins.p1"));
+                    u.gui.mouseMove(x, y0 + 20, false);   // the level under the pointer
+                    u.run(2);
+                    u.shot("fx_lfo");
+                    u.click("pages/fx_time_bpm");
+                    if (const Gui::Probe dot = find("ins_lfo_"); dot.w) u.gui.mouseMove(dot.r.x + 123, dot.r.y + 27, false);   // the dot
+                    u.run(2);
+                    u.shot("fx_lfo_bpm");
+                    u.click("pages/fx_time_ms");
+                    press("ins_view_eq_");
+                    CHECK(shows("ins_eq_11") && !shows("ins_lfo_"), "the EQ key did not bring the tremolo's EQ in place of its LFO");
+                    press("ins_view_taps_");
+                    CHECK(!shows("ins_eq_11") && shows("ins_lfo_"), "the LFO key did not bring the LFO back");
+                } else CHECK(false, "Tremolo shows no LFO");
+                // A drive plot's dot sets the threshold or the drive across and the output level up
+                u.set("fx.ins.type", 24);   // Compressor: threshold p3, 79 to 121 for -48 to -6 dB, output level p5
+                u.settle();
+                for (auto [id, v] : {std::pair{"fx.ins.p3", 99}, {"fx.ins.p5", 64}}) u.set(id, v);
+                u.settle();
+                if (const Gui::Probe at = find("ins_drive_"); at.w) {
+                    const int x0 = at.r.x + at.r.w - 254, wide = (247 - 10) / 2, x = x0 + wide * (60 - 28) / 66;   // -28 dB
+                    int y = at.r.y + 40;
+                    for (int row = at.r.y + 8; row < at.r.y + 80; ++row) {   // the dot, the only white there
+                        const uint32_t p = u.gui.pixels()[(size_t)row * u.gui.width() + x];
+                        if ((p & 255) > 220 && (p >> 8 & 255) > 220 && (p >> 16 & 255) > 220) { y = row + 2; break; }
+                    }
+                    u.drag(x, y, wide * 10 / 66, -8);   // 10 dB later, and up
+                    CHECK(std::fabs(u.get("fx.ins.p3") - 109) <= 1 && u.get("fx.ins.p5") > 64, "dragging the compressor's dot 10 dB right and up left its threshold at %g, not 109, and its level at %g",
+                          u.get("fx.ins.p3"), u.get("fx.ins.p5"));
+                    const double th = u.get("fx.ins.p3");
+                    u.gui.wheel(x, y, -1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p3") == th - 1, "the wheel over the compressor left its threshold at %g, not %g", u.get("fx.ins.p3"), th - 1);
+                    // and the dots at its right Attack (p1) and Release (p2), across the half each stands on
+                    for (auto [id, v] : {std::pair{"fx.ins.p1", 5}, {"fx.ins.p2", 8}}) u.set(id, v);
+                    u.settle();
+                    const int side = x0 + wide + 10, half = wide / 2, mid = at.r.y + at.r.h / 2;
+                    u.drag(side + half / 2, mid, 20, 0);
+                    u.drag(side + half + half / 2, mid, -20, 0);
+                    CHECK(u.get("fx.ins.p1") > 5 && u.get("fx.ins.p2") < 8, "dragging the compressor's time dots left Attack at %g (was 5) and Release at %g (was 8)",
+                          u.get("fx.ins.p1"), u.get("fx.ins.p2"));
+                    const double release = u.get("fx.ins.p2");
+                    u.gui.wheel(side + half + half / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.ins.p2") == release + 1, "the wheel over the compressor's off half left Release at %g, not %g", u.get("fx.ins.p2"), release + 1);
+                    u.set("fx.ins.type", 28);   // Distortion: its EQ in place of its curve
+                    u.settle();
+                    press("ins_view_eq_");
+                    CHECK(shows("ins_eq_28") && !shows("ins_drive_"), "the EQ key did not bring the distortion's EQ in place of its curve");
+                    press("ins_view_drive_");
+                    CHECK(!shows("ins_eq_28") && shows("ins_drive_"), "the Drive key did not bring the curve back");
+                } else CHECK(false, "Compressor shows no curve");
+                // A reverb opens on its decay, whose dot sets the Reverb Time across and High Damp up. Early has a dot on the
+                // first reflection, which moves with Init Delay, and one where the reverb begins, which moves with Rev Delay
+                auto dots = [&](Rect in) {   // the middles of the white dots, from the left
+                    std::vector<std::pair<int, int>> at;
+                    for (int x = in.x + 24; x < in.x + in.w - 2; ++x)
+                        for (int y = in.y + 4; y < in.y + in.h - 14; ++y) {
+                            const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                            if ((p & 255) < 225 || (p >> 8 & 255) < 225 || (p >> 16 & 255) < 225) continue;
+                            if (std::none_of(at.begin(), at.end(), [&](auto& d) { return std::abs(d.first - x) < 6 && std::abs(d.second - y) < 6; })) at.push_back({x + 1, y});
+                        }
+                    return at;
+                };
+                u.set("fx.rev.type", 1);   // Hall 1: 2.0 s
+                u.settle();
+                u.set("fx.rev.p14", 5);    // High Damp 0.5
+                u.settle();
+                if (const Gui::Probe at = find("rev_decay_"); at.w) {
+                    u.shot("fx_decay");
+                    const auto dot = dots(at.r);
+                    CHECK(dot.size() == 1, "Hall 1's decay has %d dots, not 1", (int)dot.size());
+                    const double was = u.get("fx.rev.p1");
+                    if (!dot.empty()) u.drag(dot[0].first, dot[0].second, -50, -30);   // half a second sooner, of 2.5 across 247 pixels
+                    CHECK(std::fabs(u.get("fx.rev.p1") - (was - 5)) <= 1 && u.get("fx.rev.p14") > 6, "dragging the decay's dot half a second sooner and up left Reverb Time at step %g, not %g, and High Damp at %g",
+                          u.get("fx.rev.p1"), was - 5, u.get("fx.rev.p14"));
+                    const double now = u.get("fx.rev.p1");
+                    u.gui.wheel(at.r.x + 100, at.r.y + 40, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.rev.p1") == now + 1, "the wheel over the decay left Reverb Time at step %g, not %g", u.get("fx.rev.p1"), now + 1);
+                    // The longest reverb takes half a second to run out: the editor goes on with the last curve, and draws the
+                    // new one by itself when it is there
+                    auto late = [&] {   // how much of the lines stands in the later half of the plot
+                        int n = 0;
+                        for (int y = at.r.y + 20; y < at.r.y + at.r.h - 14; ++y)
+                            for (int x = at.r.x + at.r.w / 2; x < at.r.x + at.r.w - 2; ++x) {
+                                const uint32_t p = u.gui.pixels()[(size_t)y * u.gui.width() + x];
+                                const int a = p & 255, b = p >> 8 & 255, c = p >> 16 & 255;
+                                n += std::max({a, b, c}) - std::min({a, b, c}) > 60;
+                            }
+                        return n;
+                    };
+                    u.settle();
+                    u.set("fx.rev.p1", 69);
+                    const auto start = std::chrono::steady_clock::now();
+                    u.run();
+                    const int first = late();
+                    std::printf("check_gui: the longest reverb held the editor up for %.0f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+                    CHECK(first == 0, "the longest reverb was drawn before the editor went on: %d pixels", first);
+                    CHECK(u.until([&] { return late() > 50; }), "the longest reverb's curve did not come by itself: %d pixels", late());
+                    u.shot("fx_decay_long");
+                    {   // while something is held the frame clock runs, and a late picture comes by its frames alone
+                        const int x = at.r.x + at.r.w / 2, y = at.r.y + at.r.h / 2;
+                        u.settle();
+                        CHECK(!u.gui.framing(), "the frame clock runs with nothing held and nothing late");
+                        u.gui.mouseMove(x, y, false);
+                        u.gui.mouseDown(x, y, false, false, false);
+                        u.gui.mouseMove(x - 20, y, false);
+                        CHECK(u.gui.framing(), "a drag did not start the frame clock");
+                        const auto before = u.gui.pixels();
+                        bool drawn = false;
+                        for (int i = 0; i < 300 && !drawn; ++i) {
+                            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                            u.gui.frame();
+                            drawn = u.gui.pixels() != before;
+                        }
+                        CHECK(drawn, "the curve of a drag did not come by the frames");
+                        u.gui.mouseUp(x - 20, y, false);
+                        CHECK(u.until([&] { return !u.gui.framing(); }), "the frame clock still runs after the drag");
+                    }
+                    {   // an instance closed while its curve is still being worked out takes that with it
+                        Ui other;
+                        other.until([&] { return other.data("live.lcd.perf") == "A001 Zap !"; });
+                        other.click("tab_effects");
+                        other.set("fx.rev.type", 1);
+                        other.settle();
+                        other.set("fx.rev.p1", 69);
+                        other.run();
+                        CHECK(other.shows("pages/both/rev_decay_1"), "the second instance shows no decay");
+                    }
+                } else CHECK(false, "Hall 1 shows no decay");
+                u.set("fx.rev.p1", 17);
+                press("rev_view_early_");
+                u.settle();
+                if (const Gui::Probe at = find("rev_early_"); at.w && !shows("rev_decay_")) {
+                    u.shot("fx_early");
+                    auto dot = dots(at.r);
+                    CHECK(dot.size() == 2, "Hall 1's early reflections have %d dots, not 2", (int)dot.size());
+                    const double init = u.get("fx.rev.p3"), rev = u.get("fx.rev.p11");
+                    if (dot.size() == 2) {   // 200 ms across 247 pixels
+                        u.drag(dot[1].first, dot[1].second, 25, 0);
+                        CHECK(u.get("fx.rev.p3") == init && u.get("fx.rev.p11") > rev + 5, "dragging where the reverb begins later left Rev Delay at %g, from %g, and Init Delay at %g, from %g",
+                              u.get("fx.rev.p11"), rev, u.get("fx.rev.p3"), init);
+                        u.set("fx.rev.p11", rev);
+                        u.settle();
+                        u.drag(dot[0].first, dot[0].second, 12, 0);   // 10 ms
+                        CHECK(u.get("fx.rev.p3") > init + 3 && u.get("fx.rev.p3") < init + 10 && u.get("fx.rev.p11") == rev, "dragging the first reflection 10 ms later left Init Delay at %g, from %g",
+                              u.get("fx.rev.p3"), init);
+                        const auto moved = dots(at.r);
+                        CHECK(moved.size() == 2 && std::abs(moved[0].first - dot[0].first - 12) <= 3, "the first reflection's dot did not follow");
+                    }
+                } else CHECK(false, "the Early key did not bring Hall 1's reflections");
+                press("rev_view_filter_");
+                CHECK(shows("rev_filter_") && !shows("rev_early_") && !shows("rev_decay_"), "the Filter key did not bring Hall 1's filters");
+                press("rev_view_decay_");
+                CHECK(shows("rev_decay_") && !shows("rev_filter_") && !shows("rev_early_"), "the Decay key did not bring Hall 1's decay back");
+                u.set("fx.rev.type", 0);
+                u.set("fx.ins.type", 37);   // Early Reflection 1: the last one's dot is the Room Size
+                u.settle();
+                if (const Gui::Probe at = find("ins_early_"); at.w) {
+                    const auto dot = dots(at.r);
+                    const double size = u.get("fx.ins.p2"), init = u.get("fx.ins.p4");
+                    CHECK(dot.size() == 3, "Early Reflection 1 has %d dots, not 3", (int)dot.size());
+                    if (dot.size() == 3) u.drag(dot[2].first, dot[2].second, 30, 0);
+                    CHECK(u.get("fx.ins.p2") > size + 3 && u.get("fx.ins.p4") == init, "dragging the last reflection later left Room Size at %g, from %g, and Init Delay at %g, from %g",
+                          u.get("fx.ins.p2"), size, u.get("fx.ins.p4"), init);
+                } else CHECK(false, "Early Reflection 1 shows no reflections");
+                u.set("fx.ins.type", 0);
+                u.settle();
+                std::string under, wrong;
+                int plots = 0, filters = 0, delays = 0, lfos = 0, drives = 0, earlies = 0, decays = 0;
+                struct Block { const char* id; const display::EffectType* types; int count; };
+                for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
+                    const std::string type = std::string("fx.") + b.id + ".type";
+                    for (int t = 1; t < b.count; ++t) {
+                        u.set(type, t);
+                        u.run(2);
+                        Rect eq, w;
+                        if (find(std::string(b.id) + "_view_drive_").w) press(std::string(b.id) + "_view_drive_");
+                        if (const Gui::Probe curve = find(std::string(b.id) + "_drive_"); curve.w) {
+                            ++drives;
+                            u.settle();
+                            u.shot((std::string("fx_drive_") + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != curve.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos && !(x.r & curve.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s curve,";
+                        }
+                        const std::string view = std::string(b.id) + "_view_";
+                        for (const char* key : {"eq_", "taps_"})
+                            if (find(view + key).w) press(view + key);
+                        const bool slide = find(std::string(b.id) + "_slide_").w, lfo = slide || find(std::string(b.id) + "_lfo_").w;   // a pitch changer's delays
+                        if (const Gui::Probe taps = find(std::string(b.id) + (slide ? "_slide_" : lfo ? "_lfo_" : "_taps_")); taps.w) {
+                            ++(lfo ? lfos : delays);
+                            u.settle();                      // the type's own defaults, read back
+                            u.shot((std::string(lfo ? "fx_lfo_" : "fx_taps_") + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != taps.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos &&
+                                    !(x.r & taps.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + (lfo ? "'s LFO," : "'s taps,");
+                            if (find(view + "eq_").w) press(view + "eq_");
+                        }
+                        for (const char* what : {"early", "decay"}) {   // a reverb's
+                            if (!find(view + what).w) continue;
+                            press(view + what);
+                            const Gui::Probe plot = find(std::string(b.id) + "_" + what + "_");
+                            if (!plot.w) continue;
+                            ++(what[0] == 'e' ? earlies : decays);
+                            u.settle();
+                            u.shot((std::string("fx_") + what + "_" + b.id + "_" + std::to_string(t)).c_str());
+                            for (auto& x : u.gui.probes())
+                                if (x.w != plot.w && x.path.rfind("pages/both/" + std::string(b.id) + "_", 0) == 0 && !(x.r & plot.r).empty())
+                                    under += " " + x.path + " over " + b.types[t].name + "'s " + what + " plot,";
+                        }
+                        if (find(view + "filter_").w) press(view + "filter_");
+                        const Gui::Probe filter = find(std::string(b.id) + "_filter_");
+                        if (filter.w) eq = filter.r, ++filters;
+                        else if (u.gui.widgetRect(std::string("pages/both/") + b.id + "_eq_" + std::to_string(t), eq)) ++plots;
+                        else continue;
+                        for (int s = 1; s <= 16; ++s)
+                            for (const char* part : {"_", "_label_"})
+                                if (u.gui.widgetRect(std::string("pages/both/") + b.id + "_p" + std::to_string(s) + part + std::to_string(t), w) && (w & eq).w > 0 &&
+                                    (w & eq).h > 0)
+                                    under += " " + std::string(b.types[t].name) + " p" + std::to_string(s) + ",";
+                        if (filter.w) continue;
+                        // Each band's key brings the numbers of the params its dot moves, and nothing lies over anything
+                        const std::string eqs = std::string(b.id) + "_eq_";
+                        for (auto& band : find(eqs + std::to_string(t)).w->json["bands"].items) {
+                            if (!band.has("gain")) continue;   // a filter, whose numbers stay in the grid
+                            press(eqs + "band_" + band["label"].str());
+                            for (const char* f : {"freq", "gain", "q"}) {
+                                const Gui::Probe at = find(eqs + f + "_");
+                                if ((at.w ? at.param : -1) != (band.has(f) ? u.at(band[f]["param"].str()) : -1))
+                                    wrong += " " + std::string(b.types[t].name) + " " + band["label"].str() + " " + f + ",";
+                            }
+                            const auto all = u.gui.probes();
+                            auto inGrid = [&](const std::string& path) {   // the type's numbers, the band's and the plot
+                                const std::string block = "pages/both/" + std::string(b.id) + "_";
+                                return path.rfind(block + "eq_", 0) == 0 || path.rfind(block + "view_", 0) == 0 ||
+                                       (path.rfind(block + "p", 0) == 0 && std::isdigit((unsigned char)path[block.size() + 1]));
+                            };
+                            for (size_t i = 0; i < all.size(); ++i)
+                                for (size_t k = i + 1; k < all.size(); ++k)
+                                    if (inGrid(all[i].path) && inGrid(all[k].path) && !(all[i].r & all[k].r).empty())
+                                        wrong += " " + all[i].path + " over " + all[k].path + ",";
+                        }
+                    }
+                    u.set(type, 0);
+                }
+                CHECK(delays == 20 && lfos == 25, "%d types with a delay's taps, not 20, or %d with an LFO or a pitch changer, not 25", delays, lfos);
+                CHECK(drives == 22, "%d types with a drive's or a compressor's curve, a wah's distortion's or a Lo-Fi's, not 22", drives);
+                CHECK(earlies == 20 && decays == 16, "%d types with early reflections, not 20, or %d with a decay, not 16", earlies, decays);
+                CHECK(under.empty() && plots == 47 && filters == 28, "%d EQ plots, not 47, %d types with filters alone, not 28, or numbers under one:%s", plots, filters,
+                      under.c_str());
+                CHECK(wrong.empty(), "an EQ band's numbers are not its own, or lie over something:%s", wrong.substr(0, 400).c_str());
+                // Graphs has every plot of a type at once and a number for each param no plot sets, Numbers a number for each
+                // and no plot: together the same params as Both, and nothing on top of anything
+                {
+                    std::function<void(const Json&, std::set<int>&)> sets = [&](const Json& j, std::set<int>& out) {   // what a plot's mouse sets
+                        if (j.has("values")) return;   // only read
+                        if (j["param"].type == Json::String) out.insert(u.at(j["param"].str()));
+                        for (auto& x : j.items) sets(x, out);
+                        for (auto& m : j.members)
+                            if (m.first != "model" && m.first != "showIf" && m.first != "valueText") sets(m.second, out);
+                    };
+                    std::string missing, over;
+                    int most = 0;
+                    for (const Block& b : {Block{"ins", display::INSERTION, 41}, Block{"var", display::VARIATION, 29}, Block{"rev", display::REVERB, 17}}) {
+                        const std::string type = std::string("fx.") + b.id + ".type";
+                        for (int t = 1; t < b.count; ++t) {
+                            u.set(type, t);
+                            u.run(2);
+                            std::set<int> has[3];
+                            int plotted[3] = {};
+                            for (int v = 0; v < 3; ++v) {
+                                const std::string name = std::array{"graphs", "numbers", "both"}[(size_t)v], own = "pages/" + name + "/" + b.id + "_";
+                                u.click(("pages/fx_show_" + name).c_str());
+                                std::vector<Gui::Probe> mine;
+                                for (auto& x : u.gui.probes())
+                                    if (x.path.rfind(own, 0) == 0 || (x.path.rfind("pages/" + std::string(b.id) + "_", 0) == 0 && x.path.find("_frame") == std::string::npos)) mine.push_back(x);
+                                for (auto& x : mine) {
+                                    if (x.w->kind == Kind::Custom) ++plotted[v], sets(x.w->json, has[v]);
+                                    else if (x.param >= 0 && x.path.rfind(own, 0) == 0) has[v].insert(x.param);
+                                    for (auto& y : mine)
+                                        if (v < 2 && x.w != y.w && x.path.rfind(own, 0) == 0 && !(x.r & y.r).empty()) over += " " + x.path + " over " + y.path + ",";
+                                }
+                                if (v < 2 && std::getenv("FSVR_GUI_SHOTS")) u.settle(), u.shot(("fx_show_" + name + "_" + b.id + "_" + std::to_string(t)).c_str());
+                            }
+                            most = std::max(most, plotted[0]);
+                            if (has[0] != has[1] || !std::includes(has[1].begin(), has[1].end(), has[2].begin(), has[2].end()) || plotted[1]) missing += " " + std::string(b.types[t].name) + ",";
+                        }
+                        u.set(type, 0);
+                    }
+                    CHECK(missing.empty() && most == 4, "Graphs or Numbers lacks a param, for:%s (%d plots at most, not 4)", missing.c_str(), most);
+                    CHECK(over.empty(), "a layout has something on top of something:%s", over.substr(0, 400).c_str());
+                }
+                // A type picked again draws its own EQ: the pick shows its plot at once, with the other type's values, and
+                // the read-back of its own must draw it again though they are the values it drew last time it showed.
+                // In that order, as a window has it: the pick painted, the read-back, then the editor's tick.
+                {
+                    auto pick = [&](const char* label) {
+                        const double was = u.get("fx.ins.p2");
+                        u.click("pages/ins_type");
+                        CHECK(u.gui.chooseMenu(label), "no insertion type \"%s\" to pick", label);
+                        u.gui.pixels();
+                        float* out[2] = {u.l.data(), u.r.data()};
+                        u.proc->process(nullptr, out, u.block);
+                        for (int k = 0; k < 200 && u.get("fx.ins.p2") == was; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                        u.settle();
+                    };
+                    auto plot = [&] {
+                        std::vector<uint32_t> px;
+                        if (u.gui.widgetRect("pages/both/ins_eq_25", r))
+                            for (int y = r.y; y < r.y + r.h; ++y) {
+                                const uint32_t* row = &u.gui.pixels()[(size_t)y * u.gui.width() + r.x];
+                                px.insert(px.end(), row, row + r.w);
+                            }
+                        return px;
+                    };
+                    pick("Comp + Distortion");
+                    pick("Comp + Dist + Delay");
+                    pick("Comp + Distortion");
+                    const std::vector<uint32_t> shown = plot();
+                    u.click("tab_options");
+                    u.click("tab_effects");
+                    CHECK(!shown.empty() && shown == plot(), "Comp + Distortion picked again kept the EQ drawn with Comp + Dist + Delay's values");
+                    u.set("fx.ins.type", 0);
+                    u.settle();
+                }
+                // The master EQ's plot: its frequencies are its params' labels, its Q steps by the param's 0.1, and a
+                // shelf takes no Q from the wheel until its shape is Peaking
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 0.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 30.0}, {"fx.eq.high_gain", 0.0}})
+                    u.set(id, v);
+                u.settle();
+                if (u.rect("pages/both/eq_master", r)) {
+                    const int mid = r.y + 47, left = r.x + 45;   // 0 dB, and 32 Hz, inside the scales' margins
+                    u.drag(left, mid, 30, -15);
+                    CHECK(u.get("fx.eq.low_freq") > 0 && u.get("fx.eq.low_gain") > 0, "dragging the master EQ's low band left it at %g, gain %g",
+                          u.get("fx.eq.low_freq"), u.get("fx.eq.low_gain"));
+                    u.gui.wheel(r.x + r.w / 2, mid, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.mid_q") - 1.1) < 1e-6, "the wheel over the master EQ's mid band left its Q at %g, not 1.1", u.get("fx.eq.mid_q"));
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(u.get("fx.eq.low_q") == 1.0, "the wheel over the low shelf moved its Q to %g", u.get("fx.eq.low_q"));
+                    u.set("fx.eq.low_shape", 1);
+                    u.settle();
+                    u.gui.wheel(left + 30, mid - 15, 1, false);
+                    u.run(2);
+                    CHECK(std::fabs(u.get("fx.eq.low_q") - 1.1) < 1e-6, "the wheel over the low band made Peaking left its Q at %g, not 1.1", u.get("fx.eq.low_q"));
+                    // Its knobs: the shape's keys free and hold Q, a notch is a step, a gain is typed in dB, and the rim lights to the value
+                    auto wheelOn = [&](const char* knob) {
+                        Rect k;
+                        CHECK(u.rect(std::string("pages/both/") + knob, k), "no %s", knob);
+                        u.gui.wheel(k.x + k.w / 2, k.y + k.h / 2, 1, false);
+                        u.run(2);
+                    };
+                    u.click("pages/both/eq_low_shape_shelf");
+                    const double held = u.get("fx.eq.low_q");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 0 && u.get("fx.eq.low_q") == held, "Shelf left the low shape at %g, or its Q knob live", u.get("fx.eq.low_shape"));
+                    u.click("pages/both/eq_low_shape_peak");
+                    wheelOn("eq_low_q");
+                    CHECK(u.get("fx.eq.low_shape") == 1 && std::fabs(u.get("fx.eq.low_q") - held - 0.1) < 1e-6, "Peak left the low shape at %g, and a notch its Q at %g",
+                          u.get("fx.eq.low_shape"), u.get("fx.eq.low_q"));
+                    const double hz = u.get("fx.eq.mid_freq");
+                    wheelOn("eq_mid_freq");
+                    CHECK(u.get("fx.eq.mid_freq") == hz + 1, "a notch on the Mid Freq knob moved it from %g to %g", hz, u.get("fx.eq.mid_freq"));
+                    typeNumber("eq_high_gain_value", "-6");
+                    CHECK(u.get("fx.eq.high_gain") == -6 && u.gui.textOf("pages/both/eq_high_gain_value") == "-6 dB", "-6 typed for the high gain set %g, reading \"%s\"",
+                          u.get("fx.eq.high_gain"), u.gui.textOf("pages/both/eq_high_gain_value").c_str());
+                    typeNumber("eq_mid_freq_value", "1200");   // as near to 1.1 as to 1.3 kHz; then a label as it reads
+                    const std::string typed = u.gui.textOf("pages/both/eq_mid_freq_value");
+                    typeNumber("eq_mid_freq_value", "2.3 kHz");
+                    CHECK(typed == "1.1 kHz" || typed == "1.3 kHz", "1200 typed for the mid frequency reads \"%s\"", typed.c_str());
+                    CHECK(u.gui.textOf("pages/both/eq_mid_freq_value") == "2.3 kHz", "2.3 kHz typed for the mid frequency reads \"%s\"", u.gui.textOf("pages/both/eq_mid_freq_value").c_str());
+                    auto lit = [&] {   // the High Gain knob's rim, left of its top: lit while the gain is below 0
+                        Rect k;
+                        u.rect("pages/both/eq_high_gain", k);
+                        const uint32_t px = u.gui.pixels()[(size_t)(k.y + k.h / 2 - (int)(k.h * 0.4)) * u.gui.width() + k.x + k.w / 2 - (int)(k.w * 0.23)];
+                        return (int)(px >> 16 & 255) - (int)(px >> 8 & 255) > 60;
+                    };
+                    const bool below = lit();
+                    u.set("fx.eq.high_gain", 6);
+                    u.settle();
+                    CHECK(below && !lit(), "the High Gain knob's rim does not light from 0 down to -6");
+                    // The mid peak's Q handles: with the pointer on its dot a yellow bar stands each side of it on 0 dB,
+                    // and one dragged outwards widens the bell, so its Q falls
+                    for (auto [id, v] : {std::pair{"fx.eq.mid_freq", 18.0}, {"fx.eq.mid_gain", 0.0}, {"fx.eq.mid_q", 1.0}})
+                        u.set(id, v);
+                    u.settle();
+                    auto yellow = [&] {   // the centres of the runs of the mid band's colour along 0 dB
+                        std::vector<int> at;
+                        int from = -1;
+                        for (int x = r.x; x <= r.x + r.w; ++x) {
+                            const uint32_t px = x < r.x + r.w ? u.gui.pixels()[(size_t)mid * u.gui.width() + x] : 0;
+                            const bool on = (px >> 16 & 255) > 180 && (px >> 8 & 255) > 150 && (px & 255) < 110;
+                            if (on && from < 0) from = x;
+                            if (!on && from >= 0) at.push_back((from + x - 1) / 2), from = -1;
+                        }
+                        return at;
+                    };
+                    const std::vector<int> dot = yellow();
+                    CHECK(dot.size() == 1, "the mid band's dot is %d runs of yellow along 0 dB", (int)dot.size());
+                    if (dot.size() == 1) {
+                        u.gui.mouseMove(dot[0], mid, false);
+                        u.run(2);
+                        const std::vector<int> bars = yellow();
+                        CHECK(bars.size() == 3 && bars[0] < dot[0] - 8 && bars[2] > dot[0] + 8, "the pointer on the mid dot shows %d runs of yellow, not its dot and two Q handles",
+                              (int)bars.size());
+                        if (bars.size() == 3) {
+                            u.drag(bars[2], mid, 12, 0);
+                            CHECK(u.get("fx.eq.mid_q") < 1.0 && u.get("fx.eq.mid_freq") == 18.0, "dragging the mid band's Q handle out left Q %g and moved its frequency to %g",
+                                  u.get("fx.eq.mid_q"), u.get("fx.eq.mid_freq"));
+                            const double wide = u.get("fx.eq.mid_q");
+                            u.gui.mouseMove(dot[0], mid, false);
+                            u.run(2);
+                            const std::vector<int> moved = yellow();
+                            if (moved.size() == 3) u.drag(moved[0], mid, 10, 0);
+                            CHECK(u.get("fx.eq.mid_q") > wide, "dragging the mid band's lower Q handle in left Q at %g", u.get("fx.eq.mid_q"));
+                        }
+                        // The dot under the pointer outlines the fields it sets, and a field under it haloes the dot
+                        Rect f;
+                        CHECK(u.rect("pages/both/eq_mid_gain_value", f), "no eq_mid_gain_value");
+                        auto outlined = [&] { return (u.gui.pixels()[(size_t)f.y * u.gui.width() + f.x + f.w / 2] & 0xffffff) == 0x2fb487; };
+                        auto halo = [&] {   // the pixels around the dot
+                            std::vector<uint32_t> v;
+                            for (int y = mid - 8; y <= mid + 8; ++y)
+                                for (int x = dot[0] - 8; x <= dot[0] + 8; ++x) v.push_back(u.gui.pixels()[(size_t)y * u.gui.width() + x]);
+                            return v;
+                        };
+                        u.gui.mouseMove(r.x - 40, r.y - 40, false);
+                        u.run(2);
+                        const std::vector<uint32_t> bare = halo();
+                        CHECK(!outlined(), "Mid Gain's field is outlined with no dot under the pointer");
+                        u.gui.mouseMove(dot[0], mid, false);
+                        u.run(2);
+                        CHECK(outlined(), "the pointer on the mid band's dot leaves Mid Gain's field without its outline");
+                        u.shot("fx_eq_lit");
+                        u.gui.mouseMove(f.x + f.w / 2, f.y + f.h / 2, false);
+                        u.run(2);
+                        CHECK(!outlined() && halo() != bare, "the pointer on Mid Gain's field leaves the mid band's dot without its halo");
+                        u.gui.mouseMove(r.x - 40, r.y - 40, false);
+                        u.run(2);
+                    }
+                    u.shot("fx_eq_master");
+                }
+                for (auto [id, v] : {std::pair{"fx.eq.low_shape", 0.0}, {"fx.eq.low_freq", 28.0}, {"fx.eq.low_gain", 0.0}, {"fx.eq.low_q", 1.0},
+                                     {"fx.eq.mid_q", 1.0}, {"fx.eq.high_freq", 4.0}})
+                    u.set(id, v);
                 u.settle();
                 u.click("tab_options");
             }
@@ -500,10 +1313,10 @@ int main() {
             u.set("perf.program", 4);
             CHECK(u.until([&] { return u.data("perf.name") == "Snow Decay"; }), "A005 did not load");
             u.click("pages/list/startup/init_set");
-            CHECK(u.until([&] { return fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
+            CHECK(u.until([&] { return there(dir / "Init.fsvr") && u.data("opt.init_name") == "Snow Decay"; }),
                   "Use Current did not make Snow Decay the Init Patch (\"%s\")", u.data("opt.init_name").c_str());
             u.click("pages/list/startup/init_clear");
-            CHECK(u.until([&] { return !fs::exists(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
+            CHECK(u.until([&] { return !there(dir / "Init.fsvr") && u.data("opt.init_name") == "A001 Zap ! (factory)"; }), "Use Factory left the Init Patch");
             // Init Current Patch asks first, then loads the Init Patch and leaves the system settings alone
             u.set("sys.pgm_mode", 1);
             u.set("perf.program", 2);
@@ -699,7 +1512,7 @@ int main() {
             u.run(2);
         }
         {   // A control the operator's form or frequency mode leaves unread takes no input, and is drawn faded
-            const char* const keep[] = {"op.6.v.form.p1", "op.6.v.mode.p1", "op.6.u.mode.p1", "op.6.v.fseq_sw.p1"};
+            const char* const keep[] = {"op.6.v.form.p1", "op.6.v.mode.p1", "op.6.u.mode.p1", "op.6.v.fseq_sw.p1", "voice.alg.p1"};
             double was[std::size(keep)];
             for (size_t k = 0; k < std::size(keep); ++k) was[k] = u.get(keep[k]);
             auto moves = [&](const std::string& path, const std::string& id) {
@@ -741,6 +1554,14 @@ int main() {
                 CHECK(moves("pages/sens_fseq_track", "op.6.v.fseq_track.p1") == (sw == 1), "Fseq Trk %s with the operator's Fseq switch %s",
                       sw ? "does not move" : "moves", sw ? "on" : "off");
             }
+            for (int alg : {1, 4, 37}) {   // operator 6 is a carrier in 1 and 4, a modulator in 37; 4 has no feedback
+                u.set("voice.alg.p1", alg);
+                u.run(2);
+                CHECK(moves("pages/amp_v_value", "op.6.v.carrier_corr.p1") == (alg != 37), "OP Att of operator 6 %s in algorithm %d",
+                      alg != 37 ? "does not move" : "moves", alg);
+                CHECK(moves("pages/fm_matrix/feedback_pot", "voice.feedback.p1") == (alg != 4), "Feedback %s in algorithm %d",
+                      alg != 4 ? "does not move" : "moves", alg);
+            }
             Rect r;   // the same value, drawn live and faded, differs
             if (u.rect("pages/osc_skirt", r)) {
                 auto sum = [&] { long long s = 0; for (int y = r.y; y < r.y + r.h; ++y) for (int x = r.x; x < r.x + r.w; ++x) s += u.gui.pixels()[(size_t)y * u.gui.width() + x] & 0xff; return s; };
@@ -749,17 +1570,21 @@ int main() {
                 CHECK(sum() != live, "Skirt is drawn the same for Sine, where it takes no input, as for All 1");
             }
             u.click("pages/unvoiced");
+            u.click("pages/env_tab_freq");   // the frequency EG's boxes are under its tab
             for (int mode : {0, 1, 2}) {
                 u.set("op.6.u.mode.p1", mode);
                 u.run(2);
                 for (const char* p : {"fine", "freq_mod", "freq_vel", "freq_bias", "note_scaling", "feg_init", "feg_decay"}) {
-                    const std::string path = std::string(p) == "fine" ? "pages/fine" : std::string("pages/sens_") + p;
+                    const std::string path = std::string(p) == "fine"      ? "pages/fine"
+                                             : std::string(p, 4) == "feg_" ? std::string("pages/freq_") + (p + 4)
+                                                                           : std::string("pages/sens_") + p;
                     CHECK(moves(path, std::string("op.6.u.") + p + ".p1") == (mode == 0), "%s of a Noise operator %s in %s mode", path.c_str(),
                           mode == 0 ? "does not move" : "moves", mode == 0 ? "Normal" : mode == 1 ? "Link FO" : "Link FF");
                 }
                 for (const char* p : {"skirt", "transpose"})
                     CHECK(moves(std::string("pages/osc_") + p, std::string("op.6.u.") + p + ".p1"), "pages/osc_%s of a Noise operator does not move", p);
             }
+            u.click("pages/env_tab_amp");
             u.click("pages/voiced");
             for (size_t k = 0; k < std::size(keep); ++k) u.set(keep[k], was[k]);
             u.run(2);
@@ -1146,6 +1971,20 @@ int main() {
                     for (int x = env.x; x < env.x + env.w; ++x) h = (h ^ px[(size_t)y * u.gui.width() + x]) * 1099511628211ull;
                 return h;
             };
+            // Drags handle a by (dx, dy), and gives the handles mid-drag; shot, if given, is taken then, and seen gets the
+            // plot's picture then.
+            auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot = nullptr, uint64_t* seen = nullptr) {
+                u.gui.mouseMove(a.first, a.second, false);
+                u.gui.mouseDown(a.first, a.second, false, false, false);
+                for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
+                u.run(1);
+                if (shot) u.shot(shot);
+                if (seen) *seen = picture();
+                auto mid = handles();
+                u.gui.mouseUp(a.first + dx, a.second + dy, false);
+                u.run(2);
+                return mid;
+            };
             if (u.rect("pages/envelope", env)) {
                 auto hs = handles();
                 CHECK(hs.size() == 5, "the amplitude EG plot shows %zu handles, not 5", hs.size());
@@ -1187,19 +2026,6 @@ int main() {
                         CHECK(off <= 1, "a point dragged straight down strayed %d px from the pointer", off);
                     }
                     // A level dragged leaves the stage after it as long as it was; a time dragged moves the points after it.
-                    // Drags handle a by (dx, dy), and gives the handles mid-drag; seen, if given, gets the plot's picture then.
-                    auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot, uint64_t* seen = nullptr) {
-                        u.gui.mouseMove(a.first, a.second, false);
-                        u.gui.mouseDown(a.first, a.second, false, false, false);
-                        for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
-                        u.run(1);
-                        if (shot) u.shot(shot);
-                        if (seen) *seen = picture();
-                        auto mid = handles();
-                        u.gui.mouseUp(a.first + dx, a.second + dy, false);
-                        u.run(2);
-                        return mid;
-                    };
                     const double t3 = vals[5];
                     reset(vals[6]);
                     if (auto a = handles(); a.size() == 5) {
@@ -1339,6 +2165,206 @@ int main() {
                 CHECK(picture() != fit, "the wheel did not zoom the side pane's EG plot");
                 u.clickAt(env.x + env.w - 10, env.y + 6, true);
                 CHECK(picture() == fit, "a double-click did not fit the side pane's EG plot again");
+            }
+            // The Freq tab puts the operator's frequency EG in the plot's place: three handles, Init, the attack level
+            // and the end of the decay. The attack level dragged up keeps the decay after it as long, so the decay's
+            // end stays put while its time makes up for the longer swing. Amp brings the amplitude EG back.
+            u.click("opcol/edit");
+            u.run(2);
+            u.click("pages/env_tab_freq");
+            CHECK(u.get("gui.eg_freq") == 1, "the Freq tab did not switch the operator's EG plot");
+            const char* fids[] = {"feg_init", "feg_attack_level", "feg_attack", "feg_decay"};
+            const double fvals[] = {-20, 25, 40, 50};
+            for (size_t i = 0; i < std::size(fids); ++i) u.set(id(fids[i]), fvals[i]);
+            u.run(3);
+            u.shot("eg_freq");
+            if (u.rect("pages/freq_envelope", env)) {
+                auto hs = handles();
+                CHECK(hs.size() == 3, "the frequency EG plot shows %zu handles, not 3", hs.size());
+                if (hs.size() == 3) {
+                    auto mid = hold(hs[1], 0, -6, "eg_freq_held");
+                    CHECK(u.get(id("feg_attack_level")) > fvals[1], "the frequency EG's attack level dragged up stayed at %g", u.get(id("feg_attack_level")));
+                    CHECK(mid.size() == 3 && std::abs(mid[2].first - hs[2].first) <= 1 && std::abs(mid[1].first - hs[1].first) <= 1,
+                          "the frequency EG's attack level dragged up moved a point in time mid-drag");
+                    CHECK(u.get(id("feg_decay")) != fvals[3], "the frequency EG's attack level dragged up left the decay time at %g", u.get(id("feg_decay")));
+                    // The decay's end dragged right: a slower decay (a longer time), the levels as they were. The plot
+                    // refits its time axis after the drag, so the end is read off the params, not the pixels.
+                    hs = handles();
+                    const double decay = u.get(id("feg_decay")), level = u.get(id("feg_attack_level"));
+                    hold(hs[2], std::min(120, env.x + env.w - 12 - hs[2].first), 0);   // a time step is about 100 px here
+                    CHECK(u.get(id("feg_decay")) > decay && u.get(id("feg_attack_level")) == level,
+                          "the frequency EG's decay end dragged right set decay %g from %g, attack level %g from %g", u.get(id("feg_decay")), decay,
+                          u.get(id("feg_attack_level")), level);
+                }
+            }
+            u.click("pages/env_tab_amp");
+            u.run(2);
+            CHECK(u.get("gui.eg_freq") == 0 && u.rect("pages/envelope", env) && handles().size() == 5, "the Amp tab did not bring the amplitude EG back");
+        }
+
+        // ---- the Filter and Pitch pages' EG plots: a handle where each starts, and a level moved leaves time alone ----
+        {
+            Rect env;
+            const uint32_t dot = 0xeffff8;   // the handles' inside, the pages' "handle" colour
+            auto handles = [&]() {   // centres of the handle dots, left to right
+                std::vector<Rect> boxes;
+                const auto& px = u.gui.pixels();
+                for (int y = env.y; y < env.y + env.h; ++y)
+                    for (int x = env.x; x < env.x + env.w; ++x) {
+                        if ((px[(size_t)y * u.gui.width() + x] & 0xffffff) != dot) continue;
+                        Rect* in = nullptr;
+                        for (auto& b : boxes)
+                            if (x >= b.x - 2 && x <= b.x + b.w + 1 && y >= b.y - 2 && y <= b.y + b.h + 1) in = &b;
+                        if (!in) boxes.push_back({x, y, 1, 1});
+                        else *in = *in | Rect{x, y, 1, 1};
+                    }
+                std::vector<std::pair<int, int>> c;
+                for (auto& b : boxes) c.push_back({b.x + b.w / 2, b.y + b.h / 2});
+                std::sort(c.begin(), c.end());
+                return c;
+            };
+            // Holds handle a moved by (dx, dy) and gives the handles mid-drag; shot, if given, is taken then.
+            auto hold = [&](std::pair<int, int> a, int dx, int dy, const char* shot = nullptr) {
+                u.gui.mouseMove(a.first, a.second, false);
+                u.gui.mouseDown(a.first, a.second, false, false, false);
+                for (int k = 1; k <= 8; ++k) u.gui.mouseMove(a.first + dx * k / 8, a.second + dy * k / 8, false);
+                u.run(1);
+                if (shot) u.shot(shot);
+                auto mid = handles();
+                u.gui.mouseUp(a.first + dx, a.second + dy, false);
+                u.run(2);
+                return mid;
+            };
+            // Each handle after the held one stays within a pixel of where it was in time.
+            auto still = [](const std::vector<std::pair<int, int>>& a, const std::vector<std::pair<int, int>>& b, size_t from) {
+                if (a.size() != b.size()) return false;
+                for (size_t k = from; k < a.size(); ++k)
+                    if (std::abs(a[k].first - b[k].first) > 1) return false;
+                return true;
+            };
+
+            u.set("part.filter_sw.p1", 1);
+            u.click("opcol/page_filter");
+            const char* fids[] = {"eg_l4", "eg_l1", "eg_l2", "eg_l3", "eg_t1", "eg_t2", "eg_t3", "eg_t4", "eg_attack_vel", "eg_time_scale"};
+            const double fvals[] = {-10, 40, 20, 10, 40, 40, 40, 40, 0, 0};
+            auto fid = [](const char* p) { return std::string("voice.filter.") + p + ".p1"; };
+            for (size_t i = 0; i < std::size(fids); ++i) u.set(fid(fids[i]), fvals[i]);
+            u.run(3);
+            u.shot("eg_filter");
+            if (u.rect("pages/envelope", env)) {
+                auto a = handles();
+                CHECK(a.size() == 5, "the filter EG plot shows %zu handles, not 5", a.size());
+                if (a.size() == 5) {
+                    // The start is Level 4, as is the release's end: the firmware starts the filter EG there.
+                    CHECK(std::abs(a[0].second - a[4].second) <= 1, "the filter EG's start and release end are not at one level");
+                    // Level 1 straight down: the attack and decay 1 take their time whatever their swing (as measured on
+                    // the unit), so no point moves and no time changes.
+                    const double t1 = u.get(fid("eg_t1")), t2 = u.get(fid("eg_t2"));
+                    auto mid = hold(a[1], 0, 10);
+                    CHECK(u.get(fid("eg_l1")) < fvals[1], "the filter EG's Level 1 dragged down stayed at %g", u.get(fid("eg_l1")));
+                    CHECK(still(a, mid, 1) && u.get(fid("eg_t1")) == t1 && u.get(fid("eg_t2")) == t2,
+                          "the filter EG's Level 1 dragged down moved a point in time (T1 %g, T2 %g)", u.get(fid("eg_t1")), u.get(fid("eg_t2")));
+                    // Decay 2's level straight down: decay 2 and the release are approaches, slower over a longer swing,
+                    // so T3 and T4 change to keep the points where they were, as on the amplitude EG.
+                    a = handles();
+                    const double t3 = u.get(fid("eg_t3")), t4 = u.get(fid("eg_t4"));
+                    mid = hold(a[3], 0, 15);
+                    CHECK(u.get(fid("eg_l3")) < fvals[3], "the filter EG's Level 3 dragged down stayed at %g", u.get(fid("eg_l3")));
+                    CHECK(still(a, mid, 1), "the filter EG's Level 3 dragged down moved a point in time mid-drag");
+                    CHECK(u.get(fid("eg_t3")) != t3 && u.get(fid("eg_t4")) != t4,
+                          "the filter EG's Level 3 dragged down left T3 at %g and T4 at %g", u.get(fid("eg_t3")), u.get(fid("eg_t4")));
+                    // The start dragged up raises Level 4, and the release's end with it.
+                    a = handles();
+                    hold(a[0], 0, -12);
+                    auto b = handles();
+                    CHECK(u.get(fid("eg_l4")) > fvals[0] && b.size() == 5 && std::abs(b[0].second - b[4].second) <= 1 && b[4].second < a[4].second,
+                          "the filter EG's start dragged up left Level 4 at %g", u.get(fid("eg_l4")));
+                }
+            }
+
+            u.click("opcol/page_pitch");
+            const char* pids[] = {"l0", "l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4", "vel", "time_scale", "range"};
+            const double pvals[] = {0, 25, -10, 0, 0, 50, 50, 50, 50, 0, 0, 0};
+            auto pid = [](const char* p) { return std::string("voice.peg.") + p + ".p1"; };
+            for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), pvals[i]);
+            u.run(3);
+            u.shot("eg_pitch");
+            if (u.rect("pages/envelope", env)) {
+                auto a = handles();
+                CHECK(a.size() == 5, "the pitch EG plot shows %zu handles, not 5", a.size());
+                if (a.size() == 5) {
+                    // Level 1 a little down: its time makes up for the shorter attack, and T2 for the longer decay 1.
+                    auto mid = hold(a[1], 0, 6);
+                    CHECK(u.get(pid("l1")) < pvals[1], "the pitch EG's Level 1 dragged down stayed at %g", u.get(pid("l1")));
+                    CHECK(still(a, mid, 1), "the pitch EG's Level 1 dragged down moved a point in time mid-drag");
+                    CHECK(u.get(pid("t1")) != pvals[5] && u.get(pid("t2")) != pvals[6],
+                          "the pitch EG's Level 1 dragged down left T1 at %g and T2 at %g", u.get(pid("t1")), u.get(pid("t2")));
+                    // The start is Level 0.
+                    a = handles();
+                    hold(a[0], 0, -10);
+                    CHECK(u.get(pid("l0")) > pvals[0], "the pitch EG's start dragged up left Level 0 at %g", u.get(pid("l0")));
+                }
+            }
+            // Pixel by pixel: a drag moves the other points steadily, never back and forth, and a sideways drag never
+            // changes a level. A stage with no swing at the press is not kept, so Level 3 dragged off Level 4 grows the
+            // release at its speed, up to 8 px a pixel. Patches: plain, small swings, and Time Scale 7 with velocity and
+            // range 2, where a time barely changes a stage.
+            {
+                const double patches[][12] = {{0, 25, -10, 0, 0, 50, 50, 50, 50, 0, 0, 0},
+                                              {0, 5, -3, 0, 0, 60, 70, 80, 60, 0, 0, 0},
+                                              {0, 12, 4, 6, 0, 40, 55, 65, 50, 1, 7, 2}};
+                struct Drag { int patch, point, dx, dy; };
+                const Drag drags[] = {{0, 1, 1, 0}, {0, 2, -1, 0}, {0, 3, 1, 0}, {0, 2, 0, 1}, {0, 4, 1, 0}, {1, 1, -1, 0}, {1, 2, 0, -1},
+                                      {1, 3, 0, 1}, {1, 4, 0, 1}, {2, 1, 1, 0}, {2, 2, -1, 0}, {2, 3, 0, 1}};
+                auto load = [&](const double* patch) {   // the patch's params, and the handles it gives
+                    for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patch[i]);
+                    u.run(3);
+                    return handles();
+                };
+                for (const Drag& d : drags) {
+                    auto a = load(patches[d.patch]);
+                    if (a.size() != 5) { CHECK(false, "the pitch EG plot shows %zu handles before a sweep", a.size()); break; }
+                    double lv[5];
+                    for (int k = 0; k < 5; ++k) lv[k] = u.get(pid(pids[k]));
+                    u.gui.mouseMove(a[d.point].first, a[d.point].second, false);
+                    u.gui.mouseDown(a[d.point].first, a[d.point].second, false, false, false);
+                    int step = 0, back = 0, last[5] = {};
+                    auto prev = a;
+                    for (int k = 1; k <= 20; ++k) {
+                        u.gui.mouseMove(a[d.point].first + d.dx * k, a[d.point].second + d.dy * k, false), u.run(1);
+                        auto b = handles();
+                        if (b.size() != 5) continue;
+                        for (int j = 0; j < 5; ++j) {
+                            if (j == d.point) continue;
+                            const int mx = b[(size_t)j].first - prev[(size_t)j].first;
+                            step = std::max(step, std::abs(mx) + std::abs(b[(size_t)j].second - prev[(size_t)j].second));
+                            if (mx && last[j] && (mx > 0) != (last[j] > 0)) back++;
+                            if (mx) last[j] = mx;
+                        }
+                        prev = b;
+                    }
+                    u.gui.mouseUp(a[d.point].first + d.dx * 20, a[d.point].second + d.dy * 20, false);
+                    u.run(2);
+                    bool levels = true;
+                    for (int k = 0; k < 5; ++k) levels = levels && u.get(pid(pids[k])) == lv[k];
+                    CHECK(step <= 10 && back <= 1, "the pitch EG's point %d dragged by (%d, %d) on patch %d moved another point %d px in a pixel, %d times back",
+                          d.point, d.dx, d.dy, d.patch, step, back);
+                    CHECK(d.dy || levels, "the pitch EG's point %d dragged sideways on patch %d changed a level", d.point, d.patch);
+                }
+                // Level 3 equals level 4 in the plain patch, so the release has no swing and its time does nothing:
+                // dragging level 3 down leaves time 4 alone rather than making the release instant to keep its one tick.
+                auto a = load(patches[0]);
+                if (a.size() == 5) {
+                    hold(a[3], 0, 15);
+                    CHECK(u.get(pid("t4")) == patches[0][8], "the pitch EG's Level 3 dragged off Level 4 set T4 to %g", u.get(pid("t4")));
+                    // and a sideways drag of the release's end, a stage with no swing, still sets its time
+                    a = load(patches[0]);
+                    hold(a[4], 30, 0);
+                    CHECK(u.get(pid("t4")) > patches[0][8], "the pitch EG's release end dragged right left T4 at %g", u.get(pid("t4")));
+                    // A picture of Level 2 held, its values by it, for the eye.
+                    a = load(patches[0]);
+                    hold(a[2], 0, 3, "eg_pitch_held");
+                }
             }
         }
 
@@ -1989,7 +3015,7 @@ int main() {
         CHECK(press(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }),
               "Delete on the bank's row asked about \"%s\"", u.data("bank.name").c_str());
         press(KeyEnter);
-        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && fs::exists(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
+        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
               "Delete Bank did not move the bank to Deleted");
 
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window
@@ -1998,7 +3024,7 @@ int main() {
         {
             const fs::path unit = tmp / "unit.syx", fs1 = tmp / "Dropped.fs1", second = tmp / "Second.fs1", loose = tmp / "Loose.syx", wav = tmp / "Dropped.wav";
             u.st->setData("sysex.export", unit.u8string());
-            CHECK(u.until([&] { return fs::exists(unit) && fs::file_size(unit) > 0; }), "Export SysEx wrote nothing");
+            CHECK(u.until([&] { return there(unit) && fs::file_size(unit, ec) > 0 && !ec; }), "Export SysEx wrote nothing");
             u.settle();
             std::ifstream in(unit, std::ios::binary);
             const std::vector<uint8_t> dump((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());

@@ -37100,6 +37100,19 @@
   "host": false
  },
  {
+  "id": "gui.eg_freq",
+  "name": "Operator EG Plot Shows the Frequency EG",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Amp",
+   "Freq"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
   "id": "gui.eg_sync",
   "name": "EG Plots Share a Time Axis",
   "min": 0,
@@ -37634,6 +37647,54 @@
   "max": 5,
   "default": 0,
   "steps": 5,
+  "host": false
+ },
+ {
+  "id": "fx.bypass",
+  "name": "FX Bypass",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0
+ },
+ {
+  "id": "fx.ins.preset",
+  "name": "Insertion Preset",
+  "min": 0,
+  "max": 65535,
+  "default": 0,
+  "steps": 65535,
+  "host": false
+ },
+ {
+  "id": "fx.var.preset",
+  "name": "Variation Preset",
+  "min": 0,
+  "max": 65535,
+  "default": 0,
+  "steps": 65535,
+  "host": false
+ },
+ {
+  "id": "fx.rev.preset",
+  "name": "Reverb Preset",
+  "min": 0,
+  "max": 65535,
+  "default": 0,
+  "steps": 65535,
+  "host": false
+ },
+ {
+  "id": "fx.section.preset",
+  "name": "Effects Preset",
+  "min": 0,
+  "max": 65535,
+  "default": 0,
+  "steps": 65535,
   "host": false
  },
  {

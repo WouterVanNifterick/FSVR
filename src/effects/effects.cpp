@@ -114,6 +114,11 @@ void Effects::load(const uint8_t* common) {
     host.load(common);
 }
 
+void Effects::noEffects(uint8_t* c) {
+    for (int i : TYPE_BYTE) c[i] = 0;
+    c[vop3host::EQ_LOW_GAIN] = c[vop3host::EQ_MID_GAIN] = c[vop3host::EQ_HIGH_GAIN] = 64;
+}
+
 void Effects::sync(uint8_t* c) {
     uint8_t was[vop3host::COMMON_BYTES]; std::memcpy(was, host.perf, sizeof was);
     bool type = false;
@@ -157,6 +162,24 @@ void Effects::run(const double bus[8], double& l, double& r) {
     }
     for (int i = 2; i < 5; i++) if (stage[i]) stage[i](s);
     s.ptr = (s.ptr - 1) & (effects::State::RAM_WORDS - 1);
+    dac(l, r);
+}
+
+// The same pass with No Effects: no LFO and no delay memory. Every bus word is written though only the dry and the
+// insertion are read, so that the section taking over from this one reads last sample's words, as it would have.
+void Effects::runDry(const double bus[8], double& l, double& r) {
+    effects::State& s = state;
+    effects::dry_base(s);
+    for (int b = 0; b < 4; b++) {
+        s.in[0][2 * (4 + b)] = s.in[0][2 * (4 + b) + 1] = bus[2 * b] * BUS;
+        s.in[0][2 * b] = s.in[0][2 * b + 1] = bus[2 * b + 1] * BUS;
+    }
+    effects::dry_windows(s);
+    dac(l, r);
+}
+
+void Effects::dac(double& l, double& r) {
+    const effects::State& s = state;
     // The chip's words are fixed point and these are doubles, so a filter or a reverb that has decayed to nothing on the FS1R is a residue here, 1e-10 after a note, which the DAC's floor turned into -1 step for good. On the FS1R the output is digital zero after a note. A value under 2^-24 of a register unit is finer than the LSB of a 32-bit word over +-128, so no word the chip holds can carry it: it is zero.
     // ponytail: a bound, not the chip's word width, which is still open; model that width once it is known.
     auto chip = [](double v) { return std::fabs(v) < 0x1p-24 ? 0.0 : v; };

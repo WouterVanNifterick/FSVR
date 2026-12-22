@@ -1400,12 +1400,17 @@
    "kind": "stage_env",
    "surface": false,
    "start": "voice.filter.eg_l4.{part}",
-   "sustain": 2,
+   "sustain": 3,
    "range": [
     -50,
     50
    ],
+   "levelScale": 5,
    "points": [
+    [
+     0,
+     "voice.filter.eg_l4.{part}"
+    ],
     [
      "voice.filter.eg_t1.{part}",
      "voice.filter.eg_l1.{part}"
@@ -1448,7 +1453,7 @@
    "text": {
     "font": "plot_tiny"
    },
-   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The first point is Level 4, where the filter EG starts and where its release ends, as on the FS1R. The curve is the engine's own, for middle C at velocity 64",
    "context": [
     {
      "label": "Filter Envelope",
@@ -1486,7 +1491,7 @@
    "type": "number",
    "name": "feg_t1",
    "rect": [
-    286,
+    180,
     483,
     50,
     18
@@ -1519,7 +1524,7 @@
    "type": "number",
    "name": "feg_t2",
    "rect": [
-    420,
+    250,
     483,
     50,
     18
@@ -1552,7 +1557,7 @@
    "type": "number",
    "name": "feg_t3",
    "rect": [
-    553,
+    320,
     483,
     50,
     18
@@ -1585,7 +1590,7 @@
    "type": "number",
    "name": "feg_t4",
    "rect": [
-    687,
+    390,
     483,
     50,
     18
@@ -1618,7 +1623,7 @@
    "type": "number",
    "name": "feg_l1",
    "rect": [
-    286,
+    180,
     504,
     50,
     18
@@ -1651,7 +1656,7 @@
    "type": "number",
    "name": "feg_l2",
    "rect": [
-    420,
+    250,
     504,
     50,
     18
@@ -1684,7 +1689,7 @@
    "type": "number",
    "name": "feg_l3",
    "rect": [
-    553,
+    320,
     504,
     50,
     18
@@ -1717,7 +1722,7 @@
    "type": "number",
    "name": "feg_l4",
    "rect": [
-    687,
+    390,
     504,
     50,
     18
@@ -1771,10 +1776,6 @@
    "fill": {
     "colour": "@caption"
    },
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
@@ -1804,10 +1805,6 @@
    "fill": {
     "colour": "@caption"
    },
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
@@ -1817,9 +1814,9 @@
    "type": "plate",
    "name": "env_col_1",
    "rect": [
-    244,
+    170,
     467,
-    134,
+    70,
     14
    ],
    "layer": 1,
@@ -1835,22 +1832,53 @@
     2,
     0
    ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_1",
+   "rect": [
+    170,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 0
    }
   },
   {
    "type": "plate",
    "name": "env_col_2",
    "rect": [
-    378,
+    240,
     467,
-    134,
+    70,
     14
    ],
    "layer": 1,
@@ -1866,22 +1894,53 @@
     2,
     0
    ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_2",
+   "rect": [
+    240,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 0
    }
   },
   {
    "type": "plate",
    "name": "env_col_3",
    "rect": [
-    511,
+    310,
     467,
-    134,
+    70,
     14
    ],
    "layer": 1,
@@ -1897,22 +1956,53 @@
     2,
     0
    ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_3",
+   "rect": [
+    310,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "enableIf": {
+    "param": "part.filter_sw.{part}",
+    "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
+    "equals": 0
    }
   },
   {
    "type": "plate",
    "name": "env_col_4",
    "rect": [
-    645,
+    380,
     467,
-    134,
+    70,
     14
    ],
    "layer": 1,
@@ -1928,269 +2018,44 @@
     2,
     0
    ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
+    "equals": 1
+   },
+   "showIf": {
+    "param": "gui.eg_modern",
     "equals": 1
    }
   },
   {
    "type": "plate",
-   "name": "feg_t1_label",
+   "name": "env_num_4",
    "rect": [
-    252,
-    483,
-    32,
-    18
+    380,
+    467,
+    70,
+    14
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "T1",
+    "text": "4",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
-    1,
-    2
+    0,
+    2,
+    0
    ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
    "enableIf": {
     "param": "part.filter_sw.{part}",
     "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_l1_label",
-   "rect": [
-    252,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
    },
-   "text": {
-    "text": "L1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
    "showIf": {
     "param": "gui.eg_modern",
     "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_t2_label",
-   "rect": [
-    386,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_l2_label",
-   "rect": [
-    386,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_t3_label",
-   "rect": [
-    519,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_l3_label",
-   "rect": [
-    519,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_t4_label",
-   "rect": [
-    653,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
-   }
-  },
-  {
-   "type": "plate",
-   "name": "feg_l4_label",
-   "rect": [
-    653,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   },
-   "enableIf": {
-    "param": "part.filter_sw.{part}",
-    "equals": 1
    }
   }
  ]

@@ -194,6 +194,7 @@ Ours, with no hardware counterpart:
 - `tools/perfbench.cpp` (`build.bat perf`) times the engine on fixed scenarios through `fsvr::Device`, pinned to one core, and hashes its 16-bit output; `tools/dsp_bench.cpp` (`build.bat bench`) times the filters and effects
 - `tools/patch.py` builds FS1R voices, performances, bulk dumps and Standard MIDI Files from Python, and `make_templates.py` writes the Templates bank with it; `pitch_track.py` prints a render's dominant frequency over time
 - `tools/make_presets_blob.py` packs `presets/` into `plugin/generated/`, `extract_bonus.py` writes `presets/bonus/` from the archived Bonus Tool Pack, and `contributors.py` writes the About box's contributor line
+- `tools/make_wah_hz.py` writes the wahs' centre frequencies for the Effects page's plots
 - `tools/extract_tables.py`, `extract_presets.py`, `extract_demo.py` and `extract_vop3_rom.py` write the conversion tables, the factory banks, the demo songs and the hosts' tables from a ROM image you dump yourself
 
 **Data.**

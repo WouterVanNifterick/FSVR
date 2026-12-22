@@ -2386,13 +2386,937 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.v.carrier_corr.{part}",
-   "tip": "Carrier level correction: attenuates operator output in 1.5 dB steps. Operator which acts as a odulator will ignore this setting",
+   "tip": "Carrier level correction: attenuates operator output in 1.5 dB steps. A modulator ignores it, and the control is faded",
    "fill": {
     "image": "panels/label_plate"
    },
    "showIf": {
     "var": "layer",
     "equals": "v"
+   },
+   "enableIf": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "1"
+       },
+       {
+        "all": [
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 6
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 31
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 66
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 67
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 68
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 69
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 70
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 71
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 72
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 74
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 75
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 77
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 78
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 79
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 81
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 82
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 83
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 84
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 85
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "2"
+       },
+       {
+        "all": [
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 66
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 68
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 69
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 70
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 71
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 72
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 73
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 77
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 78
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 79
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 82
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "notEquals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "3"
+       },
+       {
+        "any": [
+         {
+          "param": "voice.alg.{part}",
+          "equals": 1
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 31
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 55
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 56
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 57
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 58
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 59
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 60
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 61
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 62
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 63
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 73
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 75
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 78
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 82
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 84
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 87
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "4"
+       },
+       {
+        "any": [
+         {
+          "param": "voice.alg.{part}",
+          "equals": 1
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 6
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 13
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 14
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 20
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 21
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 27
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 29
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 30
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 67
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 69
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 70
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 71
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 72
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 74
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 77
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 79
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 82
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 84
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "5"
+       },
+       {
+        "any": [
+         {
+          "param": "voice.alg.{part}",
+          "equals": 1
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 6
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 11
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 12
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 18
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 19
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 27
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 28
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 29
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 30
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 31
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 64
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 65
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 73
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 78
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 81
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 83
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 84
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "6"
+       },
+       {
+        "any": [
+         {
+          "param": "voice.alg.{part}",
+          "equals": 1
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 6
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 9
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 10
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 13
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 14
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 15
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 16
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 17
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 22
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 23
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 30
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 31
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 65
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 67
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 73
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "op",
+        "equals": "7"
+       },
+       {
+        "any": [
+         {
+          "param": "voice.alg.{part}",
+          "equals": 1
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 2
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 3
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 4
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 5
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 6
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 7
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 8
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 28
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 29
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 31
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 32
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 33
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 34
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 35
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 36
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 65
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 73
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 76
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 78
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 80
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 82
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 84
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 86
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 87
+         },
+         {
+          "param": "voice.alg.{part}",
+          "equals": 88
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "var": "op",
+      "equals": "8"
+     }
+    ]
    }
   },
   {
@@ -2544,7 +3468,7 @@
    ],
    "layer": 1,
    "text": {
-    "text": "Freq",
+    "text": "Fseq",
     "font": "caption_grey_12",
     "align": "left"
    },
@@ -2553,29 +3477,11 @@
     2,
     2,
     2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "feg_title2",
-   "rect": [
-    20,
-    264,
-    37,
-    21
    ],
-   "layer": 1,
-   "text": {
-    "text": "EG",
-    "font": "caption_grey_12",
-    "align": "left"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ]
+   "showIf": {
+    "var": "layer",
+    "equals": "v"
+   }
   },
   {
    "type": "plate",
@@ -3347,317 +4253,9 @@
   },
   {
    "type": "plate",
-   "name": "sens_feg_init_label",
-   "rect": [
-    62,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_init",
-   "rect": [
-    62,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_init.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_attack_level_label",
-   "rect": [
-    126,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Atk Lvl",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_attack_level",
-   "rect": [
-    126,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_attack_level.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_attack_label",
-   "rect": [
-    190,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_attack",
-   "rect": [
-    190,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_attack.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_decay_label",
-   "rect": [
-    254,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Decay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_decay",
-   "rect": [
-    254,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_decay.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
    "name": "sens_fseq_track_label",
    "rect": [
-    318,
+    62,
     246,
     60,
     18
@@ -3666,7 +4264,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Fseq Trk",
+    "text": "Track",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -3689,7 +4287,7 @@
    "type": "number",
    "name": "sens_fseq_track",
    "rect": [
-    318,
+    62,
     268,
     60,
     20
@@ -3743,6 +4341,78 @@
     2,
     2
    ]
+  },
+  {
+   "type": "button",
+   "name": "env_tab_amp",
+   "rect": [
+    18,
+    352,
+    39,
+    21
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Amp",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "gui.eg_freq",
+   "action": {
+    "value": 0
+   },
+   "tip": "The operator's amplitude EG"
+  },
+  {
+   "type": "button",
+   "name": "env_tab_freq",
+   "rect": [
+    18,
+    376,
+    39,
+    21
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Freq",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "gui.eg_freq",
+   "action": {
+    "value": 1
+   },
+   "tip": "The operator's frequency EG: its pitch, from Init to the attack level and back to 0"
   },
   {
    "type": "plate",
@@ -3869,7 +4539,111 @@
       }
      }
     }
-   ]
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
+  },
+  {
+   "type": "custom",
+   "name": "freq_envelope",
+   "rect": [
+    59,
+    333,
+    720,
+    130
+   ],
+   "kind": "stage_env",
+   "surface": false,
+   "start": "op.{op}.{layer}.feg_init.{part}",
+   "sustain": 2,
+   "range": [
+    -50,
+    50
+   ],
+   "points": [
+    [
+     0,
+     "op.{op}.{layer}.feg_init.{part}"
+    ],
+    [
+     "op.{op}.{layer}.feg_attack.{part}",
+     "op.{op}.{layer}.feg_attack_level.{part}"
+    ],
+    [
+     "op.{op}.{layer}.feg_decay.{part}",
+     0
+    ]
+   ],
+   "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own: Init, a straight ramp to the attack level, a straight ramp back to 0, where it stays. The key coming up does nothing to it",
+   "grid": "#ffffff24",
+   "area": "@op{op}_line/40",
+   "curve": "@op{op}_line",
+   "handle": "#effff8ff",
+   "dots": "#ffffff59",
+   "area2": "@op{op}_line/05",
+   "glow": "@op{op}_line/22",
+   "ring": "#25292cff",
+   "model": "fsvr.freq",
+   "stepsParam": "gui.eg_steps",
+   "inputs": {
+    "init": "op.{op}.{layer}.feg_init.{part}",
+    "L1": "op.{op}.{layer}.feg_attack_level.{part}",
+    "T1": "op.{op}.{layer}.feg_attack.{part}",
+    "T2": "op.{op}.{layer}.feg_decay.{part}"
+   },
+   "overlay": {
+    "var": "op",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "param": "gui.eg_overlay"
+   },
+   "text": {
+    "font": "plot_tiny"
+   },
+   "overlayCurve": "@op{op}_line/80",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "levelScale": 5,
+   "levelUnit": " st",
+   "readout": true,
+   "readoutNames": [
+    [
+     "",
+     "Init"
+    ],
+    [
+     "Attack",
+     "Atk Lvl"
+    ],
+    [
+     "Decay",
+     ""
+    ]
+   ],
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
   },
   {
    "type": "number",
@@ -3899,13 +4673,17 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.{layer}.eg_hold.{part}",
-   "tip": "Hold: how long the envelope waits at the Release level before the attack starts"
+   "tip": "Hold: how long the envelope waits at the Release level before the attack starts",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_t1",
    "rect": [
-    204,
+    180,
     483,
     50,
     18
@@ -3928,13 +4706,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t1.{part}"
+   "param": "op.{op}.{layer}.eg_t1.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_t2",
    "rect": [
-    298,
+    250,
     483,
     50,
     18
@@ -3957,13 +4739,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t2.{part}"
+   "param": "op.{op}.{layer}.eg_t2.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_t3",
    "rect": [
-    392,
+    320,
     483,
     50,
     18
@@ -3986,13 +4772,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t3.{part}"
+   "param": "op.{op}.{layer}.eg_t3.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_t4",
    "rect": [
-    486,
+    390,
     483,
     50,
     18
@@ -4015,13 +4805,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_t4.{part}"
+   "param": "op.{op}.{layer}.eg_t4.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_l1",
    "rect": [
-    204,
+    180,
     504,
     50,
     18
@@ -4044,13 +4838,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l1.{part}"
+   "param": "op.{op}.{layer}.eg_l1.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_l2",
    "rect": [
-    298,
+    250,
     504,
     50,
     18
@@ -4073,13 +4871,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l2.{part}"
+   "param": "op.{op}.{layer}.eg_l2.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_l3",
    "rect": [
-    392,
+    320,
     504,
     50,
     18
@@ -4102,13 +4904,17 @@
    "fine": 0.2,
    "reset": false,
    "editable": true,
-   "param": "op.{op}.{layer}.eg_l3.{part}"
+   "param": "op.{op}.{layer}.eg_l3.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "number",
    "name": "env_eg_l4",
    "rect": [
-    486,
+    390,
     504,
     50,
     18
@@ -4132,7 +4938,11 @@
    "reset": false,
    "editable": true,
    "param": "op.{op}.{layer}.eg_l4.{part}",
-   "tip": "Release level, where the release ends; also the level the envelope starts from"
+   "tip": "Release level, where the release ends; also the level the envelope starts from",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "plate",
@@ -4159,8 +4969,8 @@
     "colour": "@caption"
    },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "param": "gui.eg_freq",
+    "equals": 0
    }
   },
   {
@@ -4188,17 +4998,17 @@
     "colour": "@caption"
    },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "param": "gui.eg_freq",
+    "equals": 0
    }
   },
   {
    "type": "plate",
    "name": "env_col_1",
    "rect": [
-    90,
+    100,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -4215,17 +5025,60 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_1",
+   "rect": [
+    100,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Hold",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
    "type": "plate",
    "name": "env_col_2",
    "rect": [
-    184,
+    170,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -4242,17 +5095,60 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_2",
+   "rect": [
+    170,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
    "type": "plate",
    "name": "env_col_3",
    "rect": [
-    278,
+    240,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -4269,17 +5165,60 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_3",
+   "rect": [
+    240,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
    "type": "plate",
    "name": "env_col_4",
    "rect": [
-    372,
+    310,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -4296,17 +5235,60 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_4",
+   "rect": [
+    310,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
    "type": "plate",
    "name": "env_col_5",
    "rect": [
-    466,
+    380,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -4323,8 +5305,51 @@
     0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 1
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_5",
+   "rect": [
+    380,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
    }
   },
   {
@@ -4356,7 +5381,11 @@
     2
    ],
    "param": "gui.eg_db",
-   "tip": "The amplitude envelopes in dB (on) or as linear amplitude (off)"
+   "tip": "The amplitude envelopes in dB (on) or as linear amplitude (off)",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 0
+   }
   },
   {
    "type": "button",
@@ -4445,48 +5474,99 @@
   },
   {
    "type": "plate",
-   "name": "env_eg_hold_label",
+   "name": "freq_col_1",
    "rect": [
-    68,
-    483,
-    40,
-    18
+    100,
+    467,
+    70,
+    14
    ],
-   "fill": {
-    "colour": "@caption"
-   },
+   "layer": 1,
    "text": {
-    "text": "Hold",
+    "text": "Init",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
-    1,
-    2
+    0,
+    2,
+    0
    ],
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "param": "gui.eg_freq",
+    "equals": 1
    }
   },
   {
    "type": "plate",
-   "name": "env_eg_t1_label",
+   "name": "freq_col_2",
    "rect": [
     170,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Attack",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_col_3",
+   "rect": [
+    240,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Decay",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "freq_time_label",
+   "rect": [
+    59,
     483,
-    32,
+    48,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
    "text": {
-    "text": "T1",
+    "text": "Time",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
     1,
@@ -4494,27 +5574,28 @@
     1,
     2
    ],
+   "fill": {
+    "colour": "@caption"
+   },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "param": "gui.eg_freq",
+    "equals": 1
    }
   },
   {
    "type": "plate",
-   "name": "env_eg_l1_label",
+   "name": "freq_level_label",
    "rect": [
-    170,
+    59,
     504,
-    32,
+    48,
     18
    ],
-   "fill": {
-    "colour": "@caption"
-   },
    "text": {
-    "text": "L1",
+    "text": "Level",
     "font": "caption_grey_12",
-    "align": "center"
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
     1,
@@ -4522,177 +5603,192 @@
     1,
     2
    ],
+   "fill": {
+    "colour": "@caption"
+   },
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "param": "gui.eg_freq",
+    "equals": 1
    }
   },
   {
-   "type": "plate",
-   "name": "env_eg_t2_label",
+   "type": "number",
+   "name": "freq_init",
    "rect": [
-    264,
+    110,
+    504,
+    50,
+    18
+   ],
+   "fill": {
+    "image": "panels/label_plate_inv"
+   },
+   "text": {
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_init.{part}",
+   "showIf": {
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "number",
+   "name": "freq_attack",
+   "rect": [
+    180,
     483,
-    32,
+    50,
     18
    ],
    "fill": {
-    "colour": "@caption"
+    "image": "panels/label_plate_inv"
    },
    "text": {
-    "text": "T2",
-    "font": "caption_grey_12",
-    "align": "center"
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
-    1,
+    2,
+    2,
     2
    ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_attack.{part}",
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
    }
   },
   {
-   "type": "plate",
-   "name": "env_eg_l2_label",
+   "type": "number",
+   "name": "freq_attack_level",
    "rect": [
-    264,
+    180,
     504,
-    32,
+    50,
     18
    ],
    "fill": {
-    "colour": "@caption"
+    "image": "panels/label_plate_inv"
    },
    "text": {
-    "text": "L2",
-    "font": "caption_grey_12",
-    "align": "center"
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
-    1,
+    2,
+    2,
     2
    ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_attack_level.{part}",
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+    "param": "gui.eg_freq",
+    "equals": 1
+   },
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
    }
   },
   {
-   "type": "plate",
-   "name": "env_eg_t3_label",
+   "type": "number",
+   "name": "freq_decay",
    "rect": [
-    358,
+    250,
     483,
-    32,
+    50,
     18
    ],
    "fill": {
-    "colour": "@caption"
+    "image": "panels/label_plate_inv"
    },
    "text": {
-    "text": "T3",
-    "font": "caption_grey_12",
-    "align": "center"
+    "text": "",
+    "font": "value_dark_12_inv",
+    "align": "center",
+    "valign": "middle"
    },
    "pad": [
-    1,
     2,
-    1,
+    2,
+    2,
     2
    ],
+   "fine": 0.2,
+   "reset": false,
+   "editable": true,
+   "param": "op.{op}.{layer}.feg_decay.{part}",
    "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l3_label",
-   "rect": [
-    358,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
+    "param": "gui.eg_freq",
+    "equals": 1
    },
-   "text": {
-    "text": "L3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_t4_label",
-   "rect": [
-    452,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l4_label",
-   "rect": [
-    452,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "param": "gui.eg_modern",
-    "equals": 0
+   "enableIf": {
+    "any": [
+     {
+      "var": "layer",
+      "equals": "v"
+     },
+     {
+      "param": "op.{op}.u.mode.{part}",
+      "equals": 0
+     }
+    ]
    }
   }
  ]

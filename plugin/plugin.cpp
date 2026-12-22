@@ -10,6 +10,7 @@
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
+#include "fx_presets.h"
 #include "library.h"
 #include "midi_link.h"
 #include <algorithm>
@@ -22,9 +23,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <future>
 #include <map>
 #include <mutex>
+#include <random>
 #include <thread>
+#include <tuple>
 
 namespace hollow {   // the factory banks, embedded by plugin/CMakeLists.txt
 extern const EmbeddedFile kFactoryFiles[];
@@ -185,13 +189,28 @@ struct Field {
     }
 };
 
+// A param's entry in data/fs1r_sysex.json; false when its address is in none of the areas.
+static bool readField(const Json& j, double min, Field& f) {
+    f.h = j["a"][0].integer();
+    f.m = j["a"][1].integer();
+    f.l = j["a"][2].integer();
+    f.shift = j["s"].integer();
+    f.width = j["w"].integer();
+    f.wide = j["wide"].flag();
+    f.k = j["k"].integer();
+    f.x = j["x"].num();
+    for (auto& r : j["raw"].items) f.raw.push_back(r.integer());
+    f.min = min;
+    return f.locate();
+}
+
 static const char* const kCorner[4] = {"tl", "tr", "bl", "br"};   // A to D, the morph_edit values 0..3
 
 // ---- the EG plots' curves ---------------------------------------------------------------------------
 
 // The models behind the envelope plots, see "The envelopes" in docs/editor.md.
 // display/egview.h calculates the curves; nothing is rendered.
-// Inputs are param values: amp levels 0..99, pitch and filter levels -50..50, part offsets -64..63.
+// Inputs are param values: amp levels 0..99, pitch, filter and frequency levels -50..50, part offsets -64..63.
 static const bool kEgModels = [] {
     auto model = [](int kind) {
         return [kind](const std::map<std::string, double>& in) {
@@ -218,6 +237,218 @@ static const bool kEgModels = [] {
     hollow::registerStageModel("fsvr.aeg", model(egview::AMP));
     hollow::registerStageModel("fsvr.peg", model(egview::PITCH));
     hollow::registerStageModel("fsvr.feg", model(egview::FILTER));
+    hollow::registerStageModel("fsvr.freq", model(egview::FREQ));   // an operator's frequency EG: init, L1 its attack level, T1 and T2
+    return true;
+}();
+
+// The effects' plots, see "Effects" in docs/editor.md: the params as the performance's common bytes, and fsvr::Device
+// runs the effect itself on them (effectClick, effectTail, effectSweep, effectDrive, effectDynamics), or reads a filter as the engine
+// designs it (effectFilter). Each block keeps its last answer, and so does each filter; the ones that can take longer than a
+// frame or two, up to a second for the longest reverb, are worked out beside the editor (SlowPlots).
+
+// The effect params, each with its place in the common bytes
+static const std::vector<std::pair<int, Field>>& effectFields(const hollow::State& st) {
+    static const std::vector<std::pair<int, Field>> common = [&] {   // the same params in every instance
+        std::vector<std::pair<int, Field>> all;
+        Json table;
+        if (!hollow::parseJson(skinFile("data/fs1r_sysex.json"), table)) return all;
+        for (auto& m : table.members) {
+            const int i = st.indexOf(m.first);
+            Field f;
+            if (i >= 0 && m.first.rfind("fx.", 0) == 0 && readField(m.second, st.def((size_t)i).min, f) && f.area == Performance &&
+                f.off + (f.wide ? 1 : 0) < 192)
+                all.push_back({i, f});
+        }
+        return all;
+    }();
+    return common;
+}
+
+// The params whose ids start so as common bytes, the others' left 0 so that their edits cost nothing
+static void effectBytes(const hollow::State& st, const std::string& own, std::array<uint8_t, 192>& bytes) {
+    bytes.fill(0);
+    for (auto& [i, f] : effectFields(st))
+        if (st.def((size_t)i).id.rfind(own, 0) == 0) f.set(bytes.data(), f.toRaw(st.get((size_t)i)));
+}
+
+// The bytes of the block that has this type param: 0 reverb, 1 variation, 2 insertion, -1 for none.
+static int blockBytes(const hollow::State& st, int type, std::array<uint8_t, 192>& bytes) {
+    int block = -1;
+    for (int b = 0; b < 3; b++)
+        if (type >= 0 && type == st.indexOf(std::array{"fx.rev.type", "fx.var.type", "fx.ins.type"}[(size_t)b])) block = b;
+    if (block < 0) return block;
+    effectBytes(st, std::array{"fx.rev.", "fx.var.", "fx.ins."}[(size_t)block], bytes);
+    return block;
+}
+
+// What a slow plot asks: a block's type, the numbers its axes hang on, where the pointer is, and the block's bytes.
+struct PlotAsk {
+    double type = 0, at = 0;
+    std::vector<double> axes;
+    std::array<uint8_t, 192> bytes{};
+    bool fits(const PlotAsk& o) const { return type == o.type && axes == o.axes; }   // an answer to the one can stand in for the other's
+    bool operator==(const PlotAsk& o) const { return fits(o) && at == o.at && bytes == o.bytes; }
+};
+
+// The plots that take up to a second, each block's worked out on a thread of its own: a drag shows the last answer until the
+// next is there. An instance forgets its own before it goes, so no thread outlives the library it runs in.
+template <class Got> class SlowPlots {
+public:
+    // work(ask, had, got) fills got and says whether there is anything; had is the last answer if only the pointer moved since
+    template <class Work> hollow::Answer get(const hollow::State& st, int block, const PlotAsk& ask, Got& out, Work work) {
+        const int SOON = 4, OPENING = 150;       // ms to wait: so as not to hold up a drag, and where the plot would stand empty
+        std::lock_guard<std::mutex> g(lock);
+        Slot& s = all[{&st, block}];
+        s.take(0);
+        if (!(s.has && s.ask == ask) && !s.job.valid()) {
+            const bool fits = s.has && s.ask.fits(ask);
+            const bool same = fits && s.ok && s.ask.bytes == ask.bytes;
+            std::packaged_task<std::pair<bool, Got>()> task([ask, work, same, had = same ? s.got : Got{}] {
+                std::pair<bool, Got> r;
+                r.first = work(ask, same ? &had : nullptr, r.second);
+                return r;
+            });
+            s.asked = ask;
+            s.job = task.get_future();
+            s.thread = std::thread(std::move(task));
+            s.take(fits ? SOON : OPENING);
+        }
+        const bool now = s.has && s.ask == ask;
+        if (now && !s.ok) return hollow::Answer::None;
+        out = s.has && s.ok && s.ask.fits(ask) ? s.got : Got{};
+        return now ? hollow::Answer::Ready : hollow::Answer::Late;
+    }
+    void forget(const hollow::State& st) {
+        std::lock_guard<std::mutex> g(lock);
+        for (int block = 0; block < 3; ++block) all.erase({&st, block});
+    }
+
+private:
+    struct Slot {
+        PlotAsk ask, asked;                      // what got answers, and what the thread is on
+        Got got;
+        bool has = false, ok = false;
+        std::future<std::pair<bool, Got>> job;
+        std::thread thread;
+        void take(int ms) {
+            if (!job.valid() || job.wait_for(std::chrono::milliseconds(ms)) != std::future_status::ready) return;
+            std::tie(ok, got) = job.get();
+            thread.join();
+            ask = asked, has = true;
+        }
+        ~Slot() { if (thread.joinable()) thread.join(); }
+    };
+    std::mutex lock;
+    std::map<std::pair<const hollow::State*, int>, Slot> all;
+};
+struct Sweep { double lo = 0, hi = 0; std::vector<float> levels; };
+struct Tail { double ms = 1; std::vector<double> db; };
+static SlowPlots<Sweep> sweepPlots;
+static SlowPlots<Tail> tailPlots;
+static SlowPlots<hollow::DriveView> drivePlots;
+static SlowPlots<std::vector<float>> clickPlots;
+
+static const bool kEffectModels = [] {
+    hollow::registerEqModel("fsvr.fx_filter", [](const hollow::State& st, int param, const double* hz, int n, double* db) {
+        const Field* at = nullptr;
+        for (auto& [i, f] : effectFields(st))
+            if (i == param) at = &f;
+        if (!at) return false;
+        const std::string& id = st.def((size_t)param).id;
+        std::array<uint8_t, 192> bytes;
+        effectBytes(st, id.substr(0, id.rfind('.') + 1), bytes);
+        struct Last { std::array<uint8_t, 192> bytes{}; std::vector<double> hz, db; bool ok = false; };
+        static thread_local std::map<int, Last> last;
+        Last& l = last[param];
+        if (l.bytes != bytes || !std::equal(hz, hz + n, l.hz.begin(), l.hz.end())) {
+            l.bytes = bytes, l.hz.assign(hz, hz + n), l.db.resize((size_t)n);
+            l.ok = fsvr::Device::effectFilter(bytes.data(), at->off, at->wide, hz, n, l.db.data());
+        }
+        std::copy(l.db.begin(), l.db.end(), db);
+        return l.ok;
+    });
+    hollow::registerClickModel("fsvr.fx_click", [](const hollow::State& st, int type, double ms, int n, std::vector<float>& out) {
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 0) return hollow::Answer::None;
+        if (n == 0) {
+            static thread_local std::pair<std::array<uint8_t, 192>, double> last;
+            if (block != 2) return hollow::Answer::None;
+            if (last.first != ask.bytes) last = {ask.bytes, fsvr::Device::effectLast(ask.bytes.data())};
+            out.assign(1, (float)last.second);
+            return last.second > 0 ? hollow::Answer::Ready : hollow::Answer::None;
+        }
+        ask.type = st.get((size_t)type);
+        ask.axes = {ms, (double)n};
+        return clickPlots.get(st, block, ask, out, [=](const PlotAsk& a, const std::vector<float>*, std::vector<float>& peaks) {
+            peaks.resize(6 * (size_t)n);
+            return fsvr::Device::effectClick(a.bytes.data(), block, ms, n, peaks.data());
+        });
+    });
+    hollow::registerSweepModel("fsvr.fx_sweep", [](const hollow::State& st, int type, hollow::SweepView& view, std::vector<float>& out) {
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 1) return hollow::Answer::None;
+        const int show = view.show == "delay" ? 0 : view.show == "tone" ? 1 : view.show == "level" ? 2 : 3;
+        ask.type = st.get((size_t)type);
+        ask.axes = {(double)show, view.ms, (double)view.columns, (double)view.rows, view.lo, view.hi, view.at};
+        Sweep sweep;
+        const hollow::Answer answer = sweepPlots.get(st, block, ask, sweep, [=, v = view](const PlotAsk& a, const Sweep*, Sweep& s) {
+            s.lo = v.lo, s.hi = v.hi;
+            s.levels.resize(6 * (size_t)v.rows * (size_t)v.columns);
+            if (show == 3) return fsvr::Device::effectTouch(a.bytes.data(), block, v.at, v.ms, v.columns, v.rows, v.lo, v.hi, s.levels.data());
+            return fsvr::Device::effectSweep(a.bytes.data(), block, show, v.ms, v.columns, v.rows, s.lo, s.hi, s.levels.data());
+        });
+        if (!sweep.levels.empty()) view.lo = sweep.lo, view.hi = sweep.hi;
+        out = std::move(sweep.levels);
+        return answer;
+    });
+    hollow::registerDecayModel("fsvr.fx_tail", [](const hollow::State& st, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left) {
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 0) return hollow::Answer::None;
+        ask.type = st.get((size_t)type);
+        ask.axes = hz;                           // and not the time: the whole of it is kept
+        const size_t moments = 4096;
+        Tail tail;
+        const hollow::Answer answer = tailPlots.get(st, block, ask, tail, [=](const PlotAsk& a, const Tail*, Tail& t) {
+            t.db.resize(hz.size() * moments);
+            return fsvr::Device::effectTail(a.bytes.data(), block, (int)moments, hz.data(), (int)hz.size(), t.db.data(), t.ms);
+        });
+        left.assign(tail.db.empty() ? 0 : hz.size() * (size_t)n, -120);   // silence where it is over
+        for (size_t i = 0; i < left.size(); ++i) {
+            const double at = (double)(i % (size_t)n) / n * ms / tail.ms * moments;
+            const size_t k = (size_t)at;
+            const double* db = tail.db.data() + i / (size_t)n * moments;
+            if (k + 1 < moments) left[i] = db[k] + (at - k) * (db[k + 1] - db[k]);
+        }
+        return answer;
+    });
+    hollow::registerDriveModel("fsvr.fx_drive", [](const hollow::State& st, int type, hollow::DriveView& view) {
+        PlotAsk ask;
+        const int block = blockBytes(st, type, ask.bytes);
+        if (block < 1) return hollow::Answer::None;
+        ask.type = st.get((size_t)type);
+        ask.axes = view.in;
+        ask.axes.insert(ask.axes.end(), {(double)view.time, (double)view.n});
+        ask.at = view.time ? 0 : view.at;
+        hollow::DriveView got;
+        const hollow::Answer answer = drivePlots.get(st, block, ask, got, [block, v = view](const PlotAsk& a, const hollow::DriveView* had, hollow::DriveView& d) {
+            d = had ? *had : v;                  // the curve holds while only the pointer moved: the wave alone is new
+            d.at = v.at;
+            d.out.resize(d.in.size());
+            d.wave.resize(d.time ? 0 : 2 * 192);
+            std::future<bool> gain;              // the two beside each other
+            if (d.time && !had) {
+                d.gain.resize(2 * (size_t)d.n);
+                gain = std::async(std::launch::async, [&] { return fsvr::Device::effectDynamics(a.bytes.data(), block, d.n, d.ms, d.gain.data()); });
+            }
+            const bool ok = fsvr::Device::effectDrive(a.bytes.data(), block, d.in.data(), had ? 0 : (int)d.in.size(), d.out.data(), d.at, d.time ? nullptr : d.wave.data());
+            return (!gain.valid() || gain.get()) && ok;
+        });
+        if (!got.out.empty()) view = std::move(got);
+        return answer;
+    });
     return true;
 }();
 
@@ -249,6 +480,7 @@ public:
         libraryError();
         readOptions();
         readRatings();
+        fxLoad();
         // What the LCD and the browser name is what plays: the worker's first look loads the Init Patch (Options), else
         // that factory performance (A001), unless a session arrives first. The standalone's app brings back the state
         // it closed with as a session: Load Last Patch keeps it, and otherwise the Init Patch plays over it (restore).
@@ -264,6 +496,7 @@ public:
     }
 
     ~Fsvr() override {
+        sweepPlots.forget(st), tailPlots.forget(st), drivePlots.forget(st), clickPlots.forget(st);
         {
             std::lock_guard<std::mutex> g(wakeLock);
             quit = true;
@@ -308,6 +541,8 @@ public:
         if (const int s = (int)std::lround(get(speed)); s != speedSent) dev.setSpeed(speedSent = s);
         if (const int f = (int)std::lround(get(filter32)); f != filter32Sent) dev.setFilterPoly32((filter32Sent = f) != 0);
         if (const int n = (int)std::lround(get(polyOpt)); n != polySent) dev.setPolyphony(kPoly[polySent = std::clamp(n, 0, 3)]);
+        // FX Bypass, ours: a host param kept with the project, never in a patch or a dump.
+        if (const int b = (int)std::lround(get(fxBypass)); b != fxBypassSent) dev.setFxBypass((fxBypassSent = b) != 0);
         // Master Volume, ours: a level on FSVR's output, 64 unity and 24 dB down at 0 and up at 128 (#67).
         if (const double g = get(masterVol); g != gainSent) dev.setGain(std::pow(10.0, ((gainSent = g) - 64.0) * 24.0 / 64.0 / 20.0));
         std::unique_lock<std::mutex> lk(ctl, std::try_to_lock);
@@ -370,7 +605,18 @@ private:
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
     int perfProgram = -1, perfBank = -1, perfUser = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
-    int fxType[3] = {-1, -1, -1};   // reverb, variation and insertion type
+    // The Effects page's preset menus (fx_presets.h), in FxPresets' order: insertion, variation, reverb, then the
+    // Effects From menu. A menu choice sets its preset param to the choice's number.
+    FxPresets fxp;
+    int fxPreset[FxPresets::kBlocks + 1] = {-1, -1, -1, -1};
+    int fxType[FxPresets::kBlocks + 1] = {-1, -1, -1, -1}, fxSlot[FxPresets::kBlocks][16];   // a section has no type
+    std::vector<int> fxSectionParams;                 // fxp.sectionParams() as param indices
+    int fxShownType[FxPresets::kBlocks] = {-1, -1, -1};
+    std::vector<int> fxShown[FxPresets::kBlocks];
+    std::string fxApplied[FxPresets::kBlocks + 1];   // the name of what a menu last wrote, for the caption; the section's last
+    std::vector<int> fxSectionShown;                  // the section the caption names
+    std::mt19937 fxRandom{std::random_device{}()};    // Random's pick
+    bool fxMenusStale = true, fxStale = true;         // the menus, and the captions and marks, are to be written again
     int partBank[4], partProgram[4], partUser[4], morphX[4], morphY[4], jitterX[4], jitterY[4], morphSeed[4], morphEdit[4];
     int browseBank = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
@@ -388,8 +634,8 @@ private:
     static constexpr size_t kScale = sizeof kOptions / sizeof kOptions[0];
     static constexpr int kPoly[4] = {32, 64, 96, 128};   // opt.poly's steps, the voices Device::setPolyphony gets
     double options[kScale + 1] = {};   // as Settings.json has them
-    int loadLast = -1, speed = -1, filter32 = -1, polyOpt = -1, masterVol = -1;
-    int speedSent = -1, filter32Sent = -1, polySent = -1;   // the audio thread's: the speed, filter voices and polyphony the engine has
+    int loadLast = -1, speed = -1, filter32 = -1, polyOpt = -1, masterVol = -1, fxBypass = -1;
+    int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0;   // the audio thread's: the speed, filter voices, polyphony and bypass the engine has
     double gainSent = -1;                                    // and the Master Volume it has
     bool standalone = st.data("live.standalone") == "1";   // the format layer says so before we start
     std::string startup;               // the .fsvr a fresh instance plays first, if not A001
@@ -455,19 +701,8 @@ private:
         for (auto& m : table.members) {
             const int i = st.indexOf(m.first);
             if (i < 0) continue;
-            const Json& j = m.second;
             Field f;
-            f.h = j["a"][0].integer();
-            f.m = j["a"][1].integer();
-            f.l = j["a"][2].integer();
-            f.shift = j["s"].integer();
-            f.width = j["w"].integer();
-            f.wide = j["wide"].flag();
-            f.k = j["k"].integer();
-            f.x = j["x"].num();
-            for (auto& r : j["raw"].items) f.raw.push_back(r.integer());
-            f.min = st.def((size_t)i).min;
-            if (!f.locate()) continue;
+            if (!readField(m.second, st.def((size_t)i).min, f)) continue;
             if (f.area == Voice) {
                 // Switches and choices come from the nearest corner, amounts blend (docs/editor.md, The morph square).
                 const std::string& id = m.first;
@@ -484,9 +719,14 @@ private:
         perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user");
         fseqBank = P("fseq.bank"); fseqNumber = P("fseq.number"); fseqUser = P("fseq.user"); fseqPart = P("fseq.part"); fseqPos = P("fseq.position");
         panic = P("gui.panic");
-        fxType[0] = P("fx.rev.type"); fxType[1] = P("fx.var.type"); fxType[2] = P("fx.ins.type");
+        for (int b = 0; b <= FxPresets::kSection; ++b) fxPreset[b] = P(std::string("fx.") + FxPresets::kBlock[b] + ".preset");
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            const std::string blk = std::string("fx.") + FxPresets::kBlock[b];
+            fxType[b] = P(blk + ".type");
+            for (int k = 0; k < 16; ++k) fxSlot[b][k] = P(blk + ".p" + std::to_string(k + 1));
+        }
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
-        loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume");
+        loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume"); fxBypass = P("fx.bypass");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
         browseBank = P("browse.bank"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
@@ -801,6 +1041,7 @@ private:
         syncUnit();
         voiceNames();
         lcdPerf();
+        fxFollow();
     }
 
     // The LCD's performance line: the preset it was loaded as while the engine still holds that name, else the
@@ -866,6 +1107,7 @@ private:
         linkStale = true;   // the session's own ports, and the live. text the load cleared
         for (auto& v : voiceShown) v.assign(1, '\0');   // the session brought back the names it saved, maybe stale: publish ours again
         lcdShown.assign(1, '\0');                       // State::load cleared live.lcd.perf: publish it again
+        fxMenusStale = fxStale = true;                  // and the effect presets' menus and captions
         const std::vector<uint8_t> eng = unb64(st.data("fsvr.engine"));
         // const std::vector<uint8_t> mor = unb64(st.data("fsvr.morph"));
         for (size_t i = 0; i < st.size(); ++i) sel[i] = st.get(i);
@@ -1030,6 +1272,8 @@ private:
             if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
             else loadUserFseq(userFseq = (int)get(fseqUser));
         }
+        for (int b = 0; b <= FxPresets::kSection; ++b)
+            if (moved(fxPreset[b])) fxApply(b, (size_t)std::lround(get(fxPreset[b])));
         if (moved(panic) && get(panic) > 0) dev.allNotesOff();
         if (moved(browseFocus) && get(browseFocus) >= 1) {
             focus((int)get(browseFocus) - 1);
@@ -1656,6 +1900,7 @@ private:
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
+        if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
         if (std::string r = take("midi.request"); !r.empty()) linkRequest(r);
         for (int p = 0; p < 4; ++p)
@@ -2066,6 +2311,165 @@ private:
         if (std::filesystem::exists(std::filesystem::u8path(init))) return playInit(init);
         put(perfProgram, 0);
         loadFactoryPerf(0);
+    }
+
+    // ---- effect presets ------------------------------------------------------------------------------
+
+    // The menus' lists, built in, and the user's own from FxPresets.json beside the options.
+    void fxLoad() {
+        const std::vector<uint8_t> b = factoryBytes("fs1r_fx_presets.json");
+        if (!fxp.load(std::string(b.begin(), b.end()))) std::fprintf(stderr, "FSVR: fs1r_fx_presets.json does not parse\n");
+        for (const std::string& id : fxp.sectionParams()) fxSectionParams.push_back(P(id));
+        fxReadUser();
+    }
+
+    // The user's presets as the file has them now. Read again before each save and delete, so that one instance
+    // keeps what another saved; a file that is there but cannot be read is left as it is.
+    bool fxReadUser() {
+        const std::string path = optionsFile("FxPresets.json");
+        std::vector<uint8_t> raw;
+        std::error_code ec;
+        const bool there = std::filesystem::exists(std::filesystem::u8path(path), ec);
+        if ((there && !readFile(path, raw)) || !fxp.loadUser(std::string(raw.begin(), raw.end()))) {
+            message("Cannot read " + path);
+            return false;
+        }
+        fxMenusStale = fxStale = true;
+        return true;
+    }
+
+    static constexpr size_t kFxName = 18;   // what the Preset dropdown's caption holds
+
+    void fxWrite() {
+        const std::string j = fxp.userJson();
+        std::error_code ec;
+        std::filesystem::create_directories(std::filesystem::u8path(optionsFile("")), ec);
+        if (!writeFile(optionsFile("FxPresets.json"), std::vector<uint8_t>(j.begin(), j.end()))) message("Cannot write " + optionsFile("FxPresets.json"));
+        fxMenusStale = fxStale = true;
+    }
+
+    int fxRaw(int i) const { return i >= 0 ? fields[(size_t)i].toRaw(get(i)) : 0; }
+    int fxTypeNow(int b) const { return (int)std::lround(get(fxType[b])); }
+    std::vector<int> fxWords(int b) const {   // the block's sixteen, raw
+        std::vector<int> v;
+        for (int k = 0; k < 16; ++k) v.push_back(fxRaw(fxSlot[b][k]));
+        return v;
+    }
+    std::vector<int> fxSection() const {   // one per fxp.sectionParams(), raw
+        std::vector<int> v;
+        for (int i : fxSectionParams) v.push_back(fxRaw(i));
+        return v;
+    }
+    void fxChoose(int i, int raw) { if (i >= 0) choose(i, fields[(size_t)i].toPlain(raw)); }
+
+    static constexpr int kFxNoChoice = 65535;   // a preset param's value while its menu has nothing to mark
+
+    // The caption and the menu's mark: choice n, or none. A pick selectors() has not seen yet keeps its number.
+    void fxShow(int b, int n, const char* none) {
+        const FxPresets::Entry* e = fxp.choice(b, (size_t)n);
+        st.setData(std::string("live.fx.") + FxPresets::kBlock[b] + ".preset_name", e ? e->name : none);
+        const double mark = e ? n : kFxNoChoice;
+        const int i = fxPreset[b];
+        if (i >= 0 && st.get((size_t)i) == sel[(size_t)i] && get(i) != mark) put(i, mark);
+    }
+
+    // Under ctl: each block's menu follows its type, and its caption and mark the setting it holds, whoever set it
+    // (a menu, a knob, a performance, the host): "Custom" when no entry has those values. Effects From's follow
+    // the section the same way, and it shows its own name while every effect is off.
+    void fxFollow() {
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            const int t = fxTypeNow(b);
+            std::vector<int> w = fxWords(b);
+            if (t != fxShownType[b] || fxMenusStale) st.setData(std::string("live.fx.") + FxPresets::kBlock[b] + ".presets", fxp.menu(b, t));
+            if (t != fxShownType[b] || w != fxShown[b] || fxStale) fxShow(b, fxp.find(b, t, w, fxApplied[b]), t == 0 ? "" : "Custom");
+            fxShownType[b] = t;
+            fxShown[b] = std::move(w);
+        }
+        if (fxMenusStale) st.setData("live.fx.section.presets", fxp.menu(FxPresets::kSection, 0));
+        if (std::vector<int> v = fxSection(); v != fxSectionShown || fxStale) {
+            bool off = true;
+            for (int b = 0; b < FxPresets::kBlocks; ++b) off &= fxTypeNow(b) == 0;
+            fxShow(FxPresets::kSection, fxp.findSection(v, fxApplied[FxPresets::kSection]), off ? "" : "Custom");
+            fxSectionShown = std::move(v);
+        }
+        fxMenusStale = fxStale = false;
+    }
+
+    // A menu's n-th choice, picked or drawn: its values into the params. Under ctl.
+    void fxApply(int b, size_t n) {
+        const FxPresets::Entry* c = fxp.choice(b, n);
+        if (!c) return;
+        if (b == FxPresets::kSection) {
+            fxApplySection(c->values);
+            message("Effects from \"" + c->name + "\"");
+        } else {
+            for (int k = 0; k < 16; ++k)
+                if (fxp.written(b, fxTypeNow(b), k)) fxChoose(fxSlot[b][k], c->values[(size_t)k]);
+        }
+        fxApplied[b] = c->name;
+        fxStale = true;   // also when the choice moved no value
+    }
+
+    // A preset menu's command: "ask:<menu>", its Save as..., which opens the name dialog; "save", the dialog's
+    // Save; "delete:<menu>:<n>", the user's n-th; "random:<menu>", any choice but the one it has.
+    void fxRequest(const std::string& r) {
+        std::lock_guard<std::mutex> g(ctl);
+        if (r == "save") return fxSave();
+        const size_t c1 = r.find(':'), c2 = r.find(':', c1 == std::string::npos ? r.size() : c1 + 1);
+        if (c1 == std::string::npos) return;
+        const std::string verb = r.substr(0, c1), menu = r.substr(c1 + 1, c2 - c1 - 1);
+        const int b = FxPresets::blockOf(menu);
+        if (b < 0) return;
+        const int t = fxTypeNow(b);
+        if (verb == "ask") {
+            static const char* const what[] = {"insertion effect", "variation effect", "reverb"};
+            st.setData("fxp.block", menu);
+            st.setData("fxp.what", b == FxPresets::kSection ? "the effects, types and all" : std::string("the ") + what[b] + " (" + fxp.typeName(b, t) + ")");
+            st.setData("fxp.new_name", (b == FxPresets::kSection || fxApplied[b].empty() ? perfName() : fxApplied[b]).substr(0, kFxName));
+            st.setData("hollow.modal", "dialog_fx_save");
+        } else if (verb == "delete") {
+            const std::string name = fxp.userName(b, t, std::atoi(r.c_str() + c2 + 1));   // by name: the file's list may be another
+            if (name.empty() || !fxReadUser() || !fxp.deleteUser(b, t, name)) return;
+            fxWrite();
+            message("Deleted the effect preset \"" + name + "\"");
+        } else if (verb == "random") {
+            const size_t now = (size_t)std::lround(get(fxPreset[b])), count = fxp.choices(b), others = count - (now < count);
+            if (others == 0) return;
+            const size_t k = std::uniform_int_distribution<size_t>(0, others - 1)(fxRandom);
+            fxApply(b, k + (k >= now));
+        }
+    }
+
+    // A whole effect section: the three types first, so that the engine loads each type's own values before
+    // the ones after it overwrite them, as a hardware editor sends them; then every other effect byte, less
+    // the slots the new types do not have.
+    void fxApplySection(const std::vector<int>& values) {
+        if (values.size() != fxSectionParams.size()) return;
+        int type[FxPresets::kBlocks];
+        for (int b = 0; b < FxPresets::kBlocks; ++b) {
+            type[b] = values[(size_t)fxp.sectionType(b)];
+            if (fxRaw(fxType[b]) != type[b])   // the engine loads the new type's own values: every slot is sent again, the ones that stay too
+                for (int k = 0; k < 16; ++k)
+                    if (fxSlot[b][k] >= 0) base[(size_t)fxSlot[b][k]] = std::nan("");
+            fxChoose(fxType[b], type[b]);
+            fxApplied[b].clear();
+        }
+        for (size_t i = 0; i < values.size(); ++i) {
+            const std::array<int, 2> s = fxp.sectionSlot(i);
+            if (s[0] < 0 || fxp.written(s[0], type[s[0]], s[1])) fxChoose(fxSectionParams[i], values[i]);
+        }
+    }
+
+    // The name dialog's Save: the block's sixteen words, or the whole section, as a preset of the user's.
+    void fxSave() {
+        const std::string r = take("fxp.block"), name = trimmed(take("fxp.new_name").substr(0, kFxName));
+        if (name.empty()) { message("An effect preset needs a name"); return; }
+        const int b = FxPresets::blockOf(r);
+        if (b < 0 || !fxReadUser()) return;
+        fxp.addUser(b, fxTypeNow(b), name, b == FxPresets::kSection ? fxSection() : fxWords(b));
+        fxApplied[b] = name;
+        fxWrite();
+        message("Saved the effect preset \"" + name + "\"");
     }
 
     void optionRequest(const std::string& r) {

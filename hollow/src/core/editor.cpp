@@ -25,6 +25,9 @@ static const char* const kCloseKey = "hollow.close";   // a processor's "1" clos
 // The standalone's settings modal: a param and a text data key of items per device list.
 static const char* const kDevices[6] = {"api", "output", "input", "rate", "buffer", "midi"};
 
+// A menu item that is one of a dropdown's choices: not a separator, a heading, a submenu or an action.
+static bool isChoice(const Item& it) { return !it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None; }
+
 static Vars toVars(const Json& j) {
     Vars v;
     for (auto& m : j.members) v.emplace_back(m.first, m.second.str());
@@ -813,6 +816,15 @@ uint32_t Gui::colour(const Node& n, const std::string& s, uint32_t def) const {
     return parseColour(paletteColour(skin_->colours, subst(n, s)), def);
 }
 
+void Gui::light(std::vector<int> ps) {
+    ps.erase(std::remove(ps.begin(), ps.end(), -1), ps.end());
+    std::sort(ps.begin(), ps.end());
+    ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
+    if (ps == lit_) return;
+    lit_ = std::move(ps);
+    invalidateAll();
+}
+
 void Gui::paint(Canvas& c, Node& n) {
     if (!n.view) return;
     Rect saved = c.clip;
@@ -963,16 +975,111 @@ const Json& Gui::valueCell(const Node& n, int i, double v) const {
     return r >= 0 && c >= 0 ? skin_->table(vt.table)[(size_t)r][(size_t)c] : skin_->table("");
 }
 
+// "valueText" "alt": the other reading of x, the number the widget shows otherwise, and back
+static double altReading(const Widget::ValueText::Alt& a, double x) {
+    if (a.reciprocal != 0) return x != 0 ? a.reciprocal / x : 0;
+    return a.multiply != 0 ? x * a.multiply : x;
+}
+static double altBack(const Widget::ValueText::Alt& a, double y) {
+    if (a.reciprocal != 0) return y != 0 ? a.reciprocal / y : 0;
+    return a.multiply != 0 ? y / a.multiply : y;
+}
+
+// A table cell, a label or typed text as a number: "4.0k" and "4.0 kHz" are 4000. False when it does not start with one.
+static bool cellNumber(const std::string& s, double& x) {
+    const char* p = s.c_str();
+    const char* end = p + s.size();
+    while (p < end && *p == ' ') ++p;
+    if (!parseNumber(p, end, x)) return false;
+    while (p < end && *p == ' ') ++p;
+    if (p < end && (*p == 'k' || *p == 'K')) x *= 1000;
+    return true;
+}
+
+bool Gui::altShown(const Node& n, int i) const {
+    const Cond& c = n.view->widgets[i].valueText.alt.when;
+    return c.op != Cond::None && test(n, c, c.param.empty() ? -1 : state_.indexOf(subst(n, c.param)));
+}
+
+// Typed text back into the widget's value through its "valueText": the alt reading undone, then the scale, or
+// among the values the widget takes the table's cell that reads the same, else the nearest by number. A param
+// whose labels are all numbers reads the same way. False otherwise, and the text is the plain value.
+bool Gui::typedValue(const Node& n, int i, const std::string& t, double& v) const {
+    const Widget& w = n.view->widgets[i];
+    const Widget::ValueText& vt = w.valueText;
+    const bool alt = altShown(n, i);
+    const ParamDef* labelled = vt.scale == 0 && vt.table.empty() && w.format.empty() && n.w[i].param >= 0 ? &state_.def(n.w[i].param) : nullptr;
+    if (labelled) {
+        double y;
+        if (labelled->labels.empty() || labelled->max - labelled->min != labelled->steps) return false;
+        for (auto& l : labelled->labels)
+            if (!cellNumber(l, y)) return false;
+    } else if (vt.scale == 0 && vt.table.empty()) {
+        return false;
+    }
+    double x = 0;
+    const bool number = cellNumber(t, x);
+    if (alt) {
+        if (!number) return false;
+        x = altBack(vt.alt, x);
+    }
+    const int p = n.w[i].param;
+    double lo = p >= 0 ? state_.def(p).min : w.rangeMin, hi = p >= 0 ? state_.def(p).max : w.rangeMax;
+    if (w.hasRange) lo = std::max(lo, std::min(w.rangeMin, w.rangeMax)), hi = std::min(hi, std::max(w.rangeMin, w.rangeMax));
+    if (vt.scale != 0 && vt.table.empty()) {
+        if (!number) return false;
+        v = std::clamp(x / vt.scale, lo, hi);
+        return true;
+    }
+    bool found = false;
+    double best = 0;
+    for (double c = std::ceil(lo); c <= hi; c += 1) {
+        const size_t k = labelled ? (size_t)(c - labelled->min) : 0;
+        const std::string cell = !labelled ? valueCell(n, i, c).str() : k < labelled->labels.size() ? labelled->labels[k] : "";
+        double y;
+        if (!alt && !t.empty() && cell == t) {
+            v = c;
+            return true;
+        }
+        if (number && cellNumber(cell, y) && (!found || std::fabs(y - x) < best)) {
+            best = std::fabs(y - x);
+            v = c;
+            found = true;
+        }
+    }
+    return found;
+}
+
+// A dial's "arc": its value as a lit stretch of the knob's rim, from 0 where the range holds it, else the minimum.
+static void drawArc(Canvas& c, Rect r, const Widget& w, double lo, double hi, double v, uint32_t col) {
+    const double from = lo < 0 && hi > 0 ? -lo / (hi - lo) : 0, sweep = w.json["arcSweep"].num(270) * 3.14159265358979 / 180;
+    const double width = std::max(2.0, r.w * 0.07), radius = std::min(r.w, r.h) / 2.0 - width / 2;
+    const int steps = (int)std::ceil(std::fabs(v - from) * sweep * radius / 3);   // a joint every three pixels
+    std::vector<std::pair<double, double>> pts;
+    for (int k = 0; k <= steps && steps > 0; ++k) {
+        const double a = (from + (v - from) * k / steps - 0.5) * sweep;
+        pts.emplace_back(r.x + r.w / 2.0 + radius * std::sin(a), r.y + r.h / 2.0 - radius * std::cos(a));
+    }
+    drawPolyline(c, pts, col, width);
+}
+
 std::string Gui::numberText(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     double v = plain(n, i);
     if (w.clampShown && w.hasRange) v = std::clamp(v, std::min(w.rangeMin, w.rangeMax), std::max(w.rangeMin, w.rangeMax));
     if (w.hasZeroText && v == 0) return w.zeroText;
     const Widget::ValueText& vt = w.valueText;
-    if (vt.scale != 0 && vt.table.empty())   // "valueText" scaled: value * scale through its format
+    const char* altFormat = safeFormat(vt.alt.format) ? vt.alt.format.c_str() : "%g";
+    if (vt.scale != 0 && vt.table.empty()) {   // "valueText" scaled: value * scale through its format
+        if (altShown(n, i)) return formatNumber(altFormat, altReading(vt.alt, v * vt.scale));
         return formatNumber(safeFormat(vt.format) ? vt.format.c_str() : "%g", v * vt.scale);
+    }
     const Json& cell = valueCell(n, i, v);
-    if (cell.type == Json::String && !cell.s.empty()) return cell.s;   // "valueText" from a table, else the plain number
+    if (cell.type == Json::String && !cell.s.empty()) {   // "valueText" from a table, else the plain number
+        double x;
+        if (altShown(n, i) && cellNumber(cell.s, x)) return formatNumber(altFormat, altReading(vt.alt, x));
+        return cell.s;
+    }
     ParamDef local;
     local.min = w.rangeMin;
     local.max = w.rangeMax;
@@ -1024,7 +1131,7 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         if (w.captionFromItem) {
             std::function<bool(const std::vector<Item>&)> find = [&](const std::vector<Item>& items) {
                 for (auto& it : items) {
-                    if (!it.separator && it.items.empty() && it.action.type == Action::None && std::abs(it.value - plain(n, i)) < 1e-9) {
+                    if (isChoice(it) && std::abs(it.value - plain(n, i)) < 1e-9) {
                         caption = it.shortLabel;
                         return true;
                     }
@@ -1061,6 +1168,8 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
             int tile = w.floorFrames ? std::min((int)std::floor(v * img.tiles), img.tiles - 1)
                                      : (int)std::lround(v * (img.tiles - 1));
             drawImage(c, img, tile, r, false, surf());
+            if (w.kind == Kind::Dial && w.json.has("arc")) drawArc(c, r, w, s.param >= 0 ? state_.def(s.param).min : w.rangeMin,
+                                                                   s.param >= 0 ? state_.def(s.param).max : w.rangeMax, v, colour(n, w.json["arc"].str(), 0));
         } else if (w.kind == Kind::Meter) {   // no image: its fill, then a bar in "colour", up from the bottom or ("vertical": false) from the left
             drawFill(c, fill, r, 0);
             const uint32_t ink = colour(n, w.json["colour"].str(), 0xffffffff);
@@ -1088,6 +1197,8 @@ void Gui::paintWidget(Canvas& c, Node& n, int i, Rect r) {
         }
         if (editing(n, i)) paintEdit(c);
         else drawCaption(c, w.text, numberText(n, i), r, pad, 0, 0, false);
+        if (isLit(s.param) && !(live(hover_) && hover_ == Hit{&n, i}))   // what a dot under the pointer sets
+            if (const uint32_t lit = colour(n, "@lit", 0)) outline(c, r, lit, skin_->lw());
         break;
     }
     case Kind::Textbox: {
@@ -1877,12 +1988,18 @@ void Gui::mouseDown(int x, int y, bool right, bool dbl, bool shift) {
 }
 
 void Gui::mouseMove(int x, int y, bool shift) {
+    const int fromX = mouseX_, fromY = mouseY_;
     mouseX_ = x;
     mouseY_ = y;
     if (!menus_.empty()) {   // the highlight follows the pointer; leaving the menus keeps it
         size_t level;
         int row;
-        if (menuAt(x, y, level, row)) hoverMenu(level, row);
+        if (!menuAt(x, y, level, row)) return;
+        // On the way to an open submenu the parent keeps its row: across the pad and shadow at its
+        // edge (no row), and across the rows a pointer heading for the submenu passes over
+        const bool subOpen = level + 1 < menus_.size();
+        if (subOpen && (row < 0 || aimsAt(menus_[level + 1].r, fromX, fromY, x, y))) return;
+        hoverMenu(level, row);
         return;
     }
     if (editDrag_ && editing_on_) {
@@ -1891,6 +2008,7 @@ void Gui::mouseMove(int x, int y, bool shift) {
         return;
     }
     if (live(press_)) {
+        wantFrames();
         const Widget& w = wid(press_);
         if (w.kind == Kind::Dial || (w.kind == Kind::Number && !stepDir_)) {
             drag(press_, x, y, shift, false);
@@ -1931,6 +2049,8 @@ void Gui::mouseMove(int x, int y, bool shift) {
         hover_ = h;
         wheelAcc_ = 0;
         if (h) invalidate(rectOf(*h.node, h.i));
+        const bool field = h && (wid(h).kind == Kind::Number || wid(h).kind == Kind::Dial) && inst(h).param >= 0;   // a plot over it lights its own
+        light(field ? std::vector<int>{inst(h).param} : std::vector<int>{});
     }
     if (h && wid(h).ops && wid(h).ops->hover) wid(h).ops->hover(*this, h, rectOf(*h.node, h.i), x, y);
     updateStatus();
@@ -2051,6 +2171,7 @@ void Gui::mouseLeave() {
     const Widget& o = wid(hover_);
     if (o.ops && o.ops->hover) o.ops->hover(*this, hover_, r, INT_MIN / 2, INT_MIN / 2);
     hover_ = {};
+    light({});
     updateStatus();
 }
 
@@ -2374,7 +2495,7 @@ void Gui::stepDropdown(const Hit& h, int dir) {
     std::vector<double> values;
     std::function<void(const std::vector<Item>&)> walk = [&](const std::vector<Item>& its) {
         for (auto& it : its) {
-            if (!it.separator && !it.disabled && it.items.empty() && it.action.type == Action::None) values.push_back(it.value);
+            if (isChoice(it)) values.push_back(it.value);
             walk(it.items);
         }
     };
@@ -2563,7 +2684,7 @@ bool Gui::keyDown(Key k, bool shift, bool ctrl, bool alt, unsigned ch, bool from
         if (k == KeyLeft && level > 0) {
             closeMenus(level);
         } else if ((k == KeyEnter || k == KeyRight) && m.sel >= 0 && !m.items[m.sel].items.empty()) {
-            hoverMenu(level, m.sel);   // opens the submenu
+            openSubmenu(level, m.sel);
             if (menus_.size() > level + 1) keyDown(KeyHome, false, false);
         } else if (k == KeyEnter) {
             if (m.sel >= 0) pickMenu(m.items[m.sel].id);
@@ -2788,7 +2909,7 @@ void Gui::startEdit(const Hit& h, bool atClick, int x, int y) {
             int p = inst(h).param;
             const char* s = t.c_str();
             while (*s == ' ') ++s;
-            if (!(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
+            if (!typedValue(*h.node, h.i, t, v) && !(p >= 0 ? state_.parse(p, t, v) : parseNumber(s, t.c_str() + t.size(), v))) return;
             begin(h);
             setPlain(h, v);
             end();
@@ -2960,7 +3081,7 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
             if (!it.keys.empty()) e.shortcut = chordName(it.keys[0]);   // its own key, else a binding that does the same
             else if (const Binding* b = it.action.type != Action::None ? bindingFor(it.action) : nullptr) e.shortcut = chordName(*b);
             bool on = it.action.type != Action::None ? activeAction(it.action) : std::abs(it.value - v) < 1e-9;
-            e.current = current && !it.separator && it.items.empty() && it.action.type == Action::None && on;
+            e.current = current && isChoice(it) && on;
             e.checked = it.check && on;
             if (!it.separator && it.items.empty()) {
                 e.id = (int)flat->size();
@@ -2987,20 +3108,56 @@ void Gui::itemMenu(const Hit& h, const std::vector<Item>& items, Rect at, const 
 
 void Gui::dropdown(const Hit& h) { itemMenu(h, itemsOf(*h.node, h.i), menuAnchor(h), wid(h).menuStyle, true); }
 
-// "itemsData": one item per line of that text data, valued by its index, for choices only the product knows.
+// No line break or tab, no '>' (a submenu), and nothing read as a heading or a separator.
+std::string menuLine(std::string label) {
+    for (char& c : label)
+        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+        else if (c == '>') c = '-';
+    while (!label.empty() && (label[0] == '#' || label[0] == ' ')) label.erase(0, 1);
+    return label == "-" || label.empty() ? "(unnamed)" : label;
+}
+
+// "itemsData" and "perColumn" (skin-format.md, Lists): only the choices are counted, so stepping through them
+// with the keys never runs a command.
 std::vector<Item> Gui::itemsOf(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (w.itemsData.empty()) return w.items;
     std::vector<Item> out;
     std::string d = state_.data(subst(n, w.itemsData));
+    int value = 0;
     for (size_t p = 0; p < d.size();) {
         size_t e = std::min(d.find('\n', p), d.size());
-        Item it;
-        it.label = it.shortLabel = d.substr(p, e - p);
-        it.value = (double)out.size();
-        out.push_back(std::move(it));
+        std::string line = d.substr(p, e - p);
         p = e + 1;
+        std::vector<Item>* menu = &out;
+        for (size_t g; (g = line.find('>')) != std::string::npos; line.erase(0, g + 1)) {
+            const std::string group = line.substr(0, g);
+            auto sub = std::find_if(menu->begin(), menu->end(), [&](const Item& x) { return !x.items.empty() && x.label == group; });
+            if (sub == menu->end()) {
+                Item s;
+                s.label = s.shortLabel = group;
+                menu->push_back(std::move(s));
+                sub = menu->end() - 1;
+            }
+            menu = &sub->items;
+        }
+        Item it;
+        if (line == "-") it.separator = true;
+        else if (!line.empty() && line[0] == '#') it.label = it.shortLabel = line.substr(1), it.disabled = true;
+        else if (size_t tab = line.find('\t'), eq = line.find('=', tab); tab != std::string::npos && eq != std::string::npos) {
+            it.label = it.shortLabel = line.substr(0, tab);
+            it.action.type = Action::Data;
+            it.action.vars.push_back({line.substr(tab + 1, eq - tab - 1), line.substr(eq + 1)});
+        } else it.label = it.shortLabel = line, it.value = (double)value++;
+        menu->push_back(std::move(it));
     }
+    // as few columns as hold perColumn each, the items shared evenly, so no column is left nearly empty
+    std::function<void(std::vector<Item>&)> columns = [&](std::vector<Item>& menu) {
+        const size_t n = menu.size(), per = (size_t)w.perColumn, cols = per ? (n + per - 1) / per : 1;
+        for (size_t c = 1; c < cols; ++c) menu[c * (n / cols) + std::min(c, n % cols)].columnBreak = true;
+        for (Item& it : menu) columns(it.items);
+    };
+    columns(out);
     return out;
 }
 
@@ -3206,6 +3363,22 @@ Rect Gui::menuRow(size_t level, int row) const {
     return {left, y, right - left, m.items[row].separator ? st.separatorHeight : st.rowHeight};
 }
 
+// Whether a pointer moving from (fx, fy) to (x, y) heads for the menu at r: it moves towards r's near
+// side and stays inside the triangle from where it was to that side's two ends.
+bool Gui::aimsAt(const Rect& r, int fx, int fy, int x, int y) {
+    const bool right = r.x >= fx, left = r.x + r.w <= fx;
+    if (!right && !left) return false;
+    const int edge = right ? r.x : r.x + r.w, run = edge - fx, step = x - fx;
+    if (run == 0 || (step > 0) != (run > 0) || step == 0) return false;
+    const double t = double(step) / run;   // how far along to the edge, 0 to 1
+    return y >= fy + (r.y - fy) * t && y <= fy + (r.y + r.h - fy) * t;
+}
+
+Rect Gui::menuItemRect(size_t level, int row) const {
+    if (level >= menus_.size()) return {};
+    return row < 0 ? menus_[level].r : menuRow(level, row);
+}
+
 // The topmost menu under the point, and the row under it (-1 outside the rows).
 bool Gui::menuAt(int x, int y, size_t& level, int& row) const {
     for (size_t k = menus_.size(); k-- > 0;) {
@@ -3233,11 +3406,16 @@ void Gui::hoverMenu(size_t level, int row) {
     }
     m.sel = row;
     invalidate(m.r);
+    openSubmenu(level, row);
+}
+
+// Row `row`'s submenu, if it has one, in place of any deeper menu.
+void Gui::openSubmenu(size_t level, int row) {
+    const Menu& m = menus_[level];
     closeMenus(level + 1);
-    if (!m.items[row].items.empty()) {
-        Rect r = menuRow(level, row);
-        openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
-    }
+    if (m.items[row].items.empty()) return;
+    const Rect r = menuRow(level, row);
+    openSkinned(level + 1, m.items[row].items, {m.r.x + m.r.w + 1, r.y - m.style->pad[1], 0, 0}, false, m.style);
 }
 
 // The body (cut corners when there is no border), the shadow, then the rows: the hovered one in
@@ -3363,16 +3541,17 @@ void Gui::invalidateStatus(Node& n) {
 
 // ---- ticks: automation, sources, kinds, MIDI, repeats, tooltips, caret, animation, live reload ------
 
-void Gui::checkValues(Node& n) {
+void Gui::checkValues(Node& n, bool frame) {
     if (!n.view) return;
     for (size_t i = 0; i < n.w.size(); ++i) {
         const Widget& w = n.view->widgets[i];
         Inst& s = n.w[i];
         if (!visible(s)) continue;
         if (s.child) {
-            checkValues(*s.child);
+            checkValues(*s.child, frame);
             continue;
         }
+        if (frame && (w.source == Widget::LevelL || w.source == Widget::LevelR)) continue;   // they fall a step a tick
         Rect r = rectOf(n, (int)i);
         if ((r & n.clip).empty()) continue;
         bool changed = (s.param >= 0 && state_.get(s.param) != s.drawn) || (s.param2 >= 0 && state_.get(s.param2) != s.drawn2) ||
@@ -3432,6 +3611,17 @@ void Gui::checkValues(Node& n) {
     }
 }
 
+void Gui::wantFrames() {
+    framesAsked_ = true;
+    if (framesOn_) return;
+    framesOn_ = true;
+    if (window) platformFrames(window, true);
+}
+
+void Gui::frame() {
+    if (framesOn_) checkValues(root_, true);
+}
+
 void Gui::tick() {
     ++ticks_;
     auto now = Clock::now();
@@ -3474,7 +3664,12 @@ void Gui::tick() {
         closing_ = true;
         platformCloseApp(window);
     }
+    framesAsked_ = live(press_);   // a drag, and a kind that asks in its tick
     checkValues(root_);
+    if (framesOn_ != framesAsked_) {
+        framesOn_ = framesAsked_;
+        if (window) platformFrames(window, framesOn_);
+    }
     loaded = false;
     update();
     if (live(focus_) && !focusable(focus_)) {   // the focused control was hidden or disabled
@@ -3788,7 +3983,7 @@ bool Gui::readDevices() {
         std::string items;
         for (size_t i = 0; i < l.items.size(); ++i) {
             bool on = std::find(l.on.begin(), l.on.end(), (int)i) != l.on.end();
-            items += l.items[i] + (k == 5 ? on ? "\t1" : "\t0" : "") + "\n";
+            items += (k == 5 ? l.items[i] + (on ? "\t1" : "\t0") : menuLine(l.items[i])) + "\n";   // the MIDI inputs are a list, the rest dropdowns
         }
         state_.setData(std::string("standalone.") + kDevices[k] + ".items", items);
         int p = state_.indexOf(std::string("standalone.") + kDevices[k]);

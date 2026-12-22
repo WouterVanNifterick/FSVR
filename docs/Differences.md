@@ -51,6 +51,16 @@ Clearing it costs the wet paths the time they take to refill, measured at about 
 
 **And a fade, for the step the clearing cannot reach.** A load also writes every mixer gain, return, pan and EQ word of the new performance between one sample and the next, and a gain step on audio that is still sounding is a click of its own whatever state sits behind it. So the section fades in over 8 ms (`Effects::FADE_SAMPLES`, a raised cosine), and only when the load finds something sounding: `Effects::level` tracks the output's peak over the last fifth of a second, so a load into silence does not fade, and a render that opens by loading its performance does not open with one. With the fade in, none of the 766 switches steps more than twice above its neighbours and the loudest first 20 ms sits below the level already playing.
 
+## Bypass effects
+
+**The FS1R.** The effect chip runs all the time. A performance with No Effects still runs the mixer, the master EQ and the volume through it, and costs what any other does.
+
+**FSVR.** The Effects page's Bypass lamp (`fx.bypass`, the host param FX Bypass; `Device::setFxBypass`; `-fxbypass` on the console) plays every part dry: what the performance plays with No Effects, the three types off and the EQ gains at 0 dB, its volume, pans and insertion switches as they are. The performance is untouched. Its bytes, a dump, a saved patch and the MIDI link keep their effects, and the lamp is kept with the project, not in `Settings.json`.
+
+It saves CPU because No Effects leaves little to compute. The windows hold a reverb and two choruses with their words at zero, not the clear programs, and nearly everything they compute is multiplied by a zero before the DAC. `effects/dry.cpp` is the part of the base program and those windows that still reaches it, about sixty steps; the words it takes as zero stayed zero over 3,000 random performances with edits and controllers. A second section, `Synth::fxDry`, is loaded and synced with the No Effects copy of the performance and runs only those steps, and its output is the full section's with No Effects bit for bit (selftest 6c, with and without an insertion part). Eight held notes of A001 Zap! cost 41 % less (`docs/performance.md`).
+
+Each switch crossfades over the load fade's 8 ms (`Effects::FADE_SAMPLES`), both sections running meanwhile. Turning it on hands the full section's registers, cells and bus words to the dry one, so the sound carries on where it was. Turning it off loads the full section again, as a performance load does, so the reverb and the delays come back from silence, and an effect edited while bypassed plays as a fresh load of it. The bus words go across before that load, because the windows' clear programs copy them into cells.
+
 ## 14-bit pitch bend
 
 **The FS1R.** Pitch bend keeps `(msb - 64) * 16 + (lsb >> 3)`, and the pitch takes that >> 3, so the wheel moves in 256 steps: at a range of 12 semitones each is 9.4 cents, which a slow bend makes audible as a staircase.

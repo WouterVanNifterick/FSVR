@@ -35,6 +35,7 @@ struct Json {
 };
 bool parseJson(const std::string& text, Json& out, std::string* error = nullptr);
 std::string jsonQuote(const std::string& s);
+std::string menuLine(std::string label);   // a label as one plain line of a dropdown's "itemsData"
 std::string writeJson(const Json& j);                              // compact, members in order
 bool parseNumber(const char*& p, const char* end, double& out);   // locale-independent
 std::string formatNumber(const char* fmt, double v);               // printf, always '.' decimal
@@ -239,6 +240,7 @@ struct Widget {
     Action action;
     std::vector<Item> items, context;
     std::string itemsData;       // dropdown "itemsData": its items are this text data's lines (with {vars})
+    int perColumn = 0;           // dropdown with "itemsData": most items in a menu column, in each menu and submenu
     std::string menuStyle;       // a skin.json menu style name, "native", or "" for the default
     bool hasMenuAt = false;      // "menuAt": the menu opens with its top-left at this point of the view
     int menuAt[2] = {0, 0};
@@ -253,6 +255,11 @@ struct Widget {
         std::string table, rowParam, colParam, format;
         int row = -1, col = -1;  // a fixed row or column; -1: the param named, else the widget's value less first
         double first = 0, scale = 0;
+        struct Alt {             // "alt": another reading of the same number while "if" holds
+            Cond when;
+            double reciprocal = 0, multiply = 0;   // k / x, or x * k, of the number shown otherwise
+            std::string format;
+        } alt;
     } valueText;
     enum Reset { ResetDefault, ResetZero, ResetNone } reset = ResetDefault;
     int margin = 0, steps = 0;
@@ -427,6 +434,7 @@ void platformClose(PlatformWindow* w);
 // thread of its own, so elsewhere this does nothing.
 void platformHold(PlatformWindow* w, bool hold);
 void platformInvalidate(PlatformWindow* w, Rect r);                 // canvas pixels
+void platformFrames(PlatformWindow* w, bool on);                    // the frame clock: Gui::frame about 60 Hz while on
 void platformSize(PlatformWindow* w, int width, int height);        // window pixels
 // The host did not resize its frame: resize the windows around ours that closely fit it.
 void platformResizeParents(PlatformWindow* w, int width, int height);
@@ -545,6 +553,9 @@ public:
     void releaseKeys();                          // hands the keyboard back, unless the skin has shortcuts
     void focusLost();                            // commits text entry, closes menus, drops the focus
     void tick();                                 // about 30 Hz: automation, repeats, tooltips, caret, animation
+    void frame();                                // about 60 Hz while something is dragged or a kind asks: redraws what changed since
+    void wantFrames();                           // from a kind's draw or tick: frames until a tick finds nobody asking
+    bool framing() const { return framesOn_; }
 
     void watch(std::shared_ptr<Skin> skin);     // Editor: keep this skin, reload it when Skin::dir changes
     PlatformWindow* window = nullptr;
@@ -571,6 +582,7 @@ public:
     std::string tipOf(const std::string& path);           // the tooltip it would show, its shortcut included
     std::string textOf(const std::string& path);          // the text it shows: a number's value as formatted
     std::vector<std::string> menuLabels() const;          // the open (deepest) menu's items, "-" a separator
+    Rect menuItemRect(size_t level, int row) const;       // an open menu's row, or with row < 0 the menu; empty when not open
     std::vector<std::string> menuShortcuts() const;       // and the chord each shows at its right, "" for none
     bool chooseMenu(const std::string& label);           // picks an item of the open menu, as a click would
     const std::string& modal() const { return modalShown_; }
@@ -602,8 +614,14 @@ public:
     void openMenu(std::vector<MenuEntry> items, Rect at, const std::string& style, std::function<void(int)> pick);
     Rect menuAnchor(const Hit& h) const;         // where the widget's menu opens (its rect, or "menuAt")
     int held = -1;                               // what the current press holds (the piano's key)
+    // The params the pointer is on, lit wherever else they show: a plot's dot under the pointer or held names those it
+    // sets, a number field or dial its own. A number field draws a lit one's outline in the palette's "lit" colour, the
+    // plot kinds a lit dot with its halo, and everything is redrawn when they change.
+    void light(std::vector<int> ps);
+    bool isLit(int p) const { return p >= 0 && std::find(lit_.begin(), lit_.end(), p) != lit_.end(); }
     std::map<std::string, double> kindData;      // values kinds share across widgets and pages (a selection by data key)
     bool loaded = false;                         // during the tick in which the host loaded a state
+    bool altShown(const Node& n, int i) const;   // "valueText" "alt": its "if" holds
 
 private:
     struct Menu {                                // one open skinned menu (a submenu follows its parent)
@@ -643,6 +661,7 @@ private:
     Rect dirty_;
     unsigned gen_ = 1;                           // bumped whenever nodes may die; stale Hits are dead
     Hit hover_, press_;
+    std::vector<int> lit_;                       // light(): sorted, no -1
     std::vector<int> editing_;                   // params inside a begin/endEdit gesture
     int anchorPos_ = 0, anchorScroll_ = 0, mouseX_ = 0, mouseY_ = 0;
     double anchorNorm_ = 0, wheelAcc_ = 0, zone_ = 0;   // zone_: a number drag's units per pixel from its zone, 0 = none
@@ -697,6 +716,7 @@ private:
     bool learnOn_ = false;
     unsigned midiSeen_ = 0;
     bool animating_ = false;
+    bool framesAsked_ = false, framesOn_ = false;   // someone asked since the last tick began; the clock runs
     uint32_t taus_[3] = {0, 0, 0};               // the random rows' generator (three-component Tausworthe)
     bool contextLit_ = false;                    // a list row lit by a right-click (Inst::context)
     int modalVeil_ = -1, modalBox_ = -1;         // the root's veil and embed for a modal (skin.cpp adds them)
@@ -747,6 +767,7 @@ private:
     std::string sourceValue(const Widget& w) const;
     std::string numberText(const Node& n, int i) const;
     const Json& valueCell(const Node& n, int i, double v) const;     // "valueText": the table's cell for value v
+    bool typedValue(const Node& n, int i, const std::string& t, double& v) const;   // typed text back through "valueText"
     Hit hit(Node& n, int x, int y);
     Hit tipAt(Node& n, int x, int y);
     Hit hit(int x, int y) { return hit(root_, x, y); }
@@ -785,8 +806,10 @@ private:
     void closeMenus(size_t from = 0);
     void pickMenu(int id);
     bool menuAt(int x, int y, size_t& level, int& row) const;
+    static bool aimsAt(const Rect& r, int fx, int fy, int x, int y);
     Rect menuRow(size_t level, int row) const;
     void hoverMenu(size_t level, int row);
+    void openSubmenu(size_t level, int row);
     void paintMenu(Canvas& c, const Menu& m);
     void showTip();
     void hideTip(bool block);
@@ -826,7 +849,7 @@ private:
     void listAction(const Hit& h, const Action& a);
     void setLearnTarget(const Hit& h);
     void drag(const Hit& h, int x, int y, bool shift, bool start);
-    void checkValues(Node& n);
+    void checkValues(Node& n, bool frame = false);   // frame: between the ticks, when the meters rest
     void writeEmbeds(const Node& n, std::string& out) const;
     void writeHidden(const Node& n, std::string& out) const;
     void writeScroll(const Node& n, std::string& out) const;

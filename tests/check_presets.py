@@ -13,9 +13,17 @@ count, checksum and shape, plus the three performance bank boundaries against th
 lists, and that every Fseq's frame count agrees with its length. An Fseq bulk's byte count cannot
 express a 512 frame dump, which is exactly why the header is what says how long it is.
 
+plugin/generated/fs1r_fx_presets.json, the effect preset menus, must be what tools/make_fx_presets.py
+writes now. The firmware's defaults and the presets must sit inside the firmware's range
+for their type and slot, each name once in its type and short enough for the caption. A performance's effect section keeps the performance's bytes, which only have
+to fit their param: some performances store a value past the type's range (Glacial's Symphonic, the WX
+bank's reverbs), and the engine reads it clamped, as the unit does.
+
 Exits non-zero on the first mismatch. No dependencies beyond the standard library.
 """
 import csv
+import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -24,6 +32,7 @@ SYX = ROOT / "plugin" / "generated" / "fs1r_presets.syx"
 CSV = ROOT / "plugin" / "generated" / "fs1r_presets.csv"
 PERF = ROOT / "plugin" / "generated" / "fs1r_performances.syx"
 FSEQ = ROOT / "plugin" / "generated" / "fs1r_fseqs.syx"
+FX = ROOT / "plugin" / "generated" / "fs1r_fx_presets.json"
 NATIVE = 256           # voices 0..255 are native dumps, the rest DX7 VCED
 # The first name of each preset performance bank, from the Data List's own performance lists, and the
 # last name in the table. Banks A, B, C in order; Preset C is the one the manual describes as the G50
@@ -99,6 +108,54 @@ def check_fseqs(fails):
             break
 
 
+def check_fx_presets(fails):
+    spec = importlib.util.spec_from_file_location("make_fx_presets", ROOT / "tools" / "make_fx_presets.py")
+    gen = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(gen)
+        fresh = gen.dump(gen.build())
+    except SystemExit as e:
+        fails.append(f"tools/make_fx_presets.py stopped: {e}")
+        return 0, 0
+    text = FX.read_text(encoding="utf-8")
+    if text != fresh:
+        fails.append(f"{FX.name} is not what tools/make_fx_presets.py writes now; run it")
+    d = json.loads(text)
+    width = {p["id"]: (p["min"], p["max"]) for p in gen.params}
+    count, clamped = 0, set()
+
+    def inside(block, t, values, where, strict):
+        ranges = gen.ROMT[block][t][0]
+        for k, v in enumerate(values):
+            lo, hi = ranges[k]
+            if (lo, hi) == gen.UNUSED:
+                if v != 0:
+                    fails.append(f"{where}: slot {k + 1}, no parameter of the type, is {v}, not 0")
+            elif not lo <= v <= hi:
+                pmin, pmax = width[f"fx.{block}.p{k + 1}"]
+                if strict or not pmin <= v <= pmax:
+                    fails.append(f"{where}: slot {k + 1} is {v}, outside {lo}..{hi}")
+                clamped.add((block, t, tuple(values)))
+
+    for b in gen.BLOCKS:
+        for t in d["blocks"][b][1:]:
+            names = ["Init"]
+            for e in t["presets"]:
+                where = f"{b} {t['name']}: {e['name']!r}"
+                if e["name"] in names or len(e["name"]) > 18:
+                    fails.append(f"{where} is there twice, or longer than 18 characters")
+                names.append(e["name"])
+                inside(b, t["type"], e["values"], where, True)
+                count += 1
+            inside(b, t["type"], t["init"], f"{b} {t['name']} init", True)
+    at = {p: i for i, p in enumerate(d["sectionParams"])}
+    for s in d["sections"]:
+        for b in gen.BLOCKS:
+            t = s["values"][at[f"fx.{b}.type"]]
+            inside(b, t, [s["values"][at[f"fx.{b}.p{k + 1}"]] for k in range(16)], f"section {s['name']!r} {b}", False)
+    return count, len(clamped)
+
+
 def main():
     for f in (SYX, CSV, PERF, FSEQ):
         if not f.exists():
@@ -137,6 +194,7 @@ def main():
 
     check_performances(fails)
     check_fseqs(fails)
+    fx, clamped = check_fx_presets(fails)
 
     for f in fails:
         print("check_presets: " + f)
@@ -144,7 +202,8 @@ def main():
         print("check_presets: the bundled bank and its index have drifted")
         return 1
     print(f"check_presets: {len(all_dumps)} voices, 384 performances and 90 Fseqs; names, checksums, "
-          f"bank boundaries and dump shapes all match")
+          f"bank boundaries and dump shapes all match; {fx} effect presets "
+          f"fit, {clamped} of the performances' settings with a byte the firmware clamps")
     return 0
 
 

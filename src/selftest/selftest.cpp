@@ -3,10 +3,14 @@
 #include "kernel/dispatch.h"
 #include "display/display.h"
 #include "display/egview.h"
+#include "fs1r/rom_tables.h"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstring>
 #include <memory>
+#include <string>
+#include <vector>
 
 // ------------------------------------------------------------------------------------------ self test
 // fsvr_console -selftest: every sysex path the plugin will use. Parameter change in, parameter request out,
@@ -95,6 +99,444 @@ int selftest(Synth& S) {
         send(0x2F, 1); send(0x0A, 40); T.render(fl, fr, 64);
         ck("a parameter sent after its type is what it was sent, not the type's default",
            p2() == 40 && (T.perf.fx[58] << 7 | T.perf.fx[59]) == 40);
+    }
+    // A delay plot's click (clickResponse) is the section's own: the same click through the whole section, at the block's
+    // outputs. One input at a time, so a channel that bleeds into the other shows.
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{0, 13, "Delay LCR"}, {0, 14, "Delay LR"}, {0, 15, "Echo"}, {0, 16, "Cross Delay"}, {1, 20, "Delay LCR"}, {1, 21, "Delay LR"},
+                              {1, 22, "Echo"}, {1, 23, "Cross Delay"}, {1, 24, "Karaoke"}, {1, 25, "Hall"}, {1, 28, "Plate"}, {2, 33, "Delay LCR"}, {2, 34, "Delay LR"}, {2, 35, "Echo"},
+                              {2, 36, "Cross Delay"}, {2, 18, "Wah + Dist + Delay"}, {2, 26, "Comp + Dist + Delay"}, {2, 29, "Dist + Delay"},
+                              {2, 37, "Early Reflection 1"}, {2, 39, "Gate Reverb"}, {2, 40, "Reverse Gate"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            c[V::VARIATION_RETURN] = c[V::REVERB_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 0 ? V::REVERB_TYPE : q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            if (q.block == 1 ? q.type < 24 : q.block == 0 || (q.type >= 33 && q.type < 37))   // a delay type's two EQ gains, flat as the plot has them
+                for (int slot : {14, 16}) {
+                    if (q.block == 0) c[V::REVERB_PARAM_BYTES_9 + slot - 9] = 64;
+                    else c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + 2 * slot - 1] = 64;
+                }
+            const int n = 600;
+            const double ms = 600;               // a point a millisecond, so a point is 48 samples
+            std::vector<float> peaks(6 * n);
+            double worst = 0;
+            bool same = V::clickResponse(c, q.block, ms, n, peaks.data());
+            // In the section the click is put on the block's inputs by the program that runs before it, the aux, so that
+            // both have the very same one; everything else of the section runs as it does in a performance
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int at;
+            at = in;
+            const double click = cal::OUT_GAIN / cal::FX_DRY_GAIN * cal::WORD * 32;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[at] = put[0], s.r[at + 1] = put[1]; };
+                const double bus[8] = {};
+                double l, r;
+                put[0] = put[1] = 0;
+                for (int i = 0; i < SR; i++) whole->run(bus, l, r);
+                std::vector<float> got(2 * n);
+                const int total = int(ms * SR / 1000);
+                for (int i = 0; i < total; i++) {
+                    put[0] = i == 0 && from != 1 ? click : 0, put[1] = i == 0 && from != 0 ? click : 0;
+                    whole->run(bus, l, r);
+                    const int k = int(double(i) / total * (n - 1) + 0.5);
+                    for (int ch = 0; ch < 2; ch++)
+                        if (const float v = float(whole->state.r[out + ch] / click); std::fabs(v) > std::fabs(got[n * ch + k])) got[n * ch + k] = v;
+                }
+                for (int i = 0; i < 2 * n; i++)
+                    if (std::fabs(got[i] - peaks[2 * n * from + i]) > worst) worst = std::fabs(got[i] - peaks[2 * n * from + i]);
+            }
+            same = same && worst < 1e-6;
+            if (!same) printf("  %s, block %d: off by %g\n", q.name, q.block, worst);
+            ck((std::string("a click through ") + q.name + " alone is what the whole section makes of it").c_str(), same);
+        }
+        // Echo keeps the channels apart, and Delay LCR adds both inputs up into each output
+        uint8_t c[V::COMMON_BYTES] = {};
+        std::vector<float> p(6 * 64);
+        auto loud = [&](int from, int to) { float m = 0; for (int i = 0; i < 64; i++) m = std::fmax(m, std::fabs(p[(2 * from + to) * 64 + i])); return m; };
+        c[V::REVERB_TYPE] = 15, c[V::REVERB_PARAM_BYTES + 1] = c[V::REVERB_PARAM_BYTES + 5] = 100;   // 10 ms
+        ck("an echo's channels keep apart", V::clickResponse(c, 0, 50, 64, p.data()) && loud(0, 0) > 0.9 && loud(0, 1) == 0 && loud(1, 0) == 0 && loud(1, 1) > 0.9);
+        c[V::REVERB_TYPE] = 13;
+        ck("Delay LCR adds its inputs up", V::clickResponse(c, 0, 50, 64, p.data()) && std::fabs(loud(0, 0) - 0.5) < 0.01 && std::fabs(loud(1, 0) - 0.5) < 0.01);
+        ck("no effect has no click", (c[V::REVERB_TYPE] = 0, !V::clickResponse(c, 0, 50, 64, p.data())));
+    }
+    // A reverb's picture is the section's own as well: a click on the reverb's bus, at the section's outputs. An echo stays
+    // on the side it came in by and the tail is on both, which dies away in the time Reverb Time says
+    {
+        namespace V = fsvr::vop3host;
+        for (int type = 1; type <= 12; type++) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = 127;
+            c[V::REVERB_PAN] = c[V::REVERB_RETURN] = c[V::EQ_LOW_GAIN] = c[V::EQ_MID_GAIN] = c[V::EQ_HIGH_GAIN] = 64;
+            fx->load(c);
+            c[V::REVERB_TYPE] = (uint8_t)type;
+            fx->sync(c);
+            const int n = 400;
+            const double ms = 400, note = cal::OUT_GAIN / cal::FX_DRY_GAIN * cal::WORD;
+            std::vector<float> peaks(6 * n);
+            bool same = V::clickResponse(c, 0, ms, n, peaks.data());
+            double worst = 0, loudest = 0;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                double bus[8] = {}, l, r;
+                for (int i = 0; i < SR / 10; i++) whole->run(bus, l, r);
+                std::vector<float> got(2 * n);
+                const int total = int(ms * SR / 1000);
+                for (int i = 0; i < total; i++) {
+                    bus[6] = i == 0 && from != 1, bus[7] = i == 0 && from != 0;
+                    whole->run(bus, l, r);
+                    const int k = int(double(i) / total * (n - 1) + 0.5);
+                    for (int ch = 0; ch < 2; ch++)
+                        if (const float v = float(whole->state.out[8 * ch] / note); std::fabs(v) > std::fabs(got[n * ch + k])) got[n * ch + k] = v;
+                }
+                for (int i = 0; i < 2 * n; i++) {
+                    worst = std::fmax(worst, std::fabs(got[i] - peaks[2 * n * from + i]));
+                    loudest = std::fmax(loudest, std::fabs(got[i]));
+                }
+            }
+            same = same && worst < 1e-6 && loudest > 0.01;
+            if (!same) printf("  reverb %d: off by %g of %g\n", type, worst, loudest);
+            ck(("a click through reverb " + std::to_string(type) + " is what the whole section makes of it").c_str(), same);
+
+            c[V::REVERB_PARAM_BYTES_9 + 5] = 10;       // High Damp 1.0: every tone as long
+            const double hz[2] = {250, 8000}, says = V::rom::RT60_SECONDS[fx->host.param[V::REVERB][0]];
+            std::vector<double> db(2 * 500);
+            double lasts = 0;
+            auto time = [&](int band) { int i = 0; while (i < 500 && db[band * 500 + i] > -5) i++; int k = i; while (k < 500 && db[band * 500 + k] > -35) k++; return (k - i) * 2 * lasts / 1000 / 500; };
+            bool dies = V::tailResponse(c, 0, 500, hz, 2, db.data(), lasts);
+            const double low = time(0), high = time(1);
+            dies = dies && std::fabs(low / says - 1) < 0.2 && std::fabs(high / says - 1) < 0.2;
+            c[V::REVERB_PARAM_BYTES_9 + 5] = 1;
+            dies = dies && V::tailResponse(c, 0, 500, hz, 2, db.data(), lasts) && std::fabs(time(0) / low - 1) < 0.1 && time(1) < 0.8 * high;
+            if (!dies) printf("  reverb %d: %.2f s says %.2f s low and %.2f s high, damped %.2f and %.2f\n", type, says, low, high, time(0), time(1));
+            ck(("reverb " + std::to_string(type) + " dies away in its Reverb Time, its highs sooner when damped").c_str(), dies);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        double db, ms;
+        const double hz = 1000;
+        ck("a delay has no reverb time", (c[V::REVERB_TYPE] = 13, !V::tailResponse(c, 0, 1, &hz, 1, &db, ms)));
+        for (int type = 37; type <= 40; type++) {      // the last reflection: with the others off, when the first sound comes
+            uint8_t e[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(e);
+            e[V::INSERTION_TYPE] = (uint8_t)type;
+            fx->sync(e);
+            e[V::INSERTION_PARAM_BYTES + 19] = 127;    // all wet
+            fx->sync(e);
+            const double last = V::reflectionsLast(e);
+            int furthest = 0;
+            for (int i = 0; i < 20; i++)
+                if (fx->host.coef[V::rom::ins::ER_STEPS[i]] != 0 && fx->host.delay[V::rom::ins::ER_SLOTS[i]] >= fx->host.delay[V::rom::ins::ER_SLOTS[furthest]]) furthest = i;
+            for (int i = 0; i < 20; i++)
+                if (i != furthest) fx->state.k[V::rom::ins::ER_STEPS[i]] = 0;
+            double bus[8] = {}, l, r, most = 0;
+            std::vector<double> wet;
+            for (int i = 0; i < SR; i++) {
+                bus[2] = bus[3] = i == SR / 10;
+                fx->run(bus, l, r);
+                if (i > SR / 10 + 100) wet.push_back(std::fabs(fx->state.r[17]) + std::fabs(fx->state.r[18])), most = std::fmax(most, wet.back());
+            }
+            size_t first = 0;
+            while (first < wet.size() && wet[first] < most / 100) first++;
+            const double heard = (first + 101) * 1000.0 / SR;
+            const bool there = last > 20 && most > 1e-3 && std::fabs(heard - last) < 15;   // the diffusers behind it take a few ms
+            if (!there) printf("  insertion %d: the last reflection at %.1f ms, heard at %.1f\n", type, last, heard);
+            ck(("the last reflection of insertion " + std::to_string(type) + " is where it is heard").c_str(), there);
+        }
+   }
+    // An LFO plot's picture (sweepResponse) is the section's own too: the click let in 60000 samples after the load, where
+    // the LFO has got to by then, comes out of the whole section the same
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{1, 1, "Chorus"}, {1, 4, "Symphonic"}, {1, 5, "Phaser 1"}, {1, 6, "Phaser 2"}, {1, 8, "Rotary Speaker"}, {1, 9, "Tremolo"},
+                              {1, 10, "Auto Pan"}, {1, 11, "Auto Wah"}, {2, 1, "Chorus"}, {2, 3, "Flanger"}, {2, 5, "Phaser 1"}, {2, 6, "Phaser 2"},
+                              {2, 10, "2-Way Rotary"}, {2, 11, "Tremolo"}, {2, 12, "Auto Pan"}, {2, 14, "Auto Wah + Dist"},
+                              {1, 7, "Ensemble Detune"}, {2, 7, "Pitch Change"}, {2, 8, "Ensemble Detune"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            uint8_t* params = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+            const bool detune = q.type == 6 + q.block, pitch = q.block == 2 && q.type == 7;
+            for (int gain : {6, 8, 11, 13})      // its EQ flat, as a delay view has it
+                if (pitch ? false : detune ? gain > 8 : gain < 11 || (gain == 11 && q.block == 2 && (q.type < 5 || q.type == 11 || q.type == 12))) params[2 * gain] = 0, params[2 * gain + 1] = 64;
+            const int columns = 8, rows = 24, column = 2, at = 60000;   // a column is half a second: this one's middle is `at`
+            const int per = detune || pitch ? 100 : 4;                  // samples a row: the pitch changers' delays are long
+            double lo = 0, hi = per * rows * 1000.0 / SR;
+            std::vector<float> levels(6 * rows * columns);
+            bool same = V::sweepResponse(c, q.block, V::Sweep::Delay, 4000, columns, rows, lo, hi, levels.data());
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int reg;
+            reg = in;
+            double worst = 0, loudest = 0;
+            for (int from = 0; from < 3; from++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = put[0], s.r[reg + 1] = put[1]; };
+                const double bus[8] = {};
+                double l, r;
+                std::vector<double> got[2];
+                for (int i = 0; i < at + per * rows + 1; i++) {
+                    put[0] = i == at && from != 1 ? 1.0 / 1024 : 0, put[1] = i == at && from != 0 ? 1.0 / 1024 : 0;
+                    whole->run(bus, l, r);
+                    for (int to = 0; to < 2; to++)
+                        if (i >= at) got[to].push_back(whole->state.r[out + to] * 1024);
+                }
+                for (int to = 0; to < 2; to++)
+                    for (int row = 0; row < rows; row++) {
+                        double most = 0;
+                        for (int i = per * row; i < per * row + per; i++) most = std::fmax(most, std::fabs(got[to][i] + got[to][i + 1]));
+                        worst = std::fmax(worst, std::fabs(most - levels[((2 * from + to) * rows + row) * columns + column]));
+                        loudest = std::fmax(loudest, most);
+                    }
+            }
+            // The chorus and the flanger may have nothing within 2 ms at that moment but their dry sound
+            same = same && worst < 1e-5 * std::fmax(1, loudest) && (loudest > 0.01 || q.type < 5);
+            if (!same) printf("  %s, block %d: off by %g of %g\n", q.name, q.block, worst, loudest);
+            ck((std::string("the LFO of ") + q.name + " alone moves it as the whole section does").c_str(), same);
+        }
+        // A touch wah's picture (touchResponse) is the section's own: a click on top of the tone, less the tone alone, through
+        // the whole section at three moments, two while the tone sounds and one after it stops
+        for (const Case& q : {Case{1, 12, "Touch Wah"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);
+            c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + (q.type >= 18 ? 21 : 1)] = 127;   // Sensitivity, all of it
+            const double ms = 800, db = -3;
+            const int columns = 8, rows = 16, samples = 2048, stop = int(ms * SR / 2000);
+            const double lo = 100, hi = 8000, column = 2.0 * stop / columns;
+            const double PI2 = 6.283185307179586;
+            std::vector<float> levels(6 * rows * columns);
+            bool same = V::touchResponse(c, q.block, db, ms, columns, rows, lo, hi, levels.data());
+            V::wahAlone(c, q.block, true);
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int reg;
+            reg = in;
+            double worst = 0, loudest = 0, moved = 0;
+            for (int k : {0, 3, 6}) {   // as the tone starts, once it has moved the wah, and as it lets go
+                const int at = int(std::floor((k + 0.5) * column));
+                std::vector<double> got[3][2];
+                for (int run = 0; run < 3; run++) {        // the tone alone, then a click on it by the left and by the right
+                    auto whole = std::make_unique<Effects>();
+                    whole->load(c);
+                    whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = put[0], s.r[reg + 1] = put[1]; };
+                    const double bus[8] = {};
+                    double l, r;
+                    for (int i = 0; i < at + samples; i++) {
+                        const double tone = i < stop ? std::pow(10.0, db / 20) * std::sin(PI2 * double(i % 96) / 96) : 0;
+                        put[0] = tone + (i == at && run == 1 ? 1.0 / 1024 : 0), put[1] = tone + (i == at && run == 2 ? 1.0 / 1024 : 0);
+                        whole->run(bus, l, r);
+                        for (int to = 0; to < 2; to++)
+                            if (i >= at) got[run][to].push_back(whole->state.r[out + to]);
+                    }
+                }
+                for (int to = 0; to < 2; to++)
+                    for (int row = 0; row < rows; row++) {
+                        const double bin = lo * std::pow(hi / lo, (row + 0.5) / rows) * samples / SR;
+                        const int b = std::clamp(int(bin), 1, samples / 2 - 2);
+                        const double part = std::clamp(bin - b, 0.0, 1.0);
+                        std::complex<double> h[2];
+                        for (int from = 0; from < 2; from++) {
+                            std::complex<double> x0 = 0, x1 = 0;
+                            for (int i = 0; i < samples; i++) {
+                                const double y = (got[from + 1][to][i] - got[0][to][i]) * 1024;
+                                x0 += y * std::polar(1.0, -PI2 * b * i / samples), x1 += y * std::polar(1.0, -PI2 * (b + 1) * i / samples);
+                            }
+                            h[from] = x0 * (1 - part) + x1 * part;
+                        }
+                        for (int from = 0; from < 3; from++) {
+                            const double want = std::abs(from < 2 ? h[from] : h[0] + h[1]);
+                            worst = std::fmax(worst, std::fabs(want - levels[((2 * from + to) * rows + row) * columns + k]));
+                            loudest = std::fmax(loudest, want);
+                        }
+                        const double then = levels[((4 + to) * rows + row) * columns + 0], now = levels[((4 + to) * rows + row) * columns + 3];
+                        moved = std::fmax(moved, std::fabs(then - now));
+                    }
+            }
+            // and the tone moves it: the two moments differ
+            same = same && worst < 2e-3 * std::fmax(1, loudest) && loudest > 0.01 && moved > 0.05 * loudest;
+            if (!same) printf("  %s, block %d: off by %g of %g, moved %g\n", q.name, q.block, worst, loudest, moved);
+            ck((std::string("the tone moves ") + q.name + " alone as it moves it in the whole section").c_str(), same);
+        }
+        // With no depth a tremolo is as loud at every moment, and the three pictures agree on how loud
+        uint8_t c[V::COMMON_BYTES] = {};
+        auto fx = std::make_unique<Effects>();
+        fx->load(c);
+        c[V::INSERTION_TYPE] = 11;
+        fx->sync(c);
+        uint8_t* params = c + V::INSERTION_PARAM_BYTES;
+        params[3] = params[5] = 0;                                      // AM and PM Depth
+        for (int gain : {6, 8, 11}) params[2 * gain] = 0, params[2 * gain + 1] = 64;
+        std::vector<float> delay(6 * 8 * 16), tone(6 * 8 * 16), level(6 * 16);
+        double lo = 0, hi = 2, f0 = 100, f1 = 4000, l0 = 0, l1 = 0;
+        bool flat = V::sweepResponse(c, 2, V::Sweep::Delay, 2000, 16, 8, lo, hi, delay.data()) && V::sweepResponse(c, 2, V::Sweep::Tone, 2000, 16, 8, f0, f1, tone.data()) &&
+                    V::sweepResponse(c, 2, V::Sweep::Level, 2000, 16, 1, l0, l1, level.data());
+        for (int k = 0; k < 16; k++) flat = flat && std::fabs(tone[3 * 16 + k] - delay[k]) < 0.01 && std::fabs(level[k] - delay[k]) < 0.01 && delay[k] > 0.1;
+        ck("a tremolo of no depth is flat, in every picture of it", flat);
+        params[3] = 127;
+        V::sweepResponse(c, 2, V::Sweep::Level, 2000, 16, 1, l0, l1, level.data());
+        ck("and swings with depth", *std::max_element(level.begin(), level.begin() + 16) > 4 * *std::min_element(level.begin(), level.begin() + 16));
+        c[V::INSERTION_TYPE] = 33;
+        ck("a delay has no LFO", !V::sweepResponse(c, 2, V::Sweep::Delay, 2000, 16, 8, lo, hi, delay.data()));
+    }
+    // An EQ plot's curve (filterResponse) is what the filter does in the section: a click through the whole section with
+    // one setting of it and with another differs, tone by tone, by what their curves differ
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type, param, one, other; const char* name; };   // param: the gain's or the cutoff's, from 1
+        for (const Case& q : {Case{2, 21, 1, 76, 64, "3 Band EQ's low shelf"}, {2, 21, 3, 52, 64, "3 Band EQ's peak"}, {2, 21, 5, 76, 64, "3 Band EQ's high shelf"},
+                              {2, 33, 14, 70, 64, "Delay LCR's low shelf"}, {1, 23, 16, 58, 64, "Cross Delay's high shelf"}, {2, 25, 3, 72, 64, "Comp + Distortion's low shelf"},
+                              {2, 25, 4, 40, 52, "Comp + Distortion's LPF"}, {2, 38, 6, 30, 20, "Early Reflections' HPF"}, {2, 38, 7, 40, 50, "Early Reflections' LPF"},
+                              {1, 24, 4, 40, 50, "Karaoke's LPF"}, {1, 12, 2, 40, 70, "Touch Wah"}, {2, 16, 2, 40, 70, "Touch Wah + Dist"},
+                              {1, 14, 1, 40, 50, "Harmonic Enhancer"}, {2, 22, 1, 36, 52, "Harmonic Enhancer, inserted"},
+                              {-1, 0, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low"}, {-1, 1, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low as a peak"},
+                              {-1, 0, V::EQ_MID_GAIN, 54, 64, "the master EQ's mid"}, {-1, 0, V::EQ_HIGH_GAIN, 70, 64, "the master EQ's high"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            c[V::EQ_LOW_GAIN] = c[V::EQ_MID_GAIN] = c[V::EQ_HIGH_GAIN] = 64;
+            c[V::EQ_LOW_FREQ] = 20, c[V::EQ_MID_FREQ] = 34, c[V::EQ_HIGH_FREQ] = 46;
+            c[V::EQ_LOW_Q] = c[V::EQ_MID_Q] = c[V::EQ_HIGH_Q] = 10;
+            fx->load(c);
+            if (q.block < 0) c[V::EQ_LOW_SHAPE] = (uint8_t)q.type;
+            else c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);                         // the type's defaults come back in c
+            const bool wide = q.block > 0;
+            const int byte = wide ? (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + 2 * (q.param - 1) : q.param;
+            if (q.type == 12 || q.type == 16) {  // a wah all wet, without its EQ and its drive, as its curve has it
+                uint8_t* p = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+                p[1] = 0, p[13] = p[17] = 64, p[18] = 0, p[19] = 127;
+                if (q.block == 2) p[21] = 0;
+            }
+            uint8_t* params = c + (q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES);
+            if (q.type == 33) params[18] = 0, params[19] = 1;   // the dry sound alone, with no repeats to cut off
+            if (q.type == 38) params[8] = params[18] = 0, params[9] = 64, params[19] = 127;   // no feedback, all wet
+            const double hz[6] = {80, 250, 700, 1500, 4000, 11000};
+            static double put;
+            static int reg;
+            reg = 3 + 2 * q.block;
+            double curve[2][6], heard[2][6];
+            bool same = true;
+            for (int k = 0; k < 2; k++) {
+                c[byte + (wide ? 1 : 0)] = uint8_t(k == 0 ? q.one : q.other);
+                same = same && V::filterResponse(c, byte, wide, hz, 6, curve[k]);
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                if (wide) whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = s.r[reg + 1] = put; };
+                std::complex<double> sum[6] = {};
+                const int rest = SR / 4;         // the load's fade done, the smoothers where they go
+                for (int i = 0; i < rest + SR / 2; i++) {
+                    double bus[8] = {}, l, r;
+                    put = i == rest ? 1.0 / 1024 : 0;
+                    if (!wide) bus[0] = bus[1] = put;
+                    whole->run(bus, l, r);
+                    l = wide ? whole->state.r[13 + 2 * q.block] : whole->state.out[0];   // before the DAC's rounding
+                    if (i >= rest)
+                        for (int t = 0; t < 6; t++) sum[t] += l * std::polar(1.0, -2 * PI * hz[t] * (i - rest) / SR);
+                }
+                for (int t = 0; t < 6; t++) heard[k][t] = 20 * std::log10(std::abs(sum[t]) + 1e-12);
+            }
+            double worst = 0;
+            for (int t = 0; t < 6; t++) worst = std::fmax(worst, std::fabs(heard[0][t] - heard[1][t] - curve[0][t] + curve[1][t]));
+            double apart = 0;
+            for (int t = 0; t < 6; t++) apart = std::fmax(apart, std::fabs(curve[0][t] - curve[1][t]));
+            same = same && worst < 0.1 && apart > 0.5;
+            if (!same) printf("  %s: off by %g dB\n", q.name, worst);
+            ck((std::string("the curve of ") + q.name + " is what it does to the sound").c_str(), same);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        const double hz = 1000;
+        double db;
+        c[V::INSERTION_TYPE] = 21;
+        ck("a byte no filter follows has no curve", !V::filterResponse(c, V::INSERTION_PAN, false, &hz, 1, &db));
+    }
+    // A drive plot's curve (driveResponse) is what comes out of the section: a tone through all of it, loud and quiet
+    {
+        namespace V = fsvr::vop3host;
+        struct Case { int block, type; const char* name; };
+        for (const Case& q : {Case{1, 15, "Noise Gate"}, {1, 16, "Compressor"}, {1, 17, "Distortion"}, {1, 19, "Amp Simulator"}, {2, 23, "Noise Gate, inserted"},
+                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"},
+                              {2, 14, "Auto Wah + Dist"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);
+            uint8_t* const params = c + V::INSERTION_PARAM_BYTES;   // the curve holds an auto wah's filter still and leaves a delay out
+            if (q.type == 14) params[2] = params[3] = 0;                    // LFO Depth
+            if (q.type == 19) params[2] = params[4] = params[5] = 0, params[3] = 64;   // FB Level and Delay Mix
+            const double db[3] = {-50, -24, -3};
+            double curve[3], heard[3], worst = 0;
+            static double put;
+            static int reg;
+            reg = 3 + 2 * q.block;
+            bool same = V::driveResponse(c, q.block, db, 3, curve, 0, nullptr);
+            for (int k = 0; k < 3; k++) {
+                auto whole = std::make_unique<Effects>();
+                whole->load(c);
+                whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = s.r[reg + 1] = put; };
+                double power = 0;
+                for (int i = 0; i < SR; i++) {
+                    double bus[8] = {}, l, r;
+                    put = cal::WORD * std::pow(10, db[k] / 20) * std::sin(2 * PI * 500 * i / SR);
+                    whole->run(bus, l, r);
+                    l = whole->state.r[13 + 2 * q.block];
+                    if (i >= SR / 2) power += l * l;
+                }
+                heard[k] = 10 * std::log10(std::fmax(1e-16, 2 * power / (SR / 2) / (cal::WORD * cal::WORD)));
+                if (heard[k] > -90 || curve[k] > -90) worst = std::fmax(worst, std::fabs(heard[k] - curve[k]));
+            }
+            same = same && worst < 0.1;
+            if (!same) printf("  %s: off by %g dB\n", q.name, worst);
+            ck((std::string("the levels drawn for ") + q.name + " are what it does to a tone").c_str(), same);
+        }
+        uint8_t c[V::COMMON_BYTES] = {};
+        auto fx = std::make_unique<Effects>();
+        fx->load(c);
+        c[V::INSERTION_TYPE] = 24;
+        fx->sync(c);
+        double fast[2], slow[2], gain[16];
+        uint8_t* params = c + V::INSERTION_PARAM_BYTES;   // Attack, Release, two bytes each
+        params[1] = params[3] = 0;
+        bool timed = V::dynamicsResponse(c, 2, 8, fast, gain);
+        ck("a compressor turns a loud tone down and recovers", timed && gain[7] < gain[0] - 3 && gain[15] > gain[8] + 3);
+        params[1] = 19, params[3] = 15;
+        timed = V::dynamicsResponse(c, 2, 8, slow, gain);
+        ck("and takes longer with Attack and Release up", timed && slow[0] > 4 * fast[0] && slow[1] > 4 * fast[1]);
+        // The delay behind a distortion has a plot of its own: nothing of it bends this one
+        for (auto [type, feedback] : {std::pair{26, 1}, {27, 1}, {29, 3}, {31, 3}}) {
+            uint8_t d[V::COMMON_BYTES] = {};
+            auto with = std::make_unique<Effects>();
+            with->load(d);
+            d[V::INSERTION_TYPE] = (uint8_t)type;
+            with->sync(d);
+            const double db[3] = {-50, -24, -3};
+            double loud[3], none[3], worst = 0;
+            uint8_t* own = d + V::INSERTION_PARAM_BYTES + 2 * feedback;   // FB Level, Delay Mix
+            own[1] = 110, own[3] = 127;
+            V::driveResponse(d, 2, db, 3, loud, 0, nullptr);
+            own[1] = 64, own[3] = 0;
+            V::driveResponse(d, 2, db, 3, none, 0, nullptr);
+            for (int k = 0; k < 3; k++) worst = std::fmax(worst, std::fabs(loud[k] - none[k]));
+            ck(("the delay of insertion " + std::to_string(type) + " stays out of its drive").c_str(), worst < 1e-9);
+        }
+        c[V::INSERTION_TYPE] = 33;
+        ck("a delay has no drive", !V::driveResponse(c, 2, gain, 1, gain, 0, nullptr) && !V::dynamicsResponse(c, 2, 8, fast, gain));
     }
     ck("the voice image followed the change", S.perf.part[2].voice.raw[0x54] == 2);
     ck("op level decode followed the change", S.perf.part[3].voice.v[5].level == 77);
@@ -1418,7 +1860,7 @@ int selftest(Synth& S) {
     { init_perf(S.perf); S.init_system(); Voice& V = S.perf.part[0].voice; Part& pt = S.perf.part[0];
       init_default_voice(V);
       pt.p[1] = 2; pt.p[4] = 0x10; pt.p[0x1A] = 70; pt.p[0x1B] = 58; pt.p[0x1C] = 64; pt.p[0x20] = 60; pt.p[0x21] = 70; pt.p[0x22] = 64; pt.p[0x23] = 64;
-      const int L[4] = {99, 70, 40, 0}, T[4] = {20, 45, 60, 50}, pL[5] = {30, 80, 40, 40, 50}, pT[4] = {30, 40, 50, 60}, fL[4] = {100, 20, 70, 50}, fT[4] = {30, 40, 50, 60};
+      const int L[4] = {99, 70, 40, 0}, T[4] = {20, 45, 60, 50}, pL[5] = {30, 80, 40, 40, 50}, pT[4] = {30, 40, 50, 60}, fT[4] = {30, 40, 50, 60};
       for (int i = 0; i < 4; i++) V.v[0].L[i] = L[i], V.v[0].T[i] = T[i], V.pegT[i] = pT[i];
       for (int i = 0; i < 5; i++) V.pegL[i] = pL[i];
       V.v[0].hold = 30; V.v[0].tscale = 7; V.pegVel = 1; V.pegRange = 1; V.pegTscale = 3;
@@ -1435,9 +1877,10 @@ int selftest(Synth& S) {
               for (long long k = 1; k < 30 * rate && at.size() < n; ++k) { step(); if (stage() != s) s = stage(), at.push_back(k / rate); }
               return at;
           };
-          auto agree = [&](const char* what, const egview::EgCurve& g, const std::vector<double>& at, double tol) {
+          // The amplitude EG's first point is where its hold ends; the pitch EG's is where it starts, so its stages end at the next ones.
+          auto agree = [&](const char* what, const egview::EgCurve& g, const std::vector<double>& at, double tol, size_t first = 0) {
               bool ok = at.size() >= 3;
-              for (size_t i = 0; ok && i < at.size(); i++) ok = std::fabs(g.t[(size_t)g.corner[i]] - at[i]) <= std::max(tol * (i + 1), at[i] * 0.01);
+              for (size_t i = 0; ok && i < at.size(); i++) ok = std::fabs(g.t[(size_t)g.corner[first + i]] - at[i]) <= std::max(tol * (i + 1), at[i] * 0.01);
               ck(what, ok);
           };
           in.egKind = egview::AMP; in.hold = 30; in.timeScale = 7; in.part[0] = 70; in.part[1] = 58; in.part[2] = 64;
@@ -1445,42 +1888,128 @@ int selftest(Synth& S) {
           EG e = c->op[0].eg;
           agree("egview: the amplitude EG ends its hold and stages where the engine does", egview::curve(in),
                 ends([&] { e.tick(); }, [&] { return e.stage; }, SR, 3), 0.001);
-          in = egview::Input(); in.note = c->noteP; in.vel = c->vel;
-          in.egKind = egview::PITCH; in.init = pL[0]; in.velSens = 1; in.range = 1; in.timeScale = 3; in.part[0] = 60; in.part[1] = 70;
-          for (int i = 0; i < 4; i++) in.L[i] = pL[i + 1], in.T[i] = pT[i];
-          Chan pc = *c;
-          agree("egview: the pitch EG ends its stages where the engine does", egview::curve(in),
-                ends([&] { S.peg_tick(pc); }, [&] { return pc.pegStage; }, TICK_HZ, 3), 0.51 / TICK_HZ);
-          // The filter EG runs in the chip: its first two segments end where the EG view puts its corners,
-          // and one segment's time after the key comes up the level has covered two thirds of the way back.
+          // The plot's level at t, between vertices from and to.
+          auto level = [](const egview::EgCurve& g, size_t from, size_t to, double t) {
+              for (size_t i = from + 1; i < to; i++)
+                  if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
+              return (double)g.v[to - 1];
+          };
+          // The pitch EG runs on the tick, so the view holds to the engine at every tick: before the key comes up and
+          // after it. A plain setting, time 1 at 0 (the attack skips level 0), equal neighbours, every stage landing
+          // exactly on its level (which waits a tick there), the range, velocity and key scaling at both ends, and a stage that never ends.
+          {
+              struct Peg { int L[5], T[4], vel, range, tscale; };
+              const Peg pegs[] = {{{30, 80, 40, 40, 50}, {30, 40, 50, 60}, 1, 1, 3}, {{30, 80, 40, 40, 50}, {0, 40, 50, 60}, 1, 1, 3},
+                                  {{50, 50, 70, 70, 50}, {30, 40, 50, 60}, 0, 0, 0}, {{40, 60, 45, 52, 50}, {71, 71, 71, 71}, 0, 0, 0},
+                                  {{0, 100, 20, 80, 50}, {20, 30, 10, 25}, 1, 3, 7}, {{45, 55, 48, 52, 50}, {60, 70, 80, 90}, 0, 2, 0},
+                                  {{40, 60, 45, 52, 50}, {30, 99, 50, 40}, 1, 0, 0}};   // time 99 at velocity 100 is rate 0: decay 1 never ends
+              for (const Peg& pg : pegs) {
+                  S.all_off();
+                  for (int i = 0; i < 5; i++) V.pegL[i] = pg.L[i];
+                  for (int i = 0; i < 4; i++) V.pegT[i] = pg.T[i];
+                  V.pegVel = pg.vel; V.pegRange = pg.range; V.pegTscale = pg.tscale;
+                  S.midi_in(0x90, 72, 100);
+                  Chan* pn = nullptr; for (auto& x : S.ch) if (x.active && x.note == 72) pn = &x;
+                  if (!pn) { ck("egview: a note for the pitch EG", false); break; }
+                  egview::Input pin; pin.note = pn->noteP; pin.vel = pn->vel;
+                  pin.egKind = egview::PITCH; pin.init = pg.L[0]; pin.velSens = pg.vel; pin.range = pg.range; pin.timeScale = pg.tscale; pin.part[0] = 60; pin.part[1] = 70;
+                  for (int i = 0; i < 4; i++) pin.L[i] = pg.L[i + 1], pin.T[i] = pg.T[i];
+                  const egview::EgCurve g = egview::curve(pin);
+                  const size_t ko = (size_t)g.keyOff;
+                  Chan pc = *pn;
+                  auto semis = [&] { return pc.pegCur / 4.0 * 12 / 1024; };
+                  bool ok = std::fabs(semis() - g.v[0]) < 1e-4;
+                  int k = 0, held = 0;
+                  while (ok && held < 10 && k < 100000) {   // to stage 3 and ten ticks on
+                      S.peg_tick(pc), k++;
+                      ok = std::fabs(semis() - level(g, 0, ko, k / TICK_HZ)) < 1e-4;
+                      if (pc.pegStage == 3) held++;
+                  }
+                  S.release(pc);
+                  for (int j = 1; ok && j < 100000 && pc.pegStage == 4; j++) S.peg_tick(pc), ok = std::fabs(semis() - level(g, ko, g.t.size(), j / TICK_HZ)) < 1e-4;
+                  char what[160];
+                  std::snprintf(what, sizeof what, "egview: the pitch EG %d %d %d %d %d, times %d %d %d %d, is the engine's at every tick", pg.L[0], pg.L[1], pg.L[2], pg.L[3], pg.L[4], pg.T[0], pg.T[1], pg.T[2], pg.T[3]);
+                  ck(what, ok && pc.pegStage == 5);
+              }
+              S.all_off();
+          }
+          // The operator frequency EG: the view is FreqEG's own ramps, sample for sample, to the end of the decay.
+          // Plain, one swing up and one down, equal levels, an attack to 0, the fastest times, and both at 0.
+          {
+              const int fegs[][4] = {{25, -10, 40, 40}, {-50, 50, 20, 60}, {0, 30, 64, 0}, {10, 10, 50, 50}, {-30, 0, 70, 10}, {50, -50, 0, 1}, {0, 0, 40, 40}};
+              for (const auto& fc : fegs) {
+                  egview::Input fin;
+                  fin.egKind = egview::FREQ; fin.init = fc[0] + 50; fin.L[0] = fc[1] + 50; fin.T[0] = fc[2]; fin.T[1] = fc[3];
+                  const egview::EgCurve g = egview::curve(fin);
+                  FreqEG f; f.start(fc[0], fc[1], fc[2], fc[3]);
+                  // The curve keeps its times as floats, a hundredth of a sample off at 4 s: the engine's level is the
+                  // plot's within a twentieth of a sample either way.
+                  auto near = [&](double v, int k) {
+                      const size_t ko = (size_t)g.keyOff;
+                      const double a = level(g, 0, ko, (k - 0.05) / SR), b = level(g, 0, ko, (k + 0.05) / SR), c = level(g, 0, ko, k / double(SR));
+                      return v > std::min({a, b, c}) - 1e-4 && v < std::max({a, b, c}) + 1e-4;
+                  };
+                  bool ok = near(f.cur, 0);
+                  int k = 0;
+                  while (ok && k < 2000000 && (f.stage < 2 || f.hold > 0)) k++, ok = near(f.tick(), k);
+                  const double end = g.corner[2] >= 0 ? g.t[(size_t)g.corner[2]] : g.t[(size_t)g.keyOff - 1];
+                  ok = ok && std::fabs(k / double(SR) - end) < 0.5 / SR;
+                  char what[160];
+                  std::snprintf(what, sizeof what, "egview: the frequency EG %d to %d at %d, %d, is the engine's at every sample", fc[0], fc[1], fc[2], fc[3]);
+                  ck(what, ok);
+              }
+          }
+          // The filter EG runs in the chip. The view replays the host's segments as the chip model runs them, so it
+          // holds to the engine to the sample: the jump to level 4 at the note on, where the attack and decay 1 end
+          // and the level they end on, nudged where two levels are equal, decay 2's level where the view puts its
+          // point, and the release's after it, the key coming up there.
           Part& fp = S.perf.part[0]; uint8_t* b = fp.voice.raw;
           S.all_off(); fp.p[7] = 1;
           using namespace fsvr::vop3host::filter;
-          for (int i = 0; i < 3; i++) b[EG_L1 + i] = (uint8_t)fL[i], b[EG_T1 + i] = (uint8_t)(fT[i] - 22);
-          b[EG_L4] = (uint8_t)fL[3]; b[EG_T4] = (uint8_t)(fT[3] - 22); b[EG_SCALING] = 3 << 3 | 2; b[EG_DEPTH] = 64;
-          S.midi_in(0x90, 72, 100);
-          int slot = -1; for (int i = 0; i < 16; i++) if (S.ch[i].active) slot = i;
-          ck("egview: a filtered note to hold it to", slot >= 0);
-          if (slot >= 0) {
+          // L4, L1, L2, L3: one plain, then each pair the host nudges, and L4 = L1 = L2, where the nudged attack
+          // leaves decay 1 a swing of 4 instead of none.
+          const int cases[][4] = {{50, 100, 20, 70}, {60, 60, 20, 70}, {0, 80, 80, 30}, {40, 40, 40, 70}, {0, 90, 30, 30}, {20, 90, 60, 20}};
+          for (const auto& fl : cases) {
+              S.all_off();
+              b[EG_L4] = (uint8_t)fl[0]; b[EG_L1] = (uint8_t)fl[1]; b[EG_L2] = (uint8_t)fl[2]; b[EG_L3] = (uint8_t)fl[3];
+              for (int i = 0; i < 4; i++) b[EG_T1 + i] = (uint8_t)(fT[i] - 22);
+              b[EG_SCALING] = 3 << 3 | 2; b[EG_DEPTH] = 64;
+              S.midi_in(0x90, 72, 100);
+              int slot = -1; for (int i = 0; i < 16; i++) if (S.ch[i].active) slot = i;
+              ck("egview: a filtered note to hold it to", slot >= 0);
+              if (slot < 0) break;
               in = egview::Input(); in.note = S.ch[slot].noteP; in.vel = S.ch[slot].vel;
               in.egKind = egview::FILTER; in.velSens = 3; in.timeScale = 2; in.part[0] = 70; in.part[1] = 58; in.part[2] = 64;
-              for (int i = 0; i < 4; i++) in.L[i] = fL[i], in.T[i] = fT[i] - 22;
+              in.L[0] = fl[1], in.L[1] = fl[2], in.L[2] = fl[3], in.L[3] = fl[0];
+              for (int i = 0; i < 4; i++) in.T[i] = fT[i] - 22;
               const egview::EgCurve g = egview::curve(in);
               const Modulators::Eg& eg = S.flt.bank[0].mod.eg[(slot + 2) & 15];
-              float l[1], r[1]; std::vector<double> at;
-              for (int k = 1, st = 1; k < SR * 2 && at.size() < 2; k++) {
-                  S.render(l, r, 1);
-                  if (S.flt.bank[0].host.stage[slot] != st) st = S.flt.bank[0].host.stage[slot], at.push_back(k / (double)SR);
+              auto shown = [&] { return eg.level * 50 / 256; };
+              auto at = [&](int i) { return (size_t)g.corner[(size_t)i]; };
+              auto samples = [&](size_t v) { return (long)std::lround(g.t[v] * SR); };
+              char what[160];
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d starts at level 4", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(0)]) < 1e-9);
+              float l[1], r[1];
+              long k = 0, ended[2] = {-1, -1};
+              double endLevel[2] = {0, 0};
+              const long k3 = samples(at(3));
+              for (int st = S.flt.bank[0].host.stage[slot]; k < k3;) {
+                  S.render(l, r, 1), k++;
+                  const int now = S.flt.bank[0].host.stage[slot];
+                  if (now != st && now >= 2 && now <= 3) ended[now - 2] = k, endLevel[now - 2] = shown();
+                  st = now;
               }
-              bool ok = at.size() == 2;
-              for (size_t i = 0; ok && i < 2; i++) ok = fabs(g.t[(size_t)g.corner[i]] / at[i] - 1) < 0.05;
-              ck("egview: the filter EG ends its first two segments where the chip does", ok);
-              ck("filter EG: the host's stage follows the chip's reports", S.flt.bank[0].host.stage[slot] == 3);
-              // the view draws the release from level 3 to within a unit of level 4, which gives its segment's time
-              const double from = eg.level, to = (fL[3] - 50) * 256 / 50, T4 = g.t.back() * log(3.0) / log(fabs((fL[2] - fL[3]) * 256 / 50.0));
+              bool ok = true;
+              for (int i = 0; i < 2; i++) ok = ok && ended[i] == samples(at(i + 1)) && fabs(endLevel[i] - g.v[at(i + 1)]) < 1e-9;
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d ends the attack and decay 1 on the chip's sample and level", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, ok);
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d is where the chip is at decay 2's point", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(3)]) < 0.01);
               S.midi_in(0x80, 72, 0);
-              for (int k = 0; k < (int)(T4 * SR); k++) S.render(l, r, 1);
-              ck("filter EG: the release moves, two thirds of the way in its segment's time", fabs((eg.level - from) / (to - from) - 2.0 / 3) < 0.05);
+              for (long n = 0, end = samples(at(4)); n < end; n++) S.render(l, r, 1);
+              std::snprintf(what, sizeof what, "egview: filter EG %d %d %d %d is where the chip is at the release's point", fl[0], fl[1], fl[2], fl[3]);
+              ck(what, fabs(shown() - g.v[at(4)]) < 0.01);
           }
           S.all_off(); fp.p[7] = 0;
       }
@@ -1664,6 +2193,102 @@ int selftest(Synth& S) {
         ck("engine: a part on the insertion is heard through it", inserted > direct * 0.1f);
         ck("engine: a part on the insertion has no dry path", silent < direct * 0.001f);
         init_perf(S.perf); }
+      // 6c. ours, the effects bypass (Synth::fx_sample). Bypassed, the engine plays the performance as it would with
+      // No Effects, to the bit once the switch's crossfade is over, a part on the insertion included. Turned back on,
+      // the section starts from silence rather than from the tail it held; neither switch steps the output; and an
+      // effect edited while bypassed plays as a fresh load of the edited performance would.
+      { auto withEffects = [](Synth& T, bool insertion) {   // Hall 1, a chorus, an insertion and a tilted EQ
+            uint8_t* c = (uint8_t*)&T.perf;
+            const int set[][2] = {{168, 1}, {170, 100}, {171, 1}, {173, 90}, {175, 1}, {176, 64}, {179, 127}, {180, 76}, {184, 50}, {187, 90}};
+            for (auto& b : set) c[b[0]] = (uint8_t)b[1];
+            T.perf.part[0].p[0x14] = insertion;
+            T.fx_sync(); };                                    // the types' own parameters with them
+        for (bool insertion : {false, true}) {
+            auto A = std::make_unique<Synth>(), B = std::make_unique<Synth>();
+            withEffects(*A, insertion);
+            A->fxBypass = true;
+            withEffects(*B, insertion);
+            Effects::noEffects((uint8_t*)&B->perf);
+            B->fx_load((uint8_t*)&B->perf);
+            std::vector<float> al(256), ar(256), bl(256), br(256);
+            bool same = true; float peak = 0;
+            for (int k = 0; k < 120; k++) {
+                if (k == 0) { A->midi_in(0x90, 60, 100); B->midi_in(0x90, 60, 100); }
+                if (k == 60) { A->midi_in(0x80, 60, 0); B->midi_in(0x80, 60, 0); }
+                A->render(al.data(), ar.data(), 256); B->render(bl.data(), br.data(), 256);
+                for (int i = 0; i < 256; i++) {
+                    if (k * 256 + i >= Effects::FADE_SAMPLES && (al[i] != bl[i] || ar[i] != br[i])) same = false;
+                    peak = std::max(peak, std::fabs(bl[i]));
+                }
+            }
+            ck(insertion ? "bypass: bypassed is No Effects to the bit, a part on the insertion" : "bypass: bypassed is No Effects to the bit",
+               same && peak > 0.001f);
+        }
+        // bypassed, the engine still sleeps once its note has gone, and wakes for the next
+        { auto T = std::make_unique<Synth>();
+          withEffects(*T, false);
+          T->fxBypass = true;
+          std::vector<float> l(256), r(256);
+          T->midi_in(0x90, 60, 100);
+          for (int k = 0; k < 40; k++) T->render(l.data(), r.data(), 256);
+          T->midi_in(0x80, 60, 0);
+          for (int k = 0; k < 20 * SR / 256 && !T->asleep; k++) T->render(l.data(), r.data(), 256);
+          const bool slept = T->asleep;
+          T->midi_in(0x90, 60, 100);
+          float peak = 0;
+          for (int k = 0; k < 20; k++) { T->render(l.data(), r.data(), 256); for (float x : l) peak = std::max(peak, std::fabs(x)); }
+          ck("bypass: the engine sleeps while bypassed and wakes for a note", slept && !T->asleep && peak > 0.001f); }
+        // the switches, on fx_sample with a tone on the dry bus and both sends
+        auto play = [](Synth& T, int from, int n, std::vector<double>& out) {
+            for (int i = from; i < from + n; i++) {
+                const double x = i < SR * 3 / 10 ? 0.3 * sin(2 * PI * 200.0 * i / SR) : 0.0;
+                const double bus[8] = {x, x, 0, 0, x, x, x, x};
+                double l, r;
+                T.fx_sample(bus, l, r);
+                out.push_back(l);
+            } };
+        const int off = SR * 7 / 10, F = Effects::FADE_SAMPLES;   // bypassed from 0.35 s to 0.7 s, the tone stopping at 0.3
+        auto tail = [&](bool bypass) {
+            auto T = std::make_unique<Synth>(); withEffects(*T, false);
+            std::vector<double> o;
+            play(*T, 0, SR * 35 / 100, o);
+            T->fxBypass = bypass;
+            play(*T, SR * 35 / 100, off - SR * 35 / 100, o);
+            T->fxBypass = false;
+            play(*T, off, F + SR / 5, o);
+            double m = 0;
+            for (int i = off + F; i < (int)o.size(); i++) m = std::max(m, fabs(o[i]));
+            return m; };
+        const double rings = tail(false), after = tail(true);
+        ck("bypass: the section comes back from silence, not from the tail it held", rings > 1e-3 && after == 0);
+        { auto T = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o;
+          play(*T, 0, SR / 10, o);
+          T->fxBypass = true;
+          play(*T, SR / 10, SR / 10, o);
+          T->fxBypass = false;
+          play(*T, SR / 5, SR / 10, o);
+          auto step = [&](int a, int b) { double m = 0; for (int i = a + 1; i < b; i++) m = std::max(m, fabs(o[i] - o[i - 1])); return m; };
+          const double steady = step(SR / 20, SR / 10), on = step(SR / 10 - 8, SR / 10 + 2 * F), back = step(SR / 5 - 8, SR / 5 + 2 * F);
+          ck("bypass: switching it on or off does not step the output", steady > 1e-4 && on < 1.5 * steady && back < 1.5 * steady); }
+        { auto T = std::make_unique<Synth>(), U = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o, u;
+          T->fxBypass = true;
+          play(*T, 0, SR / 10, o);
+          T->perf.fx[168 - 80] = 3; T->perf.fx[170 - 80] = 120;   // Hall 2, louder, while bypassed
+          T->fx_sync();
+          play(*T, SR / 10, SR / 10, o);
+          memcpy(&U->perf, &T->perf, 192);
+          U->perf.part[0].p[0x14] = 0;
+          std::copy(T->fxDry.state.in[0], T->fxDry.state.in[0] + 16, U->fx.state.in[0]);   // the words a load finds, as T's will
+          std::copy(T->fx.state.lfo, T->fx.state.lfo + 16, U->fx.state.lfo);
+          U->fx_load((uint8_t*)&U->perf);
+          T->fxBypass = false;
+          play(*T, SR / 5, F + SR / 10, o);
+          play(*U, SR / 5, F + SR / 10, u);
+          double worst = 0;
+          for (int i = F; i < (int)u.size(); i++) worst = std::max(worst, fabs(o[SR / 5 + i] - u[i]));
+          ck("bypass: an effect edited while bypassed plays as a fresh load of it", worst == 0); } }
       // 6b. taking a performance cuts the sound first, as the FS1R does: all sound off, so the channels go where they are rather than releasing.
       // Before this only the plug-in's preset browser did it and a performance bulk from a host or the MIDI in left notes playing on through the new voices.
       { std::vector<float> a(256), b(256);

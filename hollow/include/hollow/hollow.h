@@ -175,6 +175,59 @@ struct StageCurve {
 using StageModel = std::function<StageCurve(const std::map<std::string, double>& in)>;
 void registerStageModel(const std::string& name, StageModel model);
 
+// What one band of an "eq" widget does to n tones, in dB, for a widget with "model": `param` is its gain's, or a
+// filter's frequency's. False draws the band's usual shape. Called at every paint and mouse move over the plot.
+using EqModel = std::function<bool(const State& state, int param, const double* hz, int n, double* db)>;
+void registerEqModel(const std::string& name, EqModel model);
+
+// What the models below answer. One that takes long works on a thread of its own and says Late until it is done, with its
+// last answer if that fits the same axes, else with an empty one: the widget draws that and asks again a frame later.
+enum class Answer { None, Ready, Late };   // nothing to draw, what was asked, not yet
+
+// What an effect makes of a click, for a "taps" widget ("model" in docs/skin-format.md): the first `ms` milliseconds as
+// n points, each the output furthest from zero there, 1 the click itself. out[(2 * from + to) * n + i]: from 0 the click
+// in the left input, 1 in the right, 2 in both, to 0 the left output and 1 the right. `type` is the param the widget's
+// model names. With n 0 it only says when the last echo comes, in out[0] in ms, for a tap that stands there, and at once.
+using ClickModel = std::function<Answer(const State& state, int type, double ms, int n, std::vector<float>& out)>;
+void registerClickModel(const std::string& name, ClickModel model);
+
+// What an effect's LFO does to the sound over time, for a "sweep" widget: the first `ms` milliseconds as columns, each
+// `rows` levels, 1 the sound as it goes in, from the bottom up: of the delays from lo to hi ms ("delay"; hi comes as 0,
+// for the model to set), of the tones from lo to hi Hz ("tone"), or the one row of the whole sound ("level"); or what
+// a touch wah does to the tones as a tone at `at` dB goes in for the first half and stops ("touch").
+// out[((2 * from + to) * rows + row) * columns + column], from and to as a click model's. The rest is as there, too.
+struct SweepView {
+    std::string show;
+    double ms = 0;
+    int columns = 0, rows = 0;
+    double lo = 0, hi = 0;
+    double at = 0;
+};
+using SweepModel = std::function<Answer(const State& state, int type, SweepView& view, std::vector<float>& out)>;
+void registerSweepModel(const std::string& name, SweepModel model);
+
+// What a drive or a dynamics effect makes of a tone, for a "drive" widget: the levels in dB that come out for those going
+// in, and beside them either two periods of the tone at level `at` as it goes in and as it comes out, or how the gain in
+// dB follows a step up and then one down, each over a time the model chooses. The rest is as a click model's.
+struct DriveView {
+    std::vector<double> in;        // asked
+    double at = 0;
+    bool time = false;             // the gain over time, not the wave
+    int n = 0;                     // points for each of its halves
+    std::vector<double> out;       // answered
+    std::vector<float> wave;       // the one going in, then the one coming out
+    double ms[2] = {};
+    std::vector<double> gain;      // after the step up, then after the one down
+};
+using DriveModel = std::function<Answer(const State& state, int type, DriveView& view)>;
+void registerDriveModel(const std::string& name, DriveModel model);
+
+// How a reverb dies away, for a "decay" widget: how much of the sound in the octave around each of the hz is still to
+// come, in dB below all of it, at n moments over the first `ms` milliseconds: left[tone * n + i]. The rest is as a click
+// model's.
+using DecayModel = std::function<Answer(const State& state, int type, double ms, int n, const std::vector<double>& hz, std::vector<double>& left)>;
+void registerDecayModel(const std::string& name, DecayModel model);
+
 // ---- implemented once per product (plugins/<name>/plugin.cpp) ---------------------------------
 
 const Info& pluginInfo();
