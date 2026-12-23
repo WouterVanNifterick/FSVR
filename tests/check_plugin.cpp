@@ -1161,6 +1161,10 @@ int main() {
         edit({9, 3, 8, 1, 3, 1, 5});
         a.set("fseq.number", 37);
         check("picking VocalArp", vocalArp);
+        std::vector<uint8_t> internal;   // the bank's Fseq 1, which is the host's Int 1
+        addBulk(internal, 0x60, 0, bytes(0x60));
+        writeBytes(tmp / "Library" / "Internal.syx", internal);
+        CHECK(a.until([&] { return rowOf(a, "bank.list", "Internal") > 0; }), "the Internal bank was not read");
         a.set("perf.program", 12);
         CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load (\"%s\")", a.data("perf.name").c_str());
         check("A013 Dirt Vocoder", dirtVocoder);
@@ -1177,9 +1181,9 @@ int main() {
 
         const std::string jan = a.data("fseq.display");
         hostSets(0x16, 0, 2);
-        hostPicks(0, 2);   // Int 1 is the user's first
-        CHECK(a.until([&] { return a.is("fseq.user", 1) && a.data("fseq.display") != jan; }), "the host's pick did not load the user's first Fseq (U%g)", a.get("fseq.user"));
-        CHECK(a.is("fseq.loop_mode", 0) && a.is("fseq.pitch_mode", 0), "the user's first Fseq kept Jan-On's loop mode or pitch mode");
+        hostPicks(0, 2);
+        check("the host picking Int 1", vocalArp);
+        CHECK(a.data("fseq.display") != jan, "the host's Int 1 did not load");
         hostSets(0x16, 1, 2);
         hostPicks(44, 2);
         check("the host picking Jan-On again", janOn);
@@ -1219,7 +1223,7 @@ int main() {
         settled("the host moving the Fseq part", edits);
         CHECK(a.is("fseq.part", 2), "the host's Fseq part shows %g", a.get("fseq.part"));
 
-        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the user's first.
+        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the Internal bank's first.
         std::memcpy(fseq.data(), "OwnFseq ", 8);
         m.clear();
         addBulk(m, 0x60, 0, fseq);
@@ -1299,6 +1303,49 @@ int main() {
         m.set("sys.rx_program", 0);
         play(1, 3, 6);
         CHECK(part1(3, 5), "Receive Program Change off took a bank select or a program change");
+    }
+
+    // A library bank answers to the number its name starts with, and the one named Internal is Int.
+    {
+        const auto held = engine();
+        for (const bool live : {false, true}) {
+            std::vector<uint8_t> file;
+            for (int program = 1; program <= (live ? 129 : 2); ++program)
+                for (auto& b : held) {
+                    if (b.first != 0x10 && b.first != 0x40) continue;
+                    const std::string name = (live ? "Live " : "Int ") + std::to_string(program) + "        ";
+                    std::vector<uint8_t> d = b.second;
+                    std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
+                    addBulk(file, b.first, 0, d);
+                }
+            writeBytes(tmp / "Library" / (live ? "5 Live.syx" : "Internal.syx"), file);
+        }
+        Rig m;
+        auto play = [&](uint8_t ch, uint8_t msb, uint8_t lsb, uint8_t prog) {
+            m.midi({(uint8_t)(0xB0 | ch), 0, msb});
+            m.midi({(uint8_t)(0xB0 | ch), 32, lsb});
+            m.midi({(uint8_t)(0xC0 | ch), prog});
+        };
+        auto loads = [&](const std::string& perf) { return m.until([&] { return m.data("perf.name") == perf; }); };
+        CHECK(m.until([&] { return rowOf(m, "bank.list", "5 Live") > 0; }), "the bank was not read");
+        play(0, 5, 0, 1);
+        CHECK(loads("Live 2"), "MSB 5 program 2 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 5, 1, 0);
+        CHECK(loads("Live 129"), "MSB 5 LSB 1 program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 63, 64, 0);
+        CHECK(loads("Int 1"), "Int program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 5, 1, 1);   // past its 129
+        play(0, 6, 0, 0);   // no such bank
+        m.until([] { return false; }, 200);
+        CHECK(m.data("perf.name") == "Int 1", "a program no bank has loaded \"%s\"", m.data("perf.name").c_str());
+        m.set("sys.pgm_mode", 1);   // Multi
+        m.set("part.rcv_ch.p1", 1);
+        m.until([] { return false; }, 200);
+        play(1, 5, 0, 1);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Live 2"; }), "MSB 5 program 2 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(1, 63, 0, 0);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
     }
 
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.
