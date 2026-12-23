@@ -115,7 +115,7 @@ The square's position and random amounts are host params, so they automate. The 
 
 ## MIDI
 
-Notes, bend, aftertouch, controllers, RPN and NRPN, clock and sysex reach the engine as the unit takes them, and the performance's controller sets route the sources to the destinations. Program change follows the unit's system settings: in Performance mode, on the performance channel, it picks a performance of the bank last selected (bank select MSB 63, then LSB 64 for your library's performances, 65 to 67 for Preset A to C); in Multi mode it picks a voice, from its bank, for each part on that channel (LSB 0 to 11 selects Int or PrA to PrK). The receive switches on the Performance page gate both. A sysex dump or parameter change sent to the plug-in is taken as the unit takes it, which is how an external editor drives it, and dump requests are answered on the plug-in's MIDI output.
+Notes, bend, aftertouch, controllers, RPN and NRPN, clock and sysex reach the engine as the unit takes them, and the performance's controller sets route the sources to the destinations. Program change follows the unit's system settings: on the performance channel it picks a performance of the bank last selected (bank select MSB 63, then LSB 64 for your library's performances, 65 to 67 for Preset A to C); on another channel, in Multi mode or with the performance channel off, it picks a voice for each part there (LSB 0 to 11 selects Int or PrA to PrK). The receive switches on the Performance page gate both. A sysex dump or parameter change sent to the plug-in is taken as the unit takes it, which is how an external editor drives it, and dump requests are answered on the plug-in's MIDI output.
 
 ## Sessions
 

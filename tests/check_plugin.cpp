@@ -1273,6 +1273,35 @@ int main() {
         CHECK(a.is("op.1.v.level.p1", 42), "part 1's edit did not come back (level %g)", a.get("op.1.v.level.p1"));
     }
 
+    // Bank select and program change go where the FS1R's firmware takes them.
+    {
+        Rig m;
+        auto settle = [&] { m.until([] { return false; }, 200); };
+        auto play = [&](uint8_t ch, uint8_t lsb, uint8_t prog) {
+            settle();   // a system param set just before is in
+            m.midi({(uint8_t)(0xB0 | ch), 0, 0x3F});
+            m.midi({(uint8_t)(0xB0 | ch), 32, lsb});
+            m.midi({(uint8_t)(0xC0 | ch), prog});
+            settle();
+        };
+        auto part1 = [&](int bank, int program) { return m.is("part.bank.p1", bank) && m.is("part.program.p1", program); };
+        m.set("sys.pgm_mode", 1);   // Multi
+        play(0, 0x42, 5);
+        CHECK(m.until([&] { return m.data("perf.name") == "Spacy Aaah"; }), "in Multi mode the performance channel left \"%s\"", m.data("perf.name").c_str());
+        m.set("part.rcv_ch.p1", 1);
+        play(1, 1, 9);
+        CHECK(part1(2, 10), "in Multi mode part 1's channel chose bank %g program %g, not PrA 010", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.pgm_mode", 0);
+        play(1, 2, 4);
+        CHECK(part1(2, 10), "in Performance mode part 1's channel chose a voice");
+        m.set("sys.perf_channel", 17);   // off
+        play(1, 2, 4);
+        CHECK(part1(3, 5), "with no performance channel part 1's chose bank %g program %g, not PrB 005", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.rx_program", 0);
+        play(1, 3, 6);
+        CHECK(part1(3, 5), "Receive Program Change off took a bank select or a program change");
+    }
+
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.
     {
         a.set("perf.bank", 0);

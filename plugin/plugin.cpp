@@ -659,7 +659,6 @@ private:
     std::vector<uint8_t> outMsg = std::vector<uint8_t>(64);
     std::array<uint8_t, 619> voiceBulk;
     int bankMsb[16], bankLsb[16];
-    int perfBankSel = -1;              // the performance bank a bank select chose (0x40 Int .. 0x43 PrC)
     uint32_t noise[4] = {1, 1, 1, 1};  // per part, the morph jitter's generator
     int seedSeen[4] = {-1, -1, -1, -1};
     std::atomic<int> lastNote{-1};
@@ -951,14 +950,9 @@ private:
         }
         if (st8 == 0xB0 && n >= 3) {
             const int cc = b[1], v = b[2];
-            if (cc == 0) bankMsb[ch] = v;
-            if (cc == 32) {                        // the engine's own rule (midi.cpp control_change)
-                bankLsb[ch] = v;
-                if (model.sys[0x12] && bankMsb[ch] == 0x3F) {
-                    if (v >= 0x40 && v <= 0x43) perfBankSel = v;
-                    for (int p = 0; p < 4; ++p)
-                        if (v <= 0x0B && listens(p, ch)) st.set((size_t)partBank[p], v + 1);
-                }
+            if (cc == 0 || cc == 32) {             // kept for the next program change, as on the unit
+                (cc ? bankLsb : bankMsb)[ch] = v;
+                return;
             }
             if (cc != 64 && cc != 11) adoptWanted = true;   // most write a part byte; the wheel moves the bytes its sets edit
         }
@@ -972,14 +966,16 @@ private:
         dev.sendMidi(b, (size_t)n);
     }
 
-    // Program change as the FS1R takes it, out of the factory banks and the user library: on the performance channel in Performance mode a performance of the bank selected (Int = the user's), in Multi mode a voice for each part on the channel, from its bank.
+    // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the user library
+    // (Int): on the performance channel a performance, on another a voice for each part there, in Multi mode or with
+    // the performance channel off.
     void programChange(int ch, int prog) {
         if (!model.sys[0x13]) return;              // program change receive off
+        int lsb = -1;                              // the bank selected since the last one, -1 for the current bank
+        if (model.sys[0x12] && bankMsb[ch] == 0x3F) std::swap(lsb, bankLsb[ch]);
         const int pc = perfChannel();
-        if (model.sys[0x08] == 0) {
-            if (!(pc == 0x10 || (pc != 0x7F && ch == pc))) return;
-            int bank = perfBankSel;
-            if (bank < 0x40) bank = get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
+        if (pc == 0x10 || pc == ch) {
+            const int bank = lsb >= 0x40 && lsb <= 0x43 ? lsb : get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
             if (bank == 0x40) {
                 if (prog + 1 <= userPerfs.load()) { st.set((size_t)perfUser, prog + 1); st.set((size_t)perfBank, 1); }
             } else {
@@ -988,10 +984,12 @@ private:
             }
             return;
         }
+        if (pc != 0x7F && !model.sys[0x08]) return;
         for (int p = 0; p < 4; ++p) {
             if (!listens(p, ch) || get(partBank[p]) == 0) continue;
-            if (get(partBank[p]) == 1) st.set((size_t)partUser[p], prog + 1);
-            else st.set((size_t)partProgram[p], prog + 1);
+            const int bank = lsb >= 0 && lsb <= 0x0B ? lsb + 1 : (int)get(partBank[p]);
+            st.set((size_t)(bank == 1 ? partUser : partProgram)[p], prog + 1);
+            st.set((size_t)partBank[p], bank);
         }
     }
 
