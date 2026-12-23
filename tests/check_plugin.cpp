@@ -1313,6 +1313,58 @@ int main() {
         CHECK(a.until([&] { return a.get("part.cutoff.p1") == rest; }), "the Cutoff did not come back to %g with the wheel (%g)", rest, a.get("part.cutoff.p1"));
     }
 
+    // A preset dropped on a bank is copied there, a performance with the voices and the Fseq it plays, factory ones too.
+    {
+        std::vector<uint8_t> unit, set;
+        int voices = 0, fseqs = 0;   // what the two dropped performances play
+        for (auto& b : engine()) {
+            std::vector<uint8_t> d = b.second;
+            if (b.first == 0x10) {
+                std::memcpy(d.data(), "Set Perf    ", 12);
+                addBulk(set, 0x10, 0, d);
+                std::memcpy(d.data(), "Unit Perf   ", 12);
+                d[192 + 1] = 1;   // part 1 plays Int voice 21
+                d[192 + 2] = 20;
+                addBulk(unit, 0x11, 0, d);
+                for (int part = 0; part < 4; ++part) voices += d[(size_t)(192 + 52 * part + 1)] != 0;
+                fseqs += d[0x15] != 0;
+            } else if (b.first == 0x40) {
+                std::memcpy(d.data(), "SETVOX    ", 10);
+                addBulk(set, 0x40, 0, d);
+                std::memcpy(d.data(), "UNITVOX   ", 10);
+                addBulk(unit, 0x51, 20, d);
+            }
+        }
+        writeBytes(tmp / "Library" / "Drag From.syx", unit);
+        writeBytes(tmp / "Library" / "Drag To.syx", set);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag From") && lineOf("bank.list", "Drag To"); }), "the two banks were not read");
+        a.set("browse.bank", lineOf("bank.list", "Drag To"));
+        auto drop = [&](const std::string& code, int row) {
+            a.st->setData("live.message", "");
+            request("bank.drop", "bank\tcopy\t1\t" + code + "\t" + std::to_string(row));
+            CHECK(a.until([&] { return !a.data("live.message").empty(); }), "dropping %s on bank %d did nothing", code.c_str(), row);
+        };
+        const int to = lineOf("bank.list", "Drag To");
+        drop("U" + std::to_string(lineOf("perf.user.list", "Unit Perf")), to);
+        drop("A001", to);
+        voices += 2;   // A001's, on part 1, and Set Perf's
+        fseqs += 1;
+        CHECK(a.lines("browse.perf.list") == 3 && a.lines("browse.voice.list") == voices && a.lines("browse.fseq.list") == fseqs, "the bank holds %d performances, %d voices and %d Fseqs, not 3, %d and %d (%s)",
+              a.lines("browse.perf.list"), a.lines("browse.voice.list"), a.lines("browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
+        const std::string ui = a.st->ui();
+        a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
+        drop("A001", to);
+        a.st->setUi(ui);
+        CHECK(a.lines("browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("browse.voice.list"), voices + 1);
+        for (const char* perf : {"Set Perf", "Unit Perf"}) {
+            a.set("browse.perf", rowOf(a, "browse.perf.list", perf, 1));
+            const std::string vox = perf[0] == 'S' ? "SETVOX" : "UNITVOX";
+            CHECK(a.until([&] { return a.data("perf.name") == perf && a.data("part.voice.p1") == vox; }), "\"%s\" plays \"%s\"", perf, a.data("part.voice.p1").c_str());
+        }
+        drop("A001", 0);
+        CHECK(a.data("live.message") == "The Yamaha FS1R bank is read only", "a drop on the factory bank said \"%s\"", a.data("live.message").c_str());
+    }
+
     // A bank past 16,384 voices: every row loads. A merged DX7 .syx can hold 40,000, and the browser's row
     // params stopped at 16,384, so every row past it loaded row 16,384.
     {

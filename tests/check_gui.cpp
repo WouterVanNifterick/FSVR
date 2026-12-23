@@ -3005,6 +3005,19 @@ int main() {
             }
         }
 
+        {   // a preset dragged onto a bank
+            Rect from{}, to{};
+            if (u.rect("pages/library/perfs_bank", from) && u.rect("pages/library/banks", to))
+                u.drag(from.x + 80, from.y + 11, to.x + 40 - from.x - 80, to.y + bankRow * 25 - from.y);
+            CHECK(u.until([&] { return u.lines("browse.perf.list") == 2; }), "a preset dragged onto its bank left %d there (%s)", u.lines("browse.perf.list"),
+                  u.data("live.message").c_str());
+            u.row("pages/library/perfs_bank", 1, true);
+            u.choose("Delete");
+            u.settle();
+            u.click(M + "delete");
+            CHECK(u.until([&] { return u.lines("browse.perf.list") == 1; }), "the copy was not deleted");
+        }
+
         // ---- a user preset's right-click menu: Rename, Edit Attributes, Paste Attributes, Delete --------
         u.row("pages/library/banks", bankRow);
         u.settle();

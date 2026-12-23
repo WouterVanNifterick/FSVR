@@ -1688,6 +1688,7 @@ private:
         if (std::string path = take("fsvr.export"); !path.empty()) exportPreset(path);
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
+        if (std::string d = take("bank.drop"); !d.empty()) dropOnBank(d);
         if (std::string c = st.data("item.context"); c != itemSeen) {
             std::lock_guard<std::mutex> g(ctl);
             describeItem(itemSeen = c);
@@ -2587,6 +2588,51 @@ private:
         relocate(was, was.path);
         writeLists();
         describeBank(bankSeen);
+    }
+
+    // A preset dropped on a bank is copied into it. The drop's last fields are the preset's code and the bank's row.
+    void dropOnBank(const std::string& drop) {
+        const size_t row = drop.rfind('\t'), code = drop.rfind('\t', row - 1) + 1;
+        const std::string tab = browseTab();
+        std::lock_guard<std::mutex> g(ctl);
+        const Target from = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, drop.substr(code, row - code));
+        const Item* it = itemOf(from);
+        const int k = std::atoi(drop.c_str() + row) - 1;
+        if (!it || k >= (int)lib.banks.size()) return;
+        if (k < 0) { message("The Yamaha FS1R bank is read only"); return; }
+        if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
+        const Library::Ref* ref = refOf(from);
+        // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
+        size_t at = SIZE_MAX;
+        for (auto& perf : lib.banks[(size_t)k].perfs)
+            if (from.kind && !perf.fromDx) at = std::min(at, perf.at);
+        const std::string name = it->name;
+        const Loaded was = loaded();
+        std::string err;
+        if (!lib.splice(k, {{at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)}}, err)) { message(err); return; }
+        relocate(was, was.path);
+        writeLists();
+        message("Copied \"" + name + "\" to " + lib.banks[(size_t)k].name);
+    }
+
+    // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
+    std::vector<uint8_t> copyOf(const Item& it, const Bank* bank) {
+        if (it.address >= 0x40) return readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0);
+        std::vector<uint8_t> out = it.syx;
+        if (!it.address) return out;   // a DX voice
+        const uint8_t* d = it.data();
+        auto add = [&](const std::vector<uint8_t>& syx) { out.insert(out.end(), syx.begin(), syx.end()); };
+        for (int p = 0; p < 4; ++p) {
+            const uint8_t* q = d + 192 + 52 * p;
+            const int fv = factoryVoice(q[1], q[2]);
+            const Item* v = bank && it.partVoice[p] >= 0 ? &bank->voices[(size_t)it.partVoice[p]]
+                          : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
+                          : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
+            if (v) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
+        }
+        const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
+        if (f) add(readdress(f->syx, 0x60, 0, 0));
+        return out;
     }
 
     void exportFseq(const std::string& path) {
