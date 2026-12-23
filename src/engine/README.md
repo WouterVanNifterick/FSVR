@@ -8,7 +8,7 @@
 | `scales.h` | the FS1R's byte-to-register scales: velocity, key tracking, pan, the 0..99 to 0..127 conversions |
 | `notes.cpp` | note on and off, channel allocation (over `nchan` channels, the note reserves scaled to them: ours, `docs/Differences.md`), operator setup, pitch, portamento, the pitch EG, LFO1, the 192.3 Hz tick, the filter and polyphony latch, and what a part byte written does to the notes (`part_written`, `silence_part`) |
 | `controllers.cpp` | the eight controller sets, the three scalers and the 48 destinations |
-| `fseq.cpp` | formant sequence playback and MIDI clock |
+| `fseq.cpp` | formant sequence playback, MIDI clock, and what a picked Fseq sets in the performance |
 | `midi.cpp` | MIDI in, controllers, RPN/NRPN, sysex replies and dumps |
 | `tuning.h` | our cost knobs: control-rate decimation, queue caps. Ours, and changing one must not change the output |
 | `render.cpp` | the sample loop: tick, channels (`tonegen/`), filter voices (`filters/`), part buses, effects (`effects/`); ours: it runs in segments between ticks, the sounding channels through the lane kernel W at a time (`tonegen/lanes.h`, `kernel/`) and the rest one by one over the segment, then the mix a sample at a time, with the serial loop kept as the reference (`FSVR_RENDER=serial`), and it sleeps while nothing sounds; it keeps each part bus's peak for a meter; `fx_load`, `fx_sync` and `fx_sample` keep the bypass's section in step with the performance and crossfade between the two |

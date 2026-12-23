@@ -18,6 +18,18 @@ void Synth::fseq_loop(int& lo, int& hi, int& dir) const {
     lo = clampi(std::min(ls, le), 0, fseq.endStep); hi = clampi(std::max(ls, le), 0, fseq.endStep);
 }
 
+void Synth::fseq_pick() {
+    uint8_t* c = perf.c;
+    const int ls = std::min(fseq.loopStart, fseq.endStep), le = std::min(fseq.loopEnd, fseq.endStep);
+    c[0x1A] = c[0x1B] = 0;                             // start offset
+    c[0x1C] = (uint8_t)(ls >> 7); c[0x1D] = (uint8_t)(ls & 0x7F);
+    c[0x1E] = (uint8_t)(le >> 7); c[0x1F] = (uint8_t)(le & 0x7F);
+    c[0x20] = (uint8_t)fseq.loopMode;
+    c[0x22] = (uint8_t)fseq.velTempo;                  // speed velocity
+    c[0x23] = (uint8_t)fseq.pitchMode;
+    c[0x26] = (uint8_t)fseq.delay;
+}
+
 void Synth::fseq_start(int vel) {
     int ratio = perf.c[0x18] << 7 | perf.c[0x19];
     fseqClock = ratio < 100;                           // below 10.0 % the word is a MIDI clock division 0..4
