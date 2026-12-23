@@ -42,13 +42,10 @@
   "plot_grid": "#ffffff24",
   "plot_zero": "#ffffff50",
   "drive_zero": "#ffffff70",
-  "plot_handle": "#eef3f4ff",
-  "plot_area": "#86eac24d",
-  "plot_area2": "#86eac205",
+  "fx_handle": "#eef3f4ff",
   "plot_curve": "#86eac2ff",
-  "plot_glow": "#86eac222",
   "plot_wave": "#ffb06aff",
-  "taps_colour": "#eef3f4ff",
+  "plot_tap": "#eef3f4ff",
   "curve_handle": "#effff8ff",
   "envelope_dots": "#ffffff59",
   "velocity_off": "#00000066",
@@ -78,8 +75,7 @@
   "key_range_selected": "#82ca9cff",
   "key_range_selected_black": "#3f7a55ff",
   "key_range_gap": "#0c1112ff",
-  "key_range_arrow": "#111416ff",
-  "key_range_rail": "#11141666"
+  "key_range_arrow": "#111416ff"
  },
  "menu": {
   "font": "menu_black_10",
