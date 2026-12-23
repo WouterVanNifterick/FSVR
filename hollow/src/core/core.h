@@ -131,6 +131,7 @@ struct Action {
     Vars vars;                   // Goto and Set; Data and Modal: text key (may hold {vars}) to text
     Vars set;                    // Goto and Value: skin-wide vars it sets before it shows the view
     double amount = 0;           // Step; Value: the value it sets; Scale: the scale it sets (0: the menu)
+    bool wrap = false;           // Step: wrap at the param's bounds instead of stopping
     std::string key, nameKey;    // Presets: the envelope data key, the text key of the name field
     bool save = false;           // Presets: store into the chosen slot instead of loading it
     int perColumn = 0;           // Presets: items per menu column
