@@ -727,9 +727,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -2101,7 +2101,7 @@
     176
    ],
    "fill": {
-    "colour": "#384243ff"
+    "colour": "@display_screen"
    },
    "surface": false
   },
@@ -2119,8 +2119,8 @@
    "fseq": "fseq.number",
    "layer": 4,
    "line": "@op{n}_line",
-   "line2": "#f2f6f6ff",
-   "dots": "#c80800ff",
+   "line2": "@fseq_line2",
+   "dots": "@display_dots",
    "loop": [
     "fseq.loop_start",
     "fseq.loop_end"
@@ -2146,8 +2146,8 @@
    "key": "fseq.display",
    "layer": 4,
    "line": "@op{n}_line",
-   "line2": "#f2f6f6ff",
-   "dots": "#c80800ff",
+   "line2": "@fseq_line2",
+   "dots": "@display_dots",
    "loop": [
     "fseq.loop_start",
     "fseq.loop_end"

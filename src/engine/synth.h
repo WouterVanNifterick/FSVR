@@ -52,6 +52,14 @@ struct Synth {
     // The allocator's cursors: the last channel allocated, and the last one each part took. Allocation walks from these rather than from channel 0, which is what fixes the channel a note lands on. While a part has its filter on there are two more walks, each over half the channels; the parts with a filter take the sixteen the filter chip is wired to, the others the rest. nextChan is the cursor of the whole, the low and the high walk.
     int nextChan[3] = {0, 0, FILTER_CHANNELS}, partChan[4] = {0, 0, 0, 0};
     Effects fx;
+    // Ours (docs/Differences.md, Bypass effects): while fxBypass is on the section plays as it would with No Effects,
+    // from fxDry, a twin loaded with the performance less its effects that computes only what reaches the DAC then
+    // (Effects::runDry). fxDryOn is the side playing; a switch crossfades over fxSwap samples, and fx comes back from
+    // silence.
+    Effects fxDry; bool fxBypass = false, fxDryOn = false; int fxSwap = 0;
+    void fx_load(const uint8_t* common);
+    void fx_sync();
+    void fx_sample(const double bus[8], double& l, double& r);
     // The voice filters. fltSw is the parts' filter switches as last latched, a bit a part.
     // Ours (docs/Differences.md): filter32 gives the channels past the sixteenth filter voices too, a bank per sixteen, so a part with its filter on plays every voice instead of the FS1R's 16. fltWide is it as last latched.
     Filter flt; int fltSw = 0; bool filter32 = true, fltWide = false;
@@ -99,7 +107,7 @@ struct Synth {
     float lastL = 0, lastR = 0; int quiet = 0; bool asleep = false;
     float partPeak[4] = {};   // ours, for a meter: each part's bus peak since Device::levels took it; the render never reads it
 
-    Synth() { init_perf(perf); init_system(); for (int c = 0; c < NCHAN; c++) seed_unvoiced(ch[c], c); fx.load((uint8_t*)&perf); if (const char* r = getenv("FSVR_RENDER")) serialOnly = !strcmp(r, "serial"); }
+    Synth() { init_perf(perf); init_system(); for (int c = 0; c < NCHAN; c++) seed_unvoiced(ch[c], c); fx_load((uint8_t*)&perf); if (const char* r = getenv("FSVR_RENDER")) serialOnly = !strcmp(r, "serial"); }
     void init_system();
     static inline double sendlvl(int v) { return db2lin(-LEVEL_DB * SENDTAB[clampi(v, 0, 127)]); }
 
@@ -195,6 +203,8 @@ struct Synth {
     // ---------------------------------------------------------------- Fseq
     // The loop points are the performance's own bytes and nothing else. Every trigger reads performance bytes 0x1C-0x1F straight into the loop points; the Fseq header's own pair is the default the panel copies into a performance when you select the Fseq, not a fallback the player reaches for. This used to fall back when the two were equal, which turned a performance that the FS1R freezes on its first frame into one that plays. Eight factory performances set them equal on purpose, "Zap !" at 127 and "Replicant" at 94.
     void fseq_loop(int& lo, int& hi, int& dir) const;
+    // An Fseq picked by its bank or number, or sent as the current one, sets the performance to play it as its header says. One that comes with a performance does not: the performance has settings of its own.
+    void fseq_pick();
     void fseq_start(int vel);
     // One frame forward. oneway loops the section between the loop points while a key is held and then
     // plays out the rest; round ping-pongs between them (owner's manual page 34).

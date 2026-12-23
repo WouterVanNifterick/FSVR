@@ -42,6 +42,10 @@ public:
     void setBend14(bool on);
     // Ours: a new filter cutoff glides over 10 ms (the default), or steps a semitone a byte as on the FS1R (off).
     void setCutoffGlide(bool on);
+    // Ours: the effects bypassed (on) or not (the default). Bypassed, the output is the performance's with No Effects,
+    // its three types off and its EQ flat, for a fraction of the effect section's work; the performance keeps its
+    // effects. A switch crossfades over 8 ms. Call it from the audio thread, between process calls.
+    void setFxBypass(bool on);
 
     // ---- MIDI. One channel message or one complete sysex message per call.
     void sendMidi(const uint8_t* bytes, size_t len);
@@ -91,6 +95,26 @@ public:
     // (hi * 256 + lo * 2), and a gain 0..1 as its level byte (an attenuation, 0 loudest).
     static int fseqWord(double hz);
     static int fseqLevel(double gain);
+    // What one effect block (0 reverb, 1 variation, 2 insertion) makes of a click, for a plot: its own program run on
+    // it. `common` is a performance's 192 common bytes; peaks holds 6 * n, see clickResponse in effects/effects.h.
+    static bool effectClick(const uint8_t* common, int block, double ms, int n, float* peaks);
+    // How a reverb (block 0 or 1) dies away in each of some octaves, for a plot (db holds bands * n, over ms), and when the last of
+    // the insertion's early reflections comes, in ms: see tailResponse and reflectionsLast in effects/effects.h.
+    static bool effectTail(const uint8_t* common, int block, int n, const double* hz, int bands, double* db, double& ms);
+    static double effectLast(const uint8_t* common);
+    // What the LFO of a modulation effect (block 1 or 2) does over time, for a plot: show 0 the delays, 1 the tones, 2
+    // the level; levels holds 6 * rows * columns, see sweepResponse in effects/effects.h.
+    static bool effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels);
+    // What a touch wah does over a tone at db that stops halfway, as effectSweep's tones, see touchResponse there.
+    static bool effectTouch(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels);
+    // The level in dB of n tones after one filter of an effect or the master EQ, for a plot: `at` is the common byte of its
+    // gain or cutoff, the first of two when wide, see filterResponse in effects/effects.h.
+    static bool effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db);
+    // What a compressor, gate, distortion or amp simulator (block 1 or 2) makes of a tone, for a plot: how loud it comes
+    // out at each of n levels, its wave at one (wave holds 2 * 192, or is null), and how fast the gain follows a step up
+    // and one down (db holds 2 * n), see driveResponse and dynamicsResponse in effects/effects.h.
+    static bool effectDrive(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave);
+    static bool effectDynamics(const uint8_t* common, int block, int n, double ms[2], double* db);
     void forceChannel(int channel);            // -1 = parts use their own receive channels
 
     // Which lane kernels the engine runs on this CPU: scalar, sse2, avx2 or neon (src/kernel/README.md).

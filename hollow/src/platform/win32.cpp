@@ -11,9 +11,11 @@
 #include <commdlg.h>
 #include <ole2.h>
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <map>
 #include <mutex>
+#include <thread>
 #include <vector>
 #include <cwchar>
 
@@ -33,7 +35,11 @@ struct PlatformWindow {
     HWND frame = nullptr;       // platformPopup: the top-level window this one fills
     IDropTarget* drop = nullptr;   // skin.json "drop": registered with OLE while the window is up
     bool ole = false;              // and OleInitialize to balance
+    std::thread clock;          // platformFrames: the frame clock while it runs
+    std::atomic<bool> clockOn{false}, framePosted{false};
 };
+
+constexpr UINT kFrameMsg = WM_APP + 0x48;   // the frame clock's beat, posted to the window
 
 static int classUsers = 0;
 static wchar_t className[64];
@@ -96,6 +102,7 @@ static unsigned chordChar(unsigned vk) {
     case VK_OEM_PERIOD:
     case VK_DECIMAL: return '.';
     case VK_OEM_COMMA: return ',';
+    case VK_SPACE: return ' ';
     default: return 0;
     }
 }
@@ -237,7 +244,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     Gui& g = *w->gui;
     int s = g.scale();
     int x = floorDiv(GET_X_LPARAM(lp), s), y = floorDiv(GET_Y_LPARAM(lp), s);
-    bool shift = (wp & MK_SHIFT) != 0;
+    bool shift = (wp & MK_SHIFT) != 0, ctrl = (wp & MK_CONTROL) != 0;
     switch (msg) {
     case WM_PAINT: {
         PAINTSTRUCT ps;
@@ -264,7 +271,7 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             platformFocus(w, true);
             if (keyLogOn()) keyLog("click focus-now=%p ours=%p active=%p", (void*)GetFocus(), (void*)hwnd, (void*)GetActiveWindow());
         }
-        g.mouseDown(x, y, false, msg == WM_LBUTTONDBLCLK, shift);
+        g.mouseDown(x, y, false, msg == WM_LBUTTONDBLCLK, shift, ctrl);
         return 0;
     case WM_RBUTTONDOWN:
         g.mouseDown(x, y, true, false, shift);
@@ -298,6 +305,10 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_TIMER:
         g.tick();
+        return 0;
+    case kFrameMsg:   // the next beat may be posted from now on
+        w->framePosted = false;
+        g.frame();
         return 0;
     // The editor holds the keyboard while its window is up, so a skin's "keys" shortcuts work without a
     // click first. It consumes only what it has a use for: text entry, a menu, the focused control, a modal, or
@@ -559,6 +570,7 @@ void platformClose(PlatformWindow* w) {
         if ((WNDPROC)GetWindowLongPtrW(w->root, GWLP_WNDPROC) == rootProc) SetWindowLongPtrW(w->root, GWLP_WNDPROC, (LONG_PTR)w->rootProc);
     }
     if (w->tip) DestroyWindow(w->tip);
+    platformFrames(w, false);
     KillTimer(w->hwnd, 1);
     if (w->drop) {
         RevokeDragDrop(w->hwnd);
@@ -583,6 +595,35 @@ void platformInvalidate(PlatformWindow* w, Rect r) {
     int s = w->gui->scale();
     RECT rc = {r.x * s, r.y * s, (r.x + r.w) * s, (r.y + r.h) * s};
     InvalidateRect(w->hwnd, &rc, FALSE);
+}
+
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
+// The frame clock: a thread on a high-resolution waitable timer posts a beat to the window every 1/60 s, one
+// at a time (a beat not yet handled is not posted again). A window timer would wait for the system tick,
+// 15.6 ms unless something raised its resolution, and so beat at 32 Hz. Its waits are bounded, so the thread
+// is gone a beat after the clock stops: a plug-in's thread must not outlive its module.
+void platformFrames(PlatformWindow* w, bool on) {
+    if (on == w->clockOn) return;
+    w->clockOn = on;
+    if (!on) {
+        if (w->clock.joinable()) w->clock.join();
+        return;
+    }
+    w->clock = std::thread([w] {
+        HANDLE t = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+        if (!t) t = CreateWaitableTimerExW(nullptr, nullptr, 0, TIMER_ALL_ACCESS);   // before Windows 10 1803: the system tick
+        while (w->clockOn) {
+            LARGE_INTEGER due;
+            due.QuadPart = -166667;   // 1/60 s from now, in 100 ns
+            if (t && SetWaitableTimer(t, &due, 0, nullptr, nullptr, FALSE)) WaitForSingleObject(t, 100);
+            else Sleep(16);
+            if (w->clockOn && !w->framePosted.exchange(true)) PostMessageW(w->hwnd, kFrameMsg, 0, 0);
+        }
+        if (t) CloseHandle(t);
+    });
 }
 
 void platformSize(PlatformWindow* w, int width, int height) {

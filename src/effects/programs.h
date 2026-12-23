@@ -54,5 +54,8 @@ void var_m08(State&); void var_m09(State&); void var_m10(State&); void var_m11(S
 void ins_m00(State&); void ins_m01(State&); void ins_m02(State&); void ins_m03(State&);
 void ins_m04(State&); void ins_m05(State&); void ins_m07(State&); void ins_m10(State&);
 void ins_m12(State&); void ins_m13(State&); void ins_m14(State&);
+// Ours, for the bypass: a section loaded with No Effects as the arithmetic that still reaches the DAC, either side
+// of the bus words (dry.cpp)
+void dry_base(State&); void dry_windows(State&);
 
 }  // namespace fsvr::effects

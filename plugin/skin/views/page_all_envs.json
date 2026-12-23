@@ -228,6 +228,36 @@
    "tip": "Operator 1's page"
   },
   {
+   "type": "button",
+   "name": "env_1_link",
+   "rect": [
+    88,
+    72,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.1",
+   "tip": "Link operator 1's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_1_link_icon",
+   "rect": [
+    92,
+    72,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_1_level",
    "rect": [
@@ -334,14 +364,14 @@
      "op.1.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op1_line/40",
    "curve": "@op1_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op1_line/05",
    "glow": "@op1_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -471,6 +501,36 @@
    "tip": "Operator 2's page"
   },
   {
+   "type": "button",
+   "name": "env_2_link",
+   "rect": [
+    480,
+    72,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.2",
+   "tip": "Link operator 2's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_2_link_icon",
+   "rect": [
+    484,
+    72,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_2_level",
    "rect": [
@@ -577,14 +637,14 @@
      "op.2.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op2_line/40",
    "curve": "@op2_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op2_line/05",
    "glow": "@op2_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -714,6 +774,36 @@
    "tip": "Operator 3's page"
   },
   {
+   "type": "button",
+   "name": "env_3_link",
+   "rect": [
+    88,
+    190,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.3",
+   "tip": "Link operator 3's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_3_link_icon",
+   "rect": [
+    92,
+    190,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_3_level",
    "rect": [
@@ -820,14 +910,14 @@
      "op.3.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op3_line/40",
    "curve": "@op3_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op3_line/05",
    "glow": "@op3_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -957,6 +1047,36 @@
    "tip": "Operator 4's page"
   },
   {
+   "type": "button",
+   "name": "env_4_link",
+   "rect": [
+    480,
+    190,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.4",
+   "tip": "Link operator 4's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_4_link_icon",
+   "rect": [
+    484,
+    190,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_4_level",
    "rect": [
@@ -1063,14 +1183,14 @@
      "op.4.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op4_line/40",
    "curve": "@op4_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op4_line/05",
    "glow": "@op4_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1200,6 +1320,36 @@
    "tip": "Operator 5's page"
   },
   {
+   "type": "button",
+   "name": "env_5_link",
+   "rect": [
+    88,
+    308,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.5",
+   "tip": "Link operator 5's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_5_link_icon",
+   "rect": [
+    92,
+    308,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_5_level",
    "rect": [
@@ -1306,14 +1456,14 @@
      "op.5.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op5_line/40",
    "curve": "@op5_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op5_line/05",
    "glow": "@op5_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1443,6 +1593,36 @@
    "tip": "Operator 6's page"
   },
   {
+   "type": "button",
+   "name": "env_6_link",
+   "rect": [
+    480,
+    308,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.6",
+   "tip": "Link operator 6's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_6_link_icon",
+   "rect": [
+    484,
+    308,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_6_level",
    "rect": [
@@ -1549,14 +1729,14 @@
      "op.6.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op6_line/40",
    "curve": "@op6_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op6_line/05",
    "glow": "@op6_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1686,6 +1866,36 @@
    "tip": "Operator 7's page"
   },
   {
+   "type": "button",
+   "name": "env_7_link",
+   "rect": [
+    88,
+    426,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.7",
+   "tip": "Link operator 7's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_7_link_icon",
+   "rect": [
+    92,
+    426,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_7_level",
    "rect": [
@@ -1792,14 +2002,14 @@
      "op.7.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op7_line/40",
    "curve": "@op7_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op7_line/05",
    "glow": "@op7_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {
@@ -1929,6 +2139,36 @@
    "tip": "Operator 8's page"
   },
   {
+   "type": "button",
+   "name": "env_8_link",
+   "rect": [
+    480,
+    426,
+    44,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "toggle": true,
+   "param": "gui.eg_link.8",
+   "tip": "Link operator 8's envelope: an edit to one linked envelope copies it to the others"
+  },
+  {
+   "type": "plate",
+   "name": "env_8_link_icon",
+   "rect": [
+    484,
+    426,
+    18,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "icons/link"
+   }
+  },
+  {
    "type": "number",
    "name": "env_8_level",
    "rect": [
@@ -2035,14 +2275,14 @@
      "op.8.{layer}.eg_l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op8_line/40",
    "curve": "@op8_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op8_line/05",
    "glow": "@op8_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",
    "inputs": {

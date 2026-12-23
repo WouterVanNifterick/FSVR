@@ -9,7 +9,14 @@
   "browse": "perf",
   "knobs": "tone",
   "alg_grid": "3",
-  "fx_time": "ms"
+  "fx_time": "ms",
+  "fx_ins_band": "L",
+  "fx_var_band": "L",
+  "fx_rev_band": "L",
+  "fx_ins_view": "taps",
+  "fx_var_view": "taps",
+  "fx_rev_view": "taps",
+  "fx_show": "both"
  },
  "colours": {
   "op1": "#5e8fe0ff",
@@ -29,11 +36,55 @@
   "op7_line": "#ee71dcff",
   "op8_line": "#a370eeff",
   "level": "#85d1a3ff",
-  "caption": "#00000000"
+  "lit": "#2fb487ff",
+  "caption": "#00000000",
+  "plot_ring": "#25292cff",
+  "plot_grid": "#ffffff24",
+  "plot_zero": "#ffffff50",
+  "drive_zero": "#ffffff70",
+  "plot_handle": "#eef3f4ff",
+  "plot_area": "#86eac24d",
+  "plot_area2": "#86eac205",
+  "plot_curve": "#86eac2ff",
+  "plot_glow": "#86eac222",
+  "plot_wave": "#ffb06aff",
+  "taps_colour": "#eef3f4ff",
+  "curve_handle": "#effff8ff",
+  "envelope_dots": "#ffffff59",
+  "velocity_off": "#00000066",
+  "velocity_rule": "#00000026",
+  "display_screen": "#384243ff",
+  "display_dots": "#c80800ff",
+  "scale_grid": "#5f7172ff",
+  "fseq_line2": "#f2f6f6ff",
+  "spectrum_line": "#17301fff",
+  "waveform_line": "#ffffffff",
+  "gap_fill": "#3a4546ff",
+  "row_fill": "#434f50ff",
+  "select_fill": "#82ca9cff",
+  "filter_caption_fill": "#8f9ea6ff",
+  "message_fill": "#1e2728ff",
+  "message_edge": "#96a6aeff",
+  "dialog_rim": "#1b2425ff",
+  "dialog_title_fill": "#232a2bff",
+  "dialog_title_line": "#5d6d6eff",
+  "field_fill": "#1e2728ff",
+  "field_rim": "#6f8081ff",
+  "about_fill": "#ffffffff",
+  "about_frame": "#e8e8e8ff",
+  "about_edge": "#c8c8c8ff",
+  "key_range_white": "#e6eceeff",
+  "key_range_black": "#1d2224ff",
+  "key_range_selected": "#82ca9cff",
+  "key_range_selected_black": "#3f7a55ff",
+  "key_range_gap": "#0c1112ff",
+  "key_range_arrow": "#111416ff",
+  "key_range_rail": "#11141666"
  },
  "menu": {
   "font": "menu_black_10",
   "hoverFont": "menu_hover_10",
+  "disabledFont": "menu_heading_10",
   "fill": "#fefef2e1",
   "hoverFill": "#a4aba7ff",
   "hoverBand": "#73888aff",
@@ -57,6 +108,7 @@
     "hoverFill": "#c8c8c8ff",
     "hoverBand": null,
     "hoverFont": "menu_black_10",
+    "disabledFont": "menu_black_10",
     "shadow": "#053005ff",
     "separator": "#053005ff",
     "check": "icons/menu_check_plain",
@@ -212,6 +264,12 @@
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,
    "colour": "#2f3839f2",
+   "tracking": 1.77
+  },
+  "menu_heading_10": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#5d6d6eff",
    "tracking": 1.77
   },
   "title_dark_bold_12": {
@@ -604,6 +662,9 @@
   "icons/kbd_poly": {
    "surface": false,
    "tiles": 2
+  },
+  "icons/link": {
+   "surface": false
   },
   "icons/lock": {
    "surface": false,
@@ -1110,7 +1171,7 @@
   {"chord": "f4", "set": {"part": "p4"}},
   {"chord": "shift+f1", "modal": "dialog_about"},
   {"chord": "ctrl+s", "modal": "dialog_save", "data": {"save.open": "1", "save.then_close": ""}},
-  {"chord": "ctrl+o", "file": "open", "key": "patch.import", "multiple": true, "types": {"Patch files": "syx;fs1;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice", "All files": "*"}, "title": "Import"},
+  {"chord": "ctrl+o", "file": "open", "key": "patch.import", "multiple": true, "types": {"Patch files": "syx;fs1;synp;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice", "All files": "*"}, "title": "Import"},
   {"chord": "ctrl+comma", "goto": "page_options", "stack": "pages"}
  ],
  "steppers": {

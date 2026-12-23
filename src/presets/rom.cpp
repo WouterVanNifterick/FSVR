@@ -41,7 +41,7 @@ void perf_from_bytes(Synth& S, const Rom* R, const uint8_t* d) {
         int n = P.c[0x17]; size_t off = n < 10 ? 0x100A00 + (size_t)n * 25632 : 0x83000 + (size_t)(n - 10) * 6432;
         S.fseq.from_bytes(R->d.data() + off, R->d.data() + off + 32, n < 10 ? 512 : 128);
     }
-    S.fx.load(d);
+    S.fx_load(d);
 }
 
 bool rom_perf(Synth& S, const Rom& R, int idx) {
@@ -129,14 +129,17 @@ bool write_param(Synth& S, int ah, int am, int al, int val) {
     uint8_t v = (uint8_t)(val & 0x7F);
     if (ah == 0x00 && am == 0 && al < 76) { if (al != 0x46) S.sys[al] = v; return true; }
     if (ah == 0x10 && am == 0 && al < 80) {
+        const int was = S.perf.c[al];
         S.perf.c[al] = v;
         if (al >= 0x28 && al < 0x50) for (int p = 0; p < 4; p++) S.ctrl_write(p);   // a controller set changed: its bytes follow
         if (al == 0x15 || al == 0x16 || al == 0x17) {
             S.fseqPart = (S.perf.c[0x15] & 7) ? (S.perf.c[0x15] & 7) - 1 : -1;
-            if (rom_ready(S.rom) && (S.perf.c[0x16] & 1)) {
+            const bool picks = al != 0x15 || (!(was & 7) && (v & 7));   // a bank, a number, or a part where there was none
+            if (picks && rom_ready(S.rom) && (S.perf.c[0x16] & 1)) {
                 int n = S.perf.c[0x17];
                 size_t off = n < 10 ? 0x100A00 + (size_t)n * 25632 : 0x83000 + (size_t)(n - 10) * 6432;
                 S.fseq.from_bytes(S.rom->d.data() + off, S.rom->d.data() + off + 32, n < 10 ? 512 : 128);
+                S.fseq_pick();
             }
         }
         return true;

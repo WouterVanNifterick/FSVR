@@ -1,12 +1,15 @@
 // check_plugin: the FSVR processor end to end, as a host drives it but without one: its State (the skin's
 // params and text data), its worker and its audio, a block at a time. The factory banks, a sysex param
 // round trip through a saved session, Import into the bank manager, a pick from a user bank, the
-// morph square, Import Audio, program change, panic and the monitor, Save to Bank, .fsvr presets and the
+// morph square, Import Audio, program change, panic and the monitor, Save to Bank, .synp and .fsvr presets and the
 // browser's right-click menus. Exits non-zero on any failure.
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
 #include <hollow/hollow.h>
+#include "patchfile.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -190,6 +193,26 @@ static std::vector<uint8_t> vowelWav() {
     const uint8_t* p = (const uint8_t*)s.data();
     w.insert(w.end(), p, p + n * 2);
     return w;
+}
+
+// The number a preset menu ("itemsData" lines) gives the choice `want`, -1 when it has none. Headings ("#"),
+// separators ("-") and commands ("Label<TAB>key=text") are no choices, as Hollow counts them.
+static int choiceIn(const std::string& menu, const std::string& want) {
+    int n = 0;
+    for (size_t p = 0; p < menu.size();) {
+        const size_t e = std::min(menu.find('\n', p), menu.size());
+        const std::string l = menu.substr(p, e - p), leaf = l.substr(l.rfind('>') + 1);   // npos + 1 is 0
+        p = e + 1;
+        if (leaf == "-" || leaf.rfind('#', 0) == 0 || leaf.find('\t') != std::string::npos) continue;
+        if (l == want) return n;
+        ++n;
+    }
+    return -1;
+}
+
+static std::string bytes(const fs::path& f) {
+    std::ifstream i(f, std::ios::binary);
+    return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>());
 }
 
 int main() {
@@ -487,6 +510,27 @@ int main() {
         CHECK(a.until([&] { a.proc->transport.beats += 512 / 48000.0 * 2; return a.get("fseq.position") > still + 5; }),
               "an Fseq on MIDI clock stayed at %g while the host played (it stood at %g stopped)", a.get("fseq.position"), still);
         a.midi({0x80, 60, 0});
+        // Each of those clocks comes once, one on the edge of two blocks too: every eighth clock at 125 bpm, where a
+        // clock is every 960 frames and a block 512, and every sixteenth at 150 bpm, every 800. The host counts
+        // samples, and the Fseq counts clocks, a frame each from the one a note starts it at. A block that placed
+        // its clocks alone sent 98 for the first run's 96, two of them twice, and 47 for the second's 48.
+        const double first = a.get("fseq.start");
+        auto clocks = [&](double tempo, int from, int blocks, int count) {   // the host plays `blocks` blocks from its block `from`
+            a.proc->transport = {true, false, tempo, 0};
+            a.midi({0x90, 60, 100});
+            a.run();   // the note starts the Fseq, and a stopped block makes the next one a start
+            for (int n = 0; n < blocks; ++n) {
+                a.proc->transport = {true, true, tempo, (from + n) * 512 / 48000.0 * tempo / 60};
+                a.run();
+            }
+            a.proc->transport.playing = false;
+            a.midi({0x80, 60, 0});
+            a.until([] { return false; }, 400);   // past the frames the worker saw it at on its way
+            CHECK(a.until([&] { return a.get("fseq.position") == first + count; }), "%d clocks at %g bpm moved an Fseq on MIDI clock %g frames",
+                  count, tempo, a.get("fseq.position") - first);
+        };
+        clocks(125, 0, 180, 96);    // four quarter notes from the song's start
+        clocks(150, 525, 75, 48);   // two from its fifteenth
         a.proc->transport = {};
         a.set("fseq.speed", speed);
     }
@@ -542,6 +586,13 @@ int main() {
         }
         return o;
     };
+    // A .fsvr as FSVR exported it before the .synp: XML whose <sysex> is the stream in base64.
+    auto oldPreset = [&](const std::string& name, const std::vector<uint8_t>& syx) {
+        const std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<fsvr version=\"1\" type=\"performance\">\n  <name>" + name +
+                                "</name>\n  <sysex encoding=\"base64\">" + synp::json::base64(syx) + "</sysex>\n</fsvr>\n";
+        return std::vector<uint8_t>(xml.begin(), xml.end());
+    };
+    auto bytesOf = [](const fs::path& p) { std::ifstream f(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); };
     auto bulks = [](const std::vector<uint8_t>& d) {   // address high and data of each bulk but the system's
         std::vector<std::pair<int, std::vector<uint8_t>>> out;
         for (size_t i = 0; i + 11 < d.size();) {
@@ -689,24 +740,45 @@ int main() {
               a.data("live.browse.filter").c_str());
     }
 
-    // Export Preset writes .fsvr XML; importing it loads it and opens the Save modal on its name.
-    const fs::path preset = tmp / "Int Perf.fsvr";
+    // Export Preset writes a .synp, a patch file; importing it loads it and opens the Save modal on its name.
+    const fs::path preset = tmp / "Int Perf.synp";
     request("fsvr.export", preset.u8string());
-    CHECK(a.until([&] { std::vector<uint8_t> b; std::ifstream f(preset, std::ios::binary); std::string x((std::istreambuf_iterator<char>(f)), {});
-                        return x.find("<name>Int Perf</name>") != std::string::npos && x.find("<sysex") != std::string::npos; }), "Export Preset wrote no .fsvr");
-    a.st->setData("hollow.modal", "");
-    request("patch.import", preset.u8string());
-    CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == "Int Perf"; }), "one .fsvr did not open the Save modal (%s)",
-          a.data("live.message").c_str());
+    fsvr::PatchFile exported;
+    CHECK(a.until([&] { return fsvr::readPatchFile(bytesOf(preset), exported) && exported.kind == "performance" && exported.name == "Int Perf" &&
+                               bulks(exported.syx).size() >= 5; }), "Export Preset wrote no .synp");
+    // Its sysex is split by what each file holds, the performance and each part's voice, as its payload list names
+    // them, and deflated; exported again as it is, the file is not written again.
+    {
+        const std::vector<uint8_t> first = bytesOf(preset);
+        std::string files;
+        for (auto& pl : synp::payloads(exported.file)) files += (files.empty() ? "" : ",") + pl.file + (pl.holds.empty() ? "" : "=" + pl.holds[0]);
+        const size_t stored = synp::writeStored(exported.file).size();
+        CHECK(files.rfind("data/performance.syx=performance,data/voice-1.syx=voice,", 0) == 0 && !exported.file.entry("patch.syx") && first.size() < stored,
+              "the exported .synp holds %s, %zu bytes (stored %zu)", files.c_str(), first.size(), stored);
+        const auto when = fs::last_write_time(preset);
+        a.st->setData("live.message", "");
+        request("fsvr.export", preset.u8string());
+        CHECK(a.until([&] { return a.data("live.message").rfind("Exported", 0) == 0; }), "the second Export Preset said \"%s\"", a.data("live.message").c_str());
+        CHECK(bytesOf(preset) == first && fs::last_write_time(preset) == when, "Export Preset of the same patch wrote its file again");
+    }
+    // A .fsvr exported before the .synp imports the same way, on the name its XML gives.
+    writeBytes(tmp / "Old Perf.fsvr", oldPreset("Old Perf", exported.syx));
+    for (const auto& one : {std::pair<fs::path, std::string>{preset, "Int Perf"}, {tmp / "Old Perf.fsvr", "Old Perf"}}) {
+        const fs::path& file = one.first;
+        const std::string& name = one.second;
+        a.st->setData("hollow.modal", "");
+        request("patch.import", file.u8string());
+        CHECK(a.until([&] { return a.data("hollow.modal") == "dialog_save" && a.data("save.name") == name; }), "one %s did not open the Save modal (%s)",
+              file.extension().u8string().c_str(), a.data("live.message").c_str());
+    }
     a.st->setData("hollow.modal", "");
 
-    // The one Import takes anything, picked or dropped: several .fsvr, a mix, a folder walked through its
+    // The one Import takes anything, picked or dropped: several .synp, a mix, a folder walked through its
     // subfolders. Each becomes one bank named after its folder, its first performance plays, and no Save opens.
     // A file nothing can be read in is named on the status line with the reason.
     {
         auto file = [&](const fs::path& p, const std::vector<uint8_t>& b) { fs::create_directories(p.parent_path(), ec); writeBytes(p, b); };
-        std::vector<uint8_t> presetBytes;
-        { std::ifstream f(preset, std::ios::binary); presetBytes.assign(std::istreambuf_iterator<char>(f), {}); }
+        const std::vector<uint8_t> presetBytes = bytesOf(preset);
         const std::string junkText = "Not a patch, just words.\n";
         const std::vector<uint8_t> junk(junkText.begin(), junkText.end());
         auto imported = [&](const char* bank, int perfs, int voices) {
@@ -715,13 +787,13 @@ int main() {
                                         a.lines("browse.voice.list") == voices && a.data("perf.user.name") == "Int Perf"; });
         };
 
-        file(tmp / "Presets" / "One.fsvr", presetBytes);
-        file(tmp / "Presets" / "Two.fsvr", presetBytes);
-        request("patch.import", (tmp / "Presets" / "One.fsvr").u8string() + "\n" + (tmp / "Presets" / "Two.fsvr").u8string());
-        CHECK(imported("Presets", 2, 8), "two .fsvr made no bank \"Presets\" of 2 performances (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
-        CHECK(a.data("hollow.modal").empty(), "two .fsvr opened %s", a.data("hollow.modal").c_str());
+        file(tmp / "Presets" / "One.synp", presetBytes);
+        file(tmp / "Presets" / "Two.synp", presetBytes);
+        request("patch.import", (tmp / "Presets" / "One.synp").u8string() + "\n" + (tmp / "Presets" / "Two.synp").u8string());
+        CHECK(imported("Presets", 2, 8), "two .synp made no bank \"Presets\" of 2 performances (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
+        CHECK(a.data("hollow.modal").empty(), "two .synp opened %s", a.data("hollow.modal").c_str());
 
-        file(tmp / "Mixed" / "One.fsvr", presetBytes);
+        file(tmp / "Mixed" / "One.fsvr", oldPreset("Int Perf", exported.syx));   // an older .fsvr among other files
         file(tmp / "Mixed" / "Bank.syx", dx7Bank());
         file(tmp / "Mixed" / "Junk.txt", junk);
         request("patch.import", (tmp / "Mixed" / "One.fsvr").u8string() + "\n" + (tmp / "Mixed" / "Bank.syx").u8string() + "\n" + (tmp / "Mixed" / "Junk.txt").u8string());
@@ -731,7 +803,7 @@ int main() {
               "the mixed import said \"%s\"", a.data("live.message").c_str());
         CHECK(a.data("hollow.modal").empty(), "a mixed import opened %s", a.data("hollow.modal").c_str());
 
-        file(tmp / "Deep" / "a" / "One.fsvr", presetBytes);
+        file(tmp / "Deep" / "a" / "One.synp", presetBytes);
         file(tmp / "Deep" / "a" / "b" / "Bank", dx7Bank());   // no extension
         file(tmp / "Deep" / "Junk.txt", junk);
         file(tmp / "Deep" / "Junk2.txt", junk);
@@ -1044,6 +1116,137 @@ int main() {
               "the host's performance bulk left part 1 on \"%s\", not \"%s\"", a.data("morph.p1.bl").c_str(), shamanVoice.c_str());
     }
 
+    // A picked Fseq plays as its header says: from its start, with the header's loop, loop mode, speed velocity, pitch mode and delay. So does one the host picks or sends. A performance's own load keeps what the performance has.
+    {
+        using Settings = std::array<int, 7>;
+        static const char* const ids[] = {"fseq.start", "fseq.loop_start", "fseq.loop_end", "fseq.loop_mode", "fseq.speed_vel", "fseq.pitch_mode", "fseq.delay"};
+        auto params = [&] {
+            Settings s;
+            for (size_t k = 0; k < s.size(); ++k) s[k] = (int)std::lround(a.get(ids[k]));
+            return s;
+        };
+        auto bytes = [&](int ah) {
+            for (auto& b : engine())
+                if (b.first == ah) return b.second;
+            return std::vector<uint8_t>(400);
+        };
+        auto check = [&](const char* what, const Settings& want) {
+            a.until([&] { return params() == want; }, 2000);
+            const Settings shown = params();
+            const std::vector<uint8_t> d = bytes(0x10);
+            const Settings held = {d[0x1A] << 7 | d[0x1B], d[0x1C] << 7 | d[0x1D], d[0x1E] << 7 | d[0x1F], d[0x20], d[0x22], d[0x23], d[0x26]};
+            for (size_t k = 0; k < want.size(); ++k)
+                CHECK(shown[k] == want[k] && held[k] == want[k], "%s: %s shows %d and the engine has %d, not %d", what, ids[k], shown[k], held[k], want[k]);
+        };
+        auto edit = [&](const Settings& to) {
+            for (size_t k = 0; k < to.size(); ++k) a.set(ids[k], to[k]);
+            a.run(4);
+        };
+        auto host = [&](const std::vector<uint8_t>& m) { a.proc->midi(0, m.data(), (int)m.size()); };
+        auto hostSets = [&](uint8_t at, int v, uint8_t device) { host({0xF0, 0x43, (uint8_t)(0x10 | device), 0x5E, 0x10, 0x00, at, 0x00, (uint8_t)v, 0xF7}); };
+        auto hostPicks = [&](int number, uint8_t device) { hostSets(0x17, number, device); };
+        const Settings theVocoder = {59, 57, 0, 1, 0, 1, 0}, dirtVocoder = {4, 0, 72, 1, 0, 1, 0};   // nothing like their Fseqs' headers
+        const Settings janOn = {0, 60, 113, 1, 0, 1, 0}, vocalArp = {0, 0, 114, 0, 0, 0, 2};         // the headers of factory Fseqs 45 and 38
+
+        a.set("perf.bank", 0);
+        a.set("perf.program", 22);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder" && a.is("gui.edited", 0); }), "A023 did not load (\"%s\")", a.data("perf.name").c_str());
+        check("A023 The Vocoder", theVocoder);
+        const std::vector<uint8_t> vocoder = bytes(0x10);
+
+        edit({9, 3, 8, 0, 3, 0, 5});
+        a.set("fseq.number", 44);
+        check("picking Jan-On", janOn);
+        CHECK(a.is("gui.edited", 1), "picking an Fseq did not mark the performance edited");
+        edit({9, 3, 8, 1, 3, 1, 5});
+        a.set("fseq.number", 37);
+        check("picking VocalArp", vocalArp);
+        a.set("perf.program", 12);
+        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load (\"%s\")", a.data("perf.name").c_str());
+        check("A013 Dirt Vocoder", dirtVocoder);
+
+        const std::string was = a.data("fseq.display");
+        a.set("sys.device", 2);
+        a.run(4);
+        hostPicks(44, 5);
+        a.until([] { return false; }, 400);
+        check("the host picking for another device number", dirtVocoder);
+        hostPicks(44, 2);
+        check("the host picking Jan-On", janOn);
+        CHECK(a.data("fseq.display") != was, "the host's pick did not load Jan-On");
+
+        const std::string jan = a.data("fseq.display");
+        hostSets(0x16, 0, 2);
+        hostPicks(0, 2);   // Int 1 is the user's first
+        CHECK(a.until([&] { return a.is("fseq.user", 1) && a.data("fseq.display") != jan; }), "the host's pick did not load the user's first Fseq (U%g)", a.get("fseq.user"));
+        CHECK(a.is("fseq.loop_mode", 0) && a.is("fseq.pitch_mode", 0), "the user's first Fseq kept Jan-On's loop mode or pitch mode");
+        hostSets(0x16, 1, 2);
+        hostPicks(44, 2);
+        check("the host picking Jan-On again", janOn);
+
+        std::vector<uint8_t> fseq = bytes(0x60), m;   // Jan-On with a header no factory Fseq has
+        for (auto [at, v] : {std::pair{0x11, 10}, {0x13, 20}, {0x16, 5}, {0x1A, 7}}) fseq[(size_t)at] = (uint8_t)v;
+        addBulk(m, 0x60, 0, fseq);
+        host(m);
+        check("the host's Fseq bulk", {0, 10, 20, 1, 5, 1, 7});
+        m.clear();
+        addBulk(m, 0x10, 0, vocoder);
+        hostPicks(37, 2);
+        host(m);
+        a.until([] { return false; }, 400);
+        check("the host's performance bulk after a pick", theVocoder);
+
+        // The Fseq part going from Off to a part picks the Fseq the performance names. Moving it to another part does not.
+        auto name = [&] { const std::vector<uint8_t> d = bytes(0x60); return std::string(d.begin(), d.begin() + 8); };
+        auto settled = [&](const char* what, const Settings& want) { a.until([] { return false; }, 400); check(what, want); };
+        const Settings theSeeker = {0, 0, 401, 0, 0, 1, 0}, shoobyDo = {0, 0, 498, 0, 0, 0, 0}, edits = {9, 3, 8, 1, 3, 1, 5};
+        a.set("perf.program", 17);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Seeker" && a.is("gui.edited", 0); }), "A018 did not load (\"%s\")", a.data("perf.name").c_str());
+        CHECK(a.is("fseq.part", 0), "A018 loaded with Fseq part %g", a.get("fseq.part"));
+        check("A018 The Seeker", theSeeker);
+        a.set("fseq.part", 1);
+        check("turning the Fseq part on", shoobyDo);
+        CHECK(name() == "ShoobyDo" && a.is("fseq.part", 1), "turning the Fseq part on plays \"%s\" on part %g", name().c_str(), a.get("fseq.part"));
+        edit(edits);
+        a.set("fseq.part", 2);
+        settled("moving the Fseq part", edits);
+        a.set("fseq.part", 0);
+        settled("turning the Fseq part off", edits);
+        hostSets(0x15, 1, 2);
+        check("the host turning the Fseq part on", shoobyDo);
+        edit(edits);
+        hostSets(0x15, 2, 2);
+        settled("the host moving the Fseq part", edits);
+        CHECK(a.is("fseq.part", 2), "the host's Fseq part shows %g", a.get("fseq.part"));
+
+        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the user's first.
+        std::memcpy(fseq.data(), "OwnFseq ", 8);
+        m.clear();
+        addBulk(m, 0x60, 0, fseq);
+        hostSets(0x16, 0, 2);
+        hostSets(0x17, 0, 2);
+        CHECK(a.until([&] { return name() != "ShoobyDo"; }), "the host's Int 1 did not load");
+        host(m);
+        check("the preset's Fseq", {0, 10, 20, 1, 5, 1, 7});
+        a.set("fseq.part", 0);
+        edit(edits);
+        saveAs(rowOf(a, "save.bank.list", "Unit Two"), "Own Fseq");
+        a.set("perf.bank", 0);
+        a.set("perf.program", 22);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder"; }) && name() != "OwnFseq ", "A023 did not load after the save");
+        a.set("browse.category", 0);
+        a.set("browse.bank", rowOf(a, "bank.list", "Unit Two"));
+        CHECK(a.until([&] { return rowOf(a, "browse.perf.list", "Own Fseq", 1) > 0; }), "Unit Two does not list \"Own Fseq\"");
+        a.set("browse.perf", rowOf(a, "browse.perf.list", "Own Fseq", 1));
+        CHECK(a.until([&] { return a.data("perf.user.name") == "Own Fseq" && a.is("gui.edited", 0); }), "\"Own Fseq\" did not load (\"%s\")", a.data("perf.name").c_str());
+        check("the preset", edits);
+        a.set("fseq.part", 1);
+        check("turning the preset's Fseq part on", {0, 10, 20, 1, 5, 1, 7});
+        CHECK(name() == "OwnFseq ", "turning the preset's Fseq part on plays \"%s\"", name().c_str());
+        a.set("sys.device", 0);
+        a.run(4);
+    }
+
     // The Parts page's lamp brings back the voice its part held, edits and all. It once reloaded the factory
     // voice the part's bank and number name, so an edited part came back as the stock voice.
     {
@@ -1120,7 +1323,7 @@ int main() {
             s.set("perf.program", 4);
             CHECK(s.until([&] { return s.data("perf.name") == "Snow Decay"; }), "A005 did not load in the standalone");
             s.st->setData("opt.request", "init_set");
-            CHECK(s.until([&] { return fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }), "Use Current wrote no Init.fsvr");
+            CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && s.data("opt.init_name") == "Snow Decay"; }), "Use Current wrote no Init.synp");
             s.set("perf.program", 2);
             CHECK(s.until([&] { return s.data("perf.name") == "Nightmare"; }), "A003 did not load in the standalone");
             s.set("master.volume", 100);
@@ -1131,6 +1334,32 @@ int main() {
             Rig s;
             CHECK(s.until([&] { return s.data("perf.user.name") == "Snow Decay" && s.is("perf.bank", 1); }), "a new instance did not play the Init Patch (\"%s\")",
                   s.data("perf.user.name").c_str());
+        }
+        {   // an Init.fsvr as FSVR wrote it before the .synp, XML, is the Init Patch while there is no Init.synp; Use Current then
+            // writes an Init.synp and the older one goes, and Use Factory takes both away
+            const std::vector<uint8_t> kept = bytesOf(tmp / "Init.synp");
+            fsvr::PatchFile init;
+            CHECK(fsvr::readPatchFile(kept, init), "Init.synp does not read as a patch file");
+            const std::vector<uint8_t> xml = oldPreset("Old Init", init.syx);
+            fs::remove(tmp / "Init.synp", ec);
+            writeBytes(tmp / "Init.fsvr", xml);
+            {
+                Rig s;
+                CHECK(s.until([&] { return s.data("perf.user.name") == "Old Init" && s.data("opt.init_name") == "Old Init"; }),
+                      "an XML Init.fsvr did not play as the Init Patch (\"%s\", \"%s\")", s.data("perf.user.name").c_str(), s.data("opt.init_name").c_str());
+                s.set("perf.bank", 0);   // the Init Patch plays in the user's bank
+                s.set("perf.program", 4);
+                CHECK(s.until([&] { return s.is("perf.bank", 0) && s.data("perf.name") == "Snow Decay"; }), "A005 did not load over the older Init Patch");
+                s.st->setData("opt.request", "init_set");
+                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }),
+                      "Use Current over an Init.fsvr left %s and %s, the Init Patch \"%s\"", fs::exists(tmp / "Init.synp") ? "Init.synp" : "no Init.synp",
+                      fs::exists(tmp / "Init.fsvr") ? "Init.fsvr" : "no Init.fsvr", s.data("opt.init_name").c_str());
+                writeBytes(tmp / "Init.fsvr", xml);
+                s.st->setData("opt.request", "init_clear");
+                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
+                      "Use Factory left an Init Patch (\"%s\")", s.data("opt.init_name").c_str());
+            }
+            writeBytes(tmp / "Init.synp", kept);   // the rest goes on with Snow Decay's
         }
         {
             Rig s;   // a host that picks a performance as the instance starts gets that one, not the Init Patch
@@ -1228,6 +1457,152 @@ int main() {
         }
     }
 
+    // The Effects page's preset menus. A type's menu follows its type, its presets in one list, or in submenus when there are many;
+    // a pick writes its words and the caption names it; a setting no entry has reads "Custom"; the user's own
+    // save, recall and delete through FxPresets.json; and Effects From writes a performance's whole section, types
+    // and all.
+    {
+        Rig s;
+        auto menu = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".presets").c_str()); };
+        auto caption = [&](const char* blk) { return s.data(("live.fx." + std::string(blk) + ".preset_name").c_str()); };
+        auto pick = [&](const char* blk, int n) { s.set(("fx." + std::string(blk) + ".preset").c_str(), n); };
+        auto words = [&](const char* blk) {
+            std::vector<double> v;
+            for (int k = 1; k <= 16; ++k) v.push_back(s.get(("fx." + std::string(blk) + ".p" + std::to_string(k)).c_str()));
+            return v;
+        };
+        auto line = [](const std::string& l, const std::string& sub) { return l.find(sub) != std::string::npos; };
+        CHECK(s.until([&] { return !menu("rev").empty() && !s.data("live.fx.section.presets").empty(); }), "the effect preset menus were never written");
+        s.set("perf.bank", 0);      // the factory's, not the Init Patch an earlier case left
+        s.set("perf.program", 4);   // A005 Snow Decay: Chorus, Delay LCR, Hall1
+        CHECK(s.until([&] { return s.is("fx.rev.type", 1) && s.is("fx.ins.type", 1); }), "A005 did not load (reverb %g, insertion %g)", s.get("fx.rev.type"), s.get("fx.ins.type"));
+        CHECK(s.until([&] { return line(menu("rev"), "\nBasic 1\nBasic 2\n") && !line(menu("rev"), ">Basic") && !caption("rev").empty(); }),
+              "Snow Decay's Hall1 menu has no Basic 1 and Basic 2, or no caption:\n%s", menu("rev").c_str());
+        const std::vector<double> snow = words("rev");
+        const std::string init = "Init (the FS1R's own)";
+        // the firmware's own values
+        pick("rev", choiceIn(menu("rev"), init));
+        CHECK(s.until([&] { return caption("rev") == "Init" && words("rev") != snow; }), "Init left the reverb at \"%s\"", caption("rev").c_str());
+        // a preset of the type, under its own name
+        const std::string first = "Basic 2";
+        pick("rev", choiceIn(menu("rev"), first));
+        CHECK(s.until([&] { return caption("rev") == first && words("rev") != snow; }), "\"%s\" left the reverb at \"%s\"", first.c_str(), caption("rev").c_str());
+        // a type with more than one column of them has submenus
+        s.set("fx.ins.type", 5);   // Phaser1
+        CHECK(s.until([&] { return line(menu("ins"), "\nStages>4-Stage 1\n") && line(menu("ins"), "\nGuitar>"); }),
+              "Phaser1's menu has no submenus:\n%s", menu("ins").c_str());
+        // a knob turned is no preset
+        s.set("fx.rev.p1", s.get("fx.rev.p1") == 0 ? 1 : 0);
+        CHECK(s.until([&] { return caption("rev") == "Custom"; }), "a turned Reverb Time left the caption at \"%s\"", caption("rev").c_str());
+        // the user's own: Save as... opens the name dialog, its Save writes FxPresets.json and the menu lists it
+        auto command = [&](const char* blk, const std::string& label) {   // a command line, run as its menu item runs it
+            const std::string m = menu(blk);
+            const size_t at = m.find(label + "\t");
+            if (at == std::string::npos) return false;
+            const size_t eq = m.find('=', at), end = m.find('\n', at);
+            s.st->setData(m.substr(at + label.size() + 1, eq - at - label.size() - 1).c_str(), m.substr(eq + 1, end - eq - 1));
+            return true;
+        };
+        CHECK(command("rev", "Save as..."), "Hall1's menu has no Save as...");
+        CHECK(s.until([&] { return s.data("hollow.modal") == "dialog_fx_save"; }), "Save as... opened \"%s\"", s.data("hollow.modal").c_str());
+        s.st->setData("hollow.modal", "");
+        s.st->setData("fxp.new_name", "My Hall");
+        s.st->setData("fxp.request", "save");
+        CHECK(s.until([&] { return fs::exists(tmp / "FxPresets.json") && line(menu("rev"), "#Mine\nMy Hall\n") && caption("rev") == "My Hall"; }),
+              "Save wrote no user preset (caption \"%s\")", caption("rev").c_str());
+        const std::vector<double> mine = words("rev");
+        pick("rev", choiceIn(menu("rev"), init));
+        CHECK(s.until([&] { return caption("rev") == "Init"; }), "Init after the save left \"%s\"", caption("rev").c_str());
+        pick("rev", choiceIn(menu("rev"), "My Hall"));
+        CHECK(s.until([&] { return words("rev") == mine && caption("rev") == "My Hall"; }), "My Hall came back as \"%s\"", caption("rev").c_str());
+        CHECK(command("rev", "Delete>My Hall"), "the menu has no Delete for My Hall");
+        CHECK(s.until([&] { return !line(menu("rev"), "My Hall"); }), "Delete left My Hall in the menu");
+        CHECK(fs::exists(tmp / "FxPresets.json") && bytes(tmp / "FxPresets.json").find("My Hall") == std::string::npos, "FxPresets.json is gone, or still has My Hall");
+        // another type: its own menu, and the firmware's values for it
+        s.set("fx.rev.type", 3);   // Room1
+        CHECK(s.until([&] { return caption("rev") == "Init" && line(menu("rev"), "\nGarage\n"); }), "Room1 shows \"%s\"", caption("rev").c_str());
+        CHECK(s.until([&] { return s.is("fx.rev.preset", 0); }), "Room1's menu marks choice %g, not its Init", s.get("fx.rev.preset"));
+        // Effects From: Shaman's section onto Snow Decay, its three types and the rest
+        const int shaman = choiceIn(s.data("live.fx.section.presets"), "3-Band EQ>HM Enhncer / Echo>Shaman");
+        CHECK(shaman >= 0, "Effects From has no Shaman under 3-Band EQ, HM Enhncer / Echo");
+        for (const char* pan : {"fx.ins.pan", "fx.var.pan", "fx.rev.pan"}) s.set(pan, s.get(pan) + (s.get(pan) > 20 ? -10 : 10));   // the section's pans, not Snow Decay's
+        pick("section", shaman);
+        CHECK(s.until([&] { return s.is("fx.ins.type", 21) && s.is("fx.var.type", 14) && s.is("fx.rev.type", 15) && !caption("rev").empty() && !caption("var").empty() && !caption("ins").empty() && caption("section") == "Shaman"; }),
+              "Shaman's section left the types at %g, %g, %g and the captions \"%s\", \"%s\", \"%s\", \"%s\"", s.get("fx.ins.type"), s.get("fx.var.type"), s.get("fx.rev.type"),
+              caption("ins").c_str(), caption("var").c_str(), caption("rev").c_str(), caption("section").c_str());
+        // and it is Shaman's: loading Shaman itself moves no type, send, pan, return or EQ, and names the same three settings
+        auto section = [&] {
+            std::vector<double> v;
+            for (int k = 0; k < (int)s.st->size(); ++k) {
+                const std::string& id = s.st->def((size_t)k).id;
+                const size_t p = id.rfind(".p");   // a slot word, fx.ins.p3, which the new types' own values may move; fx.ins.pan is not one
+                if (id.rfind("fx.", 0) == 0 && id.find(".preset") == std::string::npos && !(p != std::string::npos && p + 2 < id.size() && std::isdigit((unsigned char)id[p + 2])))
+                    v.push_back(s.st->get((size_t)k));
+            }
+            return v;
+        };
+        s.until([] { return false; }, 600);   // the engine's own values for the new types, read back, then the section's over them
+        const std::vector<double> applied = section();
+        const std::string names[3] = {caption("ins"), caption("var"), caption("rev")};
+        s.set("perf.program", 1);   // A002 Shaman
+        CHECK(s.until([&] { return s.data("perf.name") == "Shaman" && s.is("fx.rev.type", 15); }), "A002 did not load: \"%s\", program %g, types %g %g %g", s.data("perf.name").c_str(), s.get("perf.program"), s.get("fx.ins.type"), s.get("fx.var.type"), s.get("fx.rev.type"));
+        CHECK(s.until([&] { return section() == applied && caption("ins") == names[0] && caption("var") == names[1] && caption("rev") == names[2] && caption("section") == "Shaman"; }),
+              "Shaman's section and Shaman differ: captions \"%s\", \"%s\", \"%s\", \"%s\" were \"%s\", \"%s\", \"%s\", Shaman", caption("ins").c_str(), caption("var").c_str(),
+              caption("rev").c_str(), caption("section").c_str(), names[0].c_str(), names[1].c_str(), names[2].c_str());
+        // a knob turned: the section is no longer Shaman's
+        s.set("fx.rev.return", s.get("fx.rev.return") > 50 ? 20 : 100);
+        CHECK(s.until([&] { return caption("section") == "Custom"; }), "a turned Return left Effects From at \"%s\"", caption("section").c_str());
+        // Random: another section, named, and the menu's mark on it
+        for (int round = 0; round < 2; ++round) {
+            const double before = s.get("fx.section.preset");
+            s.st->setData("fxp.request", "random:section");
+            CHECK(s.until([&] { return s.get("fx.section.preset") != before && !caption("section").empty() && caption("section") != "Custom"; }),
+                  "Random left choice %g and the caption \"%s\"", s.get("fx.section.preset"), caption("section").c_str());
+        }
+        // saved as it is, the section has two names: the one saved, then the one picked again; the mark goes with it
+        const int random = (int)s.get("fx.section.preset");
+        const std::string was = caption("section");
+        s.st->setData("fxp.block", "section");
+        s.st->setData("fxp.new_name", "Twin");
+        s.st->setData("fxp.request", "save");
+        CHECK(s.until([&] { return caption("section") == "Twin" && s.is("fx.section.preset", 0); }), "the section saved reads \"%s\", choice %g",
+              caption("section").c_str(), s.get("fx.section.preset"));
+        pick("section", random + 1);   // Mine stands above it now
+        CHECK(s.until([&] { return caption("section") == was && s.is("fx.section.preset", random + 1); }), "\"%s\" picked over its twin reads \"%s\", choice %g",
+              was.c_str(), caption("section").c_str(), s.get("fx.section.preset"));
+        // a session brought back clears what the processor shows: the menus and the names are written again
+        const std::string rev = caption("rev");
+        s.st->load(s.st->save());
+        CHECK(s.until([&] { return caption("section") == was && caption("rev") == rev && !menu("section").empty() && !menu("rev").empty(); }),
+              "the session came back with the captions \"%s\" and \"%s\", not \"%s\" and \"%s\"", caption("section").c_str(), caption("rev").c_str(), was.c_str(), rev.c_str());
+        // two instances share FxPresets.json: a save or a delete in one keeps what the other saved since it read the file
+        const fs::path file = tmp / "FxPresets.json";
+        auto save = [](Rig& r, const char* name) {
+            r.st->setData("fxp.block", "section");
+            r.st->setData("fxp.new_name", name);
+            r.st->setData("fxp.request", "save");
+        };
+        auto has = [&](const char* name) { return line(bytes(file), "\"" + std::string(name) + "\""); };
+        Rig other;
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nTwin\n"); }), "a second instance does not list Twin");
+        save(s, "From One");
+        CHECK(s.until([&] { return has("From One"); }), "the first instance saved nothing");
+        save(other, "From Two");
+        CHECK(other.until([&] { return has("From Two"); }), "the second instance saved nothing");
+        CHECK(has("Twin") && has("From One"), "the second instance's save lost the first's:\n%s", bytes(file).c_str());
+        CHECK(other.until([&] { return line(other.data("live.fx.section.presets"), "\nFrom One\n"); }), "the second instance's menu has no From One after its save");
+        s.st->setData("fxp.request", "delete:section:0");   // Twin, in the menu that has no From Two yet
+        CHECK(s.until([&] { return !has("Twin"); }), "Delete left Twin in the file");
+        CHECK(has("From One") && has("From Two"), "Delete took more than Twin:\n%s", bytes(file).c_str());
+        // a file that does not parse is not written over
+        const std::string good = bytes(file), broken = good.substr(0, good.size() / 2);
+        writeBytes(file, std::vector<uint8_t>(broken.begin(), broken.end()));
+        save(s, "From Three");
+        CHECK(s.until([&] { return line(s.data("live.message"), "Cannot read"); }), "a save over a broken FxPresets.json says \"%s\"", s.data("live.message").c_str());
+        CHECK(bytes(file) == broken, "a save wrote over a broken FxPresets.json");
+        writeBytes(file, std::vector<uint8_t>(good.begin(), good.end()));
+    }
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {
@@ -1249,6 +1624,43 @@ int main() {
     }
 
     fs::remove_all(tmp, ec);
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, and an unreadable library all pass\n");
+    // FX Bypass, a host param of ours: the instance plays as it would with No Effects, the session keeps it,
+    // Settings.json does not, and the performance's bytes are the same with it on. The two instances run block for
+    // block, so their LFOs and noise stay in step.
+    {
+        Rig a, b;
+        auto both = [&](auto done) { return a.until([&] { b.run(); return done(); }); };
+        a.set("perf.program", 4);
+        b.set("perf.program", 4);
+        CHECK(both([&] { return a.data("perf.name") == "Snow Decay" && b.data("perf.name") == "Snow Decay"; }), "A005 did not load for the bypass");
+        a.st->setData("sysex.export", (tmp / "fx_on.syx").u8string());
+        CHECK(both([&] { return fs::exists(tmp / "fx_on.syx") && fs::file_size(tmp / "fx_on.syx") > 3000; }), "no export before the bypass");
+        a.set("fx.bypass", 1);
+        for (const char* id : {"fx.rev.type", "fx.var.type", "fx.ins.type", "fx.eq.low_gain", "fx.eq.mid_gain", "fx.eq.high_gain"}) b.set(id, 0);
+        for (int k = 0; k < 20; ++k) { a.run(); b.run(); }
+        a.midi({0x90, 60, 100});
+        b.midi({0x90, 60, 100});
+        double diff = 0, sig = 0;
+        for (int k = 0; k < 60; ++k) {
+            if (k == 30) { a.midi({0x80, 60, 0}); b.midi({0x80, 60, 0}); }
+            a.run();
+            b.run();
+            for (int i = 0; i < 512; ++i) { diff = std::max(diff, (double)std::fabs(a.l[i] - b.l[i])); sig = std::max(sig, (double)std::fabs(b.l[i])); }
+        }
+        CHECK(sig > 1e-3 && diff == 0, "bypassed, A005 differed from itself with no effects by %g of %g", diff, sig);
+        a.st->setData("sysex.export", (tmp / "fx_bypassed.syx").u8string());
+        CHECK(a.until([&] { return fs::exists(tmp / "fx_bypassed.syx") && fs::file_size(tmp / "fx_bypassed.syx") > 3000; }), "no export while bypassed");
+        CHECK(bytes(tmp / "fx_on.syx") == bytes(tmp / "fx_bypassed.syx"), "the bypass changed the exported dump");
+        a.proc->saving();
+        const std::string session = a.st->save();
+        Rig c;
+        c.st->load(session);
+        c.run(4);
+        CHECK(c.is("fx.bypass", 1), "the session brought FX Bypass back as %g", c.get("fx.bypass"));
+        a.until([] { return false; }, 300);   // the worker writes Settings.json when an option moves
+        CHECK(bytes(tmp / "Settings.json").find("ypass") == std::string::npos, "FX Bypass went into Settings.json");
+    }
+
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, a picked Fseq's settings, the part lamp, the Init and last patches, ratings, the effect presets, an unreadable library and FX Bypass all pass\n");
     return fails ? 1 : 0;
 }

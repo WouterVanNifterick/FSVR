@@ -43,6 +43,7 @@ struct PlatformWindow {
     Rect dirty;
     int wantW = 0, wantH = 0;          // a size to apply, 0 = none
     std::atomic<bool> quit{false};
+    bool clockOn = false;              // platformFrames: run() calls Gui::frame 60 times a second (this thread's only)
     int wake[2] = {-1, -1};
     Time lastClick = 0;
     int clickX = 0, clickY = 0;
@@ -264,7 +265,7 @@ static void event(PlatformWindow* w, XEvent& e) {
         break;
     case ButtonPress: {
         const int x = floorDiv(e.xbutton.x, s), y = floorDiv(e.xbutton.y, s);
-        const bool shift = (e.xbutton.state & ShiftMask) != 0;
+        const bool shift = (e.xbutton.state & ShiftMask) != 0, ctrl = (e.xbutton.state & ControlMask) != 0;
         if (!g.skin().keys.empty()) platformFocus(w, true);   // a click takes the keyboard back after the host has had it
         if (e.xbutton.button == 4 || e.xbutton.button == 5) {   // the wheel arrives as buttons
             g.wheel(x, y, e.xbutton.button == 4 ? 1.0 : -1.0, shift);
@@ -273,7 +274,7 @@ static void event(PlatformWindow* w, XEvent& e) {
             w->lastClick = dbl ? 0 : e.xbutton.time;
             w->clickX = e.xbutton.x;
             w->clickY = e.xbutton.y;
-            g.mouseDown(x, y, false, dbl, shift);
+            g.mouseDown(x, y, false, dbl, shift, ctrl);
         } else if (e.xbutton.button == 3) {
             g.mouseDown(x, y, true, false, shift);
         }
@@ -316,6 +317,7 @@ static void event(PlatformWindow* w, XEvent& e) {
         else if (plain == XK_equal || plain == XK_KP_Add) ch = '=';
         else if (plain == XK_period || sym == XK_KP_Decimal) ch = '.';
         else if (plain == XK_comma) ch = ',';
+        else if (plain == XK_space) ch = ' ';
         else if (sym >= XK_KP_0 && sym <= XK_KP_9) ch = (unsigned)('0' + (sym - XK_KP_0));   // the keypad's digits, with Num Lock on
         if (g.keyDown(k, shift, ctrl, alt, ch)) {
             // a key that started typing into a focused field is its first character
@@ -341,10 +343,12 @@ static void event(PlatformWindow* w, XEvent& e) {
 }
 
 static void run(PlatformWindow* w) {
-    auto next = std::chrono::steady_clock::now();
+    const auto beat = std::chrono::microseconds(16667);   // the frame clock's
+    auto next = std::chrono::steady_clock::now(), nextFrame = next;
     const int xfd = ConnectionNumber(w->dpy);
     while (!w->quit) {
-        const int wait = (int)std::max<long long>(0, std::chrono::duration_cast<std::chrono::milliseconds>(next - std::chrono::steady_clock::now()).count());
+        const auto due = w->clockOn ? std::min(next, nextFrame) : next;
+        const int wait = (int)std::max<long long>(0, std::chrono::duration_cast<std::chrono::milliseconds>(due - std::chrono::steady_clock::now()).count());
         pollfd fds[2] = {{xfd, POLLIN, 0}, {w->wake[0], POLLIN, 0}};
         if (!XPending(w->dpy)) poll(fds, 2, wait);
         if (fds[1].revents & POLLIN) {
@@ -362,6 +366,11 @@ static void run(PlatformWindow* w) {
             next += std::chrono::milliseconds(33);
             if (next < std::chrono::steady_clock::now()) next = std::chrono::steady_clock::now() + std::chrono::milliseconds(33);
             w->gui->tick();
+        }
+        if (w->clockOn && std::chrono::steady_clock::now() >= nextFrame) {
+            nextFrame += beat;
+            if (nextFrame < std::chrono::steady_clock::now()) nextFrame = std::chrono::steady_clock::now() + beat;
+            w->gui->frame();
         }
         Rect r;
         int ww, wh;
@@ -485,6 +494,9 @@ void platformInvalidate(PlatformWindow* w, Rect r) {
     }
     if (std::this_thread::get_id() != w->thread.get_id()) poke(w);
 }
+
+// The frame clock: run() calls Gui::frame on its own beat while it runs. Gui::tick asks, on run()'s thread.
+void platformFrames(PlatformWindow* w, bool on) { w->clockOn = on; }
 
 void platformSize(PlatformWindow* w, int width, int height) {
     {

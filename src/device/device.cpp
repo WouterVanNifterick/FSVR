@@ -84,6 +84,7 @@ void Device::setPolyphony(int voices) { p->s.poly = std::clamp(voices / FILTER_C
 int Device::polyphony() const { return p->s.poly; }
 void Device::setBend14(bool on) { p->s.bend14 = on; }
 void Device::setCutoffGlide(bool on) { p->s.cutoffGlide = on; }
+void Device::setFxBypass(bool on) { p->s.fxBypass = on; }   // fx_sample crossfades to it
 void Device::forceChannel(int channel) { p->s.forceChannel = channel; }
 
 void Device::process(float* outL, float* outR, int n) {
@@ -103,7 +104,10 @@ void Device::sendMidi(const uint8_t* b, size_t len) {
     if (!len) return;
     if (b[0] == 0xF0) {
         std::lock_guard<std::mutex> lk(p->s.mtx);
-        if (load_sysex(p->s, p->rom.ok ? &p->rom : nullptr, b, len, 0, 0)) return;
+        if (load_sysex(p->s, p->rom.ok ? &p->rom : nullptr, b, len, 0, 0)) {
+            if (b[3] == 0x5E && b[6] == 0x60) p->s.fseq_pick();   // the current Fseq's bulk
+            return;
+        }
         if (apply_param_change_locked(p->s, b, len) && p->echo && len >= 10 && (b[2] & 0xF0) == 0x10)
             p->s.push_param(b[4], b[5], b[6], b[7] << 7 | b[8]);
         return;
@@ -205,6 +209,28 @@ double Device::fseqFrameSeconds(int s) { return (VELW[clampi(s, 0, 127)] * 84.0 
 // doubles the byte into the level register, and the chip attenuates LEVEL_DB per register step (tonegen/channel.cpp).
 int Device::fseqWord(double hz) { return hz > 0 ? clampi((int)lround(26861 + 1024 * log2(hz / 440.0)), 0, 0x7FFE) : 0; }
 int Device::fseqLevel(double gain) { return gain > 0 ? clampi((int)lround(-20 * log10(gain) / (2 * LEVEL_DB)), 0, 127) : 127; }
+bool Device::effectClick(const uint8_t* common, int block, double ms, int n, float* peaks) {
+    return vop3host::clickResponse(common, block, ms, n, peaks);
+}
+bool Device::effectTail(const uint8_t* common, int block, int n, const double* hz, int bands, double* db, double& ms) {
+    return vop3host::tailResponse(common, block, n, hz, bands, db, ms);
+}
+double Device::effectLast(const uint8_t* common) { return vop3host::reflectionsLast(common); }
+bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels) {
+    return vop3host::sweepResponse(common, block, vop3host::Sweep(show), ms, columns, rows, lo, hi, levels);
+}
+bool Device::effectTouch(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels) {
+    return vop3host::touchResponse(common, block, db, ms, columns, rows, lo, hi, levels);
+}
+bool Device::effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db) {
+    return vop3host::filterResponse(common, at, wide, hz, n, db);
+}
+bool Device::effectDrive(const uint8_t* common, int block, const double* db, int n, double* out, double at, float* wave) {
+    return vop3host::driveResponse(common, block, db, n, out, at, wave);
+}
+bool Device::effectDynamics(const uint8_t* common, int block, int n, double ms[2], double* db) {
+    return vop3host::dynamicsResponse(common, block, n, ms, db);
+}
 int Device::activeVoices() const {
     std::lock_guard<std::mutex> lk(p->s.mtx);
     return p->s.active_chans();
