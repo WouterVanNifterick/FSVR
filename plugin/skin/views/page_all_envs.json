@@ -208,7 +208,7 @@
    },
    "text": {
     "text": "Op 1",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -481,7 +481,7 @@
    },
    "text": {
     "text": "Op 2",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -754,7 +754,7 @@
    },
    "text": {
     "text": "Op 3",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -1027,7 +1027,7 @@
    },
    "text": {
     "text": "Op 4",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -1300,7 +1300,7 @@
    },
    "text": {
     "text": "Op 5",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -1573,7 +1573,7 @@
    },
    "text": {
     "text": "Op 6",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -1846,7 +1846,7 @@
    },
    "text": {
     "text": "Op 7",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [
@@ -2119,7 +2119,7 @@
    },
    "text": {
     "text": "Op 8",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center"
    },
    "pad": [

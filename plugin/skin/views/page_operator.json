@@ -373,7 +373,7 @@
    ],
    "text": {
     "text": "{op}",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle"
    },

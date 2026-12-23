@@ -41,6 +41,7 @@
    "text": {
     "text": "Performances",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -77,6 +78,7 @@
    "text": {
     "text": "Voices",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -113,6 +115,7 @@
    "text": {
     "text": "Fseqs",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
