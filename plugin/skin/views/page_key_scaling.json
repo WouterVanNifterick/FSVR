@@ -262,10 +262,10 @@
    ],
    "text": {
     "text": "1",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -607,10 +607,10 @@
    ],
    "text": {
     "text": "2",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -952,10 +952,10 @@
    ],
    "text": {
     "text": "3",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -1297,10 +1297,10 @@
    ],
    "text": {
     "text": "4",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -1642,10 +1642,10 @@
    ],
    "text": {
     "text": "5",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -1987,10 +1987,10 @@
    ],
    "text": {
     "text": "6",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -2332,10 +2332,10 @@
    ],
    "text": {
     "text": "7",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
@@ -2677,10 +2677,10 @@
    ],
    "text": {
     "text": "8",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "press": "up",
    "pressOffset": [
