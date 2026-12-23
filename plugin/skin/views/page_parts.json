@@ -471,10 +471,15 @@
     "font": "value_dark_12"
    },
    "surface": false,
-   "arrow": "#111416ff",
-   "rail": "#11141666",
+   "arrow": "@key_range_arrow",
+   "rail": "@key_range_rail",
    "labelLeft": 67,
-   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none"
+   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none",
+   "white": "@key_range_white",
+   "black": "@key_range_black",
+   "range": "@key_range_selected",
+   "rangeBlack": "@key_range_selected_black",
+   "gap": "@key_range_gap"
   },
   {
    "type": "plate",
@@ -666,7 +671,7 @@
     1
    ],
    "fill": {
-    "colour": "#00000026"
+    "colour": "@velocity_rule"
    }
   },
   {
@@ -688,14 +693,14 @@
    "depth": "part.vel_depth.p1",
    "offset": "part.vel_offset.p1",
    "tip": "Velocity in, across; velocity out, up. The low end's handle drags the range's low end and the offset, the high end's the high end and the depth. Drag one past the other and the part plays every velocity but those between them",
-   "grid": "#ffffff24",
-   "area": "#86eac24d",
-   "area2": "#86eac205",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "handle": "#effff8ff",
-   "ring": "#25292cff",
-   "off": "#00000066"
+   "grid": "@plot_grid",
+   "area": "@plot_area",
+   "area2": "@plot_area2",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "handle": "@curve_handle",
+   "ring": "@plot_ring",
+   "off": "@velocity_off"
   },
   {
    "type": "plate",
@@ -2499,10 +2504,15 @@
     "font": "value_dark_12"
    },
    "surface": false,
-   "arrow": "#111416ff",
-   "rail": "#11141666",
+   "arrow": "@key_range_arrow",
+   "rail": "@key_range_rail",
    "labelLeft": 67,
-   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none"
+   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none",
+   "white": "@key_range_white",
+   "black": "@key_range_black",
+   "range": "@key_range_selected",
+   "rangeBlack": "@key_range_selected_black",
+   "gap": "@key_range_gap"
   },
   {
    "type": "plate",
@@ -2694,7 +2704,7 @@
     1
    ],
    "fill": {
-    "colour": "#00000026"
+    "colour": "@velocity_rule"
    }
   },
   {
@@ -2716,14 +2726,14 @@
    "depth": "part.vel_depth.p2",
    "offset": "part.vel_offset.p2",
    "tip": "Velocity in, across; velocity out, up. The low end's handle drags the range's low end and the offset, the high end's the high end and the depth. Drag one past the other and the part plays every velocity but those between them",
-   "grid": "#ffffff24",
-   "area": "#86eac24d",
-   "area2": "#86eac205",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "handle": "#effff8ff",
-   "ring": "#25292cff",
-   "off": "#00000066"
+   "grid": "@plot_grid",
+   "area": "@plot_area",
+   "area2": "@plot_area2",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "handle": "@curve_handle",
+   "ring": "@plot_ring",
+   "off": "@velocity_off"
   },
   {
    "type": "plate",
@@ -4400,10 +4410,15 @@
     "font": "value_dark_12"
    },
    "surface": false,
-   "arrow": "#111416ff",
-   "rail": "#11141666",
+   "arrow": "@key_range_arrow",
+   "rail": "@key_range_rail",
    "labelLeft": 67,
-   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none"
+   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none",
+   "white": "@key_range_white",
+   "black": "@key_range_black",
+   "range": "@key_range_selected",
+   "rangeBlack": "@key_range_selected_black",
+   "gap": "@key_range_gap"
   },
   {
    "type": "plate",
@@ -4595,7 +4610,7 @@
     1
    ],
    "fill": {
-    "colour": "#00000026"
+    "colour": "@velocity_rule"
    }
   },
   {
@@ -4617,14 +4632,14 @@
    "depth": "part.vel_depth.p3",
    "offset": "part.vel_offset.p3",
    "tip": "Velocity in, across; velocity out, up. The low end's handle drags the range's low end and the offset, the high end's the high end and the depth. Drag one past the other and the part plays every velocity but those between them",
-   "grid": "#ffffff24",
-   "area": "#86eac24d",
-   "area2": "#86eac205",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "handle": "#effff8ff",
-   "ring": "#25292cff",
-   "off": "#00000066"
+   "grid": "@plot_grid",
+   "area": "@plot_area",
+   "area2": "@plot_area2",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "handle": "@curve_handle",
+   "ring": "@plot_ring",
+   "off": "@velocity_off"
   },
   {
    "type": "plate",
@@ -6301,10 +6316,15 @@
     "font": "value_dark_12"
    },
    "surface": false,
-   "arrow": "#111416ff",
-   "rail": "#11141666",
+   "arrow": "@key_range_arrow",
+   "rail": "@key_range_rail",
    "labelLeft": 67,
-   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none"
+   "tip": "Drag a key to move the nearer end of the range, or on past the other end: the part then plays every key but those between them. The triangle over the keys is the note shift, where middle C lands: drag it along its line, or double-click there for none",
+   "white": "@key_range_white",
+   "black": "@key_range_black",
+   "range": "@key_range_selected",
+   "rangeBlack": "@key_range_selected_black",
+   "gap": "@key_range_gap"
   },
   {
    "type": "plate",
@@ -6496,7 +6516,7 @@
     1
    ],
    "fill": {
-    "colour": "#00000026"
+    "colour": "@velocity_rule"
    }
   },
   {
@@ -6518,14 +6538,14 @@
    "depth": "part.vel_depth.p4",
    "offset": "part.vel_offset.p4",
    "tip": "Velocity in, across; velocity out, up. The low end's handle drags the range's low end and the offset, the high end's the high end and the depth. Drag one past the other and the part plays every velocity but those between them",
-   "grid": "#ffffff24",
-   "area": "#86eac24d",
-   "area2": "#86eac205",
-   "curve": "#86eac2ff",
-   "glow": "#86eac222",
-   "handle": "#effff8ff",
-   "ring": "#25292cff",
-   "off": "#00000066"
+   "grid": "@plot_grid",
+   "area": "@plot_area",
+   "area2": "@plot_area2",
+   "curve": "@plot_curve",
+   "glow": "@plot_glow",
+   "handle": "@curve_handle",
+   "ring": "@plot_ring",
+   "off": "@velocity_off"
   },
   {
    "type": "plate",

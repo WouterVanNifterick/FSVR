@@ -358,7 +358,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
@@ -394,9 +394,9 @@
    "tip": "Click an input to open or close it",
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"

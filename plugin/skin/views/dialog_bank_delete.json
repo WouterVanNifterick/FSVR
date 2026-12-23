@@ -19,7 +19,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#232a2bff"
+    "colour": "@dialog_title_fill"
    },
    "text": {
     "text": "Delete Bank",
@@ -45,7 +45,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#5d6d6eff"
+    "colour": "@dialog_title_line"
    }
   },
   {
@@ -109,7 +109,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -123,7 +123,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -137,7 +137,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -151,7 +151,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {

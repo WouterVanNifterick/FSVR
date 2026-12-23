@@ -166,7 +166,7 @@
     0
    ],
    "fill": {
-    "colour": "#8f9ea6ff"
+    "colour": "@filter_caption_fill"
    }
   },
   {
@@ -180,7 +180,7 @@
    ],
    "layer": 3,
    "fill": {
-    "colour": "#1e2728ff"
+    "colour": "@field_fill"
    },
    "key": "live.browse.filter",
    "editable": true,
@@ -233,8 +233,8 @@
     "text": "",
     "font": "library_row_white_12"
    },
-   "box": "#1e2728ff",
-   "edge": "#96a6aeff",
+   "box": "@message_fill",
+   "edge": "@message_edge",
    "padX": 12,
    "radius": 4
   },
@@ -273,7 +273,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
@@ -306,9 +306,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -401,7 +401,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    },
    "showIf": {
     "any": [
@@ -520,9 +520,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -595,7 +595,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
@@ -3869,9 +3869,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -12476,9 +12476,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -14128,9 +14128,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -14550,9 +14550,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -15771,9 +15771,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -16204,9 +16204,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -17065,9 +17065,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -17550,9 +17550,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -18423,9 +18423,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -18798,9 +18798,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -19353,9 +19353,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -19875,9 +19875,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -20784,9 +20784,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -21173,9 +21173,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -21872,9 +21872,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22146,9 +22146,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22335,9 +22335,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22676,9 +22676,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23339,9 +23339,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23607,9 +23607,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23868,9 +23868,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24109,9 +24109,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24448,9 +24448,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24902,9 +24902,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -25499,9 +25499,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -26044,9 +26044,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -26737,9 +26737,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -27146,9 +27146,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -27599,9 +27599,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -27944,9 +27944,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -28355,9 +28355,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -28597,9 +28597,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -29146,9 +29146,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -29515,9 +29515,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -30196,9 +30196,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -30523,9 +30523,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -30880,9 +30880,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -31281,9 +31281,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -31740,9 +31740,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32198,9 +32198,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32591,9 +32591,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32870,9 +32870,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33173,9 +33173,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33421,9 +33421,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33658,9 +33658,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34457,9 +34457,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34610,9 +34610,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34771,9 +34771,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34930,9 +34930,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
