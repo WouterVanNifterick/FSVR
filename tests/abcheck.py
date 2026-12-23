@@ -101,6 +101,8 @@ def build_base(rev):
     src = AB / f"src-{sha}"
     if not src.exists():
         subprocess.check_call(["git", "worktree", "add", "--detach", str(src), rev], cwd=ROOT)
+    # A new worktree has no submodules in it (synp/); for a rev without any this does nothing.
+    subprocess.check_call(["git", "submodule", "update", "--init"], cwd=src)
     if platform.system() == "Windows":
         if shutil.which("cl"):
             script = ".\\build.bat\n"
@@ -125,7 +127,7 @@ def build_base(rev):
         exe = src / "bin" / "fsvr_render"
     if not exe.exists():
         raise SystemExit(f"the build left no renderer at {exe}")
-    print(f"built {rev} ({sha}) in {src}; remove it later with: git worktree remove {src}")
+    print(f"built {rev} ({sha}) in {src}; remove it later with: git worktree remove --force {src}")
     return sha, exe
 
 
