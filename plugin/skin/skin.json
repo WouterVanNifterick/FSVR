@@ -629,6 +629,9 @@
    "surface": false,
    "tiles": 2
   },
+  "icons/link": {
+   "surface": false
+  },
   "icons/lock": {
    "surface": false,
    "tiles": 2

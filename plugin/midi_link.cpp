@@ -31,10 +31,6 @@ constexpr size_t kInbox = 1024;        // messages the worker has not asked for 
 bool bulk(const std::vector<uint8_t>& m) { return m.size() >= 11 && fs1rKind(m.data(), m.size()) == 0x00; }
 bool change(const std::vector<uint8_t>& m) { return m.size() >= 10 && fs1rKind(m.data(), m.size()) == 0x10; }
 
-// A change of the performance's Fseq part, bank or number, which has the unit load the Fseq in its own time and
-// take that Fseq's start, loop and pitch settings with it: FSVR's have to come after.
-bool picksFseq(const std::vector<uint8_t>& m) { return change(m) && m[4] == 0x10 && m[5] == 0 && m[6] >= 0x15 && m[6] <= 0x17; }
-
 // The memory a parameter change writes, as the address high byte of that memory's bulk: a part's bytes are
 // the performance's, an operator's its voice's.
 int memory(const std::vector<uint8_t>& m) {
@@ -188,7 +184,7 @@ void MidiLink::run() {
             m = std::move(queue.front());
             queue.pop_front();
         }
-        put(bulk(m) || picksFseq(m));
+        put(bulk(m) || picksFseq(m.data(), m.size()));
     }
     for (uint8_t ch = 0; notes && ch < 16; ++ch) {   // a note held as the port closes would sound on
         const uint8_t off[3] = {(uint8_t)(0xB0 | ch), 123, 0};

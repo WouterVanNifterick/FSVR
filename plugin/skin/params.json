@@ -37126,6 +37126,110 @@
   "host": false
  },
  {
+  "id": "gui.eg_link.1",
+  "name": "Operator 1 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.2",
+  "name": "Operator 2 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.3",
+  "name": "Operator 3 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.4",
+  "name": "Operator 4 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.5",
+  "name": "Operator 5 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.6",
+  "name": "Operator 6 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.7",
+  "name": "Operator 7 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
+  "id": "gui.eg_link.8",
+  "name": "Operator 8 Envelope Linked",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "labels": [
+   "Off",
+   "On"
+  ],
+  "default": 0,
+  "host": false
+ },
+ {
   "id": "gui.eg_steps",
   "name": "EG Drag Shows Steps",
   "min": 0,

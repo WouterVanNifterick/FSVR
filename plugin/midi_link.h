@@ -18,6 +18,10 @@ namespace fsvr {
 // -1 for any other message.
 inline int fs1rKind(const uint8_t* b, size_t n) { return n >= 8 && b[0] == 0xF0 && b[1] == 0x43 && b[3] == 0x5E ? b[2] & 0xF0 : -1; }
 
+// A change of the performance's Fseq part, bank or number, which has the FS1R load the Fseq in its own time and
+// take that Fseq's start, loop and pitch settings with it: FSVR's have to come after.
+inline bool picksFseq(const uint8_t* b, size_t n) { return n >= 10 && fs1rKind(b, n) == 0x10 && b[4] == 0x10 && b[5] == 0 && b[6] >= 0x15 && b[6] <= 0x17; }
+
 // Whole messages from one thread to one other without a lock, each behind its length.
 class MidiRing {
 public:

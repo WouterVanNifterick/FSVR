@@ -533,6 +533,7 @@ DISPLAYS = {
 }
 GLYPHS = {
     'icons/lock': (10, 12, flat_glyph(10, 12, 'lock', ['glyph_dim', 'ink'], 12), {}),
+    'icons/link': (18, 18, flat_glyph(18, 18, 'link', ['ink'], 18), {}),
     'icons/menu_arrow': (6, 11, flat_glyph(6, 11, 'arrow', ['ink'], 11), {}),
     'icons/menu_arrow_plain': (6, 11, flat_glyph(6, 11, 'arrow', ['ink'], 11), {}),
     'icons/menu_check': (8, 8, flat_glyph(8, 8, 'check', ['ink'], 8), {}),

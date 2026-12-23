@@ -8,6 +8,7 @@
 #include "fsvr.h"
 #include "midi_ports.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cctype>
 #include <cmath>
@@ -693,6 +694,27 @@ int main() {
         CHECK(a.until([&] { a.proc->transport.beats += 512 / 48000.0 * 2; return a.get("fseq.position") > still + 5; }),
               "an Fseq on MIDI clock stayed at %g while the host played (it stood at %g stopped)", a.get("fseq.position"), still);
         a.midi({0x80, 60, 0});
+        // Each of those clocks comes once, one on the edge of two blocks too: every eighth clock at 125 bpm, where a
+        // clock is every 960 frames and a block 512, and every sixteenth at 150 bpm, every 800. The host counts
+        // samples, and the Fseq counts clocks, a frame each from the one a note starts it at. A block that placed
+        // its clocks alone sent 98 for the first run's 96, two of them twice, and 47 for the second's 48.
+        const double first = a.get("fseq.start");
+        auto clocks = [&](double tempo, int from, int blocks, int count) {   // the host plays `blocks` blocks from its block `from`
+            a.proc->transport = {true, false, tempo, 0};
+            a.midi({0x90, 60, 100});
+            a.run();   // the note starts the Fseq, and a stopped block makes the next one a start
+            for (int n = 0; n < blocks; ++n) {
+                a.proc->transport = {true, true, tempo, (from + n) * 512 / 48000.0 * tempo / 60};
+                a.run();
+            }
+            a.proc->transport.playing = false;
+            a.midi({0x80, 60, 0});
+            a.until([] { return false; }, 400);   // past the frames the worker saw it at on its way
+            CHECK(a.until([&] { return a.get("fseq.position") == first + count; }), "%d clocks at %g bpm moved an Fseq on MIDI clock %g frames",
+                  count, tempo, a.get("fseq.position") - first);
+        };
+        clocks(125, 0, 180, 96);    // four quarter notes from the song's start
+        clocks(150, 525, 75, 48);   // two from its fifteenth
         a.proc->transport = {};
         a.set("fseq.speed", speed);
     }
@@ -1250,6 +1272,137 @@ int main() {
               "the host's performance bulk left part 1 on \"%s\", not \"%s\"", a.data("morph.p1.bl").c_str(), shamanVoice.c_str());
     }
 
+    // A picked Fseq plays as its header says: from its start, with the header's loop, loop mode, speed velocity, pitch mode and delay. So does one the host picks or sends. A performance's own load keeps what the performance has.
+    {
+        using Settings = std::array<int, 7>;
+        static const char* const ids[] = {"fseq.start", "fseq.loop_start", "fseq.loop_end", "fseq.loop_mode", "fseq.speed_vel", "fseq.pitch_mode", "fseq.delay"};
+        auto params = [&] {
+            Settings s;
+            for (size_t k = 0; k < s.size(); ++k) s[k] = (int)std::lround(a.get(ids[k]));
+            return s;
+        };
+        auto bytes = [&](int ah) {
+            for (auto& b : engine())
+                if (b.first == ah) return b.second;
+            return std::vector<uint8_t>(400);
+        };
+        auto check = [&](const char* what, const Settings& want) {
+            a.until([&] { return params() == want; }, 2000);
+            const Settings shown = params();
+            const std::vector<uint8_t> d = bytes(0x10);
+            const Settings held = {d[0x1A] << 7 | d[0x1B], d[0x1C] << 7 | d[0x1D], d[0x1E] << 7 | d[0x1F], d[0x20], d[0x22], d[0x23], d[0x26]};
+            for (size_t k = 0; k < want.size(); ++k)
+                CHECK(shown[k] == want[k] && held[k] == want[k], "%s: %s shows %d and the engine has %d, not %d", what, ids[k], shown[k], held[k], want[k]);
+        };
+        auto edit = [&](const Settings& to) {
+            for (size_t k = 0; k < to.size(); ++k) a.set(ids[k], to[k]);
+            a.run(4);
+        };
+        auto host = [&](const std::vector<uint8_t>& m) { a.proc->midi(0, m.data(), (int)m.size()); };
+        auto hostSets = [&](uint8_t at, int v, uint8_t device) { host({0xF0, 0x43, (uint8_t)(0x10 | device), 0x5E, 0x10, 0x00, at, 0x00, (uint8_t)v, 0xF7}); };
+        auto hostPicks = [&](int number, uint8_t device) { hostSets(0x17, number, device); };
+        const Settings theVocoder = {59, 57, 0, 1, 0, 1, 0}, dirtVocoder = {4, 0, 72, 1, 0, 1, 0};   // nothing like their Fseqs' headers
+        const Settings janOn = {0, 60, 113, 1, 0, 1, 0}, vocalArp = {0, 0, 114, 0, 0, 0, 2};         // the headers of factory Fseqs 45 and 38
+
+        a.set("perf.bank", 0);
+        a.set("perf.program", 22);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder" && a.is("gui.edited", 0); }), "A023 did not load (\"%s\")", a.data("perf.name").c_str());
+        check("A023 The Vocoder", theVocoder);
+        const std::vector<uint8_t> vocoder = bytes(0x10);
+
+        edit({9, 3, 8, 0, 3, 0, 5});
+        a.set("fseq.number", 44);
+        check("picking Jan-On", janOn);
+        CHECK(a.is("gui.edited", 1), "picking an Fseq did not mark the performance edited");
+        edit({9, 3, 8, 1, 3, 1, 5});
+        a.set("fseq.number", 37);
+        check("picking VocalArp", vocalArp);
+        a.set("perf.program", 12);
+        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load (\"%s\")", a.data("perf.name").c_str());
+        check("A013 Dirt Vocoder", dirtVocoder);
+
+        const std::string was = a.data("fseq.display");
+        a.set("sys.device", 2);
+        a.run(4);
+        hostPicks(44, 5);
+        a.until([] { return false; }, 400);
+        check("the host picking for another device number", dirtVocoder);
+        hostPicks(44, 2);
+        check("the host picking Jan-On", janOn);
+        CHECK(a.data("fseq.display") != was, "the host's pick did not load Jan-On");
+
+        const std::string jan = a.data("fseq.display");
+        hostSets(0x16, 0, 2);
+        hostPicks(0, 2);   // Int 1 is the user's first
+        CHECK(a.until([&] { return a.is("fseq.user", 1) && a.data("fseq.display") != jan; }), "the host's pick did not load the user's first Fseq (U%g)", a.get("fseq.user"));
+        CHECK(a.is("fseq.loop_mode", 0) && a.is("fseq.pitch_mode", 0), "the user's first Fseq kept Jan-On's loop mode or pitch mode");
+        hostSets(0x16, 1, 2);
+        hostPicks(44, 2);
+        check("the host picking Jan-On again", janOn);
+
+        std::vector<uint8_t> fseq = bytes(0x60), m;   // Jan-On with a header no factory Fseq has
+        for (auto [at, v] : {std::pair{0x11, 10}, {0x13, 20}, {0x16, 5}, {0x1A, 7}}) fseq[(size_t)at] = (uint8_t)v;
+        addBulk(m, 0x60, 0, fseq);
+        host(m);
+        check("the host's Fseq bulk", {0, 10, 20, 1, 5, 1, 7});
+        m.clear();
+        addBulk(m, 0x10, 0, vocoder);
+        hostPicks(37, 2);
+        host(m);
+        a.until([] { return false; }, 400);
+        check("the host's performance bulk after a pick", theVocoder);
+
+        // The Fseq part going from Off to a part picks the Fseq the performance names. Moving it to another part does not.
+        auto name = [&] { const std::vector<uint8_t> d = bytes(0x60); return std::string(d.begin(), d.begin() + 8); };
+        auto settled = [&](const char* what, const Settings& want) { a.until([] { return false; }, 400); check(what, want); };
+        const Settings theSeeker = {0, 0, 401, 0, 0, 1, 0}, shoobyDo = {0, 0, 498, 0, 0, 0, 0}, edits = {9, 3, 8, 1, 3, 1, 5};
+        a.set("perf.program", 17);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Seeker" && a.is("gui.edited", 0); }), "A018 did not load (\"%s\")", a.data("perf.name").c_str());
+        CHECK(a.is("fseq.part", 0), "A018 loaded with Fseq part %g", a.get("fseq.part"));
+        check("A018 The Seeker", theSeeker);
+        a.set("fseq.part", 1);
+        check("turning the Fseq part on", shoobyDo);
+        CHECK(name() == "ShoobyDo" && a.is("fseq.part", 1), "turning the Fseq part on plays \"%s\" on part %g", name().c_str(), a.get("fseq.part"));
+        edit(edits);
+        a.set("fseq.part", 2);
+        settled("moving the Fseq part", edits);
+        a.set("fseq.part", 0);
+        settled("turning the Fseq part off", edits);
+        hostSets(0x15, 1, 2);
+        check("the host turning the Fseq part on", shoobyDo);
+        edit(edits);
+        hostSets(0x15, 2, 2);
+        settled("the host moving the Fseq part", edits);
+        CHECK(a.is("fseq.part", 2), "the host's Fseq part shows %g", a.get("fseq.part"));
+
+        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the user's first.
+        std::memcpy(fseq.data(), "OwnFseq ", 8);
+        m.clear();
+        addBulk(m, 0x60, 0, fseq);
+        hostSets(0x16, 0, 2);
+        hostSets(0x17, 0, 2);
+        CHECK(a.until([&] { return name() != "ShoobyDo"; }), "the host's Int 1 did not load");
+        host(m);
+        check("the preset's Fseq", {0, 10, 20, 1, 5, 1, 7});
+        a.set("fseq.part", 0);
+        edit(edits);
+        saveAs(rowOf(a, "save.bank.list", "Unit Two"), "Own Fseq");
+        a.set("perf.bank", 0);
+        a.set("perf.program", 22);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder"; }) && name() != "OwnFseq ", "A023 did not load after the save");
+        a.set("browse.category", 0);
+        a.set("browse.bank", rowOf(a, "bank.list", "Unit Two"));
+        CHECK(a.until([&] { return rowOf(a, "browse.perf.list", "Own Fseq", 1) > 0; }), "Unit Two does not list \"Own Fseq\"");
+        a.set("browse.perf", rowOf(a, "browse.perf.list", "Own Fseq", 1));
+        CHECK(a.until([&] { return a.data("perf.user.name") == "Own Fseq" && a.is("gui.edited", 0); }), "\"Own Fseq\" did not load (\"%s\")", a.data("perf.name").c_str());
+        check("the preset", edits);
+        a.set("fseq.part", 1);
+        check("turning the preset's Fseq part on", {0, 10, 20, 1, 5, 1, 7});
+        CHECK(name() == "OwnFseq ", "turning the preset's Fseq part on plays \"%s\"", name().c_str());
+        a.set("sys.device", 0);
+        a.run(4);
+    }
+
     // The Parts page's lamp brings back the voice its part held, edits and all. It once reloaded the factory
     // voice the part's bank and number name, so an edited part came back as the stock voice.
     {
@@ -1551,6 +1704,26 @@ int main() {
         const int bulksNow = s.count(0x00);
         x.st->setData("midi.request", "send.fseq");
         CHECK(x.until([&] { return s.count(0x00) > bulksNow; }) && agree(), "Send Fseq left the FS1R with that Fseq's start, pitch mode or delay (%s)", status(x).c_str());
+        // Receive Fseq brings the FS1R's into the performance as it is, which the FS1R's own stays too
+        {
+            memory();
+            std::vector<uint8_t> fseq, dump;
+            for (auto& [h, d] : bulks(unb64(x.data("fsvr.engine"))))
+                if (h == 0x60) fseq = d;
+            fseq[32] ^= 1;   // the first frame's pitch, to know it by
+            addBulk(dump, 0x60, 0, fseq);
+            std::lock_guard<std::mutex> g(s.lock);
+            s.unit.loadSyx(dump.data(), dump.size(), 0, 0);
+        }
+        CHECK(follows([&] { put({{"fseq.part", 0}, {"fseq.start", 40}}); }), "the Fseq's part and start did not reach the FS1R");
+        idle(x);
+        const std::string shown = x.data("fseq.display");
+        const int sentBefore = sent();
+        x.st->setData("midi.request", "get.fseq");
+        CHECK(x.until([&] { return x.data("fseq.display") != shown; }), "Receive Fseq brought none (%s)", status(x).c_str());
+        idle(x);
+        CHECK(x.is("fseq.start", 40) && x.is("fseq.part", 0) && agree(), "Receive Fseq changed the performance: start %g, part %g", x.get("fseq.start"), x.get("fseq.part"));
+        CHECK(sent() == sentBefore, "Receive Fseq sent the FS1R %d messages, the last %s", sent() - sentBefore, s.last().c_str());
         // a load goes as bulks: a performance, a part's voice, and a program change the FS1R never hears
         CHECK(follows([&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");
         CHECK(follows([&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");
@@ -1558,6 +1731,13 @@ int main() {
         CHECK(!s.has({0xC0, 7}), "the FS1R heard the program change, and would load a performance of its own");
         CHECK(follows([&] { x.midi({0xF0, 0x43, 0x10, 0x5E, 0x31, 0x00, 0x02, 0x00, 0x09, 0xF7}); }), "a part's voice number from the host's sysex did not reach the FS1R");
         CHECK(s.count(0x00) > bulksThen, "three loads sent no bulk");
+        // an Fseq the host picks is FSVR's to load, and the FS1R has FSVR's settings after it, the second time too
+        x.midi({0xF0, 0x43, 0x10, 0x5E, 0x10, 0x00, 0x16, 0x00, 0x01, 0xF7});
+        for (int k = 0; k < 2; ++k) {
+            x.midi({0xF0, 0x43, 0x10, 0x5E, 0x10, 0x00, 0x17, 0x00, 0x05, 0xF7});
+            idle(x);
+            CHECK(x.is("fseq.number", 5 + x.st->def((size_t)x.at("fseq.number")).min) && agree(), "an Fseq the host picked left the FS1R with other settings (number %g)", x.get("fseq.number"));
+        }
 
         // what FSVR is played with goes on, while Thru is on
         x.midi({0x90, 60, 100});
@@ -1903,6 +2083,6 @@ int main() {
         CHECK(bytes(tmp / "Settings.json").find("ypass") == std::string::npos, "FX Bypass went into Settings.json");
     }
 
-    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, the part lamp, the Init and last patches, ratings, the link to a real FS1R, the effect presets, an unreadable library and FX Bypass all pass\n");
+    if (!fails) std::printf("check_plugin: factory banks, sessions, Import (files, several, a folder), the bank browser, morph (off), Import Audio, program change, panic, the monitor, Save to Bank, .fsvr presets, the right-click menus, a preset's Fseq after a reopen, a host's performance bulk, a picked Fseq's settings, the part lamp, the Init and last patches, ratings, the link to a real FS1R, the effect presets, an unreadable library and FX Bypass all pass\n");
     return fails ? 1 : 0;
 }

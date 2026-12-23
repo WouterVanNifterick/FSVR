@@ -2630,6 +2630,34 @@ int main() {
             }
         }
 
+        // ---- linked envelopes: an edit to one goes to the other linked ones, the whole envelope, on its layer --
+        {
+            u.click("opcol/layer_v");
+            u.click("opcol/page_all_envs");
+            u.set("op.1.v.eg_l1.p1", 91), u.set("op.1.v.eg_t2.p1", 33);
+            for (const char* o : {"2", "3"}) u.set(std::string("op.") + o + ".v.eg_l1.p1", 12), u.set(std::string("op.") + o + ".v.eg_t2.p1", 13);
+            u.set("op.2.u.eg_l1.p1", 14), u.set("op.2.v.eg_bias.p1", 3), u.set("op.1.v.eg_bias.p1", 5);
+            u.settle();
+            u.click("pages/env_1_link");
+            u.click("pages/env_2_link_icon");   // the icon is part of the button
+            u.settle();
+            u.shot("eg_linked");
+            CHECK(u.get("gui.eg_link.1") == 1 && u.get("gui.eg_link.2") == 1, "the link buttons did not turn the links on");
+            CHECK(u.get("op.2.v.eg_l1.p1") == 12, "turning a link on changed operator 2's envelope");
+            u.set("op.1.v.eg_l1.p1", 77);
+            CHECK(u.until([&] { return u.get("op.2.v.eg_l1.p1") == 77 && u.get("op.2.v.eg_t2.p1") == 33; }),
+                  "linked, operator 2 did not take operator 1's envelope: L1 %g, T2 %g", u.get("op.2.v.eg_l1.p1"), u.get("op.2.v.eg_t2.p1"));
+            CHECK(u.get("op.3.v.eg_l1.p1") == 12, "an unlinked operator took the envelope");
+            CHECK(u.get("op.2.u.eg_l1.p1") == 14 && u.get("op.2.v.eg_bias.p1") == 3, "the link reached past the voiced envelope");
+            u.set("op.2.v.eg_t2.p1", 44);
+            CHECK(u.until([&] { return u.get("op.1.v.eg_t2.p1") == 44; }), "an edit to operator 2 did not reach operator 1");
+            u.click("pages/env_1_link");
+            u.click("pages/env_2_link");
+            u.set("op.1.v.eg_l1.p1", 20);
+            u.settle();
+            CHECK(u.get("op.2.v.eg_l1.p1") == 77, "unlinked, operator 2 still followed operator 1");
+        }
+
         // ---- copy and paste from the right-click menus: an operator, an envelope from V to N, a part --------
         {
             Rect r;
@@ -2807,6 +2835,41 @@ int main() {
         CHECK(u.gui.keyDown(KeyEscape, false, false) && !u.gui.wantsKeys(), "Escape did not let go of the selected browser row");
         u.row("pages/library/banks", bankRow);
         CHECK(u.altKey('B') && u.shows("pages/library"), "Alt+B did nothing while a browser row was selected");
+
+        // ---- a list of 10,000 rows scrolls as one of ten does: Hollow reads its rows once, not at every wheel notch
+        // and paint. The Banks column's rows are the text data bank.list, given 10,000 for a moment. ----
+        {
+            Rect L{};
+            CHECK(u.rect("pages/library/banks", L), "the Banks column is not on the page");
+            const std::string banks = u.data("bank.list");
+            std::string many;
+            for (int k = 1; k <= 10000; ++k) many += "Bank " + std::to_string(k) + "\n";
+            u.st->setData("bank.list", many);
+            u.gui.wheel(L.x + 80, L.y + 100, 1e6, false);   // the top
+            u.gui.pixels();
+            const int built = u.gui.listBuilds("bank.list");
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int k = 0; k < 40; ++k) {
+                u.gui.wheel(L.x + 80, L.y + 100, -1, false);
+                u.gui.pixels();
+            }
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            std::printf("check_gui: 40 wheel notches over 10,000 rows: %.1f ms, the rows read %d times\n", ms, u.gui.listBuilds("bank.list") - built);
+            CHECK(u.gui.listBuilds("bank.list") == built, "40 wheel notches read the list's 10,000 rows %d times", u.gui.listBuilds("bank.list") - built);
+#ifdef NDEBUG
+            CHECK(ms < 1500, "40 wheel notches over 10,000 rows took %.0f ms", ms);
+#endif
+            // rows that change are read again, and then not at the next paint
+            const int before = u.gui.listBuilds("bank.list");
+            u.st->setData("bank.list", banks);
+            u.gui.wheel(L.x + 80, L.y + 100, 1e6, false);
+            u.settle();
+            u.gui.pixels();
+            const int after = u.gui.listBuilds("bank.list");
+            u.gui.pixels();
+            CHECK(after > before && u.gui.listBuilds("bank.list") == after, "the Banks column's own rows, put back, were read %d times and %d at a paint after",
+                  after - before, u.gui.listBuilds("bank.list") - after);
+        }
 
         // ---- a factory preset's right-click menu: read only, its attributes copy ----------------------
         u.row("pages/library/banks", 0);

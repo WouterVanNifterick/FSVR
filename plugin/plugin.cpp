@@ -518,14 +518,24 @@ public:
     // A host hands a plug-in its tempo and song position, not MIDI clock (VST3, CLAP, AU), so the transport
     // makes the clock a Formant Sequence on MIDI clock steps by: 24 a quarter note at the song position's own
     // quarter notes while the host plays, and a Start where it starts (#108).
+    // Each clock goes once. One on the edge of two blocks is the end of the first and the start of the second, two
+    // roundings of one number, and blocks that each placed their own clocks sent it twice or not at all. So the
+    // next clock's number is kept from block to block, and a clock within a thousandth of a frame of a frame is on
+    // that frame; one the position is already past, by that thousandth or by a host's wander, goes on the block's
+    // first. The song position gives the number anew where playing starts and where it is more than half a clock
+    // from where the last block ended: a loop, or another place in the song. A tempo of a clock a frame or more, a
+    // position of 2^52 clocks or more, where a double stops counting single clocks, and a NaN for either are a host
+    // that is not playing.
     void transportClock(int frames) {
-        const bool on = !hostClock && transport.valid && transport.playing && transport.tempo > 0;
+        const double perFrame = transport.tempo / 60.0 * 24.0 / hostRate, c0 = transport.beats * 24.0;
+        const bool on = !hostClock && transport.valid && transport.playing && perFrame > 0 && perFrame < 1 && std::fabs(c0) < 0x1p52, was = playing;
         if (on && !playing) { const uint8_t s = 0xFA; queue(0, &s, 1); }
         playing = on;
         if (!on) return;
-        const double perFrame = transport.tempo / 60.0 * 24.0 / hostRate, c0 = transport.beats * 24.0;
+        if (!was || std::fabs(c0 - clockEnd) > 0.5) nextClock = std::ceil(c0 - 1e-3 * perFrame);
+        clockEnd = c0 + perFrame * frames;
         const uint8_t c = 0xF8;
-        for (double k = std::ceil(c0); k < c0 + perFrame * frames; k += 1) queue((int)((k - c0) / perFrame), &c, 1);
+        for (double f; (f = std::floor((nextClock - c0) / perFrame + 1e-3)) < frames; nextClock += 1) queue((int)std::max(f, 0.0), &c, 1);
         std::stable_sort(ev, ev + events, [](const Event& a, const Event& b) { return a.frame < b.frame; });
     }
 
@@ -591,6 +601,14 @@ private:
     std::vector<double> sel;           // and as the worker last acted on it (loads, pages, requests)
     std::vector<Field> fields;
     std::vector<int> fieldParams;      // params with a field, in skin order
+    // The operators' amplitude envelopes, for the Envelopes page's links: [part][voiced, unvoiced][operator].
+    // The bias stays each operator's own.
+    static constexpr const char* kEgNames[] = {"l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4", "hold", "time_scale"};
+    using Envelope = std::array<int, std::size(kEgNames)>;
+    Envelope envelopes[4][2][8];
+    struct EnvelopeOf { int part, layer, op; };
+    std::map<int, EnvelopeOf> envelopeOf;   // and which one a param belongs to
+    int egLink[8];
     std::vector<int> voiceParams[4];   // a part's voice params
     Model model;
     std::array<std::array<uint8_t, 608>, 4> corners[4];
@@ -601,6 +619,7 @@ private:
     unsigned loadsSeen = 0;
     double hostRate = fsvr::ENGINE_RATE;
     bool hostClock = false, playing = false;   // transportClock
+    double nextClock = 0, clockEnd = 0;        // and its next clock's number, and where its last block ended, in clocks
 
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
@@ -658,6 +677,8 @@ private:
     std::atomic<int> lastNote{-1};
     std::atomic<bool> adoptWanted{false};
     std::atomic<int> hostVoices{0};    // parts whose voice the host sent since the worker last adopted, a bit each
+    enum { NoFseq, FseqPart, FseqPick };
+    std::atomic<int> hostFseq{NoFseq}; // the host wrote the Fseq part, or picked an Fseq by its bank or number, for the worker to load
 
     // the output, for the harmonic display
     std::vector<float> ring = std::vector<float>(8192);
@@ -667,7 +688,7 @@ private:
     std::mutex wakeLock;
     std::condition_variable wake;
     bool quit = false;
-    bool notify = false;               // the worker changed params; the host re-reads them
+    std::atomic<bool> notify{false};   // we changed params; the host re-reads them
     std::vector<int> browsed[3];       // the browsed bank's rows as U numbers: performances, voices, Fseqs
     std::map<std::pair<int, int>, int> listed;   // factory voices by bank and number: their category in the browser
     std::vector<uint8_t> fseqShown;    // the Fseq the page's display last had
@@ -739,6 +760,17 @@ private:
             browseVoice[p] = P("browse.voice." + s);
             partOn[p] = P("part.on." + s);
             knob[p] = P("knob." + std::to_string(p + 1));
+        }
+        for (int op = 0; op < 8; ++op) {
+            const std::string o = std::to_string(op + 1);
+            egLink[op] = P("gui.eg_link." + o);
+            for (int p = 0; p < 4; ++p)
+                for (int layer = 0; layer < 2; ++layer)
+                    for (size_t k = 0; k < std::size(kEgNames); ++k) {
+                        const int i = P("op." + o + (layer ? ".u.eg_" : ".v.eg_") + kEgNames[k] + ".p" + std::to_string(p + 1));
+                        envelopes[p][layer][op][k] = i;
+                        envelopeOf[i] = {p, layer, op};
+                    }
         }
         for (int c = 0; c < 16; ++c) bankMsb[c] = bankLsb[c] = -1;
         midiLink = P("midi.link"); midiOut = P("midi.out"); midiIn = P("midi.in"); midiDevice = P("midi.device");
@@ -827,12 +859,30 @@ private:
         sendVoice(p, v);
     }
 
+    // An edit to a linked operator's envelope gives the other linked operators the whole envelope, same part and layer.
+    template <class Changed> void copyToLinked(int i, Changed&& changed) {
+        const auto it = envelopeOf.find(i);
+        if (it == envelopeOf.end()) return;
+        const auto [part, layer, op] = it->second;
+        if (get(egLink[op]) == 0) return;
+        const Envelope& from = envelopes[part][layer][op];
+        for (int o = 0; o < 8; ++o) {
+            if (o == op || get(egLink[o]) == 0) continue;
+            const Envelope& to = envelopes[part][layer][o];
+            for (size_t k = 0; k < from.size(); ++k) {
+                const double v = base[(size_t)from[k]];
+                if (base[(size_t)to[k]] == v) continue;
+                st.set((size_t)to[k], v);
+                changed(to[k], v);
+                notify = true;
+            }
+        }
+    }
+
     // Audio thread: every param that moved since the engine last heard of it.
     void syncParams() {
         bool morphed[4] = {false, false, false, false};
-        for (int i : fieldParams) {
-            const double v = st.get((size_t)i);
-            if (v == base[(size_t)i]) continue;
+        auto changed = [&](int i, double v) {
             base[(size_t)i] = v;
             if (edited >= 0) st.set((size_t)edited, 1);   // the performance differs from what was loaded or saved
             const Field& f = fields[(size_t)i];
@@ -846,23 +896,30 @@ private:
                 // when it renders, before the worker's next step reads them back. An FS1R on the link sets
                 // them itself when the type reaches it, so its copy follows them as it does a host's change.
                 if (i == fxType[0] || i == fxType[1] || i == fxType[2]) adoptWanted = true;
-                continue;
+                return;
             }
             const int p = f.part, e = edit(p);
             for (int c = 0; c < 4; ++c)
                 if (e == 4 || e == c) f.set(corners[p][c].data(), raw);
             if (!f.morph) {   // a choice: the nearest corner's, the rest by the blend
                 morphed[p] = true;
-                continue;
+                return;
             }
             double x, y;
             position(p, x, y);
             const double w[4] = {(1 - x) * y, x * y, (1 - x) * (1 - y), x * (1 - y)};
             double b = 0;
             for (int c = 0; c < 4; ++c) b += w[c] * f.word(corners[p][c].data());
-            if ((int)std::lround(b) == f.word(model.voice[p])) continue;
+            if ((int)std::lround(b) == f.word(model.voice[p])) return;
             f.set(model.voice[p], (int)std::lround(b));
             send(f, model.voice[p]);
+        };
+        for (int i : fieldParams) {
+            const double v = st.get((size_t)i);
+            if (v == base[(size_t)i]) continue;
+            const bool first = std::isnan(base[(size_t)i]);   // a session's params going out, not an edit
+            changed(i, v);
+            if (!first) copyToLinked(i, changed);
         }
         for (int p = 0; p < 4; ++p) {
             // the morph square is off: a position change moves nothing
@@ -907,11 +964,17 @@ private:
         const bool passed = pass(b, n);
         const int st8 = b[0] & 0xF0, ch = b[0] & 0x0F;
         if (b[0] == 0xF0) {                       // a patch or parameter change from an editor
-            if (n >= 9 && b[1] == 0x43 && b[3] == 0x5E) {   // a part's voice, bulk or parameter change, at address high 40..43
-                const int ah = (b[2] & 0xF0) == 0x10 ? b[4] : b[6];
-                if (ah >= 0x40 && ah <= 0x43) hostVoices.fetch_or(1 << (ah - 0x40));
-            }
+            const bool native = n >= 9 && b[1] == 0x43 && b[3] == 0x5E, change = native && (b[2] & 0xF0) == 0x10, dump = native && (b[2] & 0xF0) == 0;
+            const int ah = change ? b[4] : native ? b[6] : -1;
+            if (ah >= 0x40 && ah <= 0x43) hostVoices.fetch_or(1 << (ah - 0x40));   // a part's voice
             dev.sendMidi(b, (size_t)n);
+            const int own = model.sys[0x49];   // the device number, 16 for all
+            if (change && (own == 16 || own == (b[2] & 0x0F)) && ah == 0x10 && b[5] == 0) {
+                int none = NoFseq;
+                if (b[6] == 0x16 || b[6] == 0x17) hostFseq = FseqPick;
+                else if (b[6] == 0x15) hostFseq.compare_exchange_strong(none, FseqPart);   // a pick loads it anyway
+            }
+            if (dump && (ah == 0x10 || ah == 0x60)) hostFseq = NoFseq;   // a whole performance or Fseq after the pick replaces it
             reread(passed);
             return;
         }
@@ -1032,7 +1095,13 @@ private:
             if (!chosen) playInit(startup);
             startup.clear();
         }
-        if (adoptWanted.exchange(false)) adopt(Host);
+        if (adoptWanted.exchange(false)) {
+            const int host = hostFseq.exchange(NoFseq);
+            const bool off = (model.perf[0x15] & 7) == 0;
+            adopt(Host);
+            if (host == FseqPick) loadNamedFseq();
+            else if (host == FseqPart && off && (model.perf[0x15] & 7) != 0) fseqOn();
+        }
         hearUnit();
         selectors();
         if (moved(midiLink)) linkStale = true;
@@ -1248,6 +1317,7 @@ private:
         bool perf = false, fseq = false;
         for (int i : {perfProgram, perfBank, perfUser}) perf |= moved(i);
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
+        const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
         if (perf) {
             if (get(perfBank) == 1) loadUserPerf(userPerf = (int)get(perfUser));
             else loadFactoryPerf((int)get(perfProgram));
@@ -1271,6 +1341,8 @@ private:
         if (fseq && !perf) {
             if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
             else loadUserFseq(userFseq = (int)get(fseqUser));
+        } else if (on && !perf) {
+            fseqOn();
         }
         for (int b = 0; b <= FxPresets::kSection; ++b)
             if (moved(fxPreset[b])) fxApply(b, (size_t)std::lround(get(fxPreset[b])));
@@ -1428,9 +1500,7 @@ private:
         if (bank && perf.fseq >= 0) {
             const Item& f = bank->fseqs[(size_t)perf.fseq];
             dev.loadSyx(f.syx.data(), f.syx.size(), 0, 0);
-            // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). A saved preset's Fseq is the one the engine held when the performance was saved, so the performance's own part byte goes in again over it: with the part off, that Fseq's frame pitch was shifting every note on part 1 once the preset came back.
-            if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
-        } else if ((d[0x15] & 7) != 0) {
+        } else {   // with the part off too, for when it goes on (fseqOn)
             const int num = d[0x17];
             if (d[0x16] & 1) {
                 if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
@@ -1441,6 +1511,8 @@ private:
                 putUser(fseqUser, userFseq, num + 1);
             }
         }
+        // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
+        if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
     }
 
     // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th.
@@ -1463,23 +1535,37 @@ private:
         syncBrowse();
     }
 
-    // Choosing an Fseq, as the FS1R's panel does, copies its header's loop points into the performance: the player reads the performance's pair and nothing else, so without the copy a new Fseq plays the loop the performance had, one frame when that was 0 to 0.
-    // A performance's own load keeps its pair (followPerf loads its Fseq without this).
-    void chooseFseq(const Item& f) {
-        dev.loadSyx(f.syx.data(), f.syx.size(), 0, 0);
-        const uint8_t* h = f.data();
-        choose(P("fseq.loop_start"), h[0x10] << 7 | h[0x11]);
-        choose(P("fseq.loop_end"), h[0x12] << 7 | h[0x13]);
+    // Choosing an Fseq, as the FS1R's panel does, copies its header's settings into the performance (Synth::fseq_pick, which an Fseq sent as the current one runs): the player reads the performance's and nothing else, so without the copy a new Fseq plays the loop the performance had, one frame when that was 0 to 0.
+    // A performance's own load keeps its settings (followPerf loads its Fseq without this).
+    void chooseFseq(const std::vector<uint8_t>& syx) {
+        const std::vector<uint8_t> m = readdress(syx, 0x60, 0, 0);
+        dev.sendMidi(m.data(), m.size());
         adopt();
+        put(edited, 1);
         syncBrowse();
     }
 
     void loadFactoryFseq(int n) {
-        if (n >= 0 && n < (int)factory.fseqs.size()) chooseFseq(factory.fseqs[(size_t)n]);
+        if (n >= 0 && n < (int)factory.fseqs.size()) chooseFseq(factory.fseqs[(size_t)n].syx);
     }
 
     void loadUserFseq(int n) {
-        if (const Item* it = lib.fseq(n)) chooseFseq(*it);
+        if (const Item* it = lib.fseq(n)) chooseFseq(it->syx);
+    }
+
+    // The Fseq part went from Off to a part, which picks the performance's Fseq, as on the FS1R. An Int one is the one the engine holds: a saved preset's own, or the user's.
+    void fseqOn() {
+        if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
+        else if (!fseqShown.empty()) chooseFseq(bulk(0x60, 0, 0, fseqShown.data(), fseqShown.size()));
+    }
+
+    // The Fseq the performance's bank and number name, which the host just picked.
+    void loadNamedFseq() {
+        const int n = model.perf[0x17];
+        if (model.perf[0x16] & 1) return loadFactoryFseq(n);
+        if (!lib.fseq(n + 1)) return;
+        putUser(fseqUser, userFseq, n + 1);
+        loadUserFseq(n + 1);
     }
 
     // A row of the browsed user bank: list 0 performances, 1 voices (into part p), 2 Fseqs.
@@ -1614,13 +1700,13 @@ private:
 
     // Audio thread: what FSVR hears goes on to the FS1R, but for what asks for an answer, which the engine
     // gives, and, while the FS1R follows FSVR, what picks a patch: a program change, a bank select, a part's
-    // voice bank or number, a whole performance. The FS1R would load voices of its own memory where FSVR loads
-    // its library's, and it gets FSVR's instead. True when it went.
+    // voice bank or number, an Fseq, a whole performance. The FS1R would load voices of its own memory where
+    // FSVR loads its library's, and it gets FSVR's instead. True when it went.
     bool pass(const uint8_t* b, int n) {
         const int kind = b[0] & 0xF0, sysex = fs1rKind(b, (size_t)n);
         const bool asks = sysex >= 0x20;
         const bool picks = kind == 0xC0 || (kind == 0xB0 && n >= 3 && (b[1] == 0 || b[1] == 32)) || (sysex == 0x00 && n > (int)kBulkFrame && b[6] == 0x10) ||
-                           (sysex == 0x10 && n == (int)kChangeBytes && picksVoice(b));
+                           (sysex == 0x10 && n == (int)kChangeBytes && picksVoice(b)) || fsvr::picksFseq(b, (size_t)n);
         const bool goes = link.sends() && get(midiThru) != 0 && !asks && !(picks && get(midiSync) != 0);
         if (goes) link.play(b, (size_t)n);
         return goes;
@@ -1656,6 +1742,10 @@ private:
                 // the engine takes no system bulk: a byte at a time
                 for (int l = 0; l < 76 && m.size() == 76 + kBulkFrame; ++l)
                     if (l != kDeviceByte) send(Field::at(System, 0, l), m.data() + 9);
+            } else if (kind == 0x00 && (m[6] == 0x60 || m[6] == 0x61)) {   // an Fseq for the performance as it is, which stays (followPerf)
+                if (any) adopt(Unit);
+                dev.loadSyx(m.data(), m.size(), 0, 0);
+                if (fseqPart >= 0) send(fields[(size_t)fseqPart], model.perf);
             } else if (kind == 0x00) {
                 dev.sendMidi(m.data(), m.size());
             } else if (kind == 0x10) {
@@ -2128,7 +2218,6 @@ private:
             if (!lib.splice(k, e, err)) k = -1;
         }
         if (k < 0) { message(err); return; }
-        writeLists();
         const Bank& b = lib.banks[(size_t)k];
         for (int i = (int)b.perfs.size() - 1; i >= 0; --i)
             if (trimmed(b.perfs[(size_t)i].name) == name && !b.perfs[(size_t)i].fromDx) {

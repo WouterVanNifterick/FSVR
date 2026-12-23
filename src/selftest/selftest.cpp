@@ -945,6 +945,22 @@ int selftest(Synth& S) {
       auto run = [](double pm) { OpState s{}; OpV v{}; v.form = 7; s.wl7 = 0.25; double y = 0;
           for (int n = 0; n < 150; n++) y = op_sample(s, v, 480.0, 0.0, 0, 0, pm, 1.0); return y; };
       ck("engine: a modulated formant grain reads on past its window, an unmodulated one ends", run(0.25) != 0.0 && run(0.0) == 0.0); }
+    { // A parameter change that picks an Fseq, by its number or by giving it a part where there was none, brings its header's settings into the performance. Moving it from one part to another leaves them.
+      Rom R; R.d.assign(2097152, 0); R.ok = true;
+      uint8_t* h = R.d.data() + 0x100A00 + 25632;   // preset Fseq 2's header
+      h[0x11] = 10; h[0x13] = 20; h[0x14] = 1; h[0x16] = 5; h[0x17] = 1; h[0x1A] = 7; h[0x1B] = 3; h[0x1E] = 3; h[0x1F] = 127;
+      auto A = std::make_unique<Synth>(); Synth& T = *A; uint8_t* c = T.perf.c;
+      T.rom = &R;
+      auto own = [&] { memset(c + 0x1A, 0, 13); c[0x1B] = 9; c[0x1D] = 3; c[0x1F] = 8; c[0x22] = 2; c[0x26] = 4; };
+      auto has = [&](int start, int lo, int hi, int mode, int vel, int pitch, int delay) {
+          return c[0x1B] == start && c[0x1D] == lo && c[0x1F] == hi && c[0x20] == mode && c[0x22] == vel && c[0x23] == pitch && c[0x26] == delay; };
+      c[0x15] = 0; c[0x16] = 1; c[0x17] = 1; own();
+      write_param(T, 0x10, 0, 0x15, 1);
+      const bool given = has(0, 10, 20, 1, 5, 1, 7);
+      own(); write_param(T, 0x10, 0, 0x15, 2);
+      const bool kept = has(9, 3, 8, 0, 2, 0, 4) && T.fseqPart == 1;
+      write_param(T, 0x10, 0, 0x17, 1);
+      ck("engine: picking an Fseq takes its header's settings, moving its part does not", given && kept && has(0, 10, 20, 1, 5, 1, 7)); }
     // An Fseq frame of pitch 0 under a sounding formant takes the channel to 0 Hz, where a grain's step was 0/0
     // and the NaN read the window at INT_MIN. The grain in flight ends, or the channel could never go quiet.
     // One note renders the scalar way, three go through the lane kernel.
