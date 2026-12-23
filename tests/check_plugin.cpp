@@ -1166,6 +1166,54 @@ int main() {
         host(m);
         a.until([] { return false; }, 400);
         check("the host's performance bulk after a pick", theVocoder);
+
+        // The Fseq part going from Off to a part picks the Fseq the performance names. Moving it to another part does not.
+        auto name = [&] { const std::vector<uint8_t> d = bytes(0x60); return std::string(d.begin(), d.begin() + 8); };
+        auto settled = [&](const char* what, const Settings& want) { a.until([] { return false; }, 400); check(what, want); };
+        const Settings theSeeker = {0, 0, 401, 0, 0, 1, 0}, shoobyDo = {0, 0, 498, 0, 0, 0, 0}, edits = {9, 3, 8, 1, 3, 1, 5};
+        a.set("perf.program", 17);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Seeker" && a.is("gui.edited", 0); }), "A018 did not load (\"%s\")", a.data("perf.name").c_str());
+        CHECK(a.is("fseq.part", 0), "A018 loaded with Fseq part %g", a.get("fseq.part"));
+        check("A018 The Seeker", theSeeker);
+        a.set("fseq.part", 1);
+        check("turning the Fseq part on", shoobyDo);
+        CHECK(name() == "ShoobyDo" && a.is("fseq.part", 1), "turning the Fseq part on plays \"%s\" on part %g", name().c_str(), a.get("fseq.part"));
+        edit(edits);
+        a.set("fseq.part", 2);
+        settled("moving the Fseq part", edits);
+        a.set("fseq.part", 0);
+        settled("turning the Fseq part off", edits);
+        hostSets(0x15, 1, 2);
+        check("the host turning the Fseq part on", shoobyDo);
+        edit(edits);
+        hostSets(0x15, 2, 2);
+        settled("the host moving the Fseq part", edits);
+        CHECK(a.is("fseq.part", 2), "the host's Fseq part shows %g", a.get("fseq.part"));
+
+        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the user's first.
+        std::memcpy(fseq.data(), "OwnFseq ", 8);
+        m.clear();
+        addBulk(m, 0x60, 0, fseq);
+        hostSets(0x16, 0, 2);
+        hostSets(0x17, 0, 2);
+        CHECK(a.until([&] { return name() != "ShoobyDo"; }), "the host's Int 1 did not load");
+        host(m);
+        check("the preset's Fseq", {0, 10, 20, 1, 5, 1, 7});
+        a.set("fseq.part", 0);
+        edit(edits);
+        saveAs(rowOf(a, "save.bank.list", "Unit Two"), "Own Fseq");
+        a.set("perf.bank", 0);
+        a.set("perf.program", 22);
+        CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder"; }) && name() != "OwnFseq ", "A023 did not load after the save");
+        a.set("browse.category", 0);
+        a.set("browse.bank", rowOf(a, "bank.list", "Unit Two"));
+        CHECK(a.until([&] { return rowOf(a, "browse.perf.list", "Own Fseq", 1) > 0; }), "Unit Two does not list \"Own Fseq\"");
+        a.set("browse.perf", rowOf(a, "browse.perf.list", "Own Fseq", 1));
+        CHECK(a.until([&] { return a.data("perf.user.name") == "Own Fseq" && a.is("gui.edited", 0); }), "\"Own Fseq\" did not load (\"%s\")", a.data("perf.name").c_str());
+        check("the preset", edits);
+        a.set("fseq.part", 1);
+        check("turning the preset's Fseq part on", {0, 10, 20, 1, 5, 1, 7});
+        CHECK(name() == "OwnFseq ", "turning the preset's Fseq part on plays \"%s\"", name().c_str());
         a.set("sys.device", 0);
         a.run(4);
     }

@@ -664,7 +664,8 @@ private:
     std::atomic<int> lastNote{-1};
     std::atomic<bool> adoptWanted{false};
     std::atomic<int> hostVoices{0};    // parts whose voice the host sent since the worker last adopted, a bit each
-    std::atomic<bool> hostFseq{false}; // the host picked an Fseq by its bank or number, for the worker to load
+    enum { NoFseq, FseqPart, FseqPick };
+    std::atomic<int> hostFseq{NoFseq}; // the host wrote the Fseq part, or picked an Fseq by its bank or number, for the worker to load
 
     // the output, for the harmonic display
     std::vector<float> ring = std::vector<float>(8192);
@@ -934,8 +935,12 @@ private:
             if (ah >= 0x40 && ah <= 0x43) hostVoices.fetch_or(1 << (ah - 0x40));   // a part's voice
             dev.sendMidi(b, (size_t)n);
             const int own = model.sys[0x49];   // the device number, 16 for all
-            if (change && (own == 16 || own == (b[2] & 0x0F)) && ah == 0x10 && b[5] == 0 && (b[6] == 0x16 || b[6] == 0x17)) hostFseq = true;
-            if (dump && (ah == 0x10 || ah == 0x60)) hostFseq = false;   // a whole performance or Fseq after the pick replaces it
+            if (change && (own == 16 || own == (b[2] & 0x0F)) && ah == 0x10 && b[5] == 0) {
+                int none = NoFseq;
+                if (b[6] == 0x16 || b[6] == 0x17) hostFseq = FseqPick;
+                else if (b[6] == 0x15) hostFseq.compare_exchange_strong(none, FseqPart);   // a pick loads it anyway
+            }
+            if (dump && (ah == 0x10 || ah == 0x60)) hostFseq = NoFseq;   // a whole performance or Fseq after the pick replaces it
             adoptWanted = true;
             return;
         }
@@ -1056,9 +1061,11 @@ private:
             startup.clear();
         }
         if (adoptWanted.exchange(false)) {
-            const bool picked = hostFseq.exchange(false);
+            const int host = hostFseq.exchange(NoFseq);
+            const bool off = (model.perf[0x15] & 7) == 0;
             adopt(true);
-            if (picked) loadNamedFseq();
+            if (host == FseqPick) loadNamedFseq();
+            else if (host == FseqPart && off && (model.perf[0x15] & 7) != 0) fseqOn();
         }
         selectors();
         voiceNames();
@@ -1263,6 +1270,7 @@ private:
         bool perf = false, fseq = false;
         for (int i : {perfProgram, perfBank, perfUser}) perf |= moved(i);
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
+        const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
         if (perf) {
             if (get(perfBank) == 1) loadUserPerf(userPerf = (int)get(perfUser));
             else loadFactoryPerf((int)get(perfProgram));
@@ -1286,6 +1294,8 @@ private:
         if (fseq && !perf) {
             if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
             else loadUserFseq(userFseq = (int)get(fseqUser));
+        } else if (on && !perf) {
+            fseqOn();
         }
         for (int b = 0; b <= FxPresets::kSection; ++b)
             if (moved(fxPreset[b])) fxApply(b, (size_t)std::lround(get(fxPreset[b])));
@@ -1443,9 +1453,7 @@ private:
         if (bank && perf.fseq >= 0) {
             const Item& f = bank->fseqs[(size_t)perf.fseq];
             dev.loadSyx(f.syx.data(), f.syx.size(), 0, 0);
-            // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). A saved preset's Fseq is the one the engine held when the performance was saved, so the performance's own part byte goes in again over it: with the part off, that Fseq's frame pitch was shifting every note on part 1 once the preset came back.
-            if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
-        } else if ((d[0x15] & 7) != 0) {
+        } else {   // with the part off too, for when it goes on (fseqOn)
             const int num = d[0x17];
             if (d[0x16] & 1) {
                 if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
@@ -1456,6 +1464,8 @@ private:
                 putUser(fseqUser, userFseq, num + 1);
             }
         }
+        // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
+        if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
     }
 
     // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th.
@@ -1480,8 +1490,8 @@ private:
 
     // Choosing an Fseq, as the FS1R's panel does, copies its header's settings into the performance (Synth::fseq_pick, which an Fseq sent as the current one runs): the player reads the performance's and nothing else, so without the copy a new Fseq plays the loop the performance had, one frame when that was 0 to 0.
     // A performance's own load keeps its settings (followPerf loads its Fseq without this).
-    void chooseFseq(const Item& f) {
-        const std::vector<uint8_t> m = readdress(f.syx, 0x60, 0, 0);
+    void chooseFseq(const std::vector<uint8_t>& syx) {
+        const std::vector<uint8_t> m = readdress(syx, 0x60, 0, 0);
         dev.sendMidi(m.data(), m.size());
         adopt();
         put(edited, 1);
@@ -1489,11 +1499,17 @@ private:
     }
 
     void loadFactoryFseq(int n) {
-        if (n >= 0 && n < (int)factory.fseqs.size()) chooseFseq(factory.fseqs[(size_t)n]);
+        if (n >= 0 && n < (int)factory.fseqs.size()) chooseFseq(factory.fseqs[(size_t)n].syx);
     }
 
     void loadUserFseq(int n) {
-        if (const Item* it = lib.fseq(n)) chooseFseq(*it);
+        if (const Item* it = lib.fseq(n)) chooseFseq(it->syx);
+    }
+
+    // The Fseq part went from Off to a part, which picks the performance's Fseq, as on the FS1R. An Int one is the one the engine holds: a saved preset's own, or the user's.
+    void fseqOn() {
+        if (get(fseqBank) == 1) loadFactoryFseq((int)get(fseqNumber));
+        else if (!fseqShown.empty()) chooseFseq(bulk(0x60, 0, 0, fseqShown.data(), fseqShown.size()));
     }
 
     // The Fseq the performance's bank and number name, which the host just picked.
