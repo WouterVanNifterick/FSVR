@@ -1042,6 +1042,44 @@ int main() {
     request("bank.request", "delete");
     CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
 
+    // A performance dropped on another of its bank takes that one's place, its own voice with it.
+    {
+        std::vector<uint8_t> bank;
+        const auto held = engine();
+        for (char c : {'1', '2', '3'})
+            for (auto& b : held) {
+                if (b.first != 0x10 && b.first != 0x40) continue;
+                std::vector<uint8_t> d = b.second;
+                std::memcpy(d.data(), b.first == 0x10 ? "Order _     " : "ORDER_    ", b.first == 0x10 ? 12 : 10);
+                d[b.first == 0x10 ? 6 : 5] = (uint8_t)c;
+                addBulk(bank, b.first, 0, d);
+            }
+        writeBytes(tmp / "Library" / "Order.syx", bank);
+        CHECK(a.until([&] { return lineOf("bank.list", "Order") > 0; }), "the bank was not read");
+        a.set("browse.bank", lineOf("bank.list", "Order"));
+        CHECK(a.until([&] { return a.lines("browse.perf.list") == 3; }), "the bank lists %d performances", a.lines("browse.perf.list"));
+        const int first = lineOf("perf.user.list", "Order 1");
+        a.set("browse.perf", 1);
+        CHECK(a.until([&] { return a.data("perf.name") == "Order 1"; }), "\"Order 1\" did not load");
+        auto order = [&] {
+            std::string s;
+            for (int k = 1; k <= 3; ++k)
+                for (char c : {'1', '2', '3'})
+                    if (rowOf(a, "browse.perf.list", std::string("Order ") + c, 1) == k) s += c;
+            return s;
+        };
+        auto drop = [&](int from, int to, const char* want) {
+            request("perf.drop", "U" + std::to_string(first + to) + "\tcopy\t1\tU" + std::to_string(first + from) + "\t" + std::to_string(to));
+            CHECK(a.until([&] { return order() == want; }), "row %d dropped on row %d gave %s, not %s (%s)", from, to, order().c_str(), want, a.data("live.message").c_str());
+        };
+        drop(0, 2, "231");
+        CHECK(a.is("perf.user", first + 2), "the loaded performance's number is %g, not %d", a.get("perf.user"), first + 2);
+        drop(1, 0, "321");
+        a.set("browse.perf", 1);
+        CHECK(a.until([&] { return a.data("perf.name") == "Order 3" && a.data("part.voice.p1") == "ORDER3"; }), "\"%s\" plays \"%s\"", a.data("perf.name").c_str(),
+              a.data("part.voice.p1").c_str());
+    }
+
     // A performance with no Fseq part, saved while the engine held an Fseq, plays at its own pitch when its copy is picked after a close and reopen. The preset carries that Fseq, and the engine's Fseq loader gives a performance without a part the first one, so the copy once played every part 1 note at the frame's pitch, its sequence running. The bank is shaped like an FS1R's dump again, from B014 "Full Tines" (a piano) in Fseq play mode with the Fseq pitch on part 1 alone, as the performance reported was; the Fseq the engine holds is the factory's 43 "ChuckRtm".
     {
         a.set("perf.bank", 0);

@@ -34557,6 +34557,7 @@
   {
    "type": "list",
    "name": "perfs_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34630,6 +34631,10 @@
     0,
     0
    ],
+   "drop": {
+    "key": "perf.drop",
+    "cell": 1
+   },
    "dataRows": {
     "key": "browse.perf.list",
     "first": 1,

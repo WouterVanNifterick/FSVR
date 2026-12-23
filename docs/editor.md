@@ -352,6 +352,7 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `item.request` | text data | GUI | delete, rename, attributes, copy or paste on it |
 | `bank.name`, `bank.new_name`, `bank.readonly`, `bank.request` | text data, param (not the host's) | both | The same for a bank: delete or rename |
 | `perf.name` | text data | processor | The engine's performance name, Export Current Preset's file name |
+| `perf.drop` | text data | GUI | A performance dropped on another of its bank (a list's `drop`) |
 | `gui.edited` | param (not the host's) | processor | The performance changed since it was loaded or saved |
 | `hollow.modal`, `hollow.close` | text data | either | The modal shown; "1" closes the standalone without asking (Hollow's) |
 | `fseq.import_audio` | text data | GUI | A sound file to make an Fseq of |

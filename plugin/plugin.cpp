@@ -1668,6 +1668,7 @@ private:
         if (std::string c = st.data("bank.context"); c != bankSeen) describeBank(bankSeen = c);
         if (std::string r = take("item.request"); !r.empty()) itemRequest(r);
         if (std::string r = take("bank.request"); !r.empty()) bankRequest(r);
+        if (std::string d = take("perf.drop"); !d.empty()) dropOnPerf(d);
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
@@ -2515,6 +2516,30 @@ private:
         writeLists();
         describeItem(itemSeen);
         message(done);
+    }
+
+    // A performance dropped on another of its bank takes that one's place: "U<place>\tcopy\t<count>\tU<dropped>\t<row>".
+    void dropOnPerf(const std::string& drop) {
+        std::lock_guard<std::mutex> g(ctl);
+        const Library::Ref *from = refOf(targetOf(0, drop.substr(drop.rfind('U')))), *to = refOf(targetOf(0, drop));
+        if (!from || !to || from->bank != to->bank || from->index == to->index) return;
+        const Bank& b = lib.banks[(size_t)from->bank];
+        const Item &it = b.perfs[(size_t)from->index], &place = b.perfs[(size_t)to->index];
+        if (b.readonly()) { message("The " + b.name + " presets are read only"); return; }
+        if (it.fromDx || place.fromDx) { message("DX performances keep their places"); return; }
+        auto end = [&](const Item& perf) {
+            size_t n = 0;
+            for (auto& r : presetRanges(b, perf)) n = std::max(n, r.at + r.len);
+            return n;
+        };
+        std::vector<uint8_t> file;
+        std::string err;
+        if (!readFile(b.path, file) || file.size() < end(it)) { message("Cannot read " + b.path); return; }
+        const std::vector<uint8_t> bytes(file.begin() + (long)it.at, file.begin() + (long)end(it));
+        const Loaded was = loaded();
+        if (!lib.splice(from->bank, {{it.at, bytes.size(), {}}, {from->index < to->index ? end(place) : place.at, 0, bytes}}, err)) { message(err); return; }
+        relocate(was, was.path);
+        writeLists();
     }
 
     // The bank row: 0 the factory bank, then the library's banks in order.

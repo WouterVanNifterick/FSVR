@@ -3111,6 +3111,10 @@ int main() {
                 CHECK(u.until([&] { return u.data("perf.name") == perfs[k] && u.data("part.voice.p1") == voices[k]; }),
                       "%s plays \"%s\" on part 1, not its own %s (performance \"%s\")", perfs[k], u.data("part.voice.p1").c_str(), voices[k], u.data("perf.name").c_str());
             }
+            Rect rows{};   // the first dragged onto the second takes its place
+            if (u.rect("pages/library/perfs_bank", rows)) u.drag(rows.x + 80, rows.y + 11, 0, 25);
+            CHECK(u.until([&] { return u.data("browse.perf.list").find(perfs[1]) < u.data("browse.perf.list").find(perfs[0]); }), "dragging a row onto the next left \"%s\"",
+                  u.data("browse.perf.list").c_str());
         }
 
         // ---- the focus in a list and in a dialog: the arrows, Home, End and the Page keys move the selection as a
