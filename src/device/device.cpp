@@ -84,6 +84,7 @@ void Device::setPolyphony(int voices) { p->s.poly = std::clamp(voices / FILTER_C
 int Device::polyphony() const { return p->s.poly; }
 void Device::setBend14(bool on) { p->s.bend14 = on; }
 void Device::setCutoffGlide(bool on) { p->s.cutoffGlide = on; }
+void Device::setFxBypass(bool on) { p->s.fxBypass = on; }   // fx_sample crossfades to it
 void Device::forceChannel(int channel) { p->s.forceChannel = channel; }
 
 void Device::process(float* outL, float* outR, int n) {
@@ -214,6 +215,9 @@ bool Device::effectTail(const uint8_t* common, int block, int n, const double* h
 double Device::effectLast(const uint8_t* common) { return vop3host::reflectionsLast(common); }
 bool Device::effectSweep(const uint8_t* common, int block, int show, double ms, int columns, int rows, double& lo, double& hi, float* levels) {
     return vop3host::sweepResponse(common, block, vop3host::Sweep(show), ms, columns, rows, lo, hi, levels);
+}
+bool Device::effectTouch(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels) {
+    return vop3host::touchResponse(common, block, db, ms, columns, rows, lo, hi, levels);
 }
 bool Device::effectFilter(const uint8_t* common, int at, bool wide, const double* hz, int n, double* db) {
     return vop3host::filterResponse(common, at, wide, hz, n, db);

@@ -100,6 +100,17 @@ A lone filtered note at 128 voices costs 1.3 points over its 5.3 % at 32, the fi
 
 So 64 voices of the heaviest patch are about half a P-core and 128 are more than one, at Full and single-threaded; Quality / Speed takes a quarter to a third off (below). Past that the lever is threads, and the code is shaped for them: a channel's segment is a function of its own state and the tick-constant registers, and `render_segment` renders every channel over the segment into its own `chanOut` row before the mix sums the rows in channel order, so the groups can go to a pool while the mix stays serial and the output stays bit-identical at any thread count, provable by `abcheck` and the bench's hashes. What has to change first, read out of the code: `Synth::group` is one lane-kernel scratch and becomes one per worker; `busy[]` is written by every channel (`render.cpp`, `channel.cpp`) and becomes a row per worker; FTZ/DAZ is per thread (`tuning::NoDenormals` sets the caller's MXCSR) and every worker must take the audio thread's; a work item cannot be handed off part way, since the kernel and `render_chan` write the channel as they go, so the barrier has no timeout and a worker that stalls turns the pool off for the instance; a lane that flips mid-segment is re-rendered scalar from the segment's start, so an item is a group and its flipped lanes together; `init_tables()` rewrites the global tables on every `Device` construction and needs a once-only guard. Amdahl at 128 Vox Morph channels with the banks at rest: two threads about 1.9x, four about 3.4x, flat past that; the gate is on work size, since the plug-in splits blocks at every MIDI event. Off by default, since hosts already spread instances over cores; `FSVR_THREADS=N` beside `FSVR_SIMD` so `abcheck --tier A` proves 1, 2 and 4 threads hash alike; the bench to report wall time as well as the cycles summed over every thread, which `QueryThreadCycleTime` on the calling thread does not. The go/no-go was held64-voxmorph-p128 above 50 % with the banks at rest and the mix list in: it reads 108 %.
 
+## The effects bypass (2026-12-18)
+
+The Effects page's Bypass lamp plays the performance as with No Effects through a second section that computes only what still reaches the DAC then (`docs/Differences.md`, Bypass effects). `held8-zap-fxbypass` is `held8-zap` with it on. Zap! is one channel, so most of its cost is the filter and the effects, which makes it the scenario where the section shows. Same build, alternated three rounds, core 2, the median of three:
+
+| scenario | % of a core | cycles a sample |
+|---|---|---|
+| held8-zap | 5.00 | 3380 |
+| held8-zap-fxbypass | 2.97 | 1985 |
+
+1,395 cycles a sample, 41 %, is about what the full section costs less the sixty steps left. Off, the bypass renders every regression case and the Fat Line demo bit for bit as before it (Tier A against f138fa5). Timed against that base built the same way, alternated three rounds, held8-zap read 3,352 to 3,379 (+0.8 %) and held8-voxmorph 12,158 to 11,791, faster: inside the noise either way. Skipping the second section's sync while it sits idle did not move the Zap! rows, so it is synced every block and is always ready.
+
 ## Dragging an effect's plot (2026-12-16)
 
 `dragbench` (`cmake --build <dir> --target dragbench`, `tools/dragbench.cpp`) drags the handle of every effect type's plots in the Graphs layout, 60 moves at 125 Hz on the window's own clocks. Held is how long one move holds the editor up, painting included: the middle one and the slowest but for one in a hundred. Exact is how long after the last move the plot shows the effect as it is then set: the middle one and the slowest type's. Milliseconds, on an i9-14900KF.
@@ -113,6 +124,8 @@ So 64 voices of the heaviest patch are about half a P-core and 128 are more than
 | Drive | 15 | 2.2, 32.5 | 6.5, 14.0 | 67, 172 | 9, 50 |
 | Reverb decay | 16 | 0.9, 23.2 | 0.8, 12.3 | 7, 630 | 0, 359 |
 | EQ and filters | 73 | 1.0, 21.5 | 1.1, 12.0 | 0, 0 | 0, 0 |
+
+On 2026-12-18, with the wahs' drive plots and the touch wahs' picture added (five plots, var 12 and ins 16 to 19), run back to back against the skin without the touch picture: held 1.9 and 19.1 for the touch picture, exact within 19; drive 6.9, 19.0 against 6.4, 14.0; EQ 0.9, 18.2 against 0.9, 15.0; taps 4.9, 18.3 against 4.7, 12.9. The touch picture first held 33 ms a move: it kept each moment's delay memory from the lowest slot to the highest, and the variation wah's slots stand 131,072 words apart. Each slot's own stretch is kept now, and its columns are 2 pixels, since it changes slowly; one picture takes 15 to 22 ms beside the editor. A first run of the same binary read 47 ms for every kind at once; the i9 does that now and then, so the two skins were run in turn.
 
 What did it, most of it not the effects: a window timer asked for 33 ms comes every 31 or 47, and a late curve waited for it; now a frame clock runs at 60 Hz while something is held or late (`Gui::frame`). A press needs only where the dot is, so a move no longer asks for the curve as well. The delay plots are worked out beside the editor like the others.
 

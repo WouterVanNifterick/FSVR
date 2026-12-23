@@ -32,7 +32,7 @@ int Synth::ctrl_offset(int part, int dest) const {
 void Synth::fx_controls(int part) {
     for (int s = 0; s < 8; s++) {
         int d = perf.c[0x40 + s] & 0x3F;
-        if (d >= 1 && d <= 16) fx.control(d, ctrl_offset(part, d));
+        if (d >= 1 && d <= 16) { fx.control(d, ctrl_offset(part, d)); fxDry.control(d, ctrl_offset(part, d)); }
     }
 }
 

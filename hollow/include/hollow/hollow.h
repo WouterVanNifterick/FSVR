@@ -90,6 +90,9 @@ public:
     std::string data(const std::string& key) const;
     bool hasData(const std::string& key) const;   // true once set, even to ""
     void setData(const std::string& key, const std::string& value);
+    // A number that changes whenever the text under key does (0 while it has none), so a reader can tell
+    // its copy is current without comparing the text.
+    uint64_t dataRevision(const std::string& key) const;
 
     // MIDI the GUI plays (on-screen keys, wheels): the editor pushes on the GUI thread, the format
     // layer pops on the audio thread and hands each message to Processor::midi at offset 0.
@@ -193,13 +196,15 @@ void registerClickModel(const std::string& name, ClickModel model);
 
 // What an effect's LFO does to the sound over time, for a "sweep" widget: the first `ms` milliseconds as columns, each
 // `rows` levels, 1 the sound as it goes in, from the bottom up: of the delays from lo to hi ms ("delay"; hi comes as 0,
-// for the model to set), of the tones from lo to hi Hz ("tone"), or the one row of the whole sound ("level").
+// for the model to set), of the tones from lo to hi Hz ("tone"), or the one row of the whole sound ("level"); or what
+// a touch wah does to the tones as a tone at `at` dB goes in for the first half and stops ("touch").
 // out[((2 * from + to) * rows + row) * columns + column], from and to as a click model's. The rest is as there, too.
 struct SweepView {
     std::string show;
     double ms = 0;
     int columns = 0, rows = 0;
     double lo = 0, hi = 0;
+    double at = 0;
 };
 using SweepModel = std::function<Answer(const State& state, int type, SweepView& view, std::vector<float>& out)>;
 void registerSweepModel(const std::string& name, SweepModel model);

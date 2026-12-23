@@ -306,6 +306,72 @@ int selftest(Synth& S) {
             if (!same) printf("  %s, block %d: off by %g of %g\n", q.name, q.block, worst, loudest);
             ck((std::string("the LFO of ") + q.name + " alone moves it as the whole section does").c_str(), same);
         }
+        // A touch wah's picture (touchResponse) is the section's own: a click on top of the tone, less the tone alone, through
+        // the whole section at three moments, two while the tone sounds and one after it stops
+        for (const Case& q : {Case{1, 12, "Touch Wah"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
+            uint8_t c[V::COMMON_BYTES] = {};
+            auto fx = std::make_unique<Effects>();
+            fx->load(c);
+            c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
+            fx->sync(c);
+            c[(q.block == 1 ? V::VARIATION_PARAM_BYTES : V::INSERTION_PARAM_BYTES) + (q.type >= 18 ? 21 : 1)] = 127;   // Sensitivity, all of it
+            const double ms = 800, db = -3;
+            const int columns = 8, rows = 16, samples = 2048, stop = int(ms * SR / 2000);
+            const double lo = 100, hi = 8000, column = 2.0 * stop / columns;
+            const double PI2 = 6.283185307179586;
+            std::vector<float> levels(6 * rows * columns);
+            bool same = V::touchResponse(c, q.block, db, ms, columns, rows, lo, hi, levels.data());
+            V::wahAlone(c, q.block, true);
+            const int in = 3 + 2 * q.block, out = 13 + 2 * q.block;
+            static double put[2];
+            static int reg;
+            reg = in;
+            double worst = 0, loudest = 0, moved = 0;
+            for (int k : {0, 3, 6}) {   // as the tone starts, once it has moved the wah, and as it lets go
+                const int at = int(std::floor((k + 0.5) * column));
+                std::vector<double> got[3][2];
+                for (int run = 0; run < 3; run++) {        // the tone alone, then a click on it by the left and by the right
+                    auto whole = std::make_unique<Effects>();
+                    whole->load(c);
+                    whole->stage[1] = [](fsvr::effects::State& s) { fsvr::effects::aux(s); s.r[reg] = put[0], s.r[reg + 1] = put[1]; };
+                    const double bus[8] = {};
+                    double l, r;
+                    for (int i = 0; i < at + samples; i++) {
+                        const double tone = i < stop ? std::pow(10.0, db / 20) * std::sin(PI2 * double(i % 96) / 96) : 0;
+                        put[0] = tone + (i == at && run == 1 ? 1.0 / 1024 : 0), put[1] = tone + (i == at && run == 2 ? 1.0 / 1024 : 0);
+                        whole->run(bus, l, r);
+                        for (int to = 0; to < 2; to++)
+                            if (i >= at) got[run][to].push_back(whole->state.r[out + to]);
+                    }
+                }
+                for (int to = 0; to < 2; to++)
+                    for (int row = 0; row < rows; row++) {
+                        const double bin = lo * std::pow(hi / lo, (row + 0.5) / rows) * samples / SR;
+                        const int b = std::clamp(int(bin), 1, samples / 2 - 2);
+                        const double part = std::clamp(bin - b, 0.0, 1.0);
+                        std::complex<double> h[2];
+                        for (int from = 0; from < 2; from++) {
+                            std::complex<double> x0 = 0, x1 = 0;
+                            for (int i = 0; i < samples; i++) {
+                                const double y = (got[from + 1][to][i] - got[0][to][i]) * 1024;
+                                x0 += y * std::polar(1.0, -PI2 * b * i / samples), x1 += y * std::polar(1.0, -PI2 * (b + 1) * i / samples);
+                            }
+                            h[from] = x0 * (1 - part) + x1 * part;
+                        }
+                        for (int from = 0; from < 3; from++) {
+                            const double want = std::abs(from < 2 ? h[from] : h[0] + h[1]);
+                            worst = std::fmax(worst, std::fabs(want - levels[((2 * from + to) * rows + row) * columns + k]));
+                            loudest = std::fmax(loudest, want);
+                        }
+                        const double then = levels[((4 + to) * rows + row) * columns + 0], now = levels[((4 + to) * rows + row) * columns + 3];
+                        moved = std::fmax(moved, std::fabs(then - now));
+                    }
+            }
+            // and the tone moves it: the two moments differ
+            same = same && worst < 2e-3 * std::fmax(1, loudest) && loudest > 0.01 && moved > 0.05 * loudest;
+            if (!same) printf("  %s, block %d: off by %g of %g, moved %g\n", q.name, q.block, worst, loudest, moved);
+            ck((std::string("the tone moves ") + q.name + " alone as it moves it in the whole section").c_str(), same);
+        }
         // With no depth a tremolo is as loud at every moment, and the three pictures agree on how loud
         uint8_t c[V::COMMON_BYTES] = {};
         auto fx = std::make_unique<Effects>();
@@ -336,6 +402,7 @@ int selftest(Synth& S) {
                               {2, 33, 14, 70, 64, "Delay LCR's low shelf"}, {1, 23, 16, 58, 64, "Cross Delay's high shelf"}, {2, 25, 3, 72, 64, "Comp + Distortion's low shelf"},
                               {2, 25, 4, 40, 52, "Comp + Distortion's LPF"}, {2, 38, 6, 30, 20, "Early Reflections' HPF"}, {2, 38, 7, 40, 50, "Early Reflections' LPF"},
                               {1, 24, 4, 40, 50, "Karaoke's LPF"}, {1, 12, 2, 40, 70, "Touch Wah"}, {2, 16, 2, 40, 70, "Touch Wah + Dist"},
+                              {1, 14, 1, 40, 50, "Harmonic Enhancer"}, {2, 22, 1, 36, 52, "Harmonic Enhancer, inserted"},
                               {-1, 0, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low"}, {-1, 1, V::EQ_LOW_GAIN, 76, 64, "the master EQ's low as a peak"},
                               {-1, 0, V::EQ_MID_GAIN, 54, 64, "the master EQ's mid"}, {-1, 0, V::EQ_HIGH_GAIN, 70, 64, "the master EQ's high"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
@@ -402,13 +469,17 @@ int selftest(Synth& S) {
         namespace V = fsvr::vop3host;
         struct Case { int block, type; const char* name; };
         for (const Case& q : {Case{1, 15, "Noise Gate"}, {1, 16, "Compressor"}, {1, 17, "Distortion"}, {1, 19, "Amp Simulator"}, {2, 23, "Noise Gate, inserted"},
-                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"}}) {
+                              {2, 24, "Compressor, inserted"}, {2, 25, "Comp + Distortion"}, {2, 28, "Distortion, inserted"}, {2, 32, "Amp Simulator, inserted"}, {2, 20, "Lo-Fi"},
+                              {2, 14, "Auto Wah + Dist"}, {2, 16, "Touch Wah + Dist"}, {2, 19, "Wah + OD + Delay"}}) {
             uint8_t c[V::COMMON_BYTES] = {};
             auto fx = std::make_unique<Effects>();
             c[V::VOLUME] = c[V::VARIATION_RETURN] = c[V::INSERTION_LEVEL] = 127;
             fx->load(c);
             c[q.block == 1 ? V::VARIATION_TYPE : V::INSERTION_TYPE] = (uint8_t)q.type;
             fx->sync(c);
+            uint8_t* const params = c + V::INSERTION_PARAM_BYTES;   // the curve holds an auto wah's filter still and leaves a delay out
+            if (q.type == 14) params[2] = params[3] = 0;                    // LFO Depth
+            if (q.type == 19) params[2] = params[4] = params[5] = 0, params[3] = 64;   // FB Level and Delay Mix
             const double db[3] = {-50, -24, -3};
             double curve[3], heard[3], worst = 0;
             static double put;
@@ -1817,6 +1888,12 @@ int selftest(Synth& S) {
           EG e = c->op[0].eg;
           agree("egview: the amplitude EG ends its hold and stages where the engine does", egview::curve(in),
                 ends([&] { e.tick(); }, [&] { return e.stage; }, SR, 3), 0.001);
+          // The plot's level at t, between vertices from and to.
+          auto level = [](const egview::EgCurve& g, size_t from, size_t to, double t) {
+              for (size_t i = from + 1; i < to; i++)
+                  if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
+              return (double)g.v[to - 1];
+          };
           // The pitch EG runs on the tick, so the view holds to the engine at every tick: before the key comes up and
           // after it. A plain setting, time 1 at 0 (the attack skips level 0), equal neighbours, every stage landing
           // exactly on its level (which waits a tick there), the range, velocity and key scaling at both ends, and a stage that never ends.
@@ -1826,11 +1903,6 @@ int selftest(Synth& S) {
                                   {{50, 50, 70, 70, 50}, {30, 40, 50, 60}, 0, 0, 0}, {{40, 60, 45, 52, 50}, {71, 71, 71, 71}, 0, 0, 0},
                                   {{0, 100, 20, 80, 50}, {20, 30, 10, 25}, 1, 3, 7}, {{45, 55, 48, 52, 50}, {60, 70, 80, 90}, 0, 2, 0},
                                   {{40, 60, 45, 52, 50}, {30, 99, 50, 40}, 1, 0, 0}};   // time 99 at velocity 100 is rate 0: decay 1 never ends
-              auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
-                  for (size_t i = from + 1; i < to; i++)
-                      if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
-                  return (double)g.v[to - 1];
-              };
               for (const Peg& pg : pegs) {
                   S.all_off();
                   for (int i = 0; i < 5; i++) V.pegL[i] = pg.L[i];
@@ -1850,11 +1922,11 @@ int selftest(Synth& S) {
                   int k = 0, held = 0;
                   while (ok && held < 10 && k < 100000) {   // to stage 3 and ten ticks on
                       S.peg_tick(pc), k++;
-                      ok = std::fabs(semis() - at(g, 0, ko, k / TICK_HZ)) < 1e-4;
+                      ok = std::fabs(semis() - level(g, 0, ko, k / TICK_HZ)) < 1e-4;
                       if (pc.pegStage == 3) held++;
                   }
                   S.release(pc);
-                  for (int j = 1; ok && j < 100000 && pc.pegStage == 4; j++) S.peg_tick(pc), ok = std::fabs(semis() - at(g, ko, g.t.size(), j / TICK_HZ)) < 1e-4;
+                  for (int j = 1; ok && j < 100000 && pc.pegStage == 4; j++) S.peg_tick(pc), ok = std::fabs(semis() - level(g, ko, g.t.size(), j / TICK_HZ)) < 1e-4;
                   char what[160];
                   std::snprintf(what, sizeof what, "egview: the pitch EG %d %d %d %d %d, times %d %d %d %d, is the engine's at every tick", pg.L[0], pg.L[1], pg.L[2], pg.L[3], pg.L[4], pg.T[0], pg.T[1], pg.T[2], pg.T[3]);
                   ck(what, ok && pc.pegStage == 5);
@@ -1864,11 +1936,6 @@ int selftest(Synth& S) {
           // The operator frequency EG: the view is FreqEG's own ramps, sample for sample, to the end of the decay.
           // Plain, one swing up and one down, equal levels, an attack to 0, the fastest times, and both at 0.
           {
-              auto at = [](const egview::EgCurve& g, size_t from, size_t to, double t) {   // the plot's level at t
-                  for (size_t i = from + 1; i < to; i++)
-                      if (g.t[i] >= t - 1e-7) return g.t[i] - g.t[i - 1] < 1e-9 ? (double)g.v[i] : g.v[i - 1] + (g.v[i] - g.v[i - 1]) * (t - g.t[i - 1]) / (g.t[i] - g.t[i - 1]);
-                  return (double)g.v[to - 1];
-              };
               const int fegs[][4] = {{25, -10, 40, 40}, {-50, 50, 20, 60}, {0, 30, 64, 0}, {10, 10, 50, 50}, {-30, 0, 70, 10}, {50, -50, 0, 1}, {0, 0, 40, 40}};
               for (const auto& fc : fegs) {
                   egview::Input fin;
@@ -1879,7 +1946,7 @@ int selftest(Synth& S) {
                   // plot's within a twentieth of a sample either way.
                   auto near = [&](double v, int k) {
                       const size_t ko = (size_t)g.keyOff;
-                      const double a = at(g, 0, ko, (k - 0.05) / SR), b = at(g, 0, ko, (k + 0.05) / SR), c = at(g, 0, ko, k / double(SR));
+                      const double a = level(g, 0, ko, (k - 0.05) / SR), b = level(g, 0, ko, (k + 0.05) / SR), c = level(g, 0, ko, k / double(SR));
                       return v > std::min({a, b, c}) - 1e-4 && v < std::max({a, b, c}) + 1e-4;
                   };
                   bool ok = near(f.cur, 0);
@@ -2126,6 +2193,102 @@ int selftest(Synth& S) {
         ck("engine: a part on the insertion is heard through it", inserted > direct * 0.1f);
         ck("engine: a part on the insertion has no dry path", silent < direct * 0.001f);
         init_perf(S.perf); }
+      // 6c. ours, the effects bypass (Synth::fx_sample). Bypassed, the engine plays the performance as it would with
+      // No Effects, to the bit once the switch's crossfade is over, a part on the insertion included. Turned back on,
+      // the section starts from silence rather than from the tail it held; neither switch steps the output; and an
+      // effect edited while bypassed plays as a fresh load of the edited performance would.
+      { auto withEffects = [](Synth& T, bool insertion) {   // Hall 1, a chorus, an insertion and a tilted EQ
+            uint8_t* c = (uint8_t*)&T.perf;
+            const int set[][2] = {{168, 1}, {170, 100}, {171, 1}, {173, 90}, {175, 1}, {176, 64}, {179, 127}, {180, 76}, {184, 50}, {187, 90}};
+            for (auto& b : set) c[b[0]] = (uint8_t)b[1];
+            T.perf.part[0].p[0x14] = insertion;
+            T.fx_sync(); };                                    // the types' own parameters with them
+        for (bool insertion : {false, true}) {
+            auto A = std::make_unique<Synth>(), B = std::make_unique<Synth>();
+            withEffects(*A, insertion);
+            A->fxBypass = true;
+            withEffects(*B, insertion);
+            Effects::noEffects((uint8_t*)&B->perf);
+            B->fx_load((uint8_t*)&B->perf);
+            std::vector<float> al(256), ar(256), bl(256), br(256);
+            bool same = true; float peak = 0;
+            for (int k = 0; k < 120; k++) {
+                if (k == 0) { A->midi_in(0x90, 60, 100); B->midi_in(0x90, 60, 100); }
+                if (k == 60) { A->midi_in(0x80, 60, 0); B->midi_in(0x80, 60, 0); }
+                A->render(al.data(), ar.data(), 256); B->render(bl.data(), br.data(), 256);
+                for (int i = 0; i < 256; i++) {
+                    if (k * 256 + i >= Effects::FADE_SAMPLES && (al[i] != bl[i] || ar[i] != br[i])) same = false;
+                    peak = std::max(peak, std::fabs(bl[i]));
+                }
+            }
+            ck(insertion ? "bypass: bypassed is No Effects to the bit, a part on the insertion" : "bypass: bypassed is No Effects to the bit",
+               same && peak > 0.001f);
+        }
+        // bypassed, the engine still sleeps once its note has gone, and wakes for the next
+        { auto T = std::make_unique<Synth>();
+          withEffects(*T, false);
+          T->fxBypass = true;
+          std::vector<float> l(256), r(256);
+          T->midi_in(0x90, 60, 100);
+          for (int k = 0; k < 40; k++) T->render(l.data(), r.data(), 256);
+          T->midi_in(0x80, 60, 0);
+          for (int k = 0; k < 20 * SR / 256 && !T->asleep; k++) T->render(l.data(), r.data(), 256);
+          const bool slept = T->asleep;
+          T->midi_in(0x90, 60, 100);
+          float peak = 0;
+          for (int k = 0; k < 20; k++) { T->render(l.data(), r.data(), 256); for (float x : l) peak = std::max(peak, std::fabs(x)); }
+          ck("bypass: the engine sleeps while bypassed and wakes for a note", slept && !T->asleep && peak > 0.001f); }
+        // the switches, on fx_sample with a tone on the dry bus and both sends
+        auto play = [](Synth& T, int from, int n, std::vector<double>& out) {
+            for (int i = from; i < from + n; i++) {
+                const double x = i < SR * 3 / 10 ? 0.3 * sin(2 * PI * 200.0 * i / SR) : 0.0;
+                const double bus[8] = {x, x, 0, 0, x, x, x, x};
+                double l, r;
+                T.fx_sample(bus, l, r);
+                out.push_back(l);
+            } };
+        const int off = SR * 7 / 10, F = Effects::FADE_SAMPLES;   // bypassed from 0.35 s to 0.7 s, the tone stopping at 0.3
+        auto tail = [&](bool bypass) {
+            auto T = std::make_unique<Synth>(); withEffects(*T, false);
+            std::vector<double> o;
+            play(*T, 0, SR * 35 / 100, o);
+            T->fxBypass = bypass;
+            play(*T, SR * 35 / 100, off - SR * 35 / 100, o);
+            T->fxBypass = false;
+            play(*T, off, F + SR / 5, o);
+            double m = 0;
+            for (int i = off + F; i < (int)o.size(); i++) m = std::max(m, fabs(o[i]));
+            return m; };
+        const double rings = tail(false), after = tail(true);
+        ck("bypass: the section comes back from silence, not from the tail it held", rings > 1e-3 && after == 0);
+        { auto T = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o;
+          play(*T, 0, SR / 10, o);
+          T->fxBypass = true;
+          play(*T, SR / 10, SR / 10, o);
+          T->fxBypass = false;
+          play(*T, SR / 5, SR / 10, o);
+          auto step = [&](int a, int b) { double m = 0; for (int i = a + 1; i < b; i++) m = std::max(m, fabs(o[i] - o[i - 1])); return m; };
+          const double steady = step(SR / 20, SR / 10), on = step(SR / 10 - 8, SR / 10 + 2 * F), back = step(SR / 5 - 8, SR / 5 + 2 * F);
+          ck("bypass: switching it on or off does not step the output", steady > 1e-4 && on < 1.5 * steady && back < 1.5 * steady); }
+        { auto T = std::make_unique<Synth>(), U = std::make_unique<Synth>(); withEffects(*T, false);
+          std::vector<double> o, u;
+          T->fxBypass = true;
+          play(*T, 0, SR / 10, o);
+          T->perf.fx[168 - 80] = 3; T->perf.fx[170 - 80] = 120;   // Hall 2, louder, while bypassed
+          T->fx_sync();
+          play(*T, SR / 10, SR / 10, o);
+          memcpy(&U->perf, &T->perf, 192);
+          U->perf.part[0].p[0x14] = 0;
+          std::copy(T->fxDry.state.in[0], T->fxDry.state.in[0] + 16, U->fx.state.in[0]);   // the words a load finds, as T's will
+          std::copy(T->fx.state.lfo, T->fx.state.lfo + 16, U->fx.state.lfo);
+          U->fx_load((uint8_t*)&U->perf);
+          T->fxBypass = false;
+          play(*T, SR / 5, F + SR / 10, o);
+          play(*U, SR / 5, F + SR / 10, u);
+          double worst = 0;
+          for (int i = F; i < (int)u.size(); i++) worst = std::max(worst, fabs(o[SR / 5 + i] - u[i]));
+          ck("bypass: an effect edited while bypassed plays as a fresh load of it", worst == 0); } }
       // 6b. taking a performance cuts the sound first, as the FS1R does: all sound off, so the channels go where they are rather than releasing.
       // Before this only the plug-in's preset browser did it and a performance bulk from a host or the MIDI in left notes playing on through the new voices.
       { std::vector<float> a(256), b(256);

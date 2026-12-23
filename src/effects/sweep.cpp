@@ -1,5 +1,6 @@
-// effects/sweep.cpp - what a modulation effect's LFO does to the sound over time, for the editor's plots. Ours: it
-// lets clicks into the block's own program, the one the section runs, at moments along the LFO, and reads the answers.
+// effects/sweep.cpp - what a modulation effect's LFO, or a touch wah's tone, does to the sound over time, for the editor's
+// plots. Ours: it lets clicks into the block's own program, the one the section runs, at moments along the LFO or the
+// tone, and reads the answers.
 #include "effects/effects.h"
 #include <algorithm>
 #include <array>
@@ -15,6 +16,7 @@ namespace fsvr::vop3host {
 
 namespace {
 using Complex = std::complex<float>;
+const double PI2 = 6.283185307179586;
 
 const double CLICK = 1.0 / 1024;                 // far below where a program clips: the wahs' distortion passes it unbent
 const double SPANS[] = {2, 5, 10, 20, 50, 100};  // ms a delay view may hold
@@ -100,6 +102,42 @@ struct Probe {
     }
 };
 
+// What the runs of a click by each input left at each output, as tones: into at(from, to, row), from 2 both inputs, the
+// level of each of `tones` tones from lo to hi Hz, or with !tone in row 0 the power of them all
+template <class Cell>
+void hear(const std::vector<float> (&out)[2][2], int samples, bool tone, int tones, double lo, double hi, Cell at)
+{
+    std::vector<Complex> z[2];
+    for (int from = 0; from < 2; from++) {       // both outputs in one transform, the right as its imaginary part
+        z[from].resize(samples);
+        for (int i = 0; i < samples; i++) z[from][i] = {out[from][0][i], out[from][1][i]};
+        fft(z[from]);
+    }
+    double power[3][2] = {};
+    for (int r = 0; r < tones; r++) {
+        const double bin = lo * std::pow(hi / lo, (r + 0.5) / tones) * samples / SR;
+        const int b = std::clamp(int(bin), 1, samples / 2 - 2);
+        const float part = float(std::clamp(bin - b, 0.0, 1.0));
+        auto read2 = [&](int from, int to) {     // between the two bins around it
+            auto read = [&](int i) {
+                const Complex x = z[from][i], y = std::conj(z[from][samples - i]);
+                return to == 0 ? (x + y) * 0.5f : (x - y) * Complex(0, -0.5f);
+            };
+            return read(b) * (1 - part) + read(b + 1) * part;
+        };
+        for (int to = 0; to < 2; to++) {
+            const Complex h[3] = {read2(0, to), read2(1, to), read2(0, to) + read2(1, to)};
+            for (int from = 0; from < 3; from++) {
+                if (tone) at(from, to, r) = std::abs(h[from]);
+                else power[from][to] += std::norm(h[from]) / tones;
+            }
+        }
+    }
+    if (!tone)
+        for (int from = 0; from < 3; from++)
+            for (int to = 0; to < 2; to++) at(from, to, 0) = float(std::sqrt(power[from][to]));
+}
+
 // work(i, probe) for i from 0 up to count, over a few threads
 template <class Work>
 void each(const Effects& fx, int block, int count, Work work)
@@ -183,39 +221,100 @@ bool sweepResponse(const uint8_t* common, int block, Sweep show, double ms, int 
     const bool tone = show == Sweep::Tone;
     if (!tone) rows = 1, lo = LEVEL_LO, hi = LEVEL_HI;
     if (lo <= 0 || hi <= lo) return false;
-    const int samples = tone ? TONE_SAMPLES : LEVEL_SAMPLES, tones = tone ? rows : LEVEL_TONES;
+    const int samples = tone ? TONE_SAMPLES : LEVEL_SAMPLES;
     each(*fx, block, columns, [&](int k, Probe& p) {
         p.run(moment(k), samples);
-        std::vector<Complex> z[2];
-        for (int from = 0; from < 2; from++) {           // both outputs in one transform, the right as its imaginary part
-            z[from].resize(samples);
-            for (int i = 0; i < samples; i++) z[from][i] = {p.out[from][0][i], p.out[from][1][i]};
-            fft(z[from]);
-        }
-        double power[3][2] = {};
-        for (int r = 0; r < tones; r++) {
-            const double bin = lo * std::pow(hi / lo, (r + 0.5) / tones) * samples / SR;
-            const int b = std::clamp(int(bin), 1, samples / 2 - 2);
-            const float part = float(std::clamp(bin - b, 0.0, 1.0));
-            auto at = [&](int from, int to) {            // between the two bins around it
-                auto read = [&](int i) {
-                    const Complex x = z[from][i], y = std::conj(z[from][samples - i]);
-                    return to == 0 ? (x + y) * 0.5f : (x - y) * Complex(0, -0.5f);
-                };
-                return read(b) * (1 - part) + read(b + 1) * part;
-            };
-            for (int to = 0; to < 2; to++) {
-                const Complex h[3] = {at(0, to), at(1, to), at(0, to) + at(1, to)};
-                for (int from = 0; from < 3; from++) {
-                    if (tone) cell(from, to, r, k) = std::abs(h[from]);
-                    else power[from][to] += std::norm(h[from]) / tones;
-                }
-            }
-        }
-        if (!tone)
-            for (int from = 0; from < 3; from++)
-                for (int to = 0; to < 2; to++) cell(from, to, 0, k) = float(std::sqrt(power[from][to]));
+        hear(p.out, samples, tone, tone ? rows : LEVEL_TONES, lo, hi, [&](int from, int to, int r) -> float& { return cell(from, to, r, k); });
     });
+    return true;
+}
+
+bool touchResponse(const uint8_t* common, int block, double db, double ms, int columns, int rows, double lo, double hi, float* levels)
+{
+    uint8_t c[COMMON_BYTES];
+    std::copy(common, common + COMMON_BYTES, c);
+    const int type = c[block == 1 ? VARIATION_TYPE : INSERTION_TYPE];
+    if (!(block == 1 ? type == 12 : block == 2 && type >= 16 && type <= 19) || !wahAlone(c, block, true)) return false;
+    if (columns < 1 || rows < 1 || ms <= 0 || lo <= 0 || hi <= lo) return false;
+    const tuning::NoDenormals fast;
+    auto fx = std::make_unique<Effects>();
+    fx->load(c);
+    const effects::Program program = fx->stage[block + 2];
+    if (!program) return false;
+
+    const int in = block == 1 ? 5 : 7, ret = block == 1 ? 15 : 17;   // the registers of its inputs and outputs (effects/programs.h)
+    const int stop = int(ms * SR / 2000);
+    const double level = std::pow(10.0, db / 20);
+    auto tone = [&](int64_t i) { return i < stop ? level * std::sin(PI2 * double(i % DRIVE_PERIOD) / DRIVE_PERIOD) : 0.0; };
+    auto step = [&](effects::State& s, Modulators& mod, double l, double r) {
+        mod.step();
+        std::copy(mod.lfoOut, mod.lfoOut + 16, s.lfo);
+        std::copy(s.lfo + 8, s.lfo + 13, s.m + 8);   // the block before hands them on
+        s.r[in] = l, s.r[in + 1] = r;
+        program(s);
+        s.ptr = (s.ptr - 1) & (effects::State::RAM_WORDS - 1);
+    };
+
+    // The delay memory the block's slots reach over a click's run: from each slot's offset back as far as the run goes,
+    // as words past the ring pointer. The slots may stand far apart, so each stretch is kept and not all between them.
+    const int samples = TONE_SAMPLES;
+    std::vector<int32_t> reach;
+    for (int slot = block == 1 ? 0x56 : 0x68, end = block == 1 ? 0x68 : 0x80; slot < end; slot++)
+        for (int32_t w = int32_t(fx->state.offset[slot]) - samples - 2; w <= int32_t(fx->state.offset[slot]) + 4; w++) reach.push_back(w);
+    std::sort(reach.begin(), reach.end());
+    reach.erase(std::unique(reach.begin(), reach.end()), reach.end());
+    const size_t words = reach.size();
+
+    // The tone alone, kept at each column's moment: the registers, the LFOs and that memory
+    struct Moment { double r[128], m[64], t[16]; int32_t ptr; Modulators mod; std::vector<double> ram; };
+    std::vector<Moment> kept((size_t)columns);
+    const double column = 2.0 * stop / columns;
+    effects::State& s = fx->state;
+    for (int64_t i = 0, k = 0; k < columns; i++) {
+        for (; k < columns && int64_t(std::floor((k + 0.5) * column)) == i; k++) {
+            Moment& o = kept[(size_t)k];
+            std::copy(s.r, s.r + 128, o.r), std::copy(s.m, s.m + 64, o.m), std::copy(s.t, s.t + 16, o.t);
+            o.ptr = s.ptr, o.mod = fx->mod, o.ram.resize(words);
+            for (size_t w = 0; w < words; w++) o.ram[w] = s.ram[uint32_t(s.ptr + reach[w]) & (effects::State::RAM_WORDS - 1)];
+        }
+        step(s, fx->mod, tone(i), tone(i));
+    }
+
+    // From each, the tone with a click on top and without: what the click leaves is the wah as it stands then
+    auto cell = [&](int from, int to, int row, int k) -> float& { return levels[((2 * from + to) * rows + row) * columns + k]; };
+    const int threads = std::clamp(int(std::thread::hardware_concurrency()) / 2, 1, 16);
+    std::vector<std::future<void>> all;
+    for (int t = 0; t < threads; t++)
+        all.push_back(std::async(std::launch::async, [&, t] {
+            const tuning::NoDenormals quick;
+            auto own = std::make_unique<effects::State>(fx->state);
+            std::vector<float> out[2][2], alone[2];
+            for (auto& o : alone) o.resize(samples);
+            for (auto& o : out)
+                for (auto& x : o) x.resize(samples);
+            for (int k = t; k < columns; k += threads) {
+                const Moment& o = kept[(size_t)k];
+                const int64_t at = int64_t(std::floor((k + 0.5) * column));
+                for (int run = 0; run < 3; run++) {      // alone, then a click by the left and by the right
+                    effects::State& q = *own;
+                    std::copy(o.r, o.r + 128, q.r), std::copy(o.m, o.m + 64, q.m), std::copy(o.t, o.t + 16, q.t);
+                    q.ptr = o.ptr;
+                    for (size_t w = 0; w < words; w++) q.ram[uint32_t(q.ptr + reach[w]) & (effects::State::RAM_WORDS - 1)] = o.ram[w];
+                    Modulators mod = o.mod;
+                    for (int i = 0; i < samples; i++) {
+                        const double x = tone(at + i), click = i == 0 ? CLICK : 0;
+                        step(q, mod, x + (run == 1 ? click : 0), x + (run == 2 ? click : 0));
+                        for (int to = 0; to < 2; to++) {
+                            const double y = q.r[ret + to];
+                            if (run == 0) alone[to][i] = float(y);
+                            else out[run - 1][to][i] = float((y - alone[to][i]) / CLICK);
+                        }
+                    }
+                }
+                hear(out, samples, true, rows, lo, hi, [&](int from, int to, int r) -> float& { return cell(from, to, r, k); });
+            }
+        }));
+    for (auto& f : all) f.get();
     return true;
 }
 

@@ -53,6 +53,12 @@ template <class F> double between(double x, F f) {
     double u = x - i;
     return u == 0 ? f(i) : f(i) + u * (f(i + 1) - f(i));
 }
+template <class F> double between(double x, double y, F f) {
+    return between(x, [&](int i) { return between(y, [&](int j) { return f(i, j); }); });
+}
+template <class F> double between(double x, double y, double z, F f) {
+    return between(x, [&](int i) { return between(y, z, [&](int j, int k) { return f(i, j, k); }); });
+}
 
 // Copies from tonegen/envelope.h (egrate, rate_secs, eg_ratescale, EG::lvl_db, FreqEG). Keep them in step.
 inline int eg_rate(int t) { return ((99 - ci(t, 0, 99)) * 0xA4) >> 8; }
@@ -75,6 +81,14 @@ struct Path {
     template <class F> void along(double d, int n, F f, double end) {
         for (int k = 1; k < n; ++k) t += d / n, put(f(static_cast<double>(k) / n));
         t += d / n, put(end);
+    }
+    // A stepped ramp from w to `to` over n steps of `hz`: whole steps of k while they fit, the last onto `to`. Drawn
+    // through `unit`, w left on `to`.
+    template <class U> void ramp(double& w, double to, double k, double n, double hz, U unit) {
+        const double steps = std::min(n - 1, std::abs(to - w) / k);
+        auto flat = [](double) { return 0.0; };
+        if (steps > 0) along(steps / hz, 1, flat, unit(w += (to > w ? steps : -steps) * k));
+        along((n - steps) / hz, 1, flat, unit(w = to));
     }
 };
 
@@ -150,11 +164,9 @@ inline EgCurve pitch(const Input& in) {
     auto segment = [&](int i) {
         const double to = word(i), r = rate(i);
         // its length at each whole value around the ones it has, blended
-        const double n = stuck ? ticks(w, to, r) : between(Lp[from], [&](int a) { return between(Lp[i], [&](int b) { return between(Tp[i], [&](int t) { return ticks(wordAt(a), wordAt(b), rateAt(t)); }); }); });
+        const double n = stuck ? ticks(w, to, r) : between(Lp[from], Lp[i], Tp[i], [&](int a, int b, int t) { return ticks(wordAt(a), wordAt(b), rateAt(t)); });
         if (!std::isfinite(n)) return !(stuck = true);
-        const double steps = std::min(n - 1, std::abs(to - w) / r);   // whole steps at the rate, as far as they go
-        if (steps > 0) p.along(steps / TICK_HZ, 1, [](double) { return 0.0; }, semis(w += (to > w ? steps : -steps) * r));
-        p.along((n - steps) / TICK_HZ, 1, [](double) { return 0.0; }, semis(w = to));   // the rest: what is left of the swing, or a tick on it
+        p.ramp(w, to, r, n, TICK_HZ, semis);   // the last tick takes what is left of the swing, or waits on the level
         from = i, stuck = false;
         return true;
     };
@@ -246,22 +258,16 @@ inline EgCurve freq(const Input& in) {
     auto semis = [](double l) { return between(l, [](int v) { return (FEGLVL[ci(v, 0, 100)] - 128) * cal::FEG_SEMIS / 128.0; }); };
     auto step = [](double t) { return between(t, [](int v) { return cal::FEG_TRAVERSE / (rate_secs(feg_rate(v)) * SR); }); };   // semitones a sample
     auto samples = [](double swing, double k) { return std::max(1.0, std::ceil(std::abs(swing) / k - 1e-9)); };
+    auto same = [](double v) { return v; };
     double w = semis(in.init);
-    auto ramp = [&](double to, double k, double n) {   // n samples: whole steps of k while they fit, the last onto `to`
-        const double steps = std::min(n - 1, std::abs(to - w) / k);
-        if (steps > 0) p.along(steps / SR, 1, [](double) { return 0.0; }, w += (to > w ? steps : -steps) * k);
-        p.along((n - steps) / SR, 1, [](double) { return 0.0; }, w = to);
-    };
     p.put(w), p.corner(0);
     p.along(cal::FEG_LATCH / double(SR), 1, [](double) { return 0.0; }, w);
     if (in.init != 50 || in.L[0] != 50) {   // FreqEG::start: with both at 0 it never runs, and only its start has a handle
-        const double att = semis(in.L[0]), ka = step(in.T[0]), kd = step(in.T[1]);
         // each ramp's length at the whole values around the ones it has, blended
-        const double na = between(in.init, [&](int a) { return between(in.L[0], [&](int b) { return between(in.T[0], [&](int t) {
-            return samples(semis(b) - semis(a), step(t)); }); }); });
-        const double nd = between(in.L[0], [&](int b) { return between(in.T[1], [&](int t) { return samples(semis(b), step(t)); }); });
-        ramp(att, ka, na), p.corner(1);
-        ramp(0, kd, nd), p.corner(2);
+        const double na = between(in.init, in.L[0], in.T[0], [&](int a, int b, int t) { return samples(semis(b) - semis(a), step(t)); });
+        const double nd = between(in.L[0], in.T[1], [&](int b, int t) { return samples(semis(b), step(t)); });
+        p.ramp(w, semis(in.L[0]), step(in.T[0]), na, SR, same), p.corner(1);
+        p.ramp(w, 0, step(in.T[1]), nd, SR, same), p.corner(2);
     }
     p.keyOff(0);
     return p.c;

@@ -8,7 +8,7 @@
    "type": "plate",
    "name": "key_l",
    "rect": [
-    720,
+    640,
     34,
     10,
     10
@@ -675,7 +675,7 @@
    "type": "plate",
    "name": "key_l_label",
    "rect": [
-    732,
+    652,
     30,
     72,
     18
@@ -1351,7 +1351,7 @@
    "type": "plate",
    "name": "key_r",
    "rect": [
-    808,
+    728,
     34,
     10,
     10
@@ -2018,7 +2018,7 @@
    "type": "plate",
    "name": "key_r_label",
    "rect": [
-    820,
+    740,
     30,
     72,
     18
@@ -3187,9 +3187,9 @@
    "type": "plate",
    "name": "ins_p1_label_18",
    "rect": [
-    620,
+    614,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -3216,9 +3216,9 @@
    "type": "plate",
    "name": "ins_p1_label_19",
    "rect": [
-    620,
+    614,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -3361,9 +3361,9 @@
    "type": "plate",
    "name": "ins_p1_label_26",
    "rect": [
-    620,
+    614,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -3419,9 +3419,9 @@
    "type": "plate",
    "name": "ins_p1_label_27",
    "rect": [
-    620,
+    614,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -4909,9 +4909,9 @@
    "type": "number",
    "name": "ins_p1_18",
    "rect": [
-    620,
+    614,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -4980,9 +4980,9 @@
    "type": "number",
    "name": "ins_p1_19",
    "rect": [
-    620,
+    614,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -5227,9 +5227,9 @@
    "type": "number",
    "name": "ins_p1_26",
    "rect": [
-    620,
+    614,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -5342,9 +5342,9 @@
    "type": "number",
    "name": "ins_p1_27",
    "rect": [
-    620,
+    614,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -6712,9 +6712,9 @@
    "type": "plate",
    "name": "ins_p2_label_18",
    "rect": [
-    714,
+    705,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -6741,9 +6741,9 @@
    "type": "plate",
    "name": "ins_p2_label_19",
    "rect": [
-    714,
+    705,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -6857,9 +6857,9 @@
    "type": "plate",
    "name": "ins_p2_label_26",
    "rect": [
-    714,
+    705,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -6915,9 +6915,9 @@
    "type": "plate",
    "name": "ins_p2_label_27",
    "rect": [
-    714,
+    705,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -8075,9 +8075,9 @@
    "type": "number",
    "name": "ins_p2_18",
    "rect": [
-    714,
+    705,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -8119,9 +8119,9 @@
    "type": "number",
    "name": "ins_p2_19",
    "rect": [
-    714,
+    705,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -8295,9 +8295,9 @@
    "type": "number",
    "name": "ins_p2_26",
    "rect": [
-    714,
+    705,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -8383,9 +8383,9 @@
    "type": "number",
    "name": "ins_p2_27",
    "rect": [
-    714,
+    705,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -9597,9 +9597,9 @@
    "type": "plate",
    "name": "ins_p3_label_18",
    "rect": [
-    808,
+    796,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -9626,9 +9626,9 @@
    "type": "plate",
    "name": "ins_p3_label_19",
    "rect": [
-    808,
+    796,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -9742,9 +9742,9 @@
    "type": "plate",
    "name": "ins_p3_label_26",
    "rect": [
-    808,
+    796,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -9800,9 +9800,9 @@
    "type": "plate",
    "name": "ins_p3_label_27",
    "rect": [
-    808,
+    796,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -10808,9 +10808,9 @@
    "type": "number",
    "name": "ins_p3_18",
    "rect": [
-    808,
+    796,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -10852,9 +10852,9 @@
    "type": "number",
    "name": "ins_p3_19",
    "rect": [
-    808,
+    796,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -11028,9 +11028,9 @@
    "type": "number",
    "name": "ins_p3_26",
    "rect": [
-    808,
+    796,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -11116,9 +11116,9 @@
    "type": "number",
    "name": "ins_p3_27",
    "rect": [
-    808,
+    796,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -12069,9 +12069,9 @@
    "type": "plate",
    "name": "ins_p4_label_18",
    "rect": [
-    808,
+    796,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -12098,9 +12098,9 @@
    "type": "plate",
    "name": "ins_p4_label_19",
    "rect": [
-    808,
+    796,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -12214,9 +12214,9 @@
    "type": "plate",
    "name": "ins_p4_label_26",
    "rect": [
-    808,
+    796,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -12272,9 +12272,9 @@
    "type": "plate",
    "name": "ins_p4_label_27",
    "rect": [
-    808,
+    796,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -13252,7 +13252,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -13441,9 +13441,9 @@
    "type": "number",
    "name": "ins_p4_18",
    "rect": [
-    808,
+    796,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -13485,9 +13485,9 @@
    "type": "number",
    "name": "ins_p4_19",
    "rect": [
-    808,
+    796,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -13661,9 +13661,9 @@
    "type": "number",
    "name": "ins_p4_26",
    "rect": [
-    808,
+    796,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -13749,9 +13749,9 @@
    "type": "number",
    "name": "ins_p4_27",
    "rect": [
-    808,
+    796,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -14524,9 +14524,9 @@
    "type": "plate",
    "name": "ins_p5_label_18",
    "rect": [
-    902,
+    887,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -14553,9 +14553,9 @@
    "type": "plate",
    "name": "ins_p5_label_19",
    "rect": [
-    902,
+    887,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -14640,9 +14640,9 @@
    "type": "plate",
    "name": "ins_p5_label_26",
    "rect": [
-    902,
+    887,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -14698,9 +14698,9 @@
    "type": "plate",
    "name": "ins_p5_label_27",
    "rect": [
-    902,
+    887,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -15119,9 +15119,9 @@
    "type": "number",
    "name": "ins_p5_18",
    "rect": [
-    902,
+    887,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -15163,9 +15163,9 @@
    "type": "number",
    "name": "ins_p5_19",
    "rect": [
-    902,
+    887,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -15491,9 +15491,9 @@
    "type": "number",
    "name": "ins_p5_26",
    "rect": [
-    902,
+    887,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -15579,9 +15579,9 @@
    "type": "number",
    "name": "ins_p5_27",
    "rect": [
-    902,
+    887,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -16153,7 +16153,7 @@
    "rect": [
     432,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -16182,7 +16182,7 @@
    "rect": [
     432,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -16240,7 +16240,7 @@
    "rect": [
     432,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -16269,7 +16269,7 @@
    "rect": [
     432,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -16559,7 +16559,7 @@
    "rect": [
     432,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -16603,7 +16603,7 @@
    "rect": [
     432,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -16691,7 +16691,7 @@
    "rect": [
     432,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -16735,7 +16735,7 @@
    "rect": [
     432,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -17200,9 +17200,9 @@
    "type": "plate",
    "name": "ins_p7_label_18",
    "rect": [
-    526,
+    523,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -17229,9 +17229,9 @@
    "type": "plate",
    "name": "ins_p7_label_19",
    "rect": [
-    526,
+    523,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -17287,9 +17287,9 @@
    "type": "plate",
    "name": "ins_p7_label_26",
    "rect": [
-    526,
+    523,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -17316,9 +17316,9 @@
    "type": "plate",
    "name": "ins_p7_label_27",
    "rect": [
-    526,
+    523,
     113,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -17577,9 +17577,9 @@
    "type": "number",
    "name": "ins_p7_18",
    "rect": [
-    526,
+    523,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -17621,9 +17621,9 @@
    "type": "number",
    "name": "ins_p7_19",
    "rect": [
-    526,
+    523,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -17709,9 +17709,9 @@
    "type": "number",
    "name": "ins_p7_26",
    "rect": [
-    526,
+    523,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -17753,9 +17753,9 @@
    "type": "number",
    "name": "ins_p7_27",
    "rect": [
-    526,
+    523,
     133,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -19056,9 +19056,9 @@
    "type": "plate",
    "name": "ins_p10_label_18",
    "rect": [
-    902,
+    887,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -19085,9 +19085,9 @@
    "type": "plate",
    "name": "ins_p10_label_19",
    "rect": [
-    902,
+    887,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -19172,9 +19172,9 @@
    "type": "plate",
    "name": "ins_p10_label_26",
    "rect": [
-    902,
+    887,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -19201,9 +19201,9 @@
    "type": "plate",
    "name": "ins_p10_label_27",
    "rect": [
-    902,
+    887,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -19809,7 +19809,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -20112,7 +20112,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -20248,7 +20248,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -20419,7 +20419,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -20661,9 +20661,9 @@
    "type": "number",
    "name": "ins_p10_18",
    "rect": [
-    902,
+    887,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -20705,9 +20705,9 @@
    "type": "number",
    "name": "ins_p10_19",
    "rect": [
-    902,
+    887,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -20837,9 +20837,9 @@
    "type": "number",
    "name": "ins_p10_26",
    "rect": [
-    902,
+    887,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -20881,9 +20881,9 @@
    "type": "number",
    "name": "ins_p10_27",
    "rect": [
-    902,
+    887,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -21215,7 +21215,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -21351,7 +21351,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -21487,7 +21487,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -21667,7 +21667,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -22099,7 +22099,7 @@
    "rect": [
     432,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -22128,7 +22128,7 @@
    "rect": [
     432,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -22186,7 +22186,7 @@
    "rect": [
     432,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -22215,7 +22215,7 @@
    "rect": [
     432,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -22915,7 +22915,7 @@
    "rect": [
     432,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -22959,7 +22959,7 @@
    "rect": [
     432,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -23047,7 +23047,7 @@
    "rect": [
     432,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -23091,7 +23091,7 @@
    "rect": [
     432,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -23203,7 +23203,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -23367,7 +23367,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -23884,9 +23884,9 @@
    "type": "plate",
    "name": "ins_p12_label_18",
    "rect": [
-    526,
+    523,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -23913,9 +23913,9 @@
    "type": "plate",
    "name": "ins_p12_label_19",
    "rect": [
-    526,
+    523,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -23971,9 +23971,9 @@
    "type": "plate",
    "name": "ins_p12_label_26",
    "rect": [
-    526,
+    523,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -24000,9 +24000,9 @@
    "type": "plate",
    "name": "ins_p12_label_27",
    "rect": [
-    526,
+    523,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -24251,7 +24251,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -24431,7 +24431,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -24673,9 +24673,9 @@
    "type": "number",
    "name": "ins_p12_18",
    "rect": [
-    526,
+    523,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -24717,9 +24717,9 @@
    "type": "number",
    "name": "ins_p12_19",
    "rect": [
-    526,
+    523,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -24805,9 +24805,9 @@
    "type": "number",
    "name": "ins_p12_26",
    "rect": [
-    526,
+    523,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -24849,9 +24849,9 @@
    "type": "number",
    "name": "ins_p12_27",
    "rect": [
-    526,
+    523,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -25707,9 +25707,9 @@
    "type": "plate",
    "name": "ins_p13_label_18",
    "rect": [
-    620,
+    614,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -25736,9 +25736,9 @@
    "type": "plate",
    "name": "ins_p13_label_19",
    "rect": [
-    620,
+    614,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -25794,9 +25794,9 @@
    "type": "plate",
    "name": "ins_p13_label_26",
    "rect": [
-    620,
+    614,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -25823,9 +25823,9 @@
    "type": "plate",
    "name": "ins_p13_label_27",
    "rect": [
-    620,
+    614,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -26038,7 +26038,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -26324,9 +26324,9 @@
    "type": "number",
    "name": "ins_p13_18",
    "rect": [
-    620,
+    614,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -26368,9 +26368,9 @@
    "type": "number",
    "name": "ins_p13_19",
    "rect": [
-    620,
+    614,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -26456,9 +26456,9 @@
    "type": "number",
    "name": "ins_p13_26",
    "rect": [
-    620,
+    614,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -26500,9 +26500,9 @@
    "type": "number",
    "name": "ins_p13_27",
    "rect": [
-    620,
+    614,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -26923,9 +26923,9 @@
    "type": "plate",
    "name": "ins_p14_label_18",
    "rect": [
-    714,
+    705,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -26952,9 +26952,9 @@
    "type": "plate",
    "name": "ins_p14_label_19",
    "rect": [
-    714,
+    705,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -27010,9 +27010,9 @@
    "type": "plate",
    "name": "ins_p14_label_26",
    "rect": [
-    714,
+    705,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -27039,9 +27039,9 @@
    "type": "plate",
    "name": "ins_p14_label_27",
    "rect": [
-    714,
+    705,
     65,
-    88,
+    85,
     18
    ],
    "fill": {
@@ -27138,7 +27138,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -27503,9 +27503,9 @@
    "type": "number",
    "name": "ins_p14_18",
    "rect": [
-    714,
+    705,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -27547,9 +27547,9 @@
    "type": "number",
    "name": "ins_p14_19",
    "rect": [
-    714,
+    705,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -27635,9 +27635,9 @@
    "type": "number",
    "name": "ins_p14_26",
    "rect": [
-    714,
+    705,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -27679,9 +27679,9 @@
    "type": "number",
    "name": "ins_p14_27",
    "rect": [
-    714,
+    705,
     85,
-    88,
+    85,
     20
    ],
    "fill": {
@@ -27927,7 +27927,7 @@
    "name": "ins_p15_label_21",
    "rect": [
     460,
-    113,
+    65,
     88,
     18
    ],
@@ -28090,7 +28090,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -28297,7 +28297,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -28504,7 +28504,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -28675,7 +28675,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -28858,7 +28858,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -29060,7 +29060,7 @@
    "name": "ins_p15_21_0",
    "rect": [
     460,
-    133,
+    85,
     41,
     20
    ],
@@ -29100,7 +29100,7 @@
    "name": "ins_p15_21_1",
    "rect": [
     502,
-    133,
+    85,
     46,
     20
    ],
@@ -29157,7 +29157,7 @@
     "param": "fx.ins.type",
     "equals": 21
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -29328,7 +29328,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -29526,9 +29526,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_16",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -29539,10 +29539,18 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 16
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -29701,9 +29709,9 @@
    "model": "fsvr.fx_filter",
    "name": "ins_eq_17",
    "rect": [
-    1024,
+    1034,
     57,
-    191,
+    181,
     102
    ],
    "fill": {
@@ -29714,10 +29722,18 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.ins.type",
-    "equals": 17
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "eq"
+     }
+    ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -35616,6 +35632,14 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "touch"
      }
     ]
    }
@@ -35624,16 +35648,16 @@
    "type": "button",
    "name": "ins_view_taps_18",
    "rect": [
-    993,
+    975,
     87,
-    28,
+    46,
     20
    ],
    "fill": {
     "image": "buttons/nav_small"
    },
    "text": {
-    "text": "Dly",
+    "text": "Delay",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle",
@@ -35656,8 +35680,20 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "touch"
+     }
+    ]
    },
    "showIf": {
     "any": [
@@ -35677,9 +35713,9 @@
    "type": "button",
    "name": "ins_view_eq_18",
    "rect": [
-    993,
+    975,
     109,
-    28,
+    46,
     20
    ],
    "fill": {
@@ -37317,6 +37353,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
      }
     ]
    }
@@ -37327,7 +37367,7 @@
    "rect": [
     930,
     137,
-    43,
+    27,
     20
    ],
    "fill": {
@@ -37357,8 +37397,16 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -37370,9 +37418,9 @@
    "type": "button",
    "name": "ins_view_eq_14",
    "rect": [
-    975,
+    997,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -37510,6 +37558,10 @@
      {
       "var": "fx_ins_view",
       "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
      }
     ]
    }
@@ -37520,7 +37572,7 @@
    "rect": [
     930,
     137,
-    43,
+    27,
     20
    ],
    "fill": {
@@ -37550,8 +37602,16 @@
     }
    },
    "onIf": {
-    "var": "fx_ins_view",
-    "notEquals": "eq"
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
    },
    "showIf": {
     "param": "fx.ins.type",
@@ -37563,9 +37623,9 @@
    "type": "button",
    "name": "ins_view_eq_15",
    "rect": [
-    975,
+    997,
     137,
-    43,
+    21,
     20
    ],
    "fill": {
@@ -38098,7 +38158,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -38156,6 +38216,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 23
+   },
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -38175,7 +38257,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -38233,6 +38315,28 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 24
+   },
+   "attack": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.ins.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -38410,16 +38514,16 @@
    "type": "button",
    "name": "ins_view_drive_26",
    "rect": [
-    993,
+    975,
     87,
-    28,
+    46,
     20
    ],
    "fill": {
     "image": "buttons/nav_small"
    },
    "text": {
-    "text": "Drv",
+    "text": "Drive",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle",
@@ -38455,16 +38559,16 @@
    "type": "button",
    "name": "ins_view_taps_26",
    "rect": [
-    993,
+    975,
     109,
-    28,
+    46,
     20
    ],
    "fill": {
     "image": "buttons/nav_small"
    },
    "text": {
-    "text": "Dly",
+    "text": "Delay",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle",
@@ -38581,16 +38685,16 @@
    "type": "button",
    "name": "ins_view_drive_27",
    "rect": [
-    993,
+    975,
     87,
-    28,
+    46,
     20
    ],
    "fill": {
     "image": "buttons/nav_small"
    },
    "text": {
-    "text": "Drv",
+    "text": "Drive",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle",
@@ -38626,16 +38730,16 @@
    "type": "button",
    "name": "ins_view_taps_27",
    "rect": [
-    993,
+    975,
     109,
-    28,
+    46,
     20
    ],
    "fill": {
     "image": "buttons/nav_small"
    },
    "text": {
-    "text": "Dly",
+    "text": "Delay",
     "font": "caption_grey_12",
     "align": "center",
     "valign": "middle",
@@ -43187,7 +43291,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -45096,7 +45200,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -45320,7 +45424,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -45577,10 +45681,18 @@
     "font": "plot_tiny"
    },
    "showIf": {
-    "param": "fx.var.type",
-    "equals": 12
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_var_view",
+      "equals": "eq"
+     }
+    ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -47424,7 +47536,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -47560,7 +47672,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -48547,7 +48659,7 @@
    "type": "plate",
    "name": "var_p5_label_22",
    "rect": [
-    648,
+    742,
     241,
     88,
     18
@@ -48941,7 +49053,7 @@
    "type": "number",
    "name": "var_p5_22",
    "rect": [
-    648,
+    742,
     261,
     88,
     20
@@ -49055,7 +49167,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -49355,7 +49467,7 @@
    "type": "plate",
    "name": "var_p6_label_22",
    "rect": [
-    742,
+    460,
     241,
     88,
     18
@@ -49498,7 +49610,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -49564,7 +49676,7 @@
    "type": "number",
    "name": "var_p6_22",
    "rect": [
-    742,
+    460,
     261,
     88,
     20
@@ -49664,7 +49776,7 @@
    "type": "plate",
    "name": "var_p7_label_22",
    "rect": [
-    460,
+    554,
     241,
     88,
     18
@@ -49763,7 +49875,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -49829,7 +49941,7 @@
    "type": "number",
    "name": "var_p7_22",
    "rect": [
-    460,
+    554,
     261,
     88,
     20
@@ -49900,7 +50012,7 @@
    "type": "plate",
    "name": "var_p8_label_22",
    "rect": [
-    554,
+    648,
     241,
     88,
     18
@@ -49929,7 +50041,7 @@
    "type": "number",
    "name": "var_p8_22",
    "rect": [
-    554,
+    648,
     261,
     88,
     20
@@ -49999,7 +50111,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -50444,7 +50556,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -50608,7 +50720,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -50997,7 +51109,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -52078,7 +52190,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -52564,7 +52676,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -52938,7 +53050,7 @@
    "name": "var_p15_label_13",
    "rect": [
     460,
-    241,
+    193,
     88,
     18
    ],
@@ -53188,7 +53300,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -53360,7 +53472,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -53532,7 +53644,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -53599,7 +53711,7 @@
    "name": "var_p15_13_0",
    "rect": [
     460,
-    261,
+    213,
     41,
     20
    ],
@@ -53639,7 +53751,7 @@
    "name": "var_p15_13_1",
    "rect": [
     502,
-    261,
+    213,
     46,
     20
    ],
@@ -53696,7 +53808,7 @@
     "param": "fx.var.type",
     "equals": 13
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -59795,7 +59907,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -59853,6 +59965,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 15
+   },
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -59872,7 +60006,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot for the threshold and the output level",
+   "tip": "What comes out for each level going in, the thin line being no change. At the right the gain after the sound jumps to full level, then after it stops. Drag the dot at the left for the threshold and the output level, and the dots at the right across for Attack and Release",
    "grid": "#ffffff24",
    "zero": "#ffffff70",
    "curve": "#86eac2ff",
@@ -59930,6 +60064,28 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 16
+   },
+   "attack": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     19
+    ],
+    "table": "fx_values",
+    "row": 11,
+    "first": 0,
+    "label": "Attack"
+   },
+   "release": {
+    "param": "fx.var.p2",
+    "range": [
+     0,
+     15
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 0,
+    "label": "Release"
    }
   },
   {
@@ -66017,7 +66173,7 @@
    "type": "plate",
    "name": "rev_p5_label_15",
    "rect": [
-    648,
+    742,
     369,
     88,
     18
@@ -66691,7 +66847,7 @@
    "type": "number",
    "name": "rev_p5_15",
    "rect": [
-    648,
+    742,
     389,
     88,
     20
@@ -66805,7 +66961,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -67045,7 +67201,7 @@
    "type": "plate",
    "name": "rev_p6_label_15",
    "rect": [
-    742,
+    460,
     369,
     88,
     18
@@ -67364,7 +67520,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -67430,7 +67586,7 @@
    "type": "number",
    "name": "rev_p6_15",
    "rect": [
-    742,
+    460,
     389,
     88,
     20
@@ -67646,7 +67802,7 @@
    "type": "plate",
    "name": "rev_p7_label_15",
    "rect": [
-    460,
+    554,
     369,
     88,
     18
@@ -67921,7 +68077,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -67987,7 +68143,7 @@
    "type": "number",
    "name": "rev_p7_15",
    "rect": [
-    460,
+    554,
     389,
     88,
     20
@@ -68174,7 +68330,7 @@
    "type": "plate",
    "name": "rev_p8_label_15",
    "rect": [
-    554,
+    648,
     369,
     88,
     18
@@ -68379,7 +68535,7 @@
    "type": "number",
    "name": "rev_p8_15",
    "rect": [
-    554,
+    648,
     389,
     88,
     20
@@ -68449,7 +68605,7 @@
      }
     ]
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for its Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -78613,7 +78769,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "EQ: drag a band's dot for its frequency and gain, the wheel for a peak's Q; a double-click puts its gain back to 0 dB",
+   "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -78685,15 +78841,12 @@
    "type": "plate",
    "name": "eq_low_head",
    "rect": [
-    72,
+    172,
     441,
-    272,
+    240,
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op1_line/40"
-   },
    "text": {
     "text": "Low",
     "font": "value_dark_12",
@@ -78701,7 +78854,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -78711,9 +78864,9 @@
    "type": "plate",
    "name": "eq_low_line",
    "rect": [
-    72,
+    172,
     463,
-    272,
+    240,
     2
    ],
    "layer": 1,
@@ -78725,7 +78878,7 @@
    "type": "button",
    "name": "eq_low_shape_shelf",
    "rect": [
-    242,
+    310,
     443,
     50,
     20
@@ -78761,7 +78914,7 @@
    "type": "button",
    "name": "eq_low_shape_peak",
    "rect": [
-    293,
+    361,
     443,
     50,
     20
@@ -78797,7 +78950,7 @@
    "type": "plate",
    "name": "eq_low_freq_label",
    "rect": [
-    77,
+    172,
     466,
     80,
     18
@@ -78820,7 +78973,7 @@
    "type": "number",
    "name": "eq_low_freq_value",
    "rect": [
-    81,
+    176,
     528,
     74,
     15
@@ -78846,7 +78999,7 @@
    "type": "dial",
    "name": "eq_low_freq",
    "rect": [
-    95,
+    190,
     484,
     44,
     44
@@ -78863,7 +79016,7 @@
    "type": "plate",
    "name": "eq_low_gain_label",
    "rect": [
-    168,
+    252,
     466,
     80,
     18
@@ -78886,7 +79039,7 @@
    "type": "number",
    "name": "eq_low_gain_value",
    "rect": [
-    172,
+    256,
     528,
     74,
     15
@@ -78914,7 +79067,7 @@
    "type": "dial",
    "name": "eq_low_gain",
    "rect": [
-    186,
+    270,
     484,
     44,
     44
@@ -78931,7 +79084,7 @@
    "type": "plate",
    "name": "eq_low_q_label",
    "rect": [
-    258,
+    332,
     466,
     80,
     18
@@ -78958,7 +79111,7 @@
    "type": "number",
    "name": "eq_low_q_value",
    "rect": [
-    262,
+    336,
     528,
     74,
     15
@@ -78988,7 +79141,7 @@
    "type": "dial",
    "name": "eq_low_q",
    "rect": [
-    276,
+    350,
     484,
     44,
     44
@@ -79009,15 +79162,12 @@
    "type": "plate",
    "name": "eq_mid_head",
    "rect": [
-    356,
+    424,
     441,
-    272,
+    240,
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op4_line/40"
-   },
    "text": {
     "text": "Mid",
     "font": "value_dark_12",
@@ -79025,7 +79175,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -79035,9 +79185,9 @@
    "type": "plate",
    "name": "eq_mid_line",
    "rect": [
-    356,
+    424,
     463,
-    272,
+    240,
     2
    ],
    "layer": 1,
@@ -79049,7 +79199,7 @@
    "type": "plate",
    "name": "eq_mid_freq_label",
    "rect": [
-    361,
+    424,
     466,
     80,
     18
@@ -79072,7 +79222,7 @@
    "type": "number",
    "name": "eq_mid_freq_value",
    "rect": [
-    365,
+    428,
     528,
     74,
     15
@@ -79098,7 +79248,7 @@
    "type": "dial",
    "name": "eq_mid_freq",
    "rect": [
-    379,
+    442,
     484,
     44,
     44
@@ -79115,7 +79265,7 @@
    "type": "plate",
    "name": "eq_mid_gain_label",
    "rect": [
-    452,
+    504,
     466,
     80,
     18
@@ -79138,7 +79288,7 @@
    "type": "number",
    "name": "eq_mid_gain_value",
    "rect": [
-    456,
+    508,
     528,
     74,
     15
@@ -79166,7 +79316,7 @@
    "type": "dial",
    "name": "eq_mid_gain",
    "rect": [
-    470,
+    522,
     484,
     44,
     44
@@ -79183,7 +79333,7 @@
    "type": "plate",
    "name": "eq_mid_q_label",
    "rect": [
-    542,
+    584,
     466,
     80,
     18
@@ -79206,7 +79356,7 @@
    "type": "number",
    "name": "eq_mid_q_value",
    "rect": [
-    546,
+    588,
     528,
     74,
     15
@@ -79232,7 +79382,7 @@
    "type": "dial",
    "name": "eq_mid_q",
    "rect": [
-    560,
+    602,
     484,
     44,
     44
@@ -79249,15 +79399,12 @@
    "type": "plate",
    "name": "eq_high_head",
    "rect": [
-    640,
+    676,
     441,
-    272,
+    240,
     22
    ],
    "layer": 1,
-   "fill": {
-    "colour": "@op6_line/40"
-   },
    "text": {
     "text": "High",
     "font": "value_dark_12",
@@ -79265,7 +79412,7 @@
     "valign": "middle"
    },
    "pad": [
-    8,
+    0,
     1,
     2,
     1
@@ -79275,9 +79422,9 @@
    "type": "plate",
    "name": "eq_high_line",
    "rect": [
-    640,
+    676,
     463,
-    272,
+    240,
     2
    ],
    "layer": 1,
@@ -79289,7 +79436,7 @@
    "type": "button",
    "name": "eq_high_shape_shelf",
    "rect": [
-    810,
+    814,
     443,
     50,
     20
@@ -79325,7 +79472,7 @@
    "type": "button",
    "name": "eq_high_shape_peak",
    "rect": [
-    861,
+    865,
     443,
     50,
     20
@@ -79361,7 +79508,7 @@
    "type": "plate",
    "name": "eq_high_freq_label",
    "rect": [
-    645,
+    676,
     466,
     80,
     18
@@ -79384,7 +79531,7 @@
    "type": "number",
    "name": "eq_high_freq_value",
    "rect": [
-    649,
+    680,
     528,
     74,
     15
@@ -79410,7 +79557,7 @@
    "type": "dial",
    "name": "eq_high_freq",
    "rect": [
-    663,
+    694,
     484,
     44,
     44
@@ -79427,7 +79574,7 @@
    "type": "plate",
    "name": "eq_high_gain_label",
    "rect": [
-    736,
+    756,
     466,
     80,
     18
@@ -79450,7 +79597,7 @@
    "type": "number",
    "name": "eq_high_gain_value",
    "rect": [
-    740,
+    760,
     528,
     74,
     15
@@ -79478,7 +79625,7 @@
    "type": "dial",
    "name": "eq_high_gain",
    "rect": [
-    754,
+    774,
     484,
     44,
     44
@@ -79495,7 +79642,7 @@
    "type": "plate",
    "name": "eq_high_q_label",
    "rect": [
-    826,
+    836,
     466,
     80,
     18
@@ -79522,7 +79669,7 @@
    "type": "number",
    "name": "eq_high_q_value",
    "rect": [
-    830,
+    840,
     528,
     74,
     15
@@ -79552,7 +79699,7 @@
    "type": "dial",
    "name": "eq_high_q",
    "rect": [
-    844,
+    854,
     484,
     44,
     44
@@ -80396,7 +80543,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -80404,8 +80551,8 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "db": [
-    -24,
-    6
+    -18,
+    30
    ],
    "rate": 48000,
    "scale": true,
@@ -80429,7 +80576,11 @@
    "showIf": {
     "param": "fx.var.type",
     "equals": 14
-   }
+   },
+   "reads": [
+    "fx.var.p2",
+    "fx.var.p3"
+   ]
   },
   {
    "type": "custom",
@@ -80449,7 +80600,7 @@
     "text": "",
     "font": "plot_tiny"
    },
-   "tip": "The high-pass filter in front of the drive: what is above it gets the harmonics. Drag its dot for the cutoff; a double-click opens it",
+   "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "#ffffff24",
    "zero": "#ffffff50",
    "area": "#86eac24d",
@@ -80457,8 +80608,8 @@
    "glow": "#86eac222",
    "ring": "#25292cff",
    "db": [
-    -24,
-    6
+    -18,
+    30
    ],
    "rate": 48000,
    "scale": true,
@@ -80482,6 +80633,1392 @@
    "showIf": {
     "param": "fx.ins.type",
     "equals": 22
+   },
+   "reads": [
+    "fx.ins.p2",
+    "fx.ins.p3"
+   ]
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_14",
+   "rect": [
+    959,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 14
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_14",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 14
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_15",
+   "rect": [
+    959,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 15
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_15",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it, the LFO held still. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 15
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_16",
+   "rect": [
+    972,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_16",
+   "rect": [
+    1010,
+    137,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_16",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_17",
+   "rect": [
+    972,
+    137,
+    36,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "button",
+   "name": "ins_view_eq_17",
+   "rect": [
+    1010,
+    137,
+    21,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_17",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p15",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_drive_18",
+   "rect": [
+    975,
+    131,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Drive",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "drive"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "drive"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "tip": "How loud and in what shape the sound comes out of the distortion"
+  },
+  {
+   "type": "custom",
+   "kind": "drive",
+   "name": "ins_drive_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What comes out for each level going in, the thin line being no change, with the wah standing where a held tone puts it. At the right the wave, grey as it goes in, at the level under the pointer. Drag the dot for the drive and the output level",
+   "grid": "#ffffff24",
+   "zero": "#ffffff70",
+   "curve": "#86eac2ff",
+   "wave": "#ffb06aff",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "db": [
+    -60,
+    6
+   ],
+   "show": "wave",
+   "at": -12,
+   "model": {
+    "name": "fsvr.fx_drive",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "across": {
+    "param": "fx.ins.p4",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Drive"
+   },
+   "up": {
+    "param": "fx.ins.p5",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Output"
+   },
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "drive"
+     }
+    ]
+   }
+  },
+  {
+   "type": "button",
+   "name": "var_view_touch_12",
+   "rect": [
+    836,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "touch"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "notEquals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 12
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "button",
+   "name": "var_view_eq_12",
+   "rect": [
+    881,
+    265,
+    43,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "EQ",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_var_view": "eq"
+    }
+   },
+   "onIf": {
+    "var": "fx_var_view",
+    "equals": "eq"
+   },
+   "showIf": {
+    "param": "fx.var.type",
+    "equals": 12
+   },
+   "tip": "The wah's filter and the EQ"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "var_touch_12",
+   "rect": [
+    930,
+    185,
+    285,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.var.type",
+    "reads": [
+     "fx.var.p1",
+     "fx.var.p2",
+     "fx.var.p3",
+     "fx.var.p4",
+     "fx.var.p5",
+     "fx.var.p6",
+     "fx.var.p7",
+     "fx.var.p8",
+     "fx.var.p9",
+     "fx.var.p10",
+     "fx.var.p11",
+     "fx.var.p12",
+     "fx.var.p13",
+     "fx.var.p14",
+     "fx.var.p15",
+     "fx.var.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.var.type",
+      "equals": 12
+     },
+     {
+      "var": "fx_var_view",
+      "notEquals": "eq"
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.var.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_16",
+   "rect": [
+    930,
+    137,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 16
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_16",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 16
+     },
+     {
+      "all": [
+       {
+        "var": "fx_ins_view",
+        "notEquals": "eq"
+       },
+       {
+        "var": "fx_ins_view",
+        "notEquals": "drive"
+       }
+      ]
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p16",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_17",
+   "rect": [
+    930,
+    137,
+    40,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "all": [
+     {
+      "var": "fx_ins_view",
+      "notEquals": "eq"
+     },
+     {
+      "var": "fx_ins_view",
+      "notEquals": "drive"
+     }
+    ]
+   },
+   "showIf": {
+    "param": "fx.ins.type",
+    "equals": 17
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_17",
+   "rect": [
+    1034,
+    57,
+    181,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "fx.ins.type",
+      "equals": 17
+     },
+     {
+      "all": [
+       {
+        "var": "fx_ins_view",
+        "notEquals": "eq"
+       },
+       {
+        "var": "fx_ins_view",
+        "notEquals": "drive"
+       }
+      ]
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p1",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p16",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ins_view_touch_18",
+   "rect": [
+    975,
+    65,
+    46,
+    20
+   ],
+   "fill": {
+    "image": "buttons/nav_small"
+   },
+   "text": {
+    "text": "Touch",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle",
+    "onFont": "caption_white_12"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hoverTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "action": {
+    "set": {
+     "fx_ins_view": "touch"
+    }
+   },
+   "onIf": {
+    "var": "fx_ins_view",
+    "equals": "touch"
+   },
+   "showIf": {
+    "any": [
+     {
+      "param": "fx.ins.type",
+      "equals": 18
+     },
+     {
+      "param": "fx.ins.type",
+      "equals": 19
+     }
+    ]
+   },
+   "tip": "How the wah follows a tone that comes in and stops"
+  },
+  {
+   "type": "custom",
+   "kind": "sweep",
+   "name": "ins_touch_18",
+   "rect": [
+    1024,
+    57,
+    191,
+    102
+   ],
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "text": {
+    "text": "",
+    "font": "plot_tiny"
+   },
+   "tip": "What the wah does to the sound as a tone at -3 dB goes in and stops at the line: up is higher, bright is loud, blue came in by the left input, red by the right. Drag the dot for the release, where it stands after the tone stops, and up for the sensitivity",
+   "grid": "#ffffff24",
+   "zero": "#ffffff50",
+   "ring": "#25292cff",
+   "handle": "#eef3f4ff",
+   "show": "touch",
+   "db": 12,
+   "model": {
+    "name": "fsvr.fx_sweep",
+    "type": "fx.ins.type",
+    "reads": [
+     "fx.ins.p1",
+     "fx.ins.p2",
+     "fx.ins.p3",
+     "fx.ins.p4",
+     "fx.ins.p5",
+     "fx.ins.p6",
+     "fx.ins.p7",
+     "fx.ins.p8",
+     "fx.ins.p9",
+     "fx.ins.p10",
+     "fx.ins.p11",
+     "fx.ins.p12",
+     "fx.ins.p13",
+     "fx.ins.p14",
+     "fx.ins.p15",
+     "fx.ins.p16"
+    ]
+   },
+   "lanes": [
+    {
+     "label": "L",
+     "colour": "@op1_line",
+     "out": 0
+    },
+    {
+     "label": "R",
+     "colour": "@op6_line",
+     "out": 1
+    }
+   ],
+   "showIf": {
+    "all": [
+     {
+      "any": [
+       {
+        "param": "fx.ins.type",
+        "equals": 18
+       },
+       {
+        "param": "fx.ins.type",
+        "equals": 19
+       }
+      ]
+     },
+     {
+      "var": "fx_ins_view",
+      "equals": "touch"
+     }
+    ]
+   },
+   "ms": 1000,
+   "at": -3,
+   "hz": [
+    50,
+    5000
+   ],
+   "sense": {
+    "param": "fx.ins.p11",
+    "range": [
+     0,
+     127
+    ],
+    "label": "Sensitivity"
+   },
+   "release": {
+    "param": "fx.ins.p14",
+    "range": [
+     52,
+     67
+    ],
+    "table": "fx_values",
+    "row": 12,
+    "first": 52,
+    "label": "Release"
    }
   }
  ]

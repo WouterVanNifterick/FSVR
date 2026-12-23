@@ -36,11 +36,13 @@
   "op7_line": "#ee71dcff",
   "op8_line": "#a370eeff",
   "level": "#85d1a3ff",
+  "lit": "#2fb487ff",
   "caption": "#00000000"
  },
  "menu": {
   "font": "menu_black_10",
   "hoverFont": "menu_hover_10",
+  "disabledFont": "menu_heading_10",
   "fill": "#fefef2e1",
   "hoverFill": "#a4aba7ff",
   "hoverBand": "#73888aff",
@@ -64,6 +66,7 @@
     "hoverFill": "#c8c8c8ff",
     "hoverBand": null,
     "hoverFont": "menu_black_10",
+    "disabledFont": "menu_black_10",
     "shadow": "#053005ff",
     "separator": "#053005ff",
     "check": "icons/menu_check_plain",
@@ -219,6 +222,12 @@
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,
    "colour": "#2f3839f2",
+   "tracking": 1.77
+  },
+  "menu_heading_10": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#5d6d6eff",
    "tracking": 1.77
   },
   "title_dark_bold_12": {
@@ -611,6 +620,9 @@
   "icons/kbd_poly": {
    "surface": false,
    "tiles": 2
+  },
+  "icons/link": {
+   "surface": false
   },
   "icons/lock": {
    "surface": false,

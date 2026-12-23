@@ -8,11 +8,13 @@ FetchContent_MakeAvailable(dr_libs stb)
 
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
-# presets/ by tools/extract_bonus.py and tools/make_templates.py.
+# presets/ by tools/extract_bonus.py and tools/make_templates.py. The Effects page's preset menus are
+# tools/make_fx_presets.py's.
 hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFactoryFileCount FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_presets.syx"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_performances.syx"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_fseqs.syx"
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_fx_presets.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/contributors.txt"
     "${PROJECT_SOURCE_DIR}/presets/bonus/1_Best_of_DX.syx"
     "${PROJECT_SOURCE_DIR}/presets/bonus/2_Popular.syx"
@@ -23,7 +25,7 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
 hollow_add_plugin(fsvr
   NAME "FSVR"
   SKIN "${CMAKE_CURRENT_SOURCE_DIR}/skin"
-  SOURCES plugin.cpp library.cpp patchfile.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
+  SOURCES plugin.cpp fx_presets.cpp library.cpp patchfile.cpp audio_decode.cpp audio_fseq.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
   BUNDLE_ID studio.musica.fsvr
   VERSION ${PROJECT_VERSION}
   VENDOR musica.studio

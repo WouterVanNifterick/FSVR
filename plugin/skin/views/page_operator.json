@@ -3468,7 +3468,7 @@
    ],
    "layer": 1,
    "text": {
-    "text": "Freq",
+    "text": "Fseq",
     "font": "caption_grey_12",
     "align": "left"
    },
@@ -3477,29 +3477,11 @@
     2,
     2,
     2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "feg_title2",
-   "rect": [
-    20,
-    264,
-    37,
-    21
    ],
-   "layer": 1,
-   "text": {
-    "text": "EG",
-    "font": "caption_grey_12",
-    "align": "left"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ]
+   "showIf": {
+    "var": "layer",
+    "equals": "v"
+   }
   },
   {
    "type": "plate",
@@ -4271,317 +4253,9 @@
   },
   {
    "type": "plate",
-   "name": "sens_feg_init_label",
-   "rect": [
-    62,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Init",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_init",
-   "rect": [
-    62,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_init.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_attack_level_label",
-   "rect": [
-    126,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Atk Lvl",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_attack_level",
-   "rect": [
-    126,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_attack_level.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_attack_label",
-   "rect": [
-    190,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Attack",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_attack",
-   "rect": [
-    190,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_attack.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "sens_feg_decay_label",
-   "rect": [
-    254,
-    246,
-    60,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Decay",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "number",
-   "name": "sens_feg_decay",
-   "rect": [
-    254,
-    268,
-    60,
-    20
-   ],
-   "fill": {
-    "image": "panels/label_plate"
-   },
-   "text": {
-    "text": "",
-    "font": "value_dark_12",
-    "align": "center",
-    "valign": "middle"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "fine": 0.2,
-   "reset": false,
-   "editable": true,
-   "param": "op.{op}.{layer}.feg_decay.{part}",
-   "enableIf": {
-    "any": [
-     {
-      "var": "layer",
-      "equals": "v"
-     },
-     {
-      "param": "op.{op}.u.mode.{part}",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
    "name": "sens_fseq_track_label",
    "rect": [
-    318,
+    62,
     246,
     60,
     18
@@ -4590,7 +4264,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "Fseq Trk",
+    "text": "Track",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -4613,7 +4287,7 @@
    "type": "number",
    "name": "sens_fseq_track",
    "rect": [
-    318,
+    62,
     268,
     60,
     20
@@ -5009,7 +4683,7 @@
    "type": "number",
    "name": "env_eg_t1",
    "rect": [
-    204,
+    180,
     483,
     50,
     18
@@ -5042,7 +4716,7 @@
    "type": "number",
    "name": "env_eg_t2",
    "rect": [
-    298,
+    250,
     483,
     50,
     18
@@ -5075,7 +4749,7 @@
    "type": "number",
    "name": "env_eg_t3",
    "rect": [
-    392,
+    320,
     483,
     50,
     18
@@ -5108,7 +4782,7 @@
    "type": "number",
    "name": "env_eg_t4",
    "rect": [
-    486,
+    390,
     483,
     50,
     18
@@ -5141,7 +4815,7 @@
    "type": "number",
    "name": "env_eg_l1",
    "rect": [
-    204,
+    180,
     504,
     50,
     18
@@ -5174,7 +4848,7 @@
    "type": "number",
    "name": "env_eg_l2",
    "rect": [
-    298,
+    250,
     504,
     50,
     18
@@ -5207,7 +4881,7 @@
    "type": "number",
    "name": "env_eg_l3",
    "rect": [
-    392,
+    320,
     504,
     50,
     18
@@ -5240,7 +4914,7 @@
    "type": "number",
    "name": "env_eg_l4",
    "rect": [
-    486,
+    390,
     504,
     50,
     18
@@ -5295,16 +4969,8 @@
     "colour": "@caption"
    },
    "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 1
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
+    "param": "gui.eg_freq",
+    "equals": 0
    }
   },
   {
@@ -5332,25 +4998,17 @@
     "colour": "@caption"
    },
    "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 1
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
+    "param": "gui.eg_freq",
+    "equals": 0
    }
   },
   {
    "type": "plate",
    "name": "env_col_1",
    "rect": [
-    90,
+    100,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5381,11 +5039,46 @@
   },
   {
    "type": "plate",
+   "name": "env_num_1",
+   "rect": [
+    100,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "Hold",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
    "name": "env_col_2",
    "rect": [
-    184,
+    170,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5416,11 +5109,46 @@
   },
   {
    "type": "plate",
+   "name": "env_num_2",
+   "rect": [
+    170,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "1",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
    "name": "env_col_3",
    "rect": [
-    278,
+    240,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5451,11 +5179,46 @@
   },
   {
    "type": "plate",
+   "name": "env_num_3",
+   "rect": [
+    240,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "2",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
    "name": "env_col_4",
    "rect": [
-    372,
+    310,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5486,11 +5249,46 @@
   },
   {
    "type": "plate",
+   "name": "env_num_4",
+   "rect": [
+    310,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "3",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
    "name": "env_col_5",
    "rect": [
-    466,
+    380,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5511,6 +5309,41 @@
      {
       "param": "gui.eg_modern",
       "equals": 1
+     },
+     {
+      "param": "gui.eg_freq",
+      "equals": 0
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "env_num_5",
+   "rect": [
+    380,
+    467,
+    70,
+    14
+   ],
+   "layer": 1,
+   "text": {
+    "text": "4",
+    "font": "caption_grey_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.eg_modern",
+      "equals": 0
      },
      {
       "param": "gui.eg_freq",
@@ -5641,335 +5474,11 @@
   },
   {
    "type": "plate",
-   "name": "env_eg_hold_label",
-   "rect": [
-    68,
-    483,
-    40,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Hold",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_t1_label",
-   "rect": [
-    170,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l1_label",
-   "rect": [
-    170,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_t2_label",
-   "rect": [
-    264,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l2_label",
-   "rect": [
-    264,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_t3_label",
-   "rect": [
-    358,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l3_label",
-   "rect": [
-    358,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_t4_label",
-   "rect": [
-    452,
-    483,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "T4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "env_eg_l4_label",
-   "rect": [
-    452,
-    504,
-    32,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "L4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "gui.eg_modern",
-      "equals": 0
-     },
-     {
-      "param": "gui.eg_freq",
-      "equals": 0
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
    "name": "freq_col_1",
    "rect": [
-    90,
+    100,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -5994,9 +5503,9 @@
    "type": "plate",
    "name": "freq_col_2",
    "rect": [
-    184,
+    170,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -6021,9 +5530,9 @@
    "type": "plate",
    "name": "freq_col_3",
    "rect": [
-    278,
+    240,
     467,
-    90,
+    70,
     14
    ],
    "layer": 1,
@@ -6151,7 +5660,7 @@
    "type": "number",
    "name": "freq_attack",
    "rect": [
-    204,
+    180,
     483,
     50,
     18
@@ -6196,7 +5705,7 @@
    "type": "number",
    "name": "freq_attack_level",
    "rect": [
-    204,
+    180,
     504,
     50,
     18
@@ -6241,7 +5750,7 @@
    "type": "number",
    "name": "freq_decay",
    "rect": [
-    298,
+    250,
     483,
     50,
     18
