@@ -223,6 +223,25 @@ static synp::Patch patchOf(const PatchFile& p) {
     return out;
 }
 
+// The first performance, voice or Fseq, whichever kind comes first, and that kind.
+static const char* mainItem(const std::vector<uint8_t>& syx, Item& it) {
+    const Bank b = readPatches(syx, "");
+    const std::vector<const Item*> perfs = ownPerfs(b);
+    if (!perfs.empty()) { it = *perfs[0]; return "performance"; }
+    if (!b.voices.empty()) { it = b.voices[0]; return "voice"; }
+    if (!b.fseqs.empty()) it = b.fseqs[0];
+    return "fseq";
+}
+
+void setSysex(PatchFile& p, const std::vector<uint8_t>& syx) {
+    Item was, now;
+    mainItem(p.syx, was);
+    p.kind = mainItem(syx, now);
+    if (now.name != was.name) p.name = trimmedName(now.name);
+    if (now.category != was.category) p.category = now.category;
+    p.syx = syx;
+}
+
 std::vector<uint8_t> writePatchFile(const PatchFile& p, const std::vector<uint8_t>& over) {
     const synp::Patch file = patchOf(p);
     if (!over.empty() && synp::holds(over, file)) return {};

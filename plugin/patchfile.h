@@ -37,5 +37,7 @@ bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out);
 // holds; deflated. Empty when `over`, the file it would be written over, holds p's content already: saving p would
 // change nothing, so nothing is written.
 std::vector<uint8_t> writePatchFile(const PatchFile& p, const std::vector<uint8_t>& over = {});
+// Puts other sysex in p. Its name and category follow where the sysex's own changed.
+void setSysex(PatchFile& p, const std::vector<uint8_t>& syx);
 
 } // namespace fsvr

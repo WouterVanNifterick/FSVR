@@ -1042,6 +1042,53 @@ int main() {
     request("bank.request", "delete");
     CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
 
+    // A folder of .synp files is a bank, 2 before 10. Save, Rename and Delete each touch one file, and Delete Bank the folder.
+    {
+        const fs::path folder = tmp / "Library" / "Folder";
+        fs::create_directories(folder, ec);
+        fs::create_directories(tmp / "Library" / ".hidden", ec);
+        for (const std::string n : {"10 Ten", "2 Two"}) {
+            fsvr::PatchFile p = exported;
+            for (size_t k = 0; k < 12; ++k) p.syx[9 + k] = k < n.size() ? n[k] : ' ';
+            p.name = n + " in full";
+            writeBytes(folder / (n + ".synp"), fsvr::writePatchFile(p));
+        }
+        synp::Patch other;   // another synth's
+        other.meta = exported.file.meta;
+        other.entries.push_back({"fs1x.json", {'{', '}'}});
+        writeBytes(folder / "Other.synp", synp::write(other));
+        a.st->setData("live.message", "");
+        auto row = [&](const char* name) { return rowOf(a, "browse.perf.list", name, 1); };
+        auto nameIn = [&](const char* file) {
+            fsvr::PatchFile p;
+            return fsvr::readPatchFile(bytesOf(folder / file), p) ? p.name : std::string("(none)");
+        };
+        auto pick = [&](const std::string& name) {
+            a.st->setData("item.context", "0\tU" + std::to_string(lineOf("perf.user.list", name)) + "\t" + name);
+            settle();
+        };
+        CHECK(a.until([&] { return lineOf("bank.list", "Folder") > 0; }), "the folder is no bank");
+        CHECK(!lineOf("bank.list", ".hidden") && !lineOf("bank.list", "Deleted"), "a hidden folder or Deleted is a bank");
+        a.set("browse.bank", lineOf("bank.list", "Folder"));
+        CHECK(a.until([&] { return row("2 Two") == 1 && row("10 Ten") == 2; }), "the folder lists \"%s\"", a.data("browse.perf.list").c_str());
+        settle();
+        CHECK(a.lines("browse.perf.list") == 2 && a.data("live.message").empty(), "another synth's patch: %d performances, \"%s\"", a.lines("browse.perf.list"), a.data("live.message").c_str());
+        saveAs(rowOf(a, "save.bank.list", "Folder"), "Third");
+        CHECK(a.until([&] { return row("Third") == 3; }) && nameIn("Third.synp") == "Third", "Save wrote no Third.synp (\"%s\")", a.data("live.message").c_str());
+        pick("2 Two");
+        a.st->setData("item.new_name", "Deux");
+        request("item.request", "rename");
+        CHECK(a.until([&] { return row("Deux") == 1; }) && nameIn("2 Two.synp") == "Deux", "Rename left \"%s\" in 2 Two.synp", nameIn("2 Two.synp").c_str());
+        CHECK(nameIn("10 Ten.synp") == "10 Ten in full", "Rename changed another file");
+        pick("10 Ten");
+        request("item.request", "delete");
+        CHECK(a.until([&] { return row("Third") == 2; }) && fs::exists(tmp / "Library" / "Deleted" / "10 Ten.synp"), "Delete did not move 10 Ten.synp to Deleted");
+        a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Folder")) + "\tFolder");
+        settle();
+        request("bank.request", "delete");
+        CHECK(a.until([&] { return !lineOf("bank.list", "Folder"); }) && fs::exists(tmp / "Library" / "Deleted" / "Folder" / "2 Two.synp"), "Delete Bank did not move the folder to Deleted");
+    }
+
     // A performance with no Fseq part, saved while the engine held an Fseq, plays at its own pitch when its copy is picked after a close and reopen. The preset carries that Fseq, and the engine's Fseq loader gives a performance without a part the first one, so the copy once played every part 1 note at the frame's pitch, its sequence running. The bank is shaped like an FS1R's dump again, from B014 "Full Tines" (a piano) in Fseq play mode with the Fseq pitch on part 1 alone, as the performance reported was; the Fseq the engine holds is the factory's 43 "ChuckRtm".
     {
         a.set("perf.bank", 0);
