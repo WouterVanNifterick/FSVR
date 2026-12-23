@@ -13255,9 +13255,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -19812,9 +19812,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -20115,9 +20115,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -20251,9 +20251,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -20422,9 +20422,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -21218,9 +21218,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -21354,9 +21354,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -21490,9 +21490,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -21670,9 +21670,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -23206,9 +23206,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -23370,9 +23370,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -24254,9 +24254,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -24434,9 +24434,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -26041,9 +26041,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -27141,9 +27141,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -28093,9 +28093,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -28300,9 +28300,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -28507,9 +28507,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -28678,9 +28678,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -28861,9 +28861,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -29160,9 +29160,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -29331,9 +29331,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -29553,9 +29553,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -29736,9 +29736,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -33923,9 +33923,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -34015,9 +34015,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -34090,9 +34090,9 @@
    "tip": "Drag the filter's dot for its cutoff and resonance, the wheel for the resonance alone; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -18,
@@ -34162,9 +34162,9 @@
    "tip": "Drag the wah's dot for its resting cutoff and resonance, the wheel for the resonance alone",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -18,
@@ -34292,7 +34292,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -34305,7 +34305,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -34451,7 +34451,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -34464,7 +34464,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -34612,7 +34612,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -34625,7 +34625,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -34647,7 +34647,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -34660,7 +34660,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -34819,7 +34819,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -34839,7 +34839,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -34859,7 +34859,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -34897,7 +34897,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -35425,7 +35425,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": [
       0,
       1
@@ -35567,7 +35567,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": [
       0,
       1
@@ -35835,7 +35835,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -35857,7 +35857,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -35944,7 +35944,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36133,7 +36133,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36322,7 +36322,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36511,7 +36511,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36700,7 +36700,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -36889,7 +36889,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37082,7 +37082,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37275,7 +37275,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37480,7 +37480,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37685,7 +37685,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -37874,7 +37874,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -38063,7 +38063,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -38164,7 +38164,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -38263,7 +38263,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -38452,7 +38452,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -38623,7 +38623,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -38794,7 +38794,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -38965,7 +38965,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -39136,7 +39136,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -39307,7 +39307,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -39478,7 +39478,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -39649,7 +39649,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -43294,9 +43294,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -45203,9 +45203,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -45427,9 +45427,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -45695,9 +45695,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -47539,9 +47539,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -47675,9 +47675,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -49170,9 +49170,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -49613,9 +49613,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -49878,9 +49878,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -50114,9 +50114,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -50559,9 +50559,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -50723,9 +50723,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -51112,9 +51112,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -52193,9 +52193,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -52679,9 +52679,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -53303,9 +53303,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -53475,9 +53475,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -53647,9 +53647,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -53811,9 +53811,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -56505,9 +56505,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -56597,9 +56597,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -56673,9 +56673,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -56799,7 +56799,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -56812,7 +56812,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -56958,7 +56958,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -56971,7 +56971,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -57119,7 +57119,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -57132,7 +57132,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -57154,7 +57154,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -57167,7 +57167,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -57326,7 +57326,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -57346,7 +57346,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -57366,7 +57366,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -57404,7 +57404,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -57932,7 +57932,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": [
       0,
       1
@@ -58099,7 +58099,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58288,7 +58288,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58477,7 +58477,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58666,7 +58666,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -58855,7 +58855,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59044,7 +59044,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59237,7 +59237,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59430,7 +59430,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59623,7 +59623,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59812,7 +59812,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -59913,7 +59913,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -60012,7 +60012,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -60201,7 +60201,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -60372,7 +60372,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -60543,7 +60543,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -66964,9 +66964,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -67523,9 +67523,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -68080,9 +68080,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -68608,9 +68608,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -75716,9 +75716,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -75824,9 +75824,9 @@
    "tip": "Drag a filter's dot for its cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -24,
@@ -75967,7 +75967,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -75980,7 +75980,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -76126,7 +76126,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L",
      "time": {
@@ -76139,7 +76139,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R",
      "time": {
@@ -76287,7 +76287,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L1",
      "time": {
@@ -76300,7 +76300,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L2",
      "time": {
@@ -76322,7 +76322,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R1",
      "time": {
@@ -76335,7 +76335,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R2",
      "time": {
@@ -76494,7 +76494,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "L>R",
      "time": {
@@ -76514,7 +76514,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "R>L",
      "time": {
@@ -76534,7 +76534,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "L>R>L",
      "time": [
@@ -76572,7 +76572,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "R>L>R",
      "time": [
@@ -77086,7 +77086,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -77112,7 +77112,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "Rev Delay",
      "stands": "other",
@@ -77237,7 +77237,7 @@
      "fx.rev.p16"
     ]
    },
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -77626,7 +77626,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -77652,7 +77652,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "Rev Delay",
      "stands": "other",
@@ -77761,7 +77761,7 @@
      "fx.rev.p16"
     ]
    },
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -78086,7 +78086,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -78112,7 +78112,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "Reverb",
      "stands": "first",
@@ -78200,7 +78200,7 @@
      "fx.var.p16"
     ]
    },
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "db": 60,
    "tones": [
@@ -78525,7 +78525,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Dry",
      "once": true,
@@ -78542,7 +78542,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Init Delay",
      "stands": "first",
@@ -78567,7 +78567,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 1,
      "label": "Room Size",
      "stands": "last",
@@ -78772,9 +78772,9 @@
    "tip": "EQ: drag a band's dot for its frequency and gain, a peak's side bars or the wheel for its Q; a double-click puts its gain back to 0 dB",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "bands": [
     {
@@ -79737,7 +79737,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -79812,7 +79812,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -79984,7 +79984,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "seconds": true,
    "valueText": {
     "alt": {
@@ -80203,7 +80203,7 @@
    ],
    "taps": [
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Dry",
      "once": true,
@@ -80220,7 +80220,7 @@
      }
     },
     {
-     "colour": "@taps_colour",
+     "colour": "@plot_tap",
      "lane": 0,
      "label": "Delay",
      "time": {
@@ -80371,7 +80371,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -80546,9 +80546,9 @@
    "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -18,
@@ -80603,9 +80603,9 @@
    "tip": "What the enhancer does to each tone, from its own program: the sound, with what is above the cutoff driven and mixed back in, so Drive and Mix Level raise the highs. It also adds their second harmonic, 40 dB or more below them, which a curve cannot show. Drag the dot for the cutoff; a double-click opens it",
    "grid": "@plot_grid",
    "zero": "@plot_zero",
-   "area": "@plot_area",
+   "area": "@plot_curve/4d",
    "curve": "@plot_curve",
-   "glow": "@plot_glow",
+   "glow": "@plot_curve/22",
    "ring": "@plot_ring",
    "db": [
     -18,
@@ -80707,7 +80707,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -80833,7 +80833,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -81004,7 +81004,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -81175,7 +81175,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -81309,7 +81309,7 @@
    "curve": "@plot_curve",
    "wave": "@plot_wave",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "db": [
     -60,
     6
@@ -81486,7 +81486,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81624,7 +81624,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81781,7 +81781,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "show": "touch",
    "db": 12,
    "model": {
@@ -81938,7 +81938,7 @@
    "grid": "@plot_grid",
    "zero": "@plot_zero",
    "ring": "@plot_ring",
-   "handle": "@plot_handle",
+   "handle": "@fx_handle",
    "show": "touch",
    "db": 12,
    "model": {
