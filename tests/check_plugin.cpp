@@ -1351,12 +1351,13 @@ int main() {
                 s.set("perf.program", 4);
                 CHECK(s.until([&] { return s.is("perf.bank", 0) && s.data("perf.name") == "Snow Decay"; }), "A005 did not load over the older Init Patch");
                 s.st->setData("opt.request", "init_set");
-                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }),
+                // with ec: on Windows exists() throws for a file while it is being removed
+                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "Snow Decay"; }),
                       "Use Current over an Init.fsvr left %s and %s, the Init Patch \"%s\"", fs::exists(tmp / "Init.synp") ? "Init.synp" : "no Init.synp",
                       fs::exists(tmp / "Init.fsvr") ? "Init.fsvr" : "no Init.fsvr", s.data("opt.init_name").c_str());
                 writeBytes(tmp / "Init.fsvr", xml);
                 s.st->setData("opt.request", "init_clear");
-                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
+                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
                       "Use Factory left an Init Patch (\"%s\")", s.data("opt.init_name").c_str());
             }
             writeBytes(tmp / "Init.synp", kept);   // the rest goes on with Snow Decay's
