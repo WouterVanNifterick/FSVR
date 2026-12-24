@@ -17,6 +17,7 @@ struct Item {
     int category = 0;              // the FS1R's category byte (performances and FS1R voices; DX voices have none)
     int address = 0;               // the bulk's address high: 0x10/0x11, 0x40..0x43/0x51, 0x60/0x61/0x70; 0 for a DX voice
     int number = -1;               // address low of an internal memory bulk (0x11, 0x51, 0x61), -1 otherwise
+    int program = 0;               // in a bank of the library: the program number that picks it, from 1; less for none
     int frames = 0;                // an Fseq's length in frames, as its header's end step gives it
     std::vector<uint8_t> syx;      // the message stream that loads it (a DX voice: its ACED, if any, then its VCED)
     int partVoice[4] = {-1, -1, -1, -1};   // a performance: voices (0x40..0x43 bulks) that came right after it
@@ -34,8 +35,8 @@ struct Item {
 
 struct Bank {
     std::string name, path;        // path: the file or folder, empty for a bank built into the plug-in
-    struct File { std::string path; size_t end; };
-    std::vector<File> files;       // a folder's patch files, and where each one's sysex ends: the items' at and len count over all of it
+    struct File { std::string path, kind; size_t end; };
+    std::vector<File> files;       // a folder's patch files, what each one is and where its sysex ends: the items' at and len count over all of it
     std::vector<Item> perfs, voices, fseqs;
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
@@ -47,8 +48,9 @@ struct Bank {
     // The library's preset banks its performances played, as messages to keep before the file so it plays
     // them again when read alone. Empty when it took none from the library.
     std::vector<uint8_t> libraryPresets;
+    bool packed = false;           // a sound pack's
     bool empty() const { return perfs.empty() && voices.empty() && fseqs.empty(); }
-    bool readonly() const { return path.empty(); }
+    bool readonly() const { return path.empty() || packed; }
 };
 
 struct Report {

@@ -307,10 +307,27 @@
    "dataRows": {
     "key": "bank.list",
     "row": [
-     "{1}"
+     "{1}",
+     "{2}",
+     "{3}",
+     "{4}"
     ],
     "first": 1
    },
+   "columns": [
+    {
+     "width": 160
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    }
+   ],
    "rowHeight": 23,
    "rowGap": 2,
    "rowFill": "@row_fill",
@@ -346,6 +363,16 @@
      "key": "f2",
      "action": {
       "modal": "dialog_bank_rename"
+     }
+    },
+    {
+     "label": "Edit {cell:2}",
+     "value": 3,
+     "optional": true,
+     "action": {
+      "data": {
+       "bank.request": "unpack"
+      }
      }
     },
     {

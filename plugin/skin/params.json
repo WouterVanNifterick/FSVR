@@ -37802,6 +37802,15 @@
   "host": false
  },
  {
+  "id": "perf.step",
+  "name": "Performance Step",
+  "min": -1048576,
+  "max": 1048576,
+  "default": 0,
+  "steps": 2097152,
+  "host": false
+ },
+ {
   "id": "midi.link",
   "name": "FS1R Link",
   "min": 0,

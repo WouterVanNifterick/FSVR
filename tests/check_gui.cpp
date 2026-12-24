@@ -393,6 +393,15 @@ int main() {
         u.click("topbar/prev_user_patch");
         CHECK(u.until([&] { return u.is("perf.user", bonusCount) && u.data("perf.name") == bonusLast; }), "Previous before the first Bonus performance left U%g at \"%s\"",
               u.get("perf.user"), u.data("perf.name").c_str());
+        u.set("perf.user", bonusCount + 1);   // a host's pick of the next bank's first is no step
+        CHECK(u.until([&] { return u.is("perf.user", bonusCount + 1) && u.data("perf.name") == "Init Patch"; }), "U%d set by the host left U%g at \"%s\"",
+              bonusCount + 1, u.get("perf.user"), u.data("perf.name").c_str());
+        u.set("perf.user", bonusCount - 1);
+        CHECK(u.until([&] { return u.data("perf.name") != "Init Patch"; }), "U%d did not load", bonusCount - 1);
+        u.click("topbar/next_user_patch");   // two steps before the worker looks
+        u.click("topbar/next_user_patch");
+        CHECK(u.until([&] { return u.is("perf.user", 1) && u.data("perf.name") == bonusFirst; }), "Next twice from U%d left U%g at \"%s\"",
+              bonusCount - 1, u.get("perf.user"), u.data("perf.name").c_str());
         u.row("pages/library/banks", 0);   // back to the factory bank
         CHECK(u.until([&] { return u.is("browse.bank", 0) && u.shows("pages/library/perfs_all") && !u.shows("pages/library/perfs_bank"); }),
               "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));

@@ -584,13 +584,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -1244,6 +1244,7 @@ int main() {
             fsvr::PatchFile p = exported;
             for (size_t k = 0; k < 12; ++k) p.syx[9 + k] = k < n.size() ? n[k] : ' ';
             p.name = n + " in full";
+            p.file.put("data/system.syx", {0xF0, 0x43, 0xF7});
             writeBytes(folder / (n + ".synp"), fsvr::writePatchFile(p));
         }
         synp::Patch other;   // another synth's
@@ -1273,6 +1274,8 @@ int main() {
         request("item.request", "rename");
         CHECK(a.until([&] { return row("Deux") == 1; }) && nameIn("2 Two.synp") == "Deux", "Rename left \"%s\" in 2 Two.synp", nameIn("2 Two.synp").c_str());
         CHECK(nameIn("10 Ten.synp") == "10 Ten in full", "Rename changed another file");
+        fsvr::PatchFile two;
+        CHECK(fsvr::readPatchFile(bytesOf(folder / "2 Two.synp"), two) && two.file.entry("data/system.syx"), "Rename dropped the system settings");
         pick("10 Ten");
         request("item.request", "delete");
         CHECK(a.until([&] { return row("Third") == 2; }) && fs::exists(tmp / "Library" / "Deleted" / "10 Ten.synp"), "Delete did not move 10 Ten.synp to Deleted");
@@ -1280,6 +1283,52 @@ int main() {
         settle();
         request("bank.request", "delete");
         CHECK(a.until([&] { return !lineOf("bank.list", "Folder"); }) && fs::exists(tmp / "Library" / "Deleted" / "Folder" / "2 Two.synp"), "Delete Bank did not move the folder to Deleted");
+    }
+
+    // A sound pack is a read-only bank ahead of the user's. Edit Pack makes a folder of it, with the same presets.
+    {
+        auto patch = [&](std::string name) {
+            fsvr::PatchFile p = exported;
+            p.name = name;
+            name.resize(12, ' ');
+            std::copy(name.begin(), name.end(), p.syx.begin() + 9);
+            return fsvr::writePatchFile(p);
+        };
+        const std::string named = "{\"title\": \"Mine\"}";
+        const std::vector<uint8_t> text = {'{', '}'}, title(named.begin(), named.end());
+        std::vector<synp::zip::Entry> two, zip = {{"mine/pack.json", title}, {"mine/index.json", text}, {"mine/cover.png", text}, {"mine/b/10 Ten.synp", patch("Pack 10")}};
+        CHECK(synp::zip::read(patch("Pack 2"), two), "a written patch is no zip");
+        for (auto& e : two) zip.push_back({"mine/a/2 Two.synp/" + e.name, e.data});   // a patch in a pack is a file or a folder
+        writeBytes(tmp / "my-pack.synpack", synp::zip::write(zip));
+        const fs::path lib = tmp / "Library";
+        auto context = [&](const std::string& name) {
+            a.st->setData("bank.context", std::to_string(lineOf("bank.list", name)) + "\t" + name + "\tPack");
+            settle();
+        };
+        request("patch.import", (tmp / "my-pack.synpack").u8string());
+        CHECK(a.until([&] { return a.data("perf.name") == "Pack 2"; }) && fs::exists(lib / "Mine.synpack"), "importing a pack loaded \"%s\" (\"%s\")",
+              a.data("perf.name").c_str(), a.data("live.message").c_str());
+        CHECK(lineOf("bank.list", "Mine") == 3 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in two", lineOf("bank.list", "Mine"));
+        const int n = lineOf("perf.user.list", "Pack 2");
+        CHECK(n && lineOf("perf.user.list", "Pack 10") == n + 1, "the pack's presets are U%d and U%d", n, lineOf("perf.user.list", "Pack 10"));
+        a.st->setData("item.context", "0\tU" + std::to_string(n) + "\tPack 2");
+        settle();
+        a.st->setData("item.new_name", "Deux");
+        request("item.request", "rename");
+        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }), "a pack's preset took a new name");
+        context("Mine");
+        a.st->setData("bank.new_name", "Ours");
+        request("bank.request", "rename");
+        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == 3; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
+        context("Ours");
+        request("bank.request", "unpack");
+        CHECK(a.until([&] { return rowOf(a, "save.bank.list", "Ours") > 0; }), "Edit Pack made no bank to save in (\"%s\")", a.data("live.message").c_str());
+        for (const char* file : {"2 Two.synp", "10 Ten.synp", "pack.json", "cover.png"}) CHECK(fs::exists(lib / "Ours" / file), "Edit Pack left out %s", file);
+        CHECK(!fs::exists(lib / "Ours" / "index.json") && fs::exists(lib / "Deleted" / "Ours.synpack") && !fs::exists(lib / "Ours.synpack"), "Edit Pack kept the index, or the pack");
+        CHECK(lineOf("perf.user.list", "Pack 2") > 0 && lineOf("perf.user.list", "Pack 10") > 0, "the folder does not have the pack's presets");
+        context("Ours");
+        request("bank.request", "delete");
+        CHECK(a.until([&] { return !lineOf("bank.list", "Ours"); }), "the folder did not go");
     }
 
     // A performance with no Fseq part, saved while the engine held an Fseq, plays at its own pitch when its copy is picked after a close and reopen. The preset carries that Fseq, and the engine's Fseq loader gives a performance without a part the first one, so the copy once played every part 1 note at the frame's pitch, its sequence running. The bank is shaped like an FS1R's dump again, from B014 "Full Tines" (a piano) in Fseq play mode with the Fseq pitch on part 1 alone, as the performance reported was; the Fseq the engine holds is the factory's 43 "ChuckRtm".
@@ -1548,16 +1597,18 @@ int main() {
     // A library bank answers to the number its name starts with, and the one named Internal is Int.
     {
         const auto held = engine();
+        auto add = [&](std::vector<uint8_t>& to, std::string name, int from) {   // a performance and part 1's voice, or from 0x40 the voice alone
+            name.resize(12, ' ');
+            for (auto& b : held) {
+                if ((b.first != 0x10 && b.first != 0x40) || b.first < from) continue;
+                std::vector<uint8_t> d = b.second;
+                std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
+                addBulk(to, b.first, 0, d);
+            }
+        };
         for (const bool live : {false, true}) {
             std::vector<uint8_t> file;
-            for (int program = 1; program <= (live ? 129 : 2); ++program)
-                for (auto& b : held) {
-                    if (b.first != 0x10 && b.first != 0x40) continue;
-                    const std::string name = (live ? "Live " : "Int ") + std::to_string(program) + "        ";
-                    std::vector<uint8_t> d = b.second;
-                    std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
-                    addBulk(file, b.first, 0, d);
-                }
+            for (int program = 1; program <= (live ? 129 : 2); ++program) add(file, (live ? "Live " : "Int ") + std::to_string(program), 0x10);
             writeBytes(tmp / "Library" / (live ? "5 Live.syx" : "Internal.syx"), file);
         }
         Rig m;
@@ -1586,6 +1637,39 @@ int main() {
         play(1, 63, 0, 0);
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
+
+        // In a folder a program is the number that starts its file's name, performances and voices each on their own.
+        auto patch = [&](const fs::path& file, const std::string& name, int from) {
+            std::vector<uint8_t> syx;
+            add(syx, name, from);
+            fsvr::PatchFile p;
+            fsvr::setSysex(p, syx);
+            fs::create_directories((tmp / "Library" / file).parent_path(), ec);
+            writeBytes(tmp / "Library" / file, fsvr::writePatchFile(p));
+        };
+        patch("6 Names/002 B.synp", "Names 2", 0x10);
+        patch("6 Names/010 A.synp", "Names 10", 0x10);
+        patch("6 Names/C.synp", "Names none", 0x10);
+        patch("6 Names/003 V.synp", "Vox 3", 0x40);
+        patch("7 Places/B.synp", "Places 2", 0x10);
+        synp::Patch other;   // another synth's, which has a place all the same
+        other.meta = exported.file.meta;
+        other.entries.push_back({"fs1x.json", {'{', '}'}});
+        writeBytes(tmp / "Library" / "7 Places" / "A.synp", synp::write(other));
+        CHECK(m.until([&] { return rowOf(m, "bank.list", "6 Names") > 0 && rowOf(m, "bank.list", "7 Places") > 0; }), "the folders were not read");
+        play(1, 6, 0, 2);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Vox 3"; }), "voice 3 of a folder loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(0, 6, 0, 9);
+        CHECK(loads("Names 10"), "program 10 of a folder loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 6, 0, 0);
+        m.until([] { return false; }, 200);
+        CHECK(m.data("perf.name") == "Names 10", "a number no file has loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 7, 0, 1);
+        CHECK(loads("Places 2"), "program 2 of a folder without numbers loaded \"%s\"", m.data("perf.name").c_str());
+        CHECK(a.until([&] { return rowOf(a, "save.bank.list", "6 Names") > 0; }), "Save does not list the folder");
+        saveAs(rowOf(a, "save.bank.list", "6 Names"), "New One");
+        saveAs(rowOf(a, "save.bank.list", "6 Names"), "New Three");
+        CHECK(fs::exists(tmp / "Library" / "6 Names" / "001 New One.synp") && fs::exists(tmp / "Library" / "6 Names" / "003 New Three.synp"), "Save did not take the first free numbers");
     }
 
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.

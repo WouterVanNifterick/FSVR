@@ -627,7 +627,7 @@ private:
 
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
-    int perfProgram = -1, perfBank = -1, perfUser = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
+    int perfProgram = -1, perfBank = -1, perfUser = -1, perfStep = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
     // The Effects page's preset menus (fx_presets.h), in FxPresets' order: insertion, variation, reverb, then the
     // Effects From menu. A menu choice sets its preset param to the choice's number.
     FxPresets fxp;
@@ -740,7 +740,7 @@ private:
             fields[(size_t)i] = f;
             fieldParams.push_back(i);
         }
-        perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user");
+        perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user"); perfStep = P("perf.step");
         fseqBank = P("fseq.bank"); fseqNumber = P("fseq.number"); fseqUser = P("fseq.user"); fseqPart = P("fseq.part"); fseqPos = P("fseq.position");
         panic = P("gui.panic");
         for (int b = 0; b <= FxPresets::kSection; ++b) fxPreset[b] = P(std::string("fx.") + FxPresets::kBlock[b] + ".preset");
@@ -1329,39 +1329,24 @@ private:
     void selectors() {
         bool perf = false, fseq = false;
         for (int i : {perfProgram, perfBank, perfUser}) perf |= moved(i);
+        const int was = perfStep >= 0 ? (int)sel[(size_t)perfStep] : 0;
+        const int steps = moved(perfStep) ? (int)sel[(size_t)perfStep] - was : 0;   // the LCD arrows' since the last look, on and back
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
         const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
+        if (perf) userPerf = (int)get(perfUser);
+        if (steps && get(perfBank) == 1) {   // round the ends of the bank that plays
+            int n = 1;
+            if (lib.perf(userPerf)) {
+                const Library::Ref& r = lib.perfs[(size_t)userPerf - 1];
+                const int size = (int)lib.banks[(size_t)r.bank].perfs.size();
+                n = lib.number(lib.perfs, r.bank, ((r.index + steps) % size + size) % size);
+            }
+            putUser(perfUser, userPerf, n);
+            perf = true;
+        }
         if (perf) {
-            if (get(perfBank) == 1) {
-                const int want = (int)get(perfUser);
-                const int count = (int)lib.perfs.size();
-                int n = want;
-                if (count <= 0) n = 1;
-                else {
-                    const int maxUser = (int)st.def((size_t)perfUser).max;
-                    const int cur = userPerf >= 1 && userPerf <= count ? userPerf : 0;
-                    const int curBank = cur ? lib.perfs[(size_t)cur - 1].bank : -1;
-                    auto firstInBank = [&](int bank) {
-                        for (int i = 1; i <= count; ++i)
-                            if (lib.perfs[(size_t)i - 1].bank == bank) return i;
-                        return 1;
-                    };
-                    auto lastInBank = [&](int bank) {
-                        int last = 0;
-                        for (int i = 1; i <= count; ++i)
-                            if (lib.perfs[(size_t)i - 1].bank == bank) last = i;
-                        return last ? last : count;
-                    };
-                    if (want == maxUser) n = lastInBank(curBank);   // Previous at the first wraps to the last of the bank
-                    else if (want > count) n = firstInBank(curBank); // Next at the last wraps to the first of the bank
-                    else if (curBank >= 0 && want >= 1 && want <= count && lib.perfs[(size_t)want - 1].bank != curBank &&
-                             (want == cur + 1 || want == cur - 1))
-                        n = want > cur ? firstInBank(curBank) : lastInBank(curBank);
-                    else if (want < 1) n = curBank >= 0 ? lastInBank(curBank) : 1;
-                }
-                if (n != want) put(perfUser, n);
-                loadUserPerf(userPerf = n);
-            } else loadFactoryPerf((int)get(perfProgram));
+            if (get(perfBank) == 1) loadUserPerf(userPerf);
+            else loadFactoryPerf((int)get(perfProgram));
         }
         for (int p = 0; p < 4; ++p) {
             if (moved(partOn[p])) lamp(p);
@@ -1606,19 +1591,15 @@ private:
         loadUserFseq(n);
     }
 
-    // The number MIDI selects a bank by: 5 for "5 Live", 0 for Internal, the FS1R's own memory, -1 for none.
-    static int bankNumber(const std::string& name) {
-        if (name == "Internal") return 0;
-        const size_t end = std::min(name.find(' '), name.size());
-        const int n = end <= 3 && name.find_first_not_of("0123456789") >= end ? std::atoi(name.c_str()) : 0;
-        return n ? n : -1;
-    }
-
-    // The U number of a program, bank << 14 | its place, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
+    // The U number of a program, bank << 14 | its number less 1, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
     int numbered(int list, int program) const {
-        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k)
-            if (bankNumber(lib.banks[(size_t)k].name) == program >> 14)
-                return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, program & 0x3FFF);
+        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k) {
+            const Bank& b = lib.banks[(size_t)k];
+            if (synp::bankNumber(b.name) != program >> 14) continue;
+            const std::vector<Item>& items = list == 0 ? b.perfs : list == 1 ? b.voices : b.fseqs;
+            const auto it = std::find_if(items.begin(), items.end(), [&](const Item& i) { return i.program == (program & 0x3FFF) + 1; });
+            return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, (int)(it - items.begin()));
+        }
         return 0;
     }
 
@@ -1678,8 +1659,10 @@ private:
             fseqs += f.name + "\t" + std::to_string(f.frames) + " frames\n";
         }
         std::string writable;
-        for (auto& b : lib.banks) (b.readonly() ? banks : writable) += b.name + "\n";
-        banks += writable;   // the built-in banks lead, as rescan() puts them
+        for (auto& b : lib.banks) {
+            banks += bankRow(b);
+            if (!b.readonly()) writable += b.name + "\n";
+        }
         st.setData("save.bank.list", writable);
         st.setData("perf.user.list", perfs);
         st.setData("voice.user.list", voices);
@@ -2249,8 +2232,7 @@ private:
 
     // The Save modal's row for a browser bank row: its list leaves out the built-in banks, so <New Bank> for one.
     int saveRow(int bank) const {
-        const int nb = (int)lib.builtin.size();
-        return bank > nb && bank <= (int)lib.banks.size() ? bank - nb : 0;
+        return bank > lib.own && bank <= (int)lib.banks.size() ? bank - lib.own : 0;
     }
 
     // Save to Bank: the performance with its voices and Fseq into the bank the modal chose, or a new one.
@@ -2261,7 +2243,7 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         setPerf(&name, -1);
         const std::vector<uint8_t> bytes = presetBytes(name);
-        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + (int)lib.builtin.size();
+        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.own;
         if (k < 0 || k >= (int)lib.banks.size()) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
             k = lib.add(bankName.empty() ? name : bankName, bytes, err);
@@ -2949,17 +2931,17 @@ private:
     void describeBank(const std::string& ctx) {
         const size_t tab = ctx.find('\t');
         const int row = std::atoi(ctx.c_str());
-        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1);
+        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1, ctx.find('\t', tab + 1) - tab - 1);
         bankTarget = row - 1;
         st.setData("bank.name", name);
         st.setData("bank.new_name", name);
-        put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].readonly()) ? 1 : 0);
+        put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].path.empty()) ? 1 : 0);
     }
 
     void bankRequest(const std::string& r) {
         std::lock_guard<std::mutex> g(ctl);
         const int k = bankTarget;
-        if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].readonly()) {
+        if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].path.empty()) {
             message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
             return;
         }
@@ -2982,6 +2964,11 @@ private:
                 if (was.path == path) was.path = lib.banks[(size_t)now].path;
             }
             message("Renamed the bank \"" + old + "\" to \"" + (now >= 0 ? lib.banks[(size_t)now].name : name) + "\"");
+        } else if (r == "unpack") {
+            std::string folder;
+            if (!lib.unpack(k, err, folder)) { message(err); return; }
+            if (browsed) put(browseBank, lib.bankOf(folder) + 1);
+            message("\"" + old + "\" is a folder now, to edit; the pack is in the library's Deleted folder");
         } else {
             return;
         }

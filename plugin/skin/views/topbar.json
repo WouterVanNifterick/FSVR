@@ -2674,10 +2674,9 @@
     2,
     2
    ],
-   "param": "perf.user",
+   "param": "perf.step",
    "action": {
-    "step": -1,
-    "wrap": true
+    "step": -1
    },
    "tip": "Previous performance",
    "pressedTiles": true,
@@ -2704,10 +2703,9 @@
     2,
     2
    ],
-   "param": "perf.user",
+   "param": "perf.step",
    "action": {
-    "step": 1,
-    "wrap": true
+    "step": 1
    },
    "tip": "Next performance",
    "pressedTiles": true,
@@ -2807,7 +2805,7 @@
       "key": "patch.import",
       "multiple": true,
       "types": {
-       "Patch files": "syx;fs1;synp;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
+       "Patch files": "syx;fs1;synp;synpack;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
        "All files": "*"
       },
       "title": "Import"
