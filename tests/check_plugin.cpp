@@ -1605,25 +1605,27 @@ int main() {
         writeBytes(tmp / "Library" / "Riffs" / "Own.synp", fsvr::writePatchFile(p));
         Rig s;
         auto press = [&] { s.st->setData("live.riff.play", "1"); };
-        auto playing = [&](bool on) { return s.until([&] { return (s.data("live.riff") == "Stop") == on; }); };
+        auto playing = [&](bool on, int note) {   // and holds its note: the sound follows the button a block later
+            return s.until([&] { return (s.data("live.riff") == "Stop") == on && s.st->noteHeld(note) == on; });
+        };
         s.set("perf.program", 2);
         CHECK(s.until([&] { return s.data("perf.name") == "Nightmare"; }), "A003 did not load for Play");
         s.peak = 0;
         press();
-        CHECK(playing(true) && s.until([&] { return s.peak > 0; }) && s.st->noteHeld(48), "Nightmare, an Fx, did not play its category's riff");
+        CHECK(playing(true, 48) && s.until([&] { return s.peak > 0; }), "Nightmare, an Fx, did not play its category's riff");
         press();
-        CHECK(playing(false) && !s.st->noteHeld(48), "a second press left the riff playing");
+        CHECK(playing(false, 48), "a second press left the riff playing");
         press();
-        CHECK(playing(true), "a third press did not play it again");
+        CHECK(playing(true, 48), "a third press did not play it again");
         s.set("perf.program", 3);
-        CHECK(playing(false) && !s.st->noteHeld(48), "another preset left the riff playing");
+        CHECK(playing(false, 48), "another preset left the riff playing");
         s.set("perf.bank", 1);
         s.set("perf.user", rowOf(s, "perf.user.list", "Riff Own"));
         CHECK(s.until([&] { return s.data("perf.name") == "Riff Own"; }), "the preset with a riff loaded as \"%s\"", s.data("perf.name").c_str());
         press();
-        CHECK(playing(true) && s.st->noteHeld(72), "a preset did not play its own riff");
+        CHECK(playing(true, 72), "a preset did not play its own riff");
         s.run(60);
-        CHECK(playing(false) && !s.st->noteHeld(72), "the riff did not end");
+        CHECK(playing(false, 72), "the riff did not end");
         fs::remove_all(tmp / "Library" / "Riffs", ec);
     }
 
