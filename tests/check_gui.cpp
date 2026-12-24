@@ -3121,6 +3121,25 @@ int main() {
         CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
               "Delete Bank did not move the bank to Deleted");
 
+        // A bank that is a folder has Details and can be exported
+        {
+            const fs::path folder = tmp / "Library" / "Shared";
+            fs::create_directories(folder, ec);
+            u.st->setData("fsvr.export", (folder / "One.synp").u8string());
+            CHECK(u.until([&] { return u.lineOf("bank.list", "Shared") > 0; }), "the folder is no bank");
+            u.settle();
+            u.row("pages/library/banks", u.lineOf("bank.list", "Shared"), true);
+            u.menuIs({"Bank: Shared", "-", "Bank Details...", "Export Bank as Sound Pack...", "Rename", "Delete"}, "a folder's");
+            u.choose("Bank Details...");
+            CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_details" && u.data("bank.title") == "Shared"; }), "Bank Details opened on \"%s\"", u.data("bank.title").c_str());
+            u.settle();
+            u.typeKeys("Sounds to share");
+            u.shot("dialog_bank_details");
+            u.click(M + "ok");
+            CHECK(u.until([&] { return there(folder / "pack.json"); }) && u.data("bank.title") == "Sounds to share", "OK wrote no pack.json with the title \"%s\"", u.data("bank.title").c_str());
+            CHECK(u.until([&] { return fs::remove_all(folder, ec), u.lineOf("bank.list", "Shared") == 0; }), "the folder is still a bank");
+        }
+
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window
         // imports as a bank of its own and plays; one put in the library folder is a bank too. Several dropped
         // at once share a bank, each performance with its own voices, though a loose voice came between them.
