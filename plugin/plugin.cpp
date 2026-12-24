@@ -1557,19 +1557,15 @@ private:
         loadUserFseq(n);
     }
 
-    // The number MIDI selects a bank by: 5 for "5 Live", 0 for Internal, the FS1R's own memory, -1 for none.
-    static int bankNumber(const std::string& name) {
-        if (name == "Internal") return 0;
-        const size_t end = std::min(name.find(' '), name.size());
-        const int n = end <= 3 && name.find_first_not_of("0123456789") >= end ? std::atoi(name.c_str()) : 0;
-        return n ? n : -1;
-    }
-
-    // The U number of a program, bank << 14 | its place, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
+    // The U number of a program, bank << 14 | its number less 1, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
     int numbered(int list, int program) const {
-        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k)
-            if (bankNumber(lib.banks[(size_t)k].name) == program >> 14)
-                return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, program & 0x3FFF);
+        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k) {
+            const Bank& b = lib.banks[(size_t)k];
+            if (synp::bankNumber(b.name) != program >> 14) continue;
+            const std::vector<Item>& items = list == 0 ? b.perfs : list == 1 ? b.voices : b.fseqs;
+            const auto it = std::find_if(items.begin(), items.end(), [&](const Item& i) { return i.program == (program & 0x3FFF) + 1; });
+            return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, (int)(it - items.begin()));
+        }
         return 0;
     }
 

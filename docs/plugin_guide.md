@@ -96,7 +96,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Right-click a preset** to delete or rename it, or to edit, copy or paste its attributes (its category). The built-in banks' presets are read only, but their attributes open to read and copy.
 - **Right-click a bank** to delete or rename it. A deleted bank's file or folder moves to the library's `Deleted` folder, so it can come back.
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
-- **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on.
+- **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on. In a folder, start a file's name with three digits to give the preset that program: `005 Bass.synp` is program 5. What you save there gets the first free number.
 - **A bank named Internal** is the FS1R's internal memory: MSB 63, LSB 64 for its performances and 0 for its voices.
 
 ## Fseqs
