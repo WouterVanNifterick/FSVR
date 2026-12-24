@@ -58,6 +58,7 @@
   "waveform_line": "#ffffffff",
   "gap_fill": "#3a4546ff",
   "row_fill": "#434f50ff",
+  "pick_fill": "#5c7766ff",
   "select_fill": "#82ca9cff",
   "filter_caption_fill": "#8f9ea6ff",
   "message_fill": "#1e2728ff",
