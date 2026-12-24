@@ -33,6 +33,8 @@ struct PatchFile {
 // False when the file is no patch file, or holds no sysex. One with no meta.json reads, with nothing said about it;
 // an XML .fsvr as FSVR wrote it before reads too (synp reads it as the format's version 0).
 bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out);
+// The first riff a patch file lists (synp's format.md 3.6), a MIDI file; null without one.
+std::shared_ptr<const std::vector<uint8_t>> riffOf(const synp::Patch& file);
 // The file of p: meta.json from what p says over what was read, a uid given once, and the sysex split by what it
 // holds; deflated. Empty when `over`, the file it would be written over, holds p's content already: saving p would
 // change nothing, so nothing is written.

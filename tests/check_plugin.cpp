@@ -1589,6 +1589,44 @@ int main() {
         }
     }
 
+    // Play: a riff on the preset loaded last, once: its patch file's own, else its category's. Another press stops it, and
+    // so does another preset; either way its notes are let go.
+    {
+        using synp::json::Value;
+        fsvr::PatchFile p = exported;
+        const std::string name = "Riff Own    ";
+        std::copy(name.begin(), name.end(), p.syx.begin() + 9);
+        p.file.put("riff.mid", {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 'M', 'T', 'r', 'k', 0, 0, 0, 12, 0, 0x90, 72, 100, 96, 0x80, 72, 0, 0, 0xFF, 0x2F, 0});
+        Value riff = Value::object(), riffs = Value::array();
+        riff.set("file", Value::string("riff.mid"));
+        riffs.items.push_back(riff);
+        p.file.meta.set("riffs", riffs);
+        fs::create_directories(tmp / "Library" / "Riffs", ec);
+        writeBytes(tmp / "Library" / "Riffs" / "Own.synp", fsvr::writePatchFile(p));
+        Rig s;
+        auto press = [&] { s.st->setData("live.riff.play", "1"); };
+        auto playing = [&](bool on) { return s.until([&] { return (s.data("live.riff") == "Stop") == on; }); };
+        s.set("perf.program", 2);
+        CHECK(s.until([&] { return s.data("perf.name") == "Nightmare"; }), "A003 did not load for Play");
+        s.peak = 0;
+        press();
+        CHECK(playing(true) && s.until([&] { return s.peak > 0; }) && s.st->noteHeld(48), "Nightmare, an Fx, did not play its category's riff");
+        press();
+        CHECK(playing(false) && !s.st->noteHeld(48), "a second press left the riff playing");
+        press();
+        CHECK(playing(true), "a third press did not play it again");
+        s.set("perf.program", 3);
+        CHECK(playing(false) && !s.st->noteHeld(48), "another preset left the riff playing");
+        s.set("perf.bank", 1);
+        s.set("perf.user", rowOf(s, "perf.user.list", "Riff Own"));
+        CHECK(s.until([&] { return s.data("perf.name") == "Riff Own"; }), "the preset with a riff loaded as \"%s\"", s.data("perf.name").c_str());
+        press();
+        CHECK(playing(true) && s.st->noteHeld(72), "a preset did not play its own riff");
+        s.run(60);
+        CHECK(playing(false) && !s.st->noteHeld(72), "the riff did not end");
+        fs::remove_all(tmp / "Library" / "Riffs", ec);
+    }
+
     // Master Volume is a level on the output: 64 unity, 24 dB down at 0 and up at 128 (#67). The same note on three
     // fresh instances, so each renders the same samples before its level.
     {

@@ -34,6 +34,15 @@ bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out) {
     return true;
 }
 
+std::shared_ptr<const std::vector<uint8_t>> riffOf(const synp::Patch& file) {
+    const Value* riffs = file.meta.get("riffs");
+    if (!riffs) return nullptr;
+    for (auto& riff : riffs->items)
+        if (const Value* name = riff.get("file"))
+            if (const synp::zip::Entry* e = file.entry(name->str())) return std::make_shared<const std::vector<uint8_t>>(e->data);
+    return nullptr;
+}
+
 static std::string trimmedName(const std::string& s) {
     const size_t a = s.find_first_not_of(' '), e = s.find_last_not_of(' ');
     return a == std::string::npos ? std::string() : s.substr(a, e - a + 1);
