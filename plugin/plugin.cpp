@@ -2616,13 +2616,6 @@ private:
             message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
             return;
         }
-        if (r == "details") {
-            std::string why;
-            const BankDetails d{trimmed(st.data("bank.title")), trimmed(st.data("bank.author")), trimmed(st.data("bank.description")), trimmed(st.data("bank.licence")), st.data("bank.cover")};
-            if (Bank* b = folderBank()) message(writeBankDetails(b->path, d, why) ? "Saved the details of \"" + b->name + "\"" : why);
-            describeBank(bankSeen);
-            return;
-        }
         const std::string old = lib.banks[(size_t)k].name, path = lib.banks[(size_t)k].path;
         const bool browsed = (int)get(browseBank) == k + 1;
         Loaded was = loaded();
@@ -2631,6 +2624,9 @@ private:
             if (!lib.remove(k, err)) { message(err); return; }
             if (browsed) put(browseBank, 0);
             message("Deleted the bank \"" + old + "\" (kept in the library's Deleted folder)");
+        } else if (r == "details") {
+            const BankDetails d{trimmed(st.data("bank.title")), trimmed(st.data("bank.author")), trimmed(st.data("bank.description")), trimmed(st.data("bank.licence")), st.data("bank.cover")};
+            message(writeBankDetails(path, d, err) ? "Saved the details of \"" + old + "\"" : err);
         } else if (r == "rename") {
             const std::string name = trimmed(st.data("bank.new_name"));
             if (name.empty() || name == old) return;

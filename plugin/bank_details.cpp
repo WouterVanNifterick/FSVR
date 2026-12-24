@@ -12,8 +12,10 @@ namespace fsvr {
 
 static Value manifestOf(const fs::path& folder) {
     std::vector<uint8_t> bytes;
+    std::vector<std::string> problems;
+    std::string err;
     Value v;
-    if (!readFile((folder / "pack.json").u8string(), bytes) || !synp::json::parse(bytes, v) || v.type != Value::Object) v = Value::object();
+    if (!readFile((folder / "pack.json").u8string(), bytes) || !synp::parsePack(bytes, v, problems, err)) v = Value::object();
     return v;
 }
 
@@ -41,22 +43,20 @@ bool writeBankDetails(const std::string& folder, const BankDetails& d, std::stri
         if (!writeFile((at / image).u8string(), png)) { err = "Cannot write in " + folder; return false; }
     }
     Value v = manifestOf(at), creators = Value::array();
-    auto set = [&](const char* key, Value value, bool some) { some ? v.set(key, std::move(value)) : (void)v.erase(key); };
+    auto set = [&](const char* key, const std::string& text) { text.empty() ? (void)v.erase(key) : v.set(key, Value::string(text)); };
     for (size_t a = 0; a < d.author.size();) {
         const size_t e = std::min(d.author.find(',', a), d.author.size()), from = d.author.find_first_not_of(' ', a);
         if (from < e) creators.items.push_back(Value::string(d.author.substr(from, e - from)));
         a = e + 1;
     }
-    if (!v.get("schema")) v.set("schema", Value::number(2));
     if (!v.get("id")) v.set("id", Value::string(synp::packId(at.filename().u8string())));
     if (!v.get("uid")) v.set("uid", Value::string(synp::newUid()));
-    set("title", Value::string(d.title), !d.title.empty());
-    set("description", Value::string(d.description), !d.description.empty());
-    const bool some = !creators.items.empty();
-    set("creators", std::move(creators), some);
-    set("licence", Value::string(d.licence), !d.licence.empty());
-    set("image", Value::string(image), !image.empty());
-    const std::string text = synp::json::stringify(v) + "\n";
+    set("title", d.title);
+    set("description", d.description);
+    set("licence", d.licence);
+    set("image", image);
+    creators.items.empty() ? (void)v.erase("creators") : v.set("creators", creators);
+    const std::string text = synp::packJson(v);
     if (writeFile((at / "pack.json").u8string(), {text.begin(), text.end()})) return true;
     err = "Cannot write in " + folder;
     return false;
