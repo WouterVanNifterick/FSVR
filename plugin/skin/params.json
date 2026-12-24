@@ -36894,6 +36894,14 @@
   "host": false
  },
  {
+  "id": "browse.grid",
+  "name": "Browse Grid",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "browse.perf",
   "name": "Browse Performance",
   "min": 0,
