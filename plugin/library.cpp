@@ -571,6 +571,13 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     return true;
 }
 
+std::string bankRow(const Bank& b) {
+    std::error_code ec;
+    const fs::path at = fs::u8path(b.path);
+    const char* kind = b.path.empty() ? "" : lower(at.extension().u8string()) == ".synpack" ? "\tPack" : fs::is_directory(at, ec) ? "\t\tBank" : "\t\t\tSysEx";
+    return b.name + kind + "\n";
+}
+
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {
     for (size_t k = 0; k < list.size(); ++k)
         if (list[k].bank == bank && list[k].index == index) return (int)k + 1;

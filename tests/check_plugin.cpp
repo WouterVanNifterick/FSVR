@@ -16,6 +16,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
@@ -399,13 +400,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -1049,6 +1050,43 @@ int main() {
     settle();
     request("bank.request", "delete");
     CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
+
+    // Bank Details are the folder's pack.json, which keeps what else it says; Export Bank as Sound Pack zips it all.
+    {
+        const fs::path folder = tmp / "Library" / "Shared", png = tmp / "art.png", pack = tmp / "Shared.synpack";
+        const std::vector<uint8_t> art = {0x89, 'P', 'N', 'G', 1, 2, 3};
+        fs::create_directories(folder, ec);
+        writeBytes(folder / "One.synp", fsvr::writePatchFile(exported));
+        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\"}";
+        writeBytes(folder / "pack.json", {was.begin(), was.end()});
+        writeBytes(png, art);
+        CHECK(a.until([&] { return lineOf("bank.list", "Shared") > 0; }), "the folder is no bank");
+        a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Shared")) + "\tShared\t\tBank");
+        settle();
+        CHECK(a.data("bank.title") == "Old", "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
+        for (auto& [key, text] : std::map<std::string, std::string>{{"title", "Shared Sounds"}, {"author", "Ann, Bo"}, {"licence", "CC0"}, {"cover", png.u8string()}}) a.st->setData("bank." + key, text);
+        request("bank.request", "details");
+        CHECK(a.until([&] { return a.data("bank.cover") == "cover.png"; }) && bytesOf(folder / "cover.png") == art, "the cover was not copied (\"%s\")", a.data("live.message").c_str());
+        request("bank.export", pack.u8string());
+        CHECK(a.until([&] { return a.data("live.message") == "Saved Shared.synpack"; }), "Export said \"%s\"", a.data("live.message").c_str());
+        std::vector<synp::zip::Entry> entries;
+        CHECK(synp::zip::read(bytesOf(pack), entries), "the pack is no zip");
+        std::string top, names;
+        synp::json::Value v;
+        for (auto& e : entries) {
+            names += e.name.substr(e.name.find('/') + 1) + " ";
+            if (e.name.find("/pack.json") != std::string::npos) synp::json::parse(e.data, v);
+        }
+        for (const char* n : {"pack.json ", "index.json ", "cover.png ", "One.synp/meta.json "}) CHECK(names.find(n) != std::string::npos, "the pack has no %s(%s)", n, names.c_str());
+        auto text = [&](const char* key) { return v.get(key) ? v.get(key)->str() : std::string(); };
+        CHECK(text("title") == "Shared Sounds" && text("vendor") == "Me" && text("licence") == "CC0" && v.get("creators") && v.get("creators")->stringList() == std::vector<std::string>({"Ann", "Bo"}),
+              "the pack says %s", synp::json::stringify(v, 0).c_str());
+        a.st->setData("bank.cover", pack.u8string());
+        request("bank.request", "details");
+        CHECK(a.until([&] { return a.data("live.message") == "Shared.synpack is not a PNG"; }), "a cover that is no PNG: \"%s\"", a.data("live.message").c_str());
+        fs::remove_all(folder, ec);
+        CHECK(a.until([&] { return !lineOf("bank.list", "Shared"); }), "the folder is still a bank");
+    }
 
     // A folder of .synp files is a bank, 2 before 10. Save, Rename and Delete each touch one file, and Delete Bank the folder.
     {

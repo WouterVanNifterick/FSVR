@@ -10,6 +10,7 @@
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
+#include "bank_details.h"
 #include "fx_presets.h"
 #include "library.h"
 #include "patchfile.h"
@@ -1629,8 +1630,10 @@ private:
             fseqs += f.name + "\t" + std::to_string(f.frames) + " frames\n";
         }
         std::string writable;
-        for (auto& b : lib.banks) (b.readonly() ? banks : writable) += b.name + "\n";
-        banks += writable;   // the built-in banks lead, as rescan() puts them
+        for (auto& b : lib.banks) {
+            banks += bankRow(b);
+            if (!b.readonly()) writable += b.name + "\n";
+        }
         st.setData("save.bank.list", writable);
         st.setData("perf.user.list", perfs);
         st.setData("voice.user.list", voices);
@@ -1713,6 +1716,7 @@ private:
         if (std::string path = take("fseq.import"); !path.empty()) importFiles(path, true);
         if (std::string path = take("sysex.export"); !path.empty()) exportSyx(path);
         if (std::string path = take("fsvr.export"); !path.empty()) exportPreset(path);
+        if (std::string path = take("bank.export"); !path.empty()) exportBank(path);
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
         if (std::string d = take("bank.drop"); !d.empty()) dropOnBank(d);
@@ -2575,12 +2579,31 @@ private:
         message(done);
     }
 
+    Bank* folderBank() {   // the bank right-clicked, when it is a folder
+        std::error_code ec;
+        Bank* b = bankTarget >= 0 && bankTarget < (int)lib.banks.size() ? &lib.banks[(size_t)bankTarget] : nullptr;
+        return b && !b->readonly() && std::filesystem::is_directory(std::filesystem::u8path(b->path), ec) ? b : nullptr;
+    }
+
+    void exportBank(const std::string& file) {
+        std::string err;
+        if (const Bank* b = folderBank()) message(writeSoundPack(b->path, file, err) ? "Saved " + std::filesystem::u8path(file).filename().u8string() : err);
+    }
+
     // The bank row: 0 the factory bank, then the library's banks in order.
     void describeBank(const std::string& ctx) {
         const size_t tab = ctx.find('\t');
         const int row = std::atoi(ctx.c_str());
-        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1);
+        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1, ctx.find('\t', tab + 1) - tab - 1);
         bankTarget = row - 1;
+        if (Bank* b = folderBank()) {
+            const BankDetails d = readBankDetails(b->path);
+            st.setData("bank.title", d.title);
+            st.setData("bank.author", d.author);
+            st.setData("bank.description", d.description);
+            st.setData("bank.licence", d.licence);
+            st.setData("bank.cover", d.cover);
+        }
         st.setData("bank.name", name);
         st.setData("bank.new_name", name);
         put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].readonly()) ? 1 : 0);
@@ -2591,6 +2614,13 @@ private:
         const int k = bankTarget;
         if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].readonly()) {
             message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
+            return;
+        }
+        if (r == "details") {
+            std::string why;
+            const BankDetails d{trimmed(st.data("bank.title")), trimmed(st.data("bank.author")), trimmed(st.data("bank.description")), trimmed(st.data("bank.licence")), st.data("bank.cover")};
+            if (Bank* b = folderBank()) message(writeBankDetails(b->path, d, why) ? "Saved the details of \"" + b->name + "\"" : why);
+            describeBank(bankSeen);
             return;
         }
         const std::string old = lib.banks[(size_t)k].name, path = lib.banks[(size_t)k].path;

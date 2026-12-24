@@ -307,10 +307,27 @@
    "dataRows": {
     "key": "bank.list",
     "row": [
-     "{1}"
+     "{1}",
+     "{2}",
+     "{3}",
+     "{4}"
     ],
     "first": 1
    },
+   "columns": [
+    {
+     "width": 160
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    }
+   ],
    "rowHeight": 23,
    "rowGap": 2,
    "rowFill": "@row_fill",
@@ -339,6 +356,28 @@
     },
     {
      "separator": true
+    },
+    {
+     "label": "{cell:3} Details...",
+     "value": 4,
+     "optional": true,
+     "action": {
+      "modal": "dialog_bank_details"
+     }
+    },
+    {
+     "label": "Export {cell:3} as Sound Pack...",
+     "value": 5,
+     "optional": true,
+     "action": {
+      "file": "save",
+      "key": "bank.export",
+      "types": {
+       "Sound pack": "synpack"
+      },
+      "name": "{data:bank.title|Bank}.synpack",
+      "title": "Export Sound Pack"
+     }
     },
     {
      "label": "Rename",
