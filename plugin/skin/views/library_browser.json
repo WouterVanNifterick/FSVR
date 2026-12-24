@@ -407,6 +407,16 @@
      "action": {
       "modal": "dialog_bank_delete"
      }
+    },
+    {
+     "label": "Convert {cell:4} to Folder",
+     "value": 6,
+     "optional": true,
+     "action": {
+      "data": {
+       "bank.request": "convert"
+      }
+     }
     }
    ]
   },
