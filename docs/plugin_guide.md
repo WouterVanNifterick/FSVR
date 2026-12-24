@@ -93,6 +93,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Drop files or a folder on the editor** to import them, as the Import menu does. A file nothing can be read in is named on the status line, with the reason.
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
 - **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.
+- **Colour and Junk**, in a preset's right-click menu, mark it with one of seven colours or put it away: junk shows only when you choose **Junk** in the colour menu under the lists, which also lists one colour alone. Nothing is deleted.
 - **Search** at the top right shows the presets that hold what you type: in their name, code, category or bank, or in the tags, author and notes of a `.synp`.
 - **All**, above the banks, lists every bank's presets together, to search them all at once.
 - **Any Feature**, under the banks, narrows a list to the presets that use an Fseq, formant or unvoiced operators, or a mono or poly part.

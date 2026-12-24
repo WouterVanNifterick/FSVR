@@ -845,6 +845,10 @@
    "tiles": 2,
    "surface": false
   },
+  "library/mark_dots": {
+   "tiles": 9,
+   "surface": false
+  },
   "library/toolbar_bar": {
    "slice": [
     0,

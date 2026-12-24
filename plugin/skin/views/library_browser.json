@@ -719,6 +719,92 @@
    }
   },
   {
+   "type": "dropdown",
+   "name": "colour",
+   "rect": [
+    269,
+    513,
+    120,
+    22
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "...",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    8,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    1,
+    1
+   ],
+   "items": [
+    {
+     "label": "Any Colour",
+     "value": 0
+    },
+    {
+     "label": "Red",
+     "value": 1,
+     "icon": "library/mark_dots",
+     "tile": 1
+    },
+    {
+     "label": "Orange",
+     "value": 2,
+     "icon": "library/mark_dots",
+     "tile": 2
+    },
+    {
+     "label": "Yellow",
+     "value": 3,
+     "icon": "library/mark_dots",
+     "tile": 3
+    },
+    {
+     "label": "Green",
+     "value": 4,
+     "icon": "library/mark_dots",
+     "tile": 4
+    },
+    {
+     "label": "Cyan",
+     "value": 5,
+     "icon": "library/mark_dots",
+     "tile": 5
+    },
+    {
+     "label": "Blue",
+     "value": 6,
+     "icon": "library/mark_dots",
+     "tile": 6
+    },
+    {
+     "label": "Purple",
+     "value": 7,
+     "icon": "library/mark_dots",
+     "tile": 7
+    },
+    {
+     "label": "Junk",
+     "value": 8,
+     "icon": "library/mark_dots",
+     "tile": 8
+    }
+   ],
+   "captionFromItem": true,
+   "param": "browse.mark",
+   "tip": "Shows only the presets marked with this colour, or the junk, which no other list shows"
+  },
+  {
    "type": "plate",
    "name": "head_code",
    "rect": [
@@ -797,7 +883,7 @@
    "type": "plate",
    "name": "head_parts",
    "rect": [
-    923,
+    903,
     42,
     100,
     25
@@ -822,7 +908,7 @@
    "type": "plate",
    "name": "head_channels",
    "rect": [
-    1083,
+    1063,
     42,
     100,
     25
@@ -886,13 +972,19 @@
      "width": 116
     },
     {
-     "width": 186
+     "width": 166
     },
     {
      "width": 160
     },
     {
      "width": 78
+    },
+    {
+     "width": 20,
+     "image": "library/mark_dots",
+     "tileCell": true,
+     "lookup": "live.mark.perf"
     },
     {
      "width": 24,
@@ -945,6 +1037,7 @@
      "{6}",
      "{4}",
      "{5}",
+     "",
      "",
      "{7}"
     ]
@@ -1020,6 +1113,106 @@
        "item.request": "star"
       }
      }
+    },
+    {
+     "label": "Colour",
+     "items": [
+      {
+       "label": "Red",
+       "value": 11,
+       "icon": "library/mark_dots",
+       "tile": 1,
+       "action": {
+        "data": {
+         "mark.request": "1"
+        }
+       }
+      },
+      {
+       "label": "Orange",
+       "value": 12,
+       "icon": "library/mark_dots",
+       "tile": 2,
+       "action": {
+        "data": {
+         "mark.request": "2"
+        }
+       }
+      },
+      {
+       "label": "Yellow",
+       "value": 13,
+       "icon": "library/mark_dots",
+       "tile": 3,
+       "action": {
+        "data": {
+         "mark.request": "3"
+        }
+       }
+      },
+      {
+       "label": "Green",
+       "value": 14,
+       "icon": "library/mark_dots",
+       "tile": 4,
+       "action": {
+        "data": {
+         "mark.request": "4"
+        }
+       }
+      },
+      {
+       "label": "Cyan",
+       "value": 15,
+       "icon": "library/mark_dots",
+       "tile": 5,
+       "action": {
+        "data": {
+         "mark.request": "5"
+        }
+       }
+      },
+      {
+       "label": "Blue",
+       "value": 16,
+       "icon": "library/mark_dots",
+       "tile": 6,
+       "action": {
+        "data": {
+         "mark.request": "6"
+        }
+       }
+      },
+      {
+       "label": "Purple",
+       "value": 17,
+       "icon": "library/mark_dots",
+       "tile": 7,
+       "action": {
+        "data": {
+         "mark.request": "7"
+        }
+       }
+      },
+      {
+       "label": "No Colour",
+       "value": 10,
+       "action": {
+        "data": {
+         "mark.request": "0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Junk",
+     "value": 18,
+     "action": {
+      "data": {
+       "mark.request": "8"
+      }
+     }
     }
    ],
    "filter": "{data:live.browse.filter}",
@@ -1047,13 +1240,19 @@
      "width": 116
     },
     {
-     "width": 186
+     "width": 166
     },
     {
      "width": 160
     },
     {
      "width": 78
+    },
+    {
+     "width": 20,
+     "image": "library/mark_dots",
+     "tileCell": true,
+     "lookup": "live.mark.voice"
     },
     {
      "width": 24,
@@ -1104,6 +1303,7 @@
      "{2}",
      "{3}",
      "{4}",
+     "",
      "",
      "",
      "",
@@ -1181,6 +1381,106 @@
        "item.request": "star"
       }
      }
+    },
+    {
+     "label": "Colour",
+     "items": [
+      {
+       "label": "Red",
+       "value": 11,
+       "icon": "library/mark_dots",
+       "tile": 1,
+       "action": {
+        "data": {
+         "mark.request": "1"
+        }
+       }
+      },
+      {
+       "label": "Orange",
+       "value": 12,
+       "icon": "library/mark_dots",
+       "tile": 2,
+       "action": {
+        "data": {
+         "mark.request": "2"
+        }
+       }
+      },
+      {
+       "label": "Yellow",
+       "value": 13,
+       "icon": "library/mark_dots",
+       "tile": 3,
+       "action": {
+        "data": {
+         "mark.request": "3"
+        }
+       }
+      },
+      {
+       "label": "Green",
+       "value": 14,
+       "icon": "library/mark_dots",
+       "tile": 4,
+       "action": {
+        "data": {
+         "mark.request": "4"
+        }
+       }
+      },
+      {
+       "label": "Cyan",
+       "value": 15,
+       "icon": "library/mark_dots",
+       "tile": 5,
+       "action": {
+        "data": {
+         "mark.request": "5"
+        }
+       }
+      },
+      {
+       "label": "Blue",
+       "value": 16,
+       "icon": "library/mark_dots",
+       "tile": 6,
+       "action": {
+        "data": {
+         "mark.request": "6"
+        }
+       }
+      },
+      {
+       "label": "Purple",
+       "value": 17,
+       "icon": "library/mark_dots",
+       "tile": 7,
+       "action": {
+        "data": {
+         "mark.request": "7"
+        }
+       }
+      },
+      {
+       "label": "No Colour",
+       "value": 10,
+       "action": {
+        "data": {
+         "mark.request": "0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Junk",
+     "value": 18,
+     "action": {
+      "data": {
+       "mark.request": "8"
+      }
+     }
     }
    ],
    "filter": "{data:live.browse.filter}",
@@ -1208,13 +1508,19 @@
      "width": 116
     },
     {
-     "width": 186
+     "width": 166
     },
     {
      "width": 160
     },
     {
      "width": 78
+    },
+    {
+     "width": 20,
+     "image": "library/mark_dots",
+     "tileCell": true,
+     "lookup": "live.mark.fseq"
     },
     {
      "width": 24,
@@ -1266,6 +1572,7 @@
      "",
      "{4}",
      "{3}",
+     "",
      "",
      "",
      "{5}"
@@ -1340,6 +1647,106 @@
      "action": {
       "data": {
        "item.request": "star"
+      }
+     }
+    },
+    {
+     "label": "Colour",
+     "items": [
+      {
+       "label": "Red",
+       "value": 11,
+       "icon": "library/mark_dots",
+       "tile": 1,
+       "action": {
+        "data": {
+         "mark.request": "1"
+        }
+       }
+      },
+      {
+       "label": "Orange",
+       "value": 12,
+       "icon": "library/mark_dots",
+       "tile": 2,
+       "action": {
+        "data": {
+         "mark.request": "2"
+        }
+       }
+      },
+      {
+       "label": "Yellow",
+       "value": 13,
+       "icon": "library/mark_dots",
+       "tile": 3,
+       "action": {
+        "data": {
+         "mark.request": "3"
+        }
+       }
+      },
+      {
+       "label": "Green",
+       "value": 14,
+       "icon": "library/mark_dots",
+       "tile": 4,
+       "action": {
+        "data": {
+         "mark.request": "4"
+        }
+       }
+      },
+      {
+       "label": "Cyan",
+       "value": 15,
+       "icon": "library/mark_dots",
+       "tile": 5,
+       "action": {
+        "data": {
+         "mark.request": "5"
+        }
+       }
+      },
+      {
+       "label": "Blue",
+       "value": 16,
+       "icon": "library/mark_dots",
+       "tile": 6,
+       "action": {
+        "data": {
+         "mark.request": "6"
+        }
+       }
+      },
+      {
+       "label": "Purple",
+       "value": 17,
+       "icon": "library/mark_dots",
+       "tile": 7,
+       "action": {
+        "data": {
+         "mark.request": "7"
+        }
+       }
+      },
+      {
+       "label": "No Colour",
+       "value": 10,
+       "action": {
+        "data": {
+         "mark.request": "0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Junk",
+     "value": 18,
+     "action": {
+      "data": {
+       "mark.request": "8"
       }
      }
     }
