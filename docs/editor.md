@@ -370,6 +370,7 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `fseq.display` | text data | processor | The loaded Fseq's tracks, for the Fseq page's display of a user Fseq |
 | `fseq.position` | param (not the host's) | processor | The frame playback is at, the display's gold line |
 | `perf.bank`, `perf.user`, `perf.program` | params | GUI or host | The performance to load |
+| `perf.step` | param (not the host's) | GUI | The LCD's arrows count their steps through a user bank here |
 | `part.bank.pN`, `part.program.pN`, `part.user.pN` | params | GUI or host | A part's voice |
 | `fseq.bank`, `fseq.number`, `fseq.user` | params | GUI or host | The Fseq |
 | `knob.1` to `knob.4` | params | GUI or host | KN1 to KN4 |

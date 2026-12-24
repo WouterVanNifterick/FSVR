@@ -614,7 +614,7 @@ private:
 
     // params by id
     int P(const std::string& id) const { return st.indexOf(id); }
-    int perfProgram = -1, perfBank = -1, perfUser = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
+    int perfProgram = -1, perfBank = -1, perfUser = -1, perfStep = -1, fseqBank = -1, fseqNumber = -1, fseqUser = -1, fseqPart = -1, fseqPos = -1, panic = -1;
     // The Effects page's preset menus (fx_presets.h), in FxPresets' order: insertion, variation, reverb, then the
     // Effects From menu. A menu choice sets its preset param to the choice's number.
     FxPresets fxp;
@@ -714,7 +714,7 @@ private:
             fields[(size_t)i] = f;
             fieldParams.push_back(i);
         }
-        perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user");
+        perfProgram = P("perf.program"); perfBank = P("perf.bank"); perfUser = P("perf.user"); perfStep = P("perf.step");
         fseqBank = P("fseq.bank"); fseqNumber = P("fseq.number"); fseqUser = P("fseq.user"); fseqPart = P("fseq.part"); fseqPos = P("fseq.position");
         panic = P("gui.panic");
         for (int b = 0; b <= FxPresets::kSection; ++b) fxPreset[b] = P(std::string("fx.") + FxPresets::kBlock[b] + ".preset");
@@ -1280,39 +1280,24 @@ private:
     void selectors() {
         bool perf = false, fseq = false;
         for (int i : {perfProgram, perfBank, perfUser}) perf |= moved(i);
+        const int was = perfStep >= 0 ? (int)sel[(size_t)perfStep] : 0;
+        const int steps = moved(perfStep) ? (int)sel[(size_t)perfStep] - was : 0;   // the LCD arrows' since the last look, on and back
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
         const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
+        if (perf) userPerf = (int)get(perfUser);
+        if (steps && get(perfBank) == 1) {   // round the ends of the bank that plays
+            int n = 1;
+            if (lib.perf(userPerf)) {
+                const Library::Ref& r = lib.perfs[(size_t)userPerf - 1];
+                const int size = (int)lib.banks[(size_t)r.bank].perfs.size();
+                n = lib.number(lib.perfs, r.bank, ((r.index + steps) % size + size) % size);
+            }
+            putUser(perfUser, userPerf, n);
+            perf = true;
+        }
         if (perf) {
-            if (get(perfBank) == 1) {
-                const int want = (int)get(perfUser);
-                const int count = (int)lib.perfs.size();
-                int n = want;
-                if (count <= 0) n = 1;
-                else {
-                    const int maxUser = (int)st.def((size_t)perfUser).max;
-                    const int cur = userPerf >= 1 && userPerf <= count ? userPerf : 0;
-                    const int curBank = cur ? lib.perfs[(size_t)cur - 1].bank : -1;
-                    auto firstInBank = [&](int bank) {
-                        for (int i = 1; i <= count; ++i)
-                            if (lib.perfs[(size_t)i - 1].bank == bank) return i;
-                        return 1;
-                    };
-                    auto lastInBank = [&](int bank) {
-                        int last = 0;
-                        for (int i = 1; i <= count; ++i)
-                            if (lib.perfs[(size_t)i - 1].bank == bank) last = i;
-                        return last ? last : count;
-                    };
-                    if (want == maxUser) n = lastInBank(curBank);   // Previous at the first wraps to the last of the bank
-                    else if (want > count) n = firstInBank(curBank); // Next at the last wraps to the first of the bank
-                    else if (curBank >= 0 && want >= 1 && want <= count && lib.perfs[(size_t)want - 1].bank != curBank &&
-                             (want == cur + 1 || want == cur - 1))
-                        n = want > cur ? firstInBank(curBank) : lastInBank(curBank);
-                    else if (want < 1) n = curBank >= 0 ? lastInBank(curBank) : 1;
-                }
-                if (n != want) put(perfUser, n);
-                loadUserPerf(userPerf = n);
-            } else loadFactoryPerf((int)get(perfProgram));
+            if (get(perfBank) == 1) loadUserPerf(userPerf);
+            else loadFactoryPerf((int)get(perfProgram));
         }
         for (int p = 0; p < 4; ++p) {
             if (moved(partOn[p])) lamp(p);

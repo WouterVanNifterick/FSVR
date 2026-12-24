@@ -2646,10 +2646,9 @@
     2,
     2
    ],
-   "param": "perf.user",
+   "param": "perf.step",
    "action": {
-    "step": -1,
-    "wrap": true
+    "step": -1
    },
    "tip": "Previous performance",
    "pressedTiles": true,
@@ -2676,10 +2675,9 @@
     2,
     2
    ],
-   "param": "perf.user",
+   "param": "perf.step",
    "action": {
-    "step": 1,
-    "wrap": true
+    "step": 1
    },
    "tip": "Next performance",
    "pressedTiles": true,
