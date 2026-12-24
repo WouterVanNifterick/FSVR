@@ -1629,8 +1629,10 @@ private:
             fseqs += f.name + "\t" + std::to_string(f.frames) + " frames\n";
         }
         std::string writable;
-        for (auto& b : lib.banks) (b.readonly() ? banks : writable) += b.name + "\n";
-        banks += writable;   // the built-in banks lead, as rescan() puts them
+        for (auto& b : lib.banks) {
+            banks += bankRow(b);
+            if (!b.readonly()) writable += b.name + "\n";
+        }
         st.setData("save.bank.list", writable);
         st.setData("perf.user.list", perfs);
         st.setData("voice.user.list", voices);
@@ -1879,8 +1881,7 @@ private:
 
     // The Save modal's row for a browser bank row: its list leaves out the built-in banks, so <New Bank> for one.
     int saveRow(int bank) const {
-        const int nb = (int)lib.builtin.size();
-        return bank > nb && bank <= (int)lib.banks.size() ? bank - nb : 0;
+        return bank > lib.own && bank <= (int)lib.banks.size() ? bank - lib.own : 0;
     }
 
     // Save to Bank: the performance with its voices and Fseq into the bank the modal chose, or a new one.
@@ -1891,7 +1892,7 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         setPerf(&name, -1);
         const std::vector<uint8_t> bytes = presetBytes(name);
-        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + (int)lib.builtin.size();
+        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.own;
         if (k < 0 || k >= (int)lib.banks.size()) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
             k = lib.add(bankName.empty() ? name : bankName, bytes, err);
@@ -2579,17 +2580,17 @@ private:
     void describeBank(const std::string& ctx) {
         const size_t tab = ctx.find('\t');
         const int row = std::atoi(ctx.c_str());
-        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1);
+        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1, ctx.find('\t', tab + 1) - tab - 1);
         bankTarget = row - 1;
         st.setData("bank.name", name);
         st.setData("bank.new_name", name);
-        put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].readonly()) ? 1 : 0);
+        put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].path.empty()) ? 1 : 0);
     }
 
     void bankRequest(const std::string& r) {
         std::lock_guard<std::mutex> g(ctl);
         const int k = bankTarget;
-        if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].readonly()) {
+        if (k < 0 || k >= (int)lib.banks.size() || lib.banks[(size_t)k].path.empty()) {
             message("The " + (k < 0 || k >= (int)lib.banks.size() ? std::string("Yamaha FS1R") : lib.banks[(size_t)k].name) + " bank is read only");
             return;
         }
@@ -2612,6 +2613,11 @@ private:
                 if (was.path == path) was.path = lib.banks[(size_t)now].path;
             }
             message("Renamed the bank \"" + old + "\" to \"" + (now >= 0 ? lib.banks[(size_t)now].name : name) + "\"");
+        } else if (r == "unpack") {
+            std::string folder;
+            if (!lib.unpack(k, err, folder)) { message(err); return; }
+            if (browsed) put(browseBank, lib.bankOf(folder) + 1);
+            message("\"" + old + "\" is a folder now, to edit; the pack is in the library's Deleted folder");
         } else {
             return;
         }

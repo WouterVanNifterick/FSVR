@@ -1,6 +1,7 @@
 // The bank manager's data: .syx files and folders of .synp files, read as banks of performances, voices and
-// Fseqs. The factory set is one bank, built into the plug-in; the user's library is a folder of banks, shared by
-// every instance. Nothing here knows how the engine stores a patch: an item is the sysex that loads it.
+// Fseqs, and sound packs, read the same way. The factory set is one bank, built into the plug-in; the user's library
+// is a folder of banks, shared by every instance. Nothing here knows how the engine stores a patch: an item is the
+// sysex that loads it.
 #pragma once
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
 #include <cstdint>
@@ -23,7 +24,8 @@ extern const char* const kCategories[23];   // the Data List's names, "--" first
 
 // The user library: <Documents>/FSVR/Library (FSVR_LIBRARY overrides it), its .syx files by name (and .fs1,
 // which other editors write: one performance and its four voices, sysex as a .syx is), and its folders: one bank
-// each, of the .synp files in it.
+// each, of the .synp files in it. A sound pack (a .synpack: such a folder zipped, synp's format.md 7.2) is a
+// read-only bank.
 class Library {
 public:
     Library();
@@ -32,8 +34,9 @@ public:
     // folder's, and their items are numbered after the user's, so a U number already saved keeps its preset.
     std::vector<Bank> builtin;
     std::vector<Bank> banks;
+    int own = 0;                  // the first of the user's: the built-in banks and then the packs come before them
     struct Ref { int bank, index; };
-    std::vector<Ref> perfs, voices, fseqs;   // every item, the folder's banks first: U1, U2 ...
+    std::vector<Ref> perfs, voices, fseqs;   // every item, the user's banks first: U1, U2 ...
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
     // Why the last look could not read the folder or one of its files, for the status line; empty when it could.
@@ -61,6 +64,8 @@ public:
     bool splice(int bank, std::vector<Splice> edits, std::string& err);
     // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
+    // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
+    bool unpack(int bank, std::string& err, std::string& path);
     bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file or folder, so its name
     const Item* perf(int n) const { return n >= 1 && n <= (int)perfs.size() ? &banks[perfs[n - 1].bank].perfs[perfs[n - 1].index] : nullptr; }
     const Item* voice(int n) const { return n >= 1 && n <= (int)voices.size() ? &banks[voices[n - 1].bank].voices[voices[n - 1].index] : nullptr; }
@@ -69,6 +74,10 @@ public:
 private:
     std::string stamp_;
 };
+
+// A bank's line in bank.list: its name, then "Pack", "Bank" (a folder) or "SysEx" in a cell of its own, so an optional
+// menu item with that cell in its label shows on that kind alone.
+std::string bankRow(const Bank& b);
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden
 // ones passed over. False when the folders hold more than kImportFiles (err says so), so a whole disk is refused.
