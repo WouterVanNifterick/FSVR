@@ -1,5 +1,5 @@
-// The bank manager's data: .syx files read as banks of performances, voices and Fseqs. The factory set is
-// one bank, built into the plug-in; the user's library is a folder of .syx files, one bank each, shared by
+// The bank manager's data: .syx files and folders of .synp files, read as banks of performances, voices and
+// Fseqs. The factory set is one bank, built into the plug-in; the user's library is a folder of banks, shared by
 // every instance. Nothing here knows how the engine stores a patch: an item is the sysex that loads it.
 #pragma once
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
@@ -22,7 +22,8 @@ std::vector<uint8_t> bulk(int ah, int am, int al, const uint8_t* data, size_t si
 extern const char* const kCategories[23];   // the Data List's names, "--" first
 
 // The user library: <Documents>/FSVR/Library (FSVR_LIBRARY overrides it), its .syx files by name (and .fs1,
-// which other editors write: one performance and its four voices, sysex as a .syx is).
+// which other editors write: one performance and its four voices, sysex as a .syx is), and its folders: one bank
+// each, of the .synp files in it.
 class Library {
 public:
     Library();
@@ -54,19 +55,19 @@ public:
     int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err);
     int bankOf(const std::string& path) const;
     // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
-    // nothing in it goes the way remove() sends it. False (err says why) when it cannot be written.
+    // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
+    // nothing (len 0) become a new one. False (err says why) when it cannot be written.
     struct Splice { size_t at, len; std::vector<uint8_t> bytes; };
     bool splice(int bank, std::vector<Splice> edits, std::string& err);
-    // A bank's file moves into the library's Deleted folder, out of the library but not lost.
+    // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
-    bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file, so its name
+    bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file or folder, so its name
     const Item* perf(int n) const { return n >= 1 && n <= (int)perfs.size() ? &banks[perfs[n - 1].bank].perfs[perfs[n - 1].index] : nullptr; }
     const Item* voice(int n) const { return n >= 1 && n <= (int)voices.size() ? &banks[voices[n - 1].bank].voices[voices[n - 1].index] : nullptr; }
     const Item* fseq(int n) const { return n >= 1 && n <= (int)fseqs.size() ? &banks[fseqs[n - 1].bank].fseqs[fseqs[n - 1].index] : nullptr; }
     int number(const std::vector<Ref>& list, int bank, int index) const;   // U number of a bank's item, 0 if none
 private:
     std::string stamp_;
-    std::string uniqueName(std::string stem) const;
 };
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden

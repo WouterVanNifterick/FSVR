@@ -33,7 +33,9 @@ struct Item {
 };
 
 struct Bank {
-    std::string name, path;        // path: the file, empty for a bank built into the plug-in
+    std::string name, path;        // path: the file or folder, empty for a bank built into the plug-in
+    struct File { std::string path; size_t end; };
+    std::vector<File> files;       // a folder's patch files, and where each one's sysex ends: the items' at and len count over all of it
     std::vector<Item> perfs, voices, fseqs;
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
