@@ -162,6 +162,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
     all.name = folder.filename().u8string();
     all.path = folder.u8string();
     size_t start = 0;
+    std::vector<std::pair<std::string, std::string>> patches;   // each file's name and kind
     for (auto& f : patchFiles(folder)) {
         std::vector<uint8_t> raw;
         synp::Patch p;
@@ -172,6 +173,11 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
         }
         const std::vector<uint8_t> syx = synp::sysex(p);
         Bank b = readPatches(syx, "");   // empty for another synth's patch
+        // The patch itself: its performance, or else its voice or Fseq, and the performance made for that voice.
+        const int file = (int)all.files.size() + 1;
+        if (b.perfs.empty() || b.perfs[0].ofVoice)
+            if (auto& items = b.voices.empty() ? b.fseqs : b.voices; !items.empty()) items[0].program = file;
+        if (!b.perfs.empty()) b.perfs[0].program = file;
         const int voices = (int)all.voices.size(), fseqs = (int)all.fseqs.size();
         for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
             for (Item& it : b.*kind) {
@@ -182,8 +188,13 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
                 (all.*kind).push_back(std::move(it));
             }
         start += syx.size();
-        all.files.push_back({f.path().u8string(), start});
+        all.files.push_back({f.path().u8string(), p.text("kind"), start});
+        patches.push_back({f.path().filename().u8string(), all.files.back().kind});
     }
+    const std::vector<int> programs = synp::programNumbers(patches);
+    for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+        for (Item& it : all.*kind)
+            if (it.program) it.program = programs[(size_t)it.program - 1];
     // As in a .syx, a voice has a performance of its own only in a bank without any.
     auto made = [](const Item& it) { return it.ofVoice; };
     if (!std::all_of(all.perfs.begin(), all.perfs.end(), made)) all.perfs.erase(std::remove_if(all.perfs.begin(), all.perfs.end(), made), all.perfs.end());
@@ -222,6 +233,8 @@ bool Library::rescan(bool force) {
         Bank b = readPatches(bytes, f.stem().u8string());
         if (b.empty()) continue;
         b.path = f.u8string();
+        for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+            for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
         banks.push_back(std::move(b));
     }
     perfs.clear();
@@ -495,6 +508,19 @@ static bool putIn(std::vector<Library::Splice> edits, std::vector<uint8_t>& b, c
     return true;
 }
 
+// The name for a new patch's file: in a bank that has program numbers, or nothing yet, the first free one leads it.
+static std::string numberedName(const std::vector<Bank::File>& files, const PatchFile& p) {
+    bool numbers = files.empty(), taken[1000] = {};
+    for (auto& f : files) {
+        const int n = synp::programNumber(fs::u8path(f.path).filename().u8string());
+        if (n < 1) continue;
+        numbers = true;
+        if (f.kind == p.kind) taken[n] = true;
+    }
+    const int n = (int)(std::find(taken + 1, std::end(taken), false) - taken);
+    return numbers && n < 1000 ? std::to_string(1000 + n).substr(1) + " " + p.name : p.name;
+}
+
 static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edits, const fs::path& deleted, std::string& err) {
     auto write = [&](const std::string& path, const PatchFile& p) {
         if (writeFile(path, writePatchFile(p))) return true;
@@ -520,11 +546,14 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
         setSysex(p, syx);
         if (!write(f.path, p)) return false;
     }
+    std::vector<Bank::File> files = b.files;
     for (auto& e : edits) {
         if (e.len) continue;
         PatchFile p;
         setSysex(p, e.bytes);
-        if (!write(newPath(fs::u8path(b.path), p.name, ".synp").u8string(), p)) return false;
+        const std::string path = newPath(fs::u8path(b.path), numberedName(files, p), ".synp").u8string();
+        if (!write(path, p)) return false;
+        files.push_back({path, p.kind, 0});
     }
     return true;
 }

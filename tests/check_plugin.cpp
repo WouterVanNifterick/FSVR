@@ -1059,6 +1059,7 @@ int main() {
             fsvr::PatchFile p = exported;
             for (size_t k = 0; k < 12; ++k) p.syx[9 + k] = k < n.size() ? n[k] : ' ';
             p.name = n + " in full";
+            p.file.put("data/system.syx", {0xF0, 0x43, 0xF7});
             writeBytes(folder / (n + ".synp"), fsvr::writePatchFile(p));
         }
         synp::Patch other;   // another synth's
@@ -1088,6 +1089,8 @@ int main() {
         request("item.request", "rename");
         CHECK(a.until([&] { return row("Deux") == 1; }) && nameIn("2 Two.synp") == "Deux", "Rename left \"%s\" in 2 Two.synp", nameIn("2 Two.synp").c_str());
         CHECK(nameIn("10 Ten.synp") == "10 Ten in full", "Rename changed another file");
+        fsvr::PatchFile two;
+        CHECK(fsvr::readPatchFile(bytesOf(folder / "2 Two.synp"), two) && two.file.entry("data/system.syx"), "Rename dropped the system settings");
         pick("10 Ten");
         request("item.request", "delete");
         CHECK(a.until([&] { return row("Third") == 2; }) && fs::exists(tmp / "Library" / "Deleted" / "10 Ten.synp"), "Delete did not move 10 Ten.synp to Deleted");
@@ -1363,16 +1366,18 @@ int main() {
     // A library bank answers to the number its name starts with, and the one named Internal is Int.
     {
         const auto held = engine();
+        auto add = [&](std::vector<uint8_t>& to, std::string name, int from) {   // a performance and part 1's voice, or from 0x40 the voice alone
+            name.resize(12, ' ');
+            for (auto& b : held) {
+                if ((b.first != 0x10 && b.first != 0x40) || b.first < from) continue;
+                std::vector<uint8_t> d = b.second;
+                std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
+                addBulk(to, b.first, 0, d);
+            }
+        };
         for (const bool live : {false, true}) {
             std::vector<uint8_t> file;
-            for (int program = 1; program <= (live ? 129 : 2); ++program)
-                for (auto& b : held) {
-                    if (b.first != 0x10 && b.first != 0x40) continue;
-                    const std::string name = (live ? "Live " : "Int ") + std::to_string(program) + "        ";
-                    std::vector<uint8_t> d = b.second;
-                    std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
-                    addBulk(file, b.first, 0, d);
-                }
+            for (int program = 1; program <= (live ? 129 : 2); ++program) add(file, (live ? "Live " : "Int ") + std::to_string(program), 0x10);
             writeBytes(tmp / "Library" / (live ? "5 Live.syx" : "Internal.syx"), file);
         }
         Rig m;
@@ -1401,6 +1406,39 @@ int main() {
         play(1, 63, 0, 0);
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
+
+        // In a folder a program is the number that starts its file's name, performances and voices each on their own.
+        auto patch = [&](const fs::path& file, const std::string& name, int from) {
+            std::vector<uint8_t> syx;
+            add(syx, name, from);
+            fsvr::PatchFile p;
+            fsvr::setSysex(p, syx);
+            fs::create_directories((tmp / "Library" / file).parent_path(), ec);
+            writeBytes(tmp / "Library" / file, fsvr::writePatchFile(p));
+        };
+        patch("6 Names/002 B.synp", "Names 2", 0x10);
+        patch("6 Names/010 A.synp", "Names 10", 0x10);
+        patch("6 Names/C.synp", "Names none", 0x10);
+        patch("6 Names/003 V.synp", "Vox 3", 0x40);
+        patch("7 Places/B.synp", "Places 2", 0x10);
+        synp::Patch other;   // another synth's, which has a place all the same
+        other.meta = exported.file.meta;
+        other.entries.push_back({"fs1x.json", {'{', '}'}});
+        writeBytes(tmp / "Library" / "7 Places" / "A.synp", synp::write(other));
+        CHECK(m.until([&] { return rowOf(m, "bank.list", "6 Names") > 0 && rowOf(m, "bank.list", "7 Places") > 0; }), "the folders were not read");
+        play(1, 6, 0, 2);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Vox 3"; }), "voice 3 of a folder loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(0, 6, 0, 9);
+        CHECK(loads("Names 10"), "program 10 of a folder loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 6, 0, 0);
+        m.until([] { return false; }, 200);
+        CHECK(m.data("perf.name") == "Names 10", "a number no file has loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 7, 0, 1);
+        CHECK(loads("Places 2"), "program 2 of a folder without numbers loaded \"%s\"", m.data("perf.name").c_str());
+        CHECK(a.until([&] { return rowOf(a, "save.bank.list", "6 Names") > 0; }), "Save does not list the folder");
+        saveAs(rowOf(a, "save.bank.list", "6 Names"), "New One");
+        saveAs(rowOf(a, "save.bank.list", "6 Names"), "New Three");
+        CHECK(fs::exists(tmp / "Library" / "6 Names" / "001 New One.synp") && fs::exists(tmp / "Library" / "6 Names" / "003 New Three.synp"), "Save did not take the first free numbers");
     }
 
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.

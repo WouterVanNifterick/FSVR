@@ -175,7 +175,8 @@ static synp::Patch patchOf(const PatchFile& p) {
     // The sysex: split as data/*.syx (splitSysex), or else patch.syx, holding what the patch is when that is one
     // voice or one Fseq. What the file kept as sysex before (patch.syx, data/*.syx, what its payload list names as
     // sysex) goes. The payload list is always written: the payloads it named, or the ones a reader found without
-    // it, with these files in the first sysex one's place.
+    // it, with these files in the first sysex one's place. System settings stay as they were: synp::sysex leaves them out.
+    static constexpr const char* kSystem = "data/system.syx";
     std::vector<Value> before;
     if (const Value* listed = m.get("payload"); listed && listed->type == Value::Array) {
         before = listed->items;
@@ -187,12 +188,15 @@ static synp::Patch patchOf(const PatchFile& p) {
             before.push_back(std::move(one));
         }
     }
-    auto isSysex = [](const Value& item) { const Value* type = item.get("type"); return type && type->type == Value::String && type->s == "sysex"; };
+    auto isSysex = [](const Value& item) {
+        const Value *type = item.get("type"), *file = item.get("file");
+        return type && type->type == Value::String && type->s == "sysex" && !(file && file->type == Value::String && file->s == kSystem);
+    };
     std::vector<std::string> gone = {synp::kSysex};
     for (auto& item : before)
         if (const Value* file = item.get("file"); isSysex(item) && file && file->type == Value::String) gone.push_back(file->s);
     out.entries.erase(std::remove_if(out.entries.begin(), out.entries.end(),
-                                     [&](const synp::zip::Entry& e) { return synp::isSplitSysex(e.name) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
+                                     [&](const synp::zip::Entry& e) { return (synp::isSplitSysex(e.name) && e.name != kSystem) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
                       out.entries.end());
     std::vector<Value> mine;
     auto payload = [&](const std::string& file, const std::string& holds) {
