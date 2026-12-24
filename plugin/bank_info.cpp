@@ -1,6 +1,5 @@
 #include "bank_info.h"
 #include "library.h"
-#include "synp/json.h"
 #include "synp/synp.h"
 #include "synp/zip.h"
 #include <algorithm>
@@ -10,6 +9,13 @@ namespace fs = std::filesystem;
 using synp::json::Value;
 
 namespace fsvr {
+
+std::string joined(const Value* list) {
+    std::string out;
+    if (list)
+        for (auto& s : list->stringList()) out += (out.empty() ? "" : ", ") + s;
+    return out;
+}
 
 BankInfo bankInfo(const Bank& b) {
     const fs::path at = fs::u8path(b.path);
@@ -33,9 +39,7 @@ BankInfo bankInfo(const Bank& b) {
 
     BankInfo info{text("title"), "", ""};
     if (info.title.empty()) info.title = b.name;
-    if (const Value* creators = pack.get("creators"))
-        for (auto& name : creators->stringList()) info.text += (info.text.empty() ? "by " : ", ") + name;
-    if (!info.text.empty()) info.text += "\n";
+    if (const std::string by = joined(pack.get("creators")); !by.empty()) info.text = "by " + by + "\n";
     auto count = [&](size_t n, const char* what) {
         if (n) info.text += std::to_string(n) + " " + what + (n == 1 ? "\n" : "s\n");
     };
