@@ -34,7 +34,7 @@ hollow_add_plugin(fsvr
   WINDOWS_ICON "${PROJECT_SOURCE_DIR}/icon.ico"
   MACOS_ICON "${PROJECT_SOURCE_DIR}/icon.icns"
   BIN "${FSVR_BIN}")
-target_sources(fsvr_lib PRIVATE preset_features.cpp)
+target_sources(fsvr_lib PRIVATE preset_features.cpp sounds.cpp)
 
 # The license and the notices go beside each format in bin/, so every per-format zip carries them, named for
 # FSVR so they never collide with another vendor's files in a shared plug-in folder. The installer packs only

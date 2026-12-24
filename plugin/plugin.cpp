@@ -14,6 +14,7 @@
 #include "library.h"
 #include "library_search.h"
 #include "patchfile.h"
+#include "sounds.h"
 #include "synp/synp.h"
 #include <algorithm>
 #include <array>
@@ -495,6 +496,7 @@ public:
         }
         wake.notify_all();
         worker.join();
+        keepMeasured();
     }
 
     void prepare(double rate, int) override {
@@ -1058,6 +1060,7 @@ private:
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
+                measure();
                 starClicks();
                 if (search.poll()) writeRows();
             }
@@ -1775,6 +1778,11 @@ private:
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
+        if (take("live.measure.request") == "1") {
+            std::lock_guard<std::mutex> g(ctl);
+            if (toMeasure.empty()) startMeasuring();
+            else toMeasure.erase(toMeasure.begin(), toMeasure.end() - 1);   // the one under way is the last
+        }
         if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
         for (int p = 0; p < 4; ++p)
@@ -2069,7 +2077,7 @@ private:
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
         std::string err;
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
-        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), err);
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), sounds, err);
         std::lock_guard<std::mutex> g(ctl);
         if (!open) message("No search and no stars: " + err);
         else if (first) starRatings(), writeRows();
@@ -2680,23 +2688,29 @@ private:
         message("Copied \"" + name + "\" to " + lib.banks[(size_t)k].name);
     }
 
-    // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
+    // A preset's sysex for another bank.
     std::vector<uint8_t> copyOf(const Item& it, const Bank* bank) {
-        if (it.address >= 0x40) return readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0);
-        std::vector<uint8_t> out = it.syx;
+        std::vector<uint8_t> out;
+        for (auto& [syx, part] : loadsOf(it, bank)) out.insert(out.end(), syx.begin(), syx.end());
+        return out;
+    }
+
+    // What loads a preset: a performance is followed by the voices and the Fseq it plays.
+    Loads loadsOf(const Item& it, const Bank* bank) {
+        if (it.address >= 0x40) return {{readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0), 0}};
+        Loads out = {{it.syx, 0}};
         if (!it.address) return out;   // a DX voice
         const uint8_t* d = it.data();
-        auto add = [&](const std::vector<uint8_t>& syx) { out.insert(out.end(), syx.begin(), syx.end()); };
         for (int p = 0; p < 4; ++p) {
             const uint8_t* q = d + 192 + 52 * p;
             const int fv = factoryVoice(q[1], q[2]);
             const Item* v = bank && it.partVoice[p] >= 0 ? &bank->voices[(size_t)it.partVoice[p]]
                           : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
                           : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
-            if (v) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
+            if (v) out.push_back({v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx, p});
         }
         const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
-        if (f) add(readdress(f->syx, 0x60, 0, 0));
+        if (f) out.push_back({readdress(f->syx, 0x60, 0, 0), 0});
         return out;
     }
 
@@ -2734,6 +2748,40 @@ private:
         if (get(fseqPart) == 0) choose(fseqPart, 1);
         loadUserFseq(n);
         message("Made \"" + lib.banks[(size_t)k].name + "\": " + std::to_string(frames) + " frames");
+    }
+
+    // ---- Measure Sounds: how the performances or voices listed sound, one at a time on an engine beside the one that plays
+
+    const std::shared_ptr<Sounds> sounds = std::make_shared<Sounds>(optionsFile("Sounds.json"));
+    std::vector<std::pair<std::string, Loads>> toMeasure;   // by key, the next one last
+    std::map<std::string, std::vector<std::string>> measured;
+    std::future<std::vector<std::string>> measuring;
+
+    void startMeasuring() {
+        const int kind = browseTab() == "voice" ? 1 : 0;
+        for (auto& t : browsed[kind]) {
+            const Item& it = *itemOf(t);
+            const std::string key = synp::hashKey(it.syx);
+            if (!it.ofVoice && !sounds->has(key)) toMeasure.push_back({key, loadsOf(it, refOf(t) ? &lib.banks[(size_t)refOf(t)->bank] : nullptr)});
+        }
+        if (toMeasure.empty()) message("Every sound listed is measured");
+    }
+
+    void keepMeasured() {
+        if (!measured.empty()) sounds->add(measured);   // the library reads its files again for the new tags
+        measured.clear();
+    }
+
+    void measure() {   // each tick of the worker
+        if (measuring.valid()) {
+            if (measuring.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+            measured[toMeasure.back().first] = measuring.get();
+            toMeasure.pop_back();
+            message("Measured " + std::to_string(measured.size()) + " sounds, " + std::to_string(toMeasure.size()) + " to go");
+            if (toMeasure.empty()) keepMeasured();
+        }
+        if (!toMeasure.empty()) measuring = std::async(std::launch::async, characterOf, toMeasure.back().second);
+        if (const char* caption = toMeasure.empty() ? "" : "Stop"; st.data("live.measure") != caption) st.setData("live.measure", caption);
     }
 
     // ---- the monitor -------------------------------------------------------------------------------

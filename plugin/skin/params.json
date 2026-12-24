@@ -36910,6 +36910,21 @@
   "host": false
  },
  {
+  "id": "browse.find.character",
+  "name": "Browse Character",
+  "min": 0,
+  "max": 4,
+  "steps": 4,
+  "labels": [
+   "Any Character",
+   "Bright",
+   "Dark",
+   "Fast",
+   "Slow"
+  ],
+  "host": false
+ },
+ {
   "id": "browse.voice.p1",
   "name": "Browse Voice P1",
   "min": 0,

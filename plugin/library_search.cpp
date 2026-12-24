@@ -1,5 +1,6 @@
 #include "library_search.h"
 #include "preset_features.h"
+#include "sounds.h"
 #include "synp/library.h"
 #include "synp/synp.h"
 #include <mutex>
@@ -16,11 +17,12 @@ constexpr size_t kPage = 10000;   // the most synp answers at once
 // Tells synp what a .syx holds, item by item, as readPatches reads it.
 class Adapter final : public synp::Adapter {
     std::vector<fsvr::Item> presets;   // the voices a performance plays from PrA to PrK
+    std::shared_ptr<Sounds> sounds;
 
 public:
-    explicit Adapter(const std::vector<uint8_t>& voices) : presets(readPatches(voices, "").voices) {}
+    Adapter(const std::vector<uint8_t>& voices, std::shared_ptr<Sounds> s) : presets(readPatches(voices, "").voices), sounds(std::move(s)) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "2"; }
+    std::string version() const override { return "2/" + sounds->stamp(); }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -46,6 +48,7 @@ public:
                     one.categoryNative = synp::kFs1rCodes[it.category];
                 }
                 one.generated = featuresOf(it, b.voices, presets);
+                for (auto& tag : sounds->tags(synp::hashKey(it.syx))) one.generated.push_back(tag);
                 one.bytes = it.syx;
                 out.push_back(std::move(one));
             }
@@ -72,12 +75,13 @@ LibrarySearch::~LibrarySearch() {
     if (wrote_) lib_->callNow(Value::object());   // the library drops what still waits when it closes: this waits behind the change
 }
 
-bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::map<std::string, std::vector<uint8_t>> builtin, std::string& err) {
+bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::map<std::string, std::vector<uint8_t>> builtin, std::shared_ptr<Sounds> sounds,
+                         std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
-    c.adapters = {std::make_shared<Adapter>(builtin["Yamaha FS1R/fs1r_presets.syx"])};
+    c.adapters = {std::make_shared<Adapter>(builtin["Yamaha FS1R/fs1r_presets.syx"], std::move(sounds))};
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";

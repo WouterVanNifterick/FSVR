@@ -417,6 +417,110 @@
    }
   },
   {
+   "type": "dropdown",
+   "name": "character",
+   "rect": [
+    143,
+    513,
+    120,
+    22
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "...",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    8,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    1,
+    1
+   ],
+   "items": [
+    {
+     "label": "Any Character",
+     "value": 0
+    },
+    {
+     "label": "Bright",
+     "value": 1
+    },
+    {
+     "label": "Dark",
+     "value": 2
+    },
+    {
+     "label": "Fast",
+     "value": 3
+    },
+    {
+     "label": "Slow",
+     "value": 4
+    }
+   ],
+   "captionFromItem": true,
+   "param": "browse.find.character",
+   "tip": "Shows only the presets that sound like this, once measured"
+  },
+  {
+   "type": "button",
+   "name": "measure",
+   "rect": [
+    979,
+    513,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "{data:live.measure|Measure Sounds}",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "live.measure.request": "1"
+    }
+   },
+   "showIf": {
+    "any": [
+     {
+      "var": "browse",
+      "equals": "perf"
+     },
+     {
+      "var": "browse",
+      "equals": "voice"
+     }
+    ]
+   },
+   "tip": "Plays a note of every preset listed, in the background and unheard, to tell the bright, dark, fast and slow ones"
+  },
+  {
    "type": "plate",
    "name": "categories_frame",
    "rect": [
