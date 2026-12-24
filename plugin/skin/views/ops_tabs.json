@@ -60,6 +60,7 @@
    "text": {
     "text": "Overview",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -95,6 +96,7 @@
    "text": {
     "text": "Operator {op}",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -130,6 +132,7 @@
    "text": {
     "text": "Envelopes",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -165,6 +168,7 @@
    "text": {
     "text": "Key Scaling",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -222,6 +226,7 @@
    "text": {
     "text": "Filter",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -257,6 +262,7 @@
    "text": {
     "text": "Pitch",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -292,6 +298,7 @@
    "text": {
     "text": "Modulation",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },

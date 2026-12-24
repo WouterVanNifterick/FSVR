@@ -603,7 +603,7 @@ int main() {
         }
         return out;
     };
-    auto engine = [&] { a.run(4); a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
+    auto engine = [&] { a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
     auto saveAs = [&](int bank, const std::string& name) {
         a.st->setData("save.name", "");
         a.st->setData("save.open", "1");
@@ -1253,11 +1253,10 @@ int main() {
         a.set("perf.bank", 0);
         a.set("perf.program", 4);   // away first: the bulk above left the param on A013 and the engine on A002
         CHECK(a.until([&] { return a.data("perf.name") == "Snow Decay"; }), "A005 did not load before the lamp");
-        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on
-        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
+        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on; the LCD line is the last a load writes, and an edit before it is lost
+        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.data("live.lcd.perf") == "A013 Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
               a.data("perf.name").c_str(), a.get("gui.edited"));
         a.set("op.1.v.level.p1", 42);
-        a.run(4);
         auto voiceOf = [&](int bulk) {
             for (auto& b : engine())
                 if (b.first == bulk) return b.second;
@@ -1271,6 +1270,35 @@ int main() {
         CHECK(a.until([&] { return !a.is("part.bank.p1", 0); }), "the lamp did not turn part 1 back on");
         CHECK(voiceOf(0x40) == held, "part 1 came back with another voice than the one it held");
         CHECK(a.is("op.1.v.level.p1", 42), "part 1's edit did not come back (level %g)", a.get("op.1.v.level.p1"));
+    }
+
+    // Bank select and program change go where the FS1R's firmware takes them.
+    {
+        Rig m;
+        auto settle = [&] { m.until([] { return false; }, 200); };
+        auto play = [&](uint8_t ch, uint8_t lsb, uint8_t prog) {
+            settle();   // a system param set just before is in
+            m.midi({(uint8_t)(0xB0 | ch), 0, 0x3F});
+            m.midi({(uint8_t)(0xB0 | ch), 32, lsb});
+            m.midi({(uint8_t)(0xC0 | ch), prog});
+            settle();
+        };
+        auto part1 = [&](int bank, int program) { return m.is("part.bank.p1", bank) && m.is("part.program.p1", program); };
+        m.set("sys.pgm_mode", 1);   // Multi
+        play(0, 0x42, 5);
+        CHECK(m.until([&] { return m.data("perf.name") == "Spacy Aaah"; }), "in Multi mode the performance channel left \"%s\"", m.data("perf.name").c_str());
+        m.set("part.rcv_ch.p1", 1);
+        play(1, 1, 9);
+        CHECK(part1(2, 10), "in Multi mode part 1's channel chose bank %g program %g, not PrA 010", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.pgm_mode", 0);
+        play(1, 2, 4);
+        CHECK(part1(2, 10), "in Performance mode part 1's channel chose a voice");
+        m.set("sys.perf_channel", 17);   // off
+        play(1, 2, 4);
+        CHECK(part1(3, 5), "with no performance channel part 1's chose bank %g program %g, not PrB 005", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.rx_program", 0);
+        play(1, 3, 6);
+        CHECK(part1(3, 5), "Receive Program Change off took a bank select or a program change");
     }
 
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.
@@ -1351,12 +1379,13 @@ int main() {
                 s.set("perf.program", 4);
                 CHECK(s.until([&] { return s.is("perf.bank", 0) && s.data("perf.name") == "Snow Decay"; }), "A005 did not load over the older Init Patch");
                 s.st->setData("opt.request", "init_set");
-                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }),
+                // with ec: on Windows exists() throws for a file while it is being removed
+                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "Snow Decay"; }),
                       "Use Current over an Init.fsvr left %s and %s, the Init Patch \"%s\"", fs::exists(tmp / "Init.synp") ? "Init.synp" : "no Init.synp",
                       fs::exists(tmp / "Init.fsvr") ? "Init.fsvr" : "no Init.fsvr", s.data("opt.init_name").c_str());
                 writeBytes(tmp / "Init.fsvr", xml);
                 s.st->setData("opt.request", "init_clear");
-                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
+                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
                       "Use Factory left an Init Patch (\"%s\")", s.data("opt.init_name").c_str());
             }
             writeBytes(tmp / "Init.synp", kept);   // the rest goes on with Snow Decay's

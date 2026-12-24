@@ -2588,10 +2588,15 @@
    ],
    "param": "perf.program",
    "action": {
-    "step": -1
+    "step": -1,
+    "wrap": true
    },
    "tip": "Previous performance",
-   "pressedTiles": true
+   "pressedTiles": true,
+   "showIf": {
+    "param": "perf.bank",
+    "equals": 0
+   }
   },
   {
    "type": "button",
@@ -2613,10 +2618,75 @@
    ],
    "param": "perf.program",
    "action": {
-    "step": 1
+    "step": 1,
+    "wrap": true
    },
    "tip": "Next performance",
-   "pressedTiles": true
+   "pressedTiles": true,
+   "showIf": {
+    "param": "perf.bank",
+    "equals": 0
+   }
+  },
+  {
+   "type": "button",
+   "name": "prev_user_patch",
+   "rect": [
+    461,
+    52,
+    17,
+    17
+   ],
+   "fill": {
+    "image": "buttons/dark_up"
+   },
+   "press": "repeat",
+   "hoverTiles": false,
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "perf.user",
+   "action": {
+    "step": -1,
+    "wrap": true
+   },
+   "tip": "Previous performance",
+   "pressedTiles": true,
+   "showIf": {
+    "param": "perf.bank",
+    "equals": 1
+   }
+  },
+  {
+   "type": "button",
+   "name": "next_user_patch",
+   "rect": [
+    461,
+    73,
+    17,
+    17
+   ],
+   "fill": {
+    "image": "buttons/dark_down"
+   },
+   "press": "repeat",
+   "hoverTiles": false,
+   "pressOffset": [
+    2,
+    2
+   ],
+   "param": "perf.user",
+   "action": {
+    "step": 1,
+    "wrap": true
+   },
+   "tip": "Next performance",
+   "pressedTiles": true,
+   "showIf": {
+    "param": "perf.bank",
+    "equals": 1
+   }
   },
   {
    "type": "button",

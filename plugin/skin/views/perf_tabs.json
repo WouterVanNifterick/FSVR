@@ -38,6 +38,7 @@
    "text": {
     "text": "Parts",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -73,6 +74,7 @@
    "text": {
     "text": "Controllers",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },

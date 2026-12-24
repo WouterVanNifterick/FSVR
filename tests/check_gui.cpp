@@ -92,6 +92,7 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
 
     int at(const std::string& id) const { return st->indexOf(id); }
     double get(const std::string& id) const { return at(id) >= 0 ? st->get((size_t)at(id)) : -1e9; }
+    bool is(const std::string& id, double v) const { return std::fabs(get(id) - v) < 1e-6; }
     void set(const std::string& id, double v) { if (at(id) >= 0) st->set((size_t)at(id), v); }
     std::string data(const std::string& k) const { return st->data(k); }
     int lines(const std::string& k) const { std::string d = st->data(k); return (int)std::count(d.begin(), d.end(), '\n'); }
@@ -336,6 +337,66 @@ int main() {
         CHECK(u.shows("topbar/kn1") && !u.shows("topbar/attack"), "KN did not show KN1 to KN4");
         u.click("topbar/knobs_tone");
         CHECK(u.shows("topbar/attack") && !u.shows("topbar/kn1"), "Tone did not show the part's knobs");
+
+        // The LCD's arrows step the factory performances in the factory bank and the user performances in a user or
+        // built-in bank; each bank shows the arrows bound to its own param, and both wrap at the ends.
+        u.row("pages/library/banks", 2);   // Templates
+        CHECK(u.until([&] { return u.lines("browse.perf.list") == 7; }), "the Templates bank lists %d performances", u.lines("browse.perf.list"));
+        u.row("pages/library/perfs_bank", 6);   // Noise, the last template
+        CHECK(u.until([&] { return u.data("perf.name") == "Noise" && u.is("perf.bank", 1); }), "the last template did not load (\"%s\")",
+              u.data("perf.name").c_str());
+        CHECK(u.shows("topbar/next_user_patch") && !u.shows("topbar/next_patch"), "a user performance shows the factory arrows");
+        const double userLast = u.get("perf.user");
+        CHECK(u.is("perf.user", u.lines("perf.user.list")), "the last template is U%g of %d user performances", userLast, u.lines("perf.user.list"));
+        u.click("topbar/next_user_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "Init Patch" && u.is("perf.user", userLast - 6); }), "Next past the last template left U%g at \"%s\"",
+              u.get("perf.user"), u.data("perf.name").c_str());
+        u.click("topbar/prev_user_patch");
+        CHECK(u.until([&] { return u.is("perf.user", userLast) && u.data("perf.name") == "Noise"; }), "Previous before the first template left U%g at \"%s\"",
+              u.get("perf.user"), u.data("perf.name").c_str());
+        u.row("pages/library/perfs_bank", 2);   // Silence EG 0
+        CHECK(u.until([&] { return u.data("perf.name") == "Silence EG 0" && u.is("perf.bank", 1); }), "the template did not load (\"%s\")",
+              u.data("perf.name").c_str());
+        const double userPerf = u.get("perf.user");
+        u.click("topbar/next_user_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "FM Pair" && u.is("perf.user", userPerf + 1); }), "Next left \"%s\" at U%g",
+              u.data("perf.name").c_str(), u.get("perf.user"));
+        u.click("topbar/prev_user_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "Silence EG 0" && u.is("perf.user", userPerf); }), "Previous left \"%s\" at U%g",
+              u.data("perf.name").c_str(), u.get("perf.user"));
+        u.row("pages/library/banks", 1);   // Bonus
+        CHECK(u.until([&] { return u.is("browse.bank", 1) && u.lines("browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("browse.perf.list"));
+        const int bonusCount = u.lines("browse.perf.list");
+        u.row("pages/library/perfs_bank", 0);   // the first user performance in the library
+        CHECK(u.until([&] { return u.is("perf.user", 1) && u.is("perf.bank", 1) && !u.data("perf.name").empty(); }), "the first user performance did not load");
+        const std::string bonusFirst = u.data("perf.name");
+        u.set("perf.user", bonusCount);   // the last of the Bonus bank, not the last in the library
+        CHECK(u.until([&] { return u.is("perf.user", bonusCount) && u.is("perf.bank", 1) && u.data("perf.name") != bonusFirst; }), "the last Bonus performance did not load");
+        const std::string bonusLast = u.data("perf.name");
+        u.click("topbar/next_user_patch");
+        CHECK(u.until([&] { return u.is("perf.user", 1) && u.data("perf.name") == bonusFirst; }), "Next past the last Bonus performance left U%g at \"%s\"",
+              u.get("perf.user"), u.data("perf.name").c_str());
+        u.click("topbar/prev_user_patch");
+        CHECK(u.until([&] { return u.is("perf.user", bonusCount) && u.data("perf.name") == bonusLast; }), "Previous before the first Bonus performance left U%g at \"%s\"",
+              u.get("perf.user"), u.data("perf.name").c_str());
+        u.row("pages/library/banks", 0);   // back to the factory bank
+        CHECK(u.until([&] { return u.is("browse.bank", 0) && u.shows("pages/library/perfs_all") && !u.shows("pages/library/perfs_bank"); }),
+              "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));
+        u.row("pages/library/perfs_all", 0);
+        CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.bank", 0); }), "Zap ! did not load (\"%s\")", u.data("perf.name").c_str());
+        CHECK(u.shows("topbar/next_patch") && !u.shows("topbar/next_user_patch"), "a factory performance shows the user arrows");
+        u.click("topbar/next_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "Shaman" && u.is("perf.program", 1); }), "Next left \"%s\" at %g",
+              u.data("perf.name").c_str(), u.get("perf.program"));
+        u.click("topbar/prev_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.program", 0); }), "Previous left \"%s\" at %g",
+              u.data("perf.name").c_str(), u.get("perf.program"));
+        u.click("topbar/prev_patch");
+        CHECK(u.until([&] { return u.is("perf.program", 383) && u.data("perf.name") != "Zap !"; }), "Previous before A001 left \"%s\" at %g",
+              u.data("perf.name").c_str(), u.get("perf.program"));
+        u.click("topbar/next_patch");
+        CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.program", 0); }), "Next past C128 left \"%s\" at %g",
+              u.data("perf.name").c_str(), u.get("perf.program"));
 
         // The scales are the skin's, each drawn at its own size rather than the 1x canvas magnified, picked on the
         // Options page, where the window's own is lit.

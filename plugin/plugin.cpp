@@ -573,6 +573,7 @@ public:
     void saving() override {
         std::lock_guard<std::mutex> g(ctl);
         step();   // a session or a program change the worker has not reached yet is part of what is saved
+        if (st.loads() == loadsSeen) syncParams();   // and so is an edit no block has taken to the engine yet
         std::vector<uint8_t> dump;
         dev.getState(dump);
         st.setData("fsvr.engine", b64(dump.data(), dump.size()));
@@ -659,7 +660,6 @@ private:
     std::vector<uint8_t> outMsg = std::vector<uint8_t>(64);
     std::array<uint8_t, 619> voiceBulk;
     int bankMsb[16], bankLsb[16];
-    int perfBankSel = -1;              // the performance bank a bank select chose (0x40 Int .. 0x43 PrC)
     uint32_t noise[4] = {1, 1, 1, 1};  // per part, the morph jitter's generator
     int seedSeen[4] = {-1, -1, -1, -1};
     std::atomic<int> lastNote{-1};
@@ -850,7 +850,7 @@ private:
         }
     }
 
-    // Audio thread: every param that moved since the engine last heard of it.
+    // Audio thread, or saving(): every param that moved since the engine last heard of it.
     void syncParams() {
         bool morphed[4] = {false, false, false, false};
         auto changed = [&](int i, double v) {
@@ -951,14 +951,9 @@ private:
         }
         if (st8 == 0xB0 && n >= 3) {
             const int cc = b[1], v = b[2];
-            if (cc == 0) bankMsb[ch] = v;
-            if (cc == 32) {                        // the engine's own rule (midi.cpp control_change)
-                bankLsb[ch] = v;
-                if (model.sys[0x12] && bankMsb[ch] == 0x3F) {
-                    if (v >= 0x40 && v <= 0x43) perfBankSel = v;
-                    for (int p = 0; p < 4; ++p)
-                        if (v <= 0x0B && listens(p, ch)) st.set((size_t)partBank[p], v + 1);
-                }
+            if (cc == 0 || cc == 32) {             // kept for the next program change, as on the unit
+                (cc ? bankLsb : bankMsb)[ch] = v;
+                return;
             }
             if (cc != 64 && cc != 11) adoptWanted = true;   // most write a part byte; the wheel moves the bytes its sets edit
         }
@@ -972,14 +967,16 @@ private:
         dev.sendMidi(b, (size_t)n);
     }
 
-    // Program change as the FS1R takes it, out of the factory banks and the user library: on the performance channel in Performance mode a performance of the bank selected (Int = the user's), in Multi mode a voice for each part on the channel, from its bank.
+    // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the user library
+    // (Int): on the performance channel a performance, on another a voice for each part there, in Multi mode or with
+    // the performance channel off.
     void programChange(int ch, int prog) {
         if (!model.sys[0x13]) return;              // program change receive off
+        int lsb = -1;                              // the bank selected since the last one, -1 for the current bank
+        if (model.sys[0x12] && bankMsb[ch] == 0x3F) std::swap(lsb, bankLsb[ch]);
         const int pc = perfChannel();
-        if (model.sys[0x08] == 0) {
-            if (!(pc == 0x10 || (pc != 0x7F && ch == pc))) return;
-            int bank = perfBankSel;
-            if (bank < 0x40) bank = get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
+        if (pc == 0x10 || pc == ch) {
+            const int bank = lsb >= 0x40 && lsb <= 0x43 ? lsb : get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
             if (bank == 0x40) {
                 if (prog + 1 <= userPerfs.load()) { st.set((size_t)perfUser, prog + 1); st.set((size_t)perfBank, 1); }
             } else {
@@ -988,10 +985,12 @@ private:
             }
             return;
         }
+        if (pc != 0x7F && !model.sys[0x08]) return;
         for (int p = 0; p < 4; ++p) {
             if (!listens(p, ch) || get(partBank[p]) == 0) continue;
-            if (get(partBank[p]) == 1) st.set((size_t)partUser[p], prog + 1);
-            else st.set((size_t)partProgram[p], prog + 1);
+            const int bank = lsb >= 0 && lsb <= 0x0B ? lsb + 1 : (int)get(partBank[p]);
+            st.set((size_t)(bank == 1 ? partUser : partProgram)[p], prog + 1);
+            st.set((size_t)partBank[p], bank);
         }
     }
 
@@ -1273,8 +1272,36 @@ private:
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
         const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
         if (perf) {
-            if (get(perfBank) == 1) loadUserPerf(userPerf = (int)get(perfUser));
-            else loadFactoryPerf((int)get(perfProgram));
+            if (get(perfBank) == 1) {
+                const int want = (int)get(perfUser);
+                const int count = (int)lib.perfs.size();
+                int n = want;
+                if (count <= 0) n = 1;
+                else {
+                    const int maxUser = (int)st.def((size_t)perfUser).max;
+                    const int cur = userPerf >= 1 && userPerf <= count ? userPerf : 0;
+                    const int curBank = cur ? lib.perfs[(size_t)cur - 1].bank : -1;
+                    auto firstInBank = [&](int bank) {
+                        for (int i = 1; i <= count; ++i)
+                            if (lib.perfs[(size_t)i - 1].bank == bank) return i;
+                        return 1;
+                    };
+                    auto lastInBank = [&](int bank) {
+                        int last = 0;
+                        for (int i = 1; i <= count; ++i)
+                            if (lib.perfs[(size_t)i - 1].bank == bank) last = i;
+                        return last ? last : count;
+                    };
+                    if (want == maxUser) n = lastInBank(curBank);   // Previous at the first wraps to the last of the bank
+                    else if (want > count) n = firstInBank(curBank); // Next at the last wraps to the first of the bank
+                    else if (curBank >= 0 && want >= 1 && want <= count && lib.perfs[(size_t)want - 1].bank != curBank &&
+                             (want == cur + 1 || want == cur - 1))
+                        n = want > cur ? firstInBank(curBank) : lastInBank(curBank);
+                    else if (want < 1) n = curBank >= 0 ? lastInBank(curBank) : 1;
+                }
+                if (n != want) put(perfUser, n);
+                loadUserPerf(userPerf = n);
+            } else loadFactoryPerf((int)get(perfProgram));
         }
         for (int p = 0; p < 4; ++p) {
             if (moved(partOn[p])) lamp(p);

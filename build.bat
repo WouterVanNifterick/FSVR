@@ -46,6 +46,7 @@ if "%~1"=="" (
   python "%~dp0tests\check_formant.py" || goto :done
   python "%~dp0tests\check_presets.py"
 ) else if "%~1"=="plugin" (
+  python "%~dp0tests\check_skin.py" || goto :done
   cmake -S . -B build\x64 -G "Visual Studio 17 2022" -A x64 -DFSVR_BUILD_PLUGIN=ON || goto :done
   cmake --build build\x64 --config Release -- -m || goto :done
   cmake -S . -B build\x86 -G "Visual Studio 17 2022" -A Win32 -DFSVR_BUILD_PLUGIN=ON || goto :done
