@@ -1049,6 +1049,7 @@ private:
                 std::lock_guard<std::mutex> g(ctl);
                 step();
             }
+            if (!n) openSearch();   // here, so that a host which only looks at the plug-in opens nothing, and a request finds it open
             requests();
             if (fseqPos >= 0) st.set((size_t)fseqPos, dev.fseqPosition());   // the Fseq page's playback line
             if (++n % 30 == 0) {   // under ctl: a rescan rebuilds the banks a host's save reads
@@ -1056,7 +1057,6 @@ private:
                 if (lib.rescan()) writeLists();
                 libraryError();
             }
-            if (n == 1) openSearch();   // here, so that a host which only looks at the plug-in opens nothing
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
@@ -1396,19 +1396,10 @@ private:
     // category the browser had while the voice is in it, else All. Nothing moves for a part that is off, or whose
     // internal voice no bank holds.
     void focus(int p) {
-        const int vb = (int)get(partBank[p]);
-        int bank = -1, cat = 0;   // browse.bank, and the voice's browse.category
-        if (vb == 1 && userVoice[p] >= 1 && userVoice[p] <= (int)lib.voices.size()) {
-            const Library::Ref& r = lib.voices[(size_t)userVoice[p] - 1];
-            const Item& v = lib.banks[(size_t)r.bank].voices[(size_t)r.index];
-            bank = r.bank + 1;
-            cat = std::clamp(v.category, 0, 22) + 2;
-        } else if (vb >= 2) {
-            bank = 0;
-            const int v = factoryVoice(vb, (int)get(partProgram[p]) - 1);
-            cat = v >= 0 ? factory.voices[(size_t)v].category + 2 : 0;
-        }
-        if (bank < 0) return;
+        const Target t = nowPlaying(1, p);
+        const Item* v = itemOf(t);
+        if (!v) return;
+        const int bank = t.user ? refOf(t)->bank + 1 : 0, cat = std::clamp(v->category, 0, 22) + 2;   // as browse.bank and browse.category have them
         const int c = (int)get(browseCategory);
         if (bank == (int)get(browseBank) && get(browseAll) == 0 && (c == 0 || c == cat)) return;
         put(browseBank, bank);
@@ -1665,6 +1656,7 @@ private:
         st.setData("voice.user.list", voices);
         st.setData("fseq.user.list", fseqs);
         st.setData("bank.list", banks);
+        search.call(valueOf({{"op", Value::string("refresh")}}), [](const Value&) {});
         writeRows();
     }
 
@@ -1674,8 +1666,8 @@ private:
     void writeRows() {
         static const char* lists[3] = {"live.browse.perf.list", "live.browse.voice.list", "live.browse.fseq.list"};
         static const char* starLists[3] = {"live.star.perf", "live.star.voice", "live.star.fseq"};
-        const int bank = (int)get(browseBank) - 1, cat = (int)get(browseCategory) - 2;
-        const bool all = get(browseAll) != 0;
+        const int bank = (int)sel[(size_t)browseBank] - 1, cat = (int)sel[(size_t)browseCategory] - 2;   // as selectors() saw them
+        const bool all = sel[(size_t)browseAll] != 0;
         for (int kind = 0; kind < 3; ++kind) {
             std::string out, stars;
             browsed[kind].clear();
@@ -1690,11 +1682,9 @@ private:
                 out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
                 if (search.found("stars", key)) stars += code + "\t1\n";
             };
-            const size_t own = (kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs).size();
-            for (size_t i = 0; i < own && (all || bank < 0); ++i) add({kind, 0, (int)i}, "Yamaha FS1R");
-            const std::vector<Library::Ref>& refs = kind == 0 ? lib.perfs : kind == 1 ? lib.voices : lib.fseqs;
-            for (size_t i = 0; i < refs.size(); ++i)
-                if (all || refs[i].bank == bank) add({kind, (int)i + 1, -1}, lib.banks[(size_t)refs[i].bank].name);
+            for (int i = 0; (all || bank < 0) && itemOf({kind, 0, i}); ++i) add({kind, 0, i}, "Yamaha FS1R");
+            for (int n = 1; const Library::Ref* ref = refOf({kind, n, -1}); ++n)
+                if (all || ref->bank == bank) add({kind, n, -1}, lib.banks[(size_t)ref->bank].name);
             st.setData(lists[kind], out);
             st.setData(starLists[kind], stars);
         }
@@ -1724,12 +1714,9 @@ private:
         auto set = [&](int i, int v) {   // a click the worker has not acted on yet stays
             if (i >= 0 && st.get((size_t)i) == sel[(size_t)i] && get(i) != v) put(i, v);
         };
-        set(browsePerf, row(get(perfBank) == 1 ? Target{0, userPerf, -1} : Target{0, 0, (int)get(perfProgram)}));
-        for (int p = 0; p < 4; ++p) {
-            const int bank = (int)get(partBank[p]);
-            set(browseVoice[p], row(bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)}));
-        }
-        set(browseFseq, row(get(fseqBank) == 0 ? Target{2, userFseq, -1} : Target{2, 0, (int)get(fseqNumber)}));
+        set(browsePerf, row(nowPlaying(0)));
+        for (int p = 0; p < 4; ++p) set(browseVoice[p], row(nowPlaying(1, p)));
+        set(browseFseq, row(nowPlaying(2)));
     }
 
     // ---- requests from the GUI ---------------------------------------------------------------------
@@ -2070,25 +2057,24 @@ private:
     }
 
     void openSearch() {
-        std::map<std::string, std::vector<uint8_t>> files;
+        std::vector<std::string> files;
         for (const char* f : {"fs1r_performances.syx", "fs1r_presets.syx", "fs1r_fseqs.syx", "1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx", "templates.syx"})
-            files["Yamaha FS1R/" + std::string(f)] = factoryBytes(f);
+            files.push_back("Yamaha FS1R/" + std::string(f));
+        auto read = [](const std::string& file, std::vector<uint8_t>& out) {
+            out = factoryBytes(file.c_str() + file.find('/') + 1);
+            return !out.empty();
+        };
         std::error_code ec;
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
         std::string err;
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
-        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), sounds, err);
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory.voices, sounds, err);
         std::lock_guard<std::mutex> g(ctl);
         if (!open) message("No search and no stars: " + err);
-        else if (first) starRatings(), writeRows();
+        else if (first) starRatings();
     }
 
     using Value = synp::json::Value;
-    static Value valueOf(std::vector<std::pair<std::string, Value>> members) {
-        Value v = Value::object();
-        v.members = std::move(members);
-        return v;
-    }
 
     // Ratings.json, which FSVR kept before the stars: its presets rated 4 or 5 get one, once. It names a preset by its
     // kind and its sysex's FNV-1a hash.
@@ -2096,18 +2082,19 @@ private:
         std::vector<uint8_t> raw;
         Json ratings;
         if (!readFile(optionsFile("Ratings.json"), raw) || !hollow::parseJson(std::string(raw.begin(), raw.end()), ratings)) return;
+        std::vector<std::string> keys;
         auto rated = [&](const Target& t) {
             uint64_t h = 1469598103934665603ull;
             for (uint8_t b : itemOf(t)->syx) h = (h ^ b) * 1099511628211ull;
             char name[20];
             std::snprintf(name, sizeof name, "%c%016llx", "pvf"[t.kind], (unsigned long long)h);
-            if (ratings[name].integer() >= 4) star(keyOf(t), true);
+            if (ratings[name].integer() >= 4) keys.push_back(keyOf(t));
         };
-        const size_t own[3] = {factory.perfs.size(), factory.voices.size(), factory.fseqs.size()}, user[3] = {lib.perfs.size(), lib.voices.size(), lib.fseqs.size()};
         for (int kind = 0; kind < 3; ++kind) {
-            for (size_t i = 0; i < own[kind]; ++i) rated({kind, 0, (int)i});
-            for (size_t i = 1; i <= user[kind]; ++i) rated({kind, (int)i, -1});
+            for (int i = 0; itemOf({kind, 0, i}); ++i) rated({kind, 0, i});
+            for (int n = 1; itemOf({kind, n, -1}); ++n) rated({kind, n, -1});
         }
+        star(keys, true);
     }
 
     // A star clicked: "code<TAB>1<TAB>count". The count is new with each click, so a click is taken once by its value and the
@@ -2123,20 +2110,18 @@ private:
         }
     }
 
-    void star(const std::string& key, bool on) {
-        search.change(valueOf({{"op", Value::string("star")}, {"keys", Value::strings({key})}, {"on", Value::boolean(on)}}), "stars", key, on);
+    void star(const std::vector<std::string>& keys, bool on) {
+        search.change(valueOf({{"op", Value::string("star")}, {"keys", Value::strings(keys)}, {"on", Value::boolean(on)}}), "stars", on);
     }
 
     // New sysex gives a preset of a .syx another key: what the user said of it goes along.
     void rekeyed(const std::string& was, const std::string& now) {
         if (was == now) return;
-        if (search.found("stars", was)) star(was, false), star(now, true);
+        if (search.found("stars", was)) star({was}, false), star({now}, true);
     }
 
     void toggleStar(const Target& t) {
-        if (!itemOf(t)) return;
-        star(keyOf(t), !search.found("stars", keyOf(t)));
-        writeRows();
+        if (itemOf(t)) star({keyOf(t)}, !search.found("stars", keyOf(t)));
     }
 
     // The Init Patch's file: Init.synp, else an Init.fsvr as FSVR wrote it before patch files (XML); "" for none.
@@ -2512,6 +2497,13 @@ private:
         return t.user >= 1 && t.user <= (int)l.size() ? &l[(size_t)t.user - 1] : nullptr;
     }
 
+    Target nowPlaying(int kind, int p = 0) const {   // the performance, part p's voice or the Fseq
+        if (kind == 0) return get(perfBank) == 1 ? Target{0, userPerf, -1} : Target{0, 0, (int)get(perfProgram)};
+        if (kind == 2) return get(fseqBank) == 0 ? Target{2, userFseq, -1} : Target{2, 0, (int)get(fseqNumber)};
+        const int bank = (int)get(partBank[p]);
+        return bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)};
+    }
+
     void describeItem(const std::string& ctx) {   // under ctl
         std::vector<std::string> f;
         for (size_t a = 0; a <= ctx.size();) {
@@ -2759,6 +2751,7 @@ private:
 
     void startMeasuring() {
         const int kind = browseTab() == "voice" ? 1 : 0;
+        sounds->stamp();   // reads what another instance measured
         for (auto& t : browsed[kind]) {
             const Item& it = *itemOf(t);
             const std::string key = synp::hashKey(it.syx);
@@ -2768,7 +2761,7 @@ private:
     }
 
     void keepMeasured() {
-        if (!measured.empty()) sounds->add(measured);   // the library reads its files again for the new tags
+        if (!measured.empty()) sounds->add(measured);
         measured.clear();
     }
 
@@ -2778,10 +2771,13 @@ private:
             measured[toMeasure.back().first] = measuring.get();
             toMeasure.pop_back();
             message("Measured " + std::to_string(measured.size()) + " sounds, " + std::to_string(toMeasure.size()) + " to go");
-            if (toMeasure.empty()) keepMeasured();
+            if (toMeasure.empty()) {
+                keepMeasured();
+                search.call(valueOf({{"op", Value::string("refresh")}}), [](const Value&) {});   // which takes in the new tags
+            }
         }
         if (!toMeasure.empty()) measuring = std::async(std::launch::async, characterOf, toMeasure.back().second);
-        if (const char* caption = toMeasure.empty() ? "" : "Stop"; st.data("live.measure") != caption) st.setData("live.measure", caption);
+        st.setData("live.measure", toMeasure.empty() ? "" : "Stop");
     }
 
     // ---- the monitor -------------------------------------------------------------------------------

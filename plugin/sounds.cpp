@@ -66,7 +66,6 @@ std::string Sounds::stamp() {
 
 bool Sounds::has(const std::string& key) {
     std::lock_guard<std::mutex> g(m_);
-    read();
     return tags_.count(key) != 0;
 }
 
@@ -81,7 +80,7 @@ void Sounds::add(const std::map<std::string, std::vector<std::string>>& measured
     read();
     Value v = Value::object();
     for (auto& [key, tags] : measured) tags_[key] = tags;
-    for (auto& [key, tags] : tags_) v.set(key, Value::strings(tags));
+    for (auto& [key, tags] : tags_) v.members.emplace_back(key, Value::strings(tags));
     const std::string text = synp::json::stringify(v, 0);
     writeFile(path_, std::vector<uint8_t>(text.begin(), text.end()));
 }

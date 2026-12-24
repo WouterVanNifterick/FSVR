@@ -19,7 +19,7 @@ std::vector<std::string> characterOf(const Loads& loads);
 class Sounds {
 public:
     explicit Sounds(std::string path) : path_(std::move(path)) {}
-    std::string stamp();   // another once the file changed
+    std::string stamp();   // another once the file changed, which it then reads
     bool has(const std::string& key);
     std::vector<std::string> tags(const std::string& key);
     void add(const std::map<std::string, std::vector<std::string>>& measured);
