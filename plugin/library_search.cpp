@@ -2,6 +2,7 @@
 #include "preset_features.h"
 #include "synp/library.h"
 #include "synp/synp.h"
+#include <algorithm>
 #include <mutex>
 #include <utility>
 
@@ -18,7 +19,7 @@ class Adapter final : public synp::Adapter {
     std::vector<fsvr::Item> presets;   // the voices a performance plays from PrA to PrK
 
 public:
-    explicit Adapter(const std::vector<uint8_t>& voices) : presets(readPatches(voices, "").voices) {}
+    explicit Adapter(std::vector<fsvr::Item> p) : presets(std::move(p)) {}
     std::string id() const override { return "fsvr"; }
     std::string version() const override { return "2"; }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
@@ -72,22 +73,19 @@ LibrarySearch::~LibrarySearch() {
     if (wrote_) lib_->callNow(Value::object());   // the library drops what still waits when it closes: this waits behind the change
 }
 
-bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::map<std::string, std::vector<uint8_t>> builtin, std::string& err) {
+bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
+                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
-    c.adapters = {std::make_shared<Adapter>(builtin["Yamaha FS1R/fs1r_presets.syx"])};
+    c.watch = 0;   // FSVR looks for changes itself, and asks for a refresh
+    c.adapters = {std::make_shared<Adapter>(std::move(presets))};
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";
-    for (auto& f : builtin) factory.files.push_back(f.first);
-    factory.read = [builtin = std::move(builtin)](const std::string& name, std::vector<uint8_t>& out) {
-        const auto f = builtin.find(name);
-        if (f == builtin.end()) return false;
-        out = f->second;
-        return true;
-    };
+    factory.files = std::move(builtin);
+    factory.read = std::move(read);
     user.id = "user";
     user.path = folder;
     user.writable = true;
@@ -108,7 +106,9 @@ bool LibrarySearch::open(const std::string& userData, const std::string& folder,
 
 void LibrarySearch::call(Value request, std::function<void(const Value&)> done) {
     if (!lib_) return;
+    wrote_ |= !done;
     lib_->call(std::move(request), [box = inbox_, done = std::move(done)](Value answer) {
+        if (!done) return;
         std::lock_guard<std::mutex> g(box->m);
         box->answers.push_back([done, answer = std::move(answer)] { done(answer); });
     });
@@ -117,19 +117,18 @@ void LibrarySearch::call(Value request, std::function<void(const Value&)> done) 
 void LibrarySearch::ask(const std::string& name, size_t offset) {
     Query& q = queries_[name];
     if (!offset) ++q.asked, q.coming.clear();
-    if (q.query.type != Value::Object) return;
-    Value request = Value::object();
-    request.set("op", Value::string("search"));
-    request.set("query", q.query);
-    request.set("fold", Value::boolean(false));
-    request.set("offset", Value::number((double)offset));
-    request.set("limit", Value::number((double)kPage));
-    call(std::move(request), [this, name, asked = q.asked, offset](const Value& answer) {
+    if (q.query.type != Value::Object) {
+        news_ = true;
+        return;
+    }
+    const Value request = valueOf({{"op", Value::string("search")}, {"query", q.query}, {"fold", Value::boolean(false)},
+                                   {"offset", Value::number((double)offset)}, {"limit", Value::number((double)kPage)}});
+    call(request, [this, name, asked = q.asked, offset](const Value& answer) {
         Query& q = queries_[name];
         const Value* ok = answer.get("ok");
         const Value* rows = ok ? ok->get("rows") : nullptr;
         if (!rows || asked != q.asked) return;
-        for (auto& row : rows->items) q.coming.insert(row.get("key")->str());
+        for (auto& row : rows->items) q.coming[row.get("key")->str()] = std::max(1, (int)row.get("mark")->n);
         if (rows->items.size() == kPage) return ask(name, offset + kPage);
         news_ |= q.fresh || q.coming != q.keys;
         q.fresh = false;
@@ -139,23 +138,30 @@ void LibrarySearch::ask(const std::string& name, size_t offset) {
 
 void LibrarySearch::find(const std::string& name, Value query) {
     Query& q = queries_[name];
-    if (query.type == Value::Object) query.set("entries", Value::boolean(true));
+    if (query.type == Value::Object) {
+        query.set("entries", Value::boolean(true));
+        if (!query.get("junk")) query.set("junk", Value::string("show"));
+    }
     q.query = std::move(query);
     q.keys.clear();
     q.fresh = true;
     ask(name);
 }
 
-bool LibrarySearch::found(const std::string& name, const std::string& key) const {
+int LibrarySearch::found(const std::string& name, const std::string& key) const {
     const auto q = queries_.find(name);
-    return q != queries_.end() && q->second.keys.count(key);
+    if (q == queries_.end()) return 0;
+    const auto k = q->second.keys.find(key);
+    return k == q->second.keys.end() ? 0 : k->second;
 }
 
-void LibrarySearch::change(Value request, const std::string& name, const std::string& key, bool in) {
-    if (in) queries_[name].keys.insert(key);
-    else queries_[name].keys.erase(key);
-    call(std::move(request), [](const Value&) {});
-    wrote_ = true;
+void LibrarySearch::change(Value request, const std::string& name, int as) {
+    for (auto& key : request.get("keys")->stringList()) {
+        if (as) queries_[name].keys[key] = as;
+        else queries_[name].keys.erase(key);
+    }
+    news_ = true;
+    call(std::move(request), nullptr);
     ask(name);
 }
 
@@ -168,11 +174,10 @@ bool LibrarySearch::poll() {
         changed = std::exchange(inbox_->changed, false);
         answers.swap(inbox_->answers);
     }
-    if (changed) ++changes_, news_ = true;
     for (auto& a : answers) a();
-    for (auto& [name, q] : queries_) {
-        if (changed) ask(name);
-        if (q.query.type != Value::Object) news_ |= std::exchange(q.fresh, false);
+    if (changed) {
+        news_ = true;
+        for (auto& q : queries_) ask(q.first);
     }
     return std::exchange(news_, false);
 }
