@@ -96,6 +96,8 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Right-click a preset** to delete or rename it, or to edit, copy or paste its attributes (its category). The built-in banks' presets are read only, but their attributes open to read and copy.
 - **Right-click a bank** to delete or rename it. A deleted bank's file or folder moves to the library's `Deleted` folder, so it can come back.
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
+- **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on.
+- **A bank named Internal** is the FS1R's internal memory: MSB 63, LSB 64 for its performances and 0 for its voices.
 
 ## Fseqs
 
@@ -116,7 +118,7 @@ The square's position and random amounts are host params, so they automate. The 
 
 ## MIDI
 
-Notes, bend, aftertouch, controllers, RPN and NRPN, clock and sysex reach the engine as the unit takes them, and the performance's controller sets route the sources to the destinations. Program change follows the unit's system settings: on the performance channel it picks a performance of the bank last selected (bank select MSB 63, then LSB 64 for your library's performances, 65 to 67 for Preset A to C); on another channel, in Multi mode or with the performance channel off, it picks a voice for each part there (LSB 0 to 11 selects Int or PrA to PrK). The receive switches on the Performance page gate both. A sysex dump or parameter change sent to the plug-in is taken as the unit takes it, which is how an external editor drives it, and dump requests are answered on the plug-in's MIDI output.
+Notes, bend, aftertouch, controllers, RPN and NRPN, clock and sysex reach the engine as the unit takes them, and the performance's controller sets route the sources to the destinations. Program change follows the unit's system settings: on the performance channel it picks a performance of the bank last selected (bank select MSB 63, then LSB 64 for Int, 65 to 67 for Preset A to C); on another channel, in Multi mode or with the performance channel off, it picks a voice for each part there (LSB 0 to 11 selects Int or PrA to PrK). Any other MSB from 1 to 127 selects the library bank with that number; without one, a program change does nothing. The receive switches on the Performance page gate both. A sysex dump or parameter change sent to the plug-in is taken as the unit takes it, which is how an external editor drives it, and dump requests are answered on the plug-in's MIDI output.
 
 ## Sessions
 

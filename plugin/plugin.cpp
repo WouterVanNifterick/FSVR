@@ -689,7 +689,7 @@ private:
     float scopeShown[32] = {};         // the harmonics the monitor last published
     bool scopeDrawn = false;
     int levelShown[4][17] = {};        // each part's levels as last published, in hundredths: 16 operators, then the part
-    std::atomic<int> userPerfs{0};     // lib.perfs.size() for the audio thread, which never touches the library itself
+    std::atomic<int> perfProgrammed{-1}, voiceProgrammed[4] = {-1, -1, -1, -1};   // a program change's pick from the library, for the worker: bank << 14 | program
 
     // ---- setup -----------------------------------------------------------------------------------
 
@@ -955,6 +955,7 @@ private:
             const int cc = b[1], v = b[2];
             if (cc == 0 || cc == 32) {             // kept for the next program change, as on the unit
                 (cc ? bankLsb : bankMsb)[ch] = v;
+                if (!cc && v != 0x3F) bankLsb[ch] = -1;
                 return;
             }
             if (cc != 64 && cc != 11) adoptWanted = true;   // most write a part byte; the wheel moves the bytes its sets edit
@@ -969,29 +970,34 @@ private:
         dev.sendMidi(b, (size_t)n);
     }
 
-    // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the user library
-    // (Int): on the performance channel a performance, on another a voice for each part there, in Multi mode or with
-    // the performance channel off.
+    // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the library's
+    // Internal bank: on the performance channel a performance, on another a voice for each part there, in Multi mode or
+    // with the performance channel off. Bank select MSB 1 to 127, other than the unit's 63, is the library bank of that
+    // number, and LSB its next 128 programs.
     void programChange(int ch, int prog) {
         if (!model.sys[0x13]) return;              // program change receive off
         int lsb = -1;                              // the bank selected since the last one, -1 for the current bank
-        if (model.sys[0x12] && bankMsb[ch] == 0x3F) std::swap(lsb, bankLsb[ch]);
+        const int msb = model.sys[0x12] ? bankMsb[ch] : -1, user = msb > 0 && msb != 0x3F ? msb : 0;
+        if (msb == 0x3F) std::swap(lsb, bankLsb[ch]);
+        const int programmed = user << 14 | (user ? std::max(0, bankLsb[ch]) : 0) << 7 | prog;
         const int pc = perfChannel();
         if (pc == 0x10 || pc == ch) {
             const int bank = lsb >= 0x40 && lsb <= 0x43 ? lsb : get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
-            if (bank == 0x40) {
-                if (prog + 1 <= userPerfs.load()) { st.set((size_t)perfUser, prog + 1); st.set((size_t)perfBank, 1); }
-            } else {
-                st.set((size_t)perfProgram, (bank - 0x41) * 128 + prog);
-                st.set((size_t)perfBank, 0);
-            }
+            const bool library = user || bank == 0x40;
+            perfProgrammed = library ? programmed : -1;
+            if (library) return;
+            st.set((size_t)perfProgram, (bank - 0x41) * 128 + prog);
+            st.set((size_t)perfBank, 0);
             return;
         }
         if (pc != 0x7F && !model.sys[0x08]) return;
         for (int p = 0; p < 4; ++p) {
             if (!listens(p, ch) || get(partBank[p]) == 0) continue;
             const int bank = lsb >= 0 && lsb <= 0x0B ? lsb + 1 : (int)get(partBank[p]);
-            st.set((size_t)(bank == 1 ? partUser : partProgram)[p], prog + 1);
+            const bool library = user || bank == 1;
+            voiceProgrammed[p] = library ? programmed : -1;
+            if (library) continue;
+            st.set((size_t)partProgram[p], prog + 1);
             st.set((size_t)partBank[p], bank);
         }
     }
@@ -1071,6 +1077,8 @@ private:
             else if (host == FseqPart && off && (model.perf[0x15] & 7) != 0) fseqOn();
         }
         selectors();
+        play(0, numbered(0, perfProgrammed.exchange(-1)), 0);
+        for (int p = 0; p < 4; ++p) play(1, numbered(1, voiceProgrammed[p].exchange(-1)), p);
         voiceNames();
         lcdPerf();
         fxFollow();
@@ -1200,9 +1208,9 @@ private:
             if (fv >= 0 && fv < (int)factory.voices.size()) {
                 loadVoiceItem(factory.voices[(size_t)fv], p);
                 loaded = true;
-            } else if (const Item* u = vb == 1 ? lib.voice(prog + 1) : nullptr) {
-                loadVoiceItem(*u, p);
-                putUser(partUser[p], userVoice[p], prog + 1);
+            } else if (const int n = vb == 1 ? numbered(1, prog) : 0) {
+                loadVoiceItem(*lib.voice(n), p);
+                putUser(partUser[p], userVoice[p], n);
                 loaded = true;
             }
         }
@@ -1475,7 +1483,7 @@ private:
             else if (fv >= 0 && fv < (int)factory.voices.size()) loadVoiceItem(factory.voices[(size_t)fv], p);
             else if (vb == 1) {
                 if (const Item* v = internal(bank, &Bank::voices, prog)) from(v);
-                else if (const Item* u = lib.voice(prog + 1)) { loadVoiceItem(*u, p); putUser(partUser[p], userVoice[p], prog + 1); }
+                else if (const int n = numbered(1, prog)) { loadVoiceItem(*lib.voice(n), p); putUser(partUser[p], userVoice[p], n); }
             }
         }
         if (bank && perf.fseq >= 0) {
@@ -1487,9 +1495,9 @@ private:
                 if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
             } else if (const Item* f = internal(bank, &Bank::fseqs, num)) {
                 dev.loadSyx(f->syx.data(), f->syx.size(), 0, 0);
-            } else if (const Item* u = lib.fseq(num + 1)) {
-                dev.loadSyx(u->syx.data(), u->syx.size(), 0, 0);
-                putUser(fseqUser, userFseq, num + 1);
+            } else if (const int n = numbered(2, num)) {
+                dev.loadSyx(lib.fseq(n)->syx.data(), lib.fseq(n)->syx.size(), 0, 0);
+                putUser(fseqUser, userFseq, n);
             }
         }
         // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
@@ -1542,17 +1550,37 @@ private:
 
     // The Fseq the performance's bank and number name, which the host just picked.
     void loadNamedFseq() {
-        const int n = model.perf[0x17];
-        if (model.perf[0x16] & 1) return loadFactoryFseq(n);
-        if (!lib.fseq(n + 1)) return;
-        putUser(fseqUser, userFseq, n + 1);
-        loadUserFseq(n + 1);
+        if (model.perf[0x16] & 1) return loadFactoryFseq(model.perf[0x17]);
+        const int n = numbered(2, model.perf[0x17]);
+        if (!n) return;
+        putUser(fseqUser, userFseq, n);
+        loadUserFseq(n);
     }
 
-    // A row of the browsed user bank: list 0 performances, 1 voices (into part p), 2 Fseqs.
+    // The number MIDI selects a bank by: 5 for "5 Live", 0 for Internal, the FS1R's own memory, -1 for none.
+    static int bankNumber(const std::string& name) {
+        if (name == "Internal") return 0;
+        const size_t end = std::min(name.find(' '), name.size());
+        const int n = end <= 3 && name.find_first_not_of("0123456789") >= end ? std::atoi(name.c_str()) : 0;
+        return n ? n : -1;
+    }
+
+    // The U number of a program, bank << 14 | its place, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
+    int numbered(int list, int program) const {
+        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k)
+            if (bankNumber(lib.banks[(size_t)k].name) == program >> 14)
+                return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, program & 0x3FFF);
+        return 0;
+    }
+
+    // A row of the browsed user bank.
     void pick(int list, int row, int p) {
-        if (row < 1 || row > (int)browsed[list].size()) return;
-        const int n = browsed[list][(size_t)row - 1];
+        if (row >= 1 && row <= (int)browsed[list].size()) play(list, browsed[list][(size_t)row - 1], p);
+    }
+
+    // U number n of list 0 performances, 1 voices (into part p), 2 Fseqs.
+    void play(int list, int n, int p) {
+        if (!n) return;
         if (list == 0) {
             putUser(perfUser, userPerf, n);
             put(perfBank, 1);
@@ -1590,7 +1618,6 @@ private:
     }
 
     void writeLists() {   // after every change to the library
-        userPerfs = (int)lib.perfs.size();
         std::string perfs, voices, fseqs, banks;
         for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index]) + "\n";
         for (auto& r : lib.voices) {
