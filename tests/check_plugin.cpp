@@ -275,7 +275,7 @@ int main() {
     a.set("perf.program", 1);
     CHECK(a.until([&] { return a.is("part.bank.p1", 3) && a.is("part.program.p1", 95) && a.is("perf.category", 19); }),
           "A002 did not load (bank %g, program %g, category %g)", a.get("part.bank.p1"), a.get("part.program.p1"), a.get("perf.category"));
-    CHECK(a.until([&] { return a.data("morph.p1.bl") != zapVoice; }), "part 1 still holds %s", zapVoice.c_str());
+    CHECK(a.until([&] { return a.data("live.lcd.perf") == "A002 Shaman" && a.data("morph.p1.bl") != zapVoice; }), "part 1 still holds %s", zapVoice.c_str());   // the LCD line comes last in a load
 
     // Program change: bank select Preset B (LSB 0x42) then program 6 is B006. Part 1's voice is read first: B006's can
     // be in by the time the program is.
