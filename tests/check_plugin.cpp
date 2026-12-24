@@ -1655,6 +1655,51 @@ int main() {
         }
     }
 
+    // Own tags: added, listed in the menu, shown alone, and taken off again
+    {
+        Rig s;
+        auto tag = [&](const char* code, const std::string& was, const std::string& now) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("item.tags", "?");
+            s.st->setData("tags.request", "open");
+            CHECK(s.until([&] { return s.data("item.tags") == was; }), "%s has the tags \"%s\", not \"%s\"", code, s.data("item.tags").c_str(), was.c_str());
+            s.st->setData("item.tags", now);
+            s.st->setData("tags.request", "ok");
+            s.until([&] { return s.data("tags.request").empty(); });
+        };
+        s.until([&] { return !s.data("live.tag.menu").empty(); });
+        tag("A002", "", "warm,  for the gig ,warm");
+        tag("A004", "", "warm");
+        CHECK(s.until([&] { return s.data("live.tag.menu") == "Any Tag\tbrowse.tag=\nfor the gig\tbrowse.tag=for the gig\nwarm\tbrowse.tag=warm\n"; }), "the menu is \"%s\"", s.data("live.tag.menu").c_str());
+        s.st->setData("browse.tag", "warm");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 2; }), "\"warm\" lists %d performances", s.lines("live.browse.perf.list"));
+        tag("A002", "warm, for the gig", "");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 1 && s.data("live.tag.menu") == "Any Tag\tbrowse.tag=\nwarm\tbrowse.tag=warm\n"; }), "with A002's tags off \"warm\" lists %d",
+              s.lines("live.browse.perf.list"));
+        tag("A004", "warm", "");
+        s.st->setData("browse.tag", "");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no tag the list holds %d performances", s.lines("live.browse.perf.list"));
+        // a preset of a .syx keeps them under another name
+        std::vector<uint8_t> named = exported.syx;
+        const std::string one = "Tagged One  ";
+        std::copy(one.begin(), one.end(), named.begin() + 9);
+        writeBytes(tmp / "Library" / "Tagged.syx", named);
+        const auto row = [&](const std::string& name) {
+            const std::string list = s.data("perf.user.list");
+            const size_t at = ("\n" + list).find("\n" + name + "\t");
+            return at == std::string::npos ? 0 : (int)std::count(list.begin(), list.begin() + (long)at, '\n') + 1;
+        };
+        CHECK(s.until([&] { return row("Tagged One") > 0; }), "Tagged.syx is not in the list");
+        tag(("U" + std::to_string(row("Tagged One"))).c_str(), "", "mine");
+        s.until([&] { return s.data("live.tag.menu").find("mine") != std::string::npos; });
+        s.st->setData("item.new_name", "Tagged Two");
+        s.st->setData("item.request", "rename");
+        CHECK(s.until([&] { return row("Tagged Two") > 0; }), "Rename said \"%s\"", s.data("live.message").c_str());
+        s.st->setData("item.tags", "?");
+        CHECK(s.until([&] { s.st->setData("tags.request", "open"); return s.data("item.tags") == "mine"; }), "renamed, its tags are \"%s\"", s.data("item.tags").c_str());
+        fs::remove(tmp / "Library" / "Tagged.syx", ec);
+    }
+
     // The feature filter, on the factory's performances
     {
         Rig s;
