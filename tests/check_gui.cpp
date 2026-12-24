@@ -2375,14 +2375,22 @@ int main() {
             // Pixel by pixel: a drag moves the other points steadily, never back and forth, and a sideways drag never
             // changes a level. A stage with no swing at the press is not kept, so Level 3 dragged off Level 4 grows the
             // release at its speed, up to 8 px a pixel. Patches: plain, small swings, and Time Scale 7 with velocity and
-            // range 2, where a time barely changes a stage.
+            // range 2, where a time barely changes a stage. Without the readout, whose box can cover part of a handle.
             {
+                Json* readout = nullptr;
+                for (auto& w : u.skin->views.at("page_pitch").widgets)
+                    if (w.name == "envelope")
+                        for (auto& m : w.json.members)
+                            if (m.first == "readout") readout = &m.second;
+                CHECK(readout && readout->b, "the pitch EG has no readout to hide");
+                if (readout) readout->b = false;
                 const double patches[][12] = {{0, 25, -10, 0, 0, 50, 50, 50, 50, 0, 0, 0},
                                               {0, 5, -3, 0, 0, 60, 70, 80, 60, 0, 0, 0},
                                               {0, 12, 4, 6, 0, 40, 55, 65, 50, 1, 7, 2}};
-                struct Drag { int patch, point, dx, dy; };
+                struct Drag { int patch, point, dx, dy; bool fine = false; };   // fine: with Shift, a tenth of a pixel a step
                 const Drag drags[] = {{0, 1, 1, 0}, {0, 2, -1, 0}, {0, 3, 1, 0}, {0, 2, 0, 1}, {0, 4, 1, 0}, {1, 1, -1, 0}, {1, 2, 0, -1},
-                                      {1, 3, 0, 1}, {1, 4, 0, 1}, {2, 1, 1, 0}, {2, 2, -1, 0}, {2, 3, 0, 1}};
+                                      {1, 3, 0, 1}, {1, 4, 0, 1}, {2, 1, 1, 0}, {2, 2, -1, 0}, {2, 3, 0, 1},
+                                      {1, 2, 0, -1, true}};
                 auto load = [&](const double* patch) {   // the patch's params, and the handles it gives
                     for (size_t i = 0; i < std::size(pids); ++i) u.set(pid(pids[i]), patch[i]);
                     u.run(3);
@@ -2390,17 +2398,20 @@ int main() {
                 };
                 for (const Drag& d : drags) {
                     auto a = load(patches[d.patch]);
+                    const bool stays = !d.dx && d.point == 2;   // its stage keeps its swing on both sides of the levels it crosses
                     if (a.size() != 5) { CHECK(false, "the pitch EG plot shows %zu handles before a sweep", a.size()); break; }
                     double lv[5];
                     for (int k = 0; k < 5; ++k) lv[k] = u.get(pid(pids[k]));
                     u.gui.mouseMove(a[d.point].first, a[d.point].second, false);
                     u.gui.mouseDown(a[d.point].first, a[d.point].second, false, false, false);
-                    int step = 0, back = 0, last[5] = {};
+                    const int moves = d.fine ? 100 : 20;
+                    int step = 0, back = 0, off = 0, last[5] = {};
                     auto prev = a;
-                    for (int k = 1; k <= 20; ++k) {
-                        u.gui.mouseMove(a[d.point].first + d.dx * k, a[d.point].second + d.dy * k, false), u.run(1);
+                    for (int k = 1; k <= moves; ++k) {
+                        u.gui.mouseMove(a[d.point].first + d.dx * k, a[d.point].second + d.dy * k, d.fine), u.run(1);
                         auto b = handles();
                         if (b.size() != 5) continue;
+                        if (stays) off = std::max(off, std::abs(b[(size_t)d.point].first - a[(size_t)d.point].first));
                         for (int j = 0; j < 5; ++j) {
                             if (j == d.point) continue;
                             const int mx = b[(size_t)j].first - prev[(size_t)j].first;
@@ -2410,14 +2421,16 @@ int main() {
                         }
                         prev = b;
                     }
-                    u.gui.mouseUp(a[d.point].first + d.dx * 20, a[d.point].second + d.dy * 20, false);
+                    u.gui.mouseUp(a[d.point].first + d.dx * moves, a[d.point].second + d.dy * moves, false);
                     u.run(2);
                     bool levels = true;
                     for (int k = 0; k < 5; ++k) levels = levels && u.get(pid(pids[k])) == lv[k];
                     CHECK(step <= 10 && back <= 1, "the pitch EG's point %d dragged by (%d, %d) on patch %d moved another point %d px in a pixel, %d times back",
                           d.point, d.dx, d.dy, d.patch, step, back);
+                    CHECK(off <= 1, "the pitch EG's point %d dragged by (%d, %d) on patch %d left the pointer by %d px", d.point, d.dx, d.dy, d.patch, off);
                     CHECK(d.dy || levels, "the pitch EG's point %d dragged sideways on patch %d changed a level", d.point, d.patch);
                 }
+                if (readout) readout->b = true;
                 // Level 3 equals level 4 in the plain patch, so the release has no swing and its time does nothing:
                 // dragging level 3 down leaves time 4 alone rather than making the release instant to keep its one tick.
                 auto a = load(patches[0]);
