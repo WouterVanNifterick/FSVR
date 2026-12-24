@@ -338,17 +338,19 @@ int main() {
         u.click("topbar/knobs_tone");
         CHECK(u.shows("topbar/attack") && !u.shows("topbar/kn1"), "Tone did not show the part's knobs");
 
-        // Play, and Space on the Browser page alone, play a riff and stop it.
+        // Play, and Alt+A on every page, play a riff and stop it.
         auto playing = [&](bool on) { return u.until([&] { return (u.data("live.riff") == "Stop") == on; }); };
         u.click("pages/play");
         CHECK(playing(true), "Play did not play");
         u.shot("library_play");
-        CHECK(u.chord(' ', false, false) && playing(false), "Space did not stop the riff");
-        CHECK(u.chord(' ', false, false) && playing(true), "Space did not play the riff");
+        CHECK(u.gui.tipOf("pages/play").find("(Alt+A)") != std::string::npos, "Play's tooltip does not name Alt+A");
+        CHECK(u.altKey('A') && playing(false), "Alt+A did not stop the riff");
+        CHECK(u.altKey('A') && playing(true), "Alt+A did not play the riff");
         u.click("pages/play");
         CHECK(playing(false), "Stop did not stop it");
         u.click("tab_performance");
-        CHECK(!u.chord(' ', false, false), "Space on another page is not the host's");
+        CHECK(u.altKey('A') && playing(true), "Alt+A did not play the riff on another page");
+        CHECK(u.altKey('A') && playing(false), "Alt+A did not stop the riff on another page");
         u.click("tab_browser");
 
         // The LCD's arrows step the factory performances in the factory bank and the user performances in a user or
@@ -2858,8 +2860,9 @@ int main() {
         CHECK(u.until([&] { return u.get("browse.category") == 0 && u.lines("browse.perf.list") == 1; }), "back on the bank: category %g, %d rows",
               u.get("browse.category"), u.lines("browse.perf.list"));
         // A selected row keeps the keys that act on a selection and no others: Space and the letters are still
-        // the host's, or Space is Play on this page, and the chords still work.
+        // the host's transport and computer keyboard, and the chords still work.
         CHECK(u.gui.wantsKeys(), "a selected browser row did not take the keyboard");
+        CHECK(!u.chord(' ', false, false), "a selected browser row took Space from the host");
         CHECK(!u.chord('A', false, false), "a selected browser row took A from the host's computer keyboard");
         CHECK(u.gui.keyDown(KeyDown, false, false), "a selected browser row left Down to the host");
         CHECK(u.gui.keyDown(KeyEscape, false, false) && !u.gui.wantsKeys(), "Escape did not let go of the selected browser row");
