@@ -399,13 +399,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -1098,6 +1098,52 @@ int main() {
         settle();
         request("bank.request", "delete");
         CHECK(a.until([&] { return !lineOf("bank.list", "Folder"); }) && fs::exists(tmp / "Library" / "Deleted" / "Folder" / "2 Two.synp"), "Delete Bank did not move the folder to Deleted");
+    }
+
+    // A sound pack is a read-only bank ahead of the user's. Edit Pack makes a folder of it, with the same presets.
+    {
+        auto patch = [&](std::string name) {
+            fsvr::PatchFile p = exported;
+            p.name = name;
+            name.resize(12, ' ');
+            std::copy(name.begin(), name.end(), p.syx.begin() + 9);
+            return fsvr::writePatchFile(p);
+        };
+        const std::string named = "{\"title\": \"Mine\"}";
+        const std::vector<uint8_t> text = {'{', '}'}, title(named.begin(), named.end());
+        std::vector<synp::zip::Entry> two, zip = {{"mine/pack.json", title}, {"mine/index.json", text}, {"mine/cover.png", text}, {"mine/b/10 Ten.synp", patch("Pack 10")}};
+        CHECK(synp::zip::read(patch("Pack 2"), two), "a written patch is no zip");
+        for (auto& e : two) zip.push_back({"mine/a/2 Two.synp/" + e.name, e.data});   // a patch in a pack is a file or a folder
+        writeBytes(tmp / "my-pack.synpack", synp::zip::write(zip));
+        const fs::path lib = tmp / "Library";
+        auto context = [&](const std::string& name) {
+            a.st->setData("bank.context", std::to_string(lineOf("bank.list", name)) + "\t" + name + "\tPack");
+            settle();
+        };
+        request("patch.import", (tmp / "my-pack.synpack").u8string());
+        CHECK(a.until([&] { return a.data("perf.name") == "Pack 2"; }) && fs::exists(lib / "Mine.synpack"), "importing a pack loaded \"%s\" (\"%s\")",
+              a.data("perf.name").c_str(), a.data("live.message").c_str());
+        CHECK(lineOf("bank.list", "Mine") == 3 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in two", lineOf("bank.list", "Mine"));
+        const int n = lineOf("perf.user.list", "Pack 2");
+        CHECK(n && lineOf("perf.user.list", "Pack 10") == n + 1, "the pack's presets are U%d and U%d", n, lineOf("perf.user.list", "Pack 10"));
+        a.st->setData("item.context", "0\tU" + std::to_string(n) + "\tPack 2");
+        settle();
+        a.st->setData("item.new_name", "Deux");
+        request("item.request", "rename");
+        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }), "a pack's preset took a new name");
+        context("Mine");
+        a.st->setData("bank.new_name", "Ours");
+        request("bank.request", "rename");
+        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == 3; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
+        context("Ours");
+        request("bank.request", "unpack");
+        CHECK(a.until([&] { return rowOf(a, "save.bank.list", "Ours") > 0; }), "Edit Pack made no bank to save in (\"%s\")", a.data("live.message").c_str());
+        for (const char* file : {"2 Two.synp", "10 Ten.synp", "pack.json", "cover.png"}) CHECK(fs::exists(lib / "Ours" / file), "Edit Pack left out %s", file);
+        CHECK(!fs::exists(lib / "Ours" / "index.json") && fs::exists(lib / "Deleted" / "Ours.synpack") && !fs::exists(lib / "Ours.synpack"), "Edit Pack kept the index, or the pack");
+        CHECK(lineOf("perf.user.list", "Pack 2") > 0 && lineOf("perf.user.list", "Pack 10") > 0, "the folder does not have the pack's presets");
+        context("Ours");
+        request("bank.request", "delete");
+        CHECK(a.until([&] { return !lineOf("bank.list", "Ours"); }), "the folder did not go");
     }
 
     // A performance with no Fseq part, saved while the engine held an Fseq, plays at its own pitch when its copy is picked after a close and reopen. The preset carries that Fseq, and the engine's Fseq loader gives a performance without a part the first one, so the copy once played every part 1 note at the frame's pitch, its sequence running. The bank is shaped like an FS1R's dump again, from B014 "Full Tines" (a piano) in Fseq play mode with the Fseq pitch on part 1 alone, as the performance reported was; the Fseq the engine holds is the factory's 43 "ChuckRtm".

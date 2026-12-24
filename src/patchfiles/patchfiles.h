@@ -48,8 +48,9 @@ struct Bank {
     // The library's preset banks its performances played, as messages to keep before the file so it plays
     // them again when read alone. Empty when it took none from the library.
     std::vector<uint8_t> libraryPresets;
+    bool packed = false;           // a sound pack's
     bool empty() const { return perfs.empty() && voices.empty() && fseqs.empty(); }
-    bool readonly() const { return path.empty(); }
+    bool readonly() const { return path.empty() || packed; }
 };
 
 struct Report {

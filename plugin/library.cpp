@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
+#include <mutex>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -147,16 +149,69 @@ static bool before(const std::string& a, const std::string& b) {
     return !*p && *q;
 }
 
-// A folder's patch files, by name.
-static std::vector<fs::directory_entry> patchFiles(const fs::path& folder) {
-    std::vector<fs::directory_entry> out;
+static bool isPack(const fs::path& file) { return lower(file.extension().u8string()) == ".synpack"; }
+
+// A sound pack's files, named from the folder its pack.json is in: its patches, each a folder of the zip or a .synp in
+// it, and the rest.
+struct Pack {
+    std::map<std::string, synp::Patch> patches;
+    std::map<std::string, std::vector<uint8_t>> files;
+    std::string title() const {
+        synp::json::Value v;
+        const synp::json::Value* title = synp::json::parse(files.at("pack.json"), v) ? v.get("title") : nullptr;
+        return title ? title->s : "";
+    }
+};
+
+static bool readPack(const std::vector<uint8_t>& zip, Pack& out) {
+    std::vector<synp::zip::Entry> entries;
+    if (!synp::zip::read(zip, entries)) return false;
+    size_t root = std::string::npos;
+    for (auto& e : entries)
+        if (fs::u8path(e.name).filename() == "pack.json") root = std::min(root, e.name.size() - 9);
+    if (root == std::string::npos) return false;
+    std::map<std::string, std::vector<synp::zip::Entry>> folders;
+    std::string why;
+    synp::Patch p;
+    for (auto& e : entries) {
+        const std::string name = e.name.substr(std::min(root, e.name.size()));
+        const size_t patch = lower(name).find(".synp/");
+        if (patch != std::string::npos) folders[name.substr(0, patch + 5)].push_back({name.substr(patch + 6), std::move(e.data)});
+        else if (lower(fs::u8path(name).extension().u8string()) != ".synp") out.files[name] = std::move(e.data);
+        else if (synp::read(e.data, p, why)) out.patches[name] = std::move(p);
+    }
+    for (auto& [name, files] : folders)
+        if (synp::fromEntries(std::move(files), p, why)) out.patches[name] = std::move(p);
+    return !out.patches.empty();
+}
+
+// A bank's patch file: in its folder, or out of its pack.
+struct PatchEntry {
+    fs::directory_entry file;   // as the folder lists it: its size and time without opening it
+    std::shared_ptr<const synp::Patch> packed;
+    const fs::path& path() const { return file.path(); }
+    bool read(synp::Patch& p) const {
+        std::vector<uint8_t> raw;
+        std::string why;
+        if (packed) p = *packed;
+        return packed || (readFile(path().u8string(), raw) && synp::read(raw, p, why));
+    }
+};
+
+// A folder's or a pack's patch files, by name.
+static std::vector<PatchEntry> patchFiles(const fs::path& folder) {
+    std::vector<PatchEntry> out;
     std::error_code ec;
+    std::vector<uint8_t> zip;
+    if (Pack pack; isPack(folder) && readFile(folder.u8string(), zip) && readPack(zip, pack))
+        for (auto& [name, p] : pack.patches) out.push_back({fs::directory_entry(folder / fs::u8path(name), ec), std::make_shared<const synp::Patch>(std::move(p))});
     for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec))
-        if (lower(it->path().extension().u8string()) == ".synp") out.push_back(*it);
-    std::sort(out.begin(), out.end(), [](const fs::directory_entry& a, const fs::directory_entry& b) { return before(a.path().stem().u8string(), b.path().stem().u8string()); });
+        if (lower(it->path().extension().u8string()) == ".synp") out.push_back({*it, nullptr});
+    std::sort(out.begin(), out.end(), [](const PatchEntry& a, const PatchEntry& b) { return before(a.path().stem().u8string(), b.path().stem().u8string()); });
     return out;
 }
 
+// A folder's bank, or a pack's.
 static Bank readFolder(const fs::path& folder, std::string& error) {
     Bank all;
     all.name = folder.filename().u8string();
@@ -164,10 +219,8 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
     size_t start = 0;
     std::vector<std::pair<std::string, std::string>> patches;   // each file's name and kind
     for (auto& f : patchFiles(folder)) {
-        std::vector<uint8_t> raw;
         synp::Patch p;
-        std::string why;
-        if (!readFile(f.path().u8string(), raw) || !synp::read(raw, p, why)) {
+        if (!f.read(p)) {
             if (error.empty()) error = "Cannot read " + f.path().u8string();
             continue;
         }
@@ -201,6 +254,21 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
     return all;
 }
 
+// A pack's bank, read once for every instance until its file, as stamp tells it, changes.
+static Bank packBank(const fs::path& file, const std::string& stamp, std::string& error) {
+    static std::mutex m;
+    static std::map<std::string, std::pair<std::string, Bank>> read;
+    std::lock_guard<std::mutex> g(m);
+    auto& [was, bank] = read[file.u8string()];
+    if (was != stamp) {
+        was = stamp;
+        bank = readFolder(file, error);
+        bank.name = file.stem().u8string();
+        bank.packed = true;
+    }
+    return bank;
+}
+
 bool Library::rescan(bool force) {
     std::vector<fs::path> files;
     std::string stamp;
@@ -208,22 +276,31 @@ bool Library::rescan(bool force) {
     error.clear();
     for (fs::directory_iterator it(fs::u8path(dir), ec), end; !ec && it != end; it.increment(ec)) {
         const std::string name = it->path().filename().u8string(), ext = lower(it->path().extension().u8string());
-        if (it->is_directory(ec) ? name[0] == '.' || name == "Deleted" : !it->is_regular_file(ec) || (ext != ".syx" && ext != ".fs1")) continue;   // an .fs1 is a performance and its four voices
+        if (it->is_directory(ec) ? name[0] == '.' || name == "Deleted" : !it->is_regular_file(ec) || (ext != ".syx" && ext != ".fs1" && ext != ".synpack")) continue;   // an .fs1 is a performance and its four voices
         files.push_back(it->path());
     }
     if (ec && ec != std::errc::no_such_file_or_directory) error = unreadable(dir, ec);   // no folder yet is an empty library
     std::sort(files.begin(), files.end(), [](const fs::path& a, const fs::path& b) { return lower(a.stem().u8string()) < lower(b.stem().u8string()); });
     auto look = [&](const fs::directory_entry& f) {
-        stamp += f.path().u8string() + "|" + std::to_string(f.file_size(ec)) + "|" + std::to_string((long long)f.last_write_time(ec).time_since_epoch().count()) + "\n";
+        const std::string one = f.path().u8string() + "|" + std::to_string(f.file_size(ec)) + "|" + std::to_string((long long)f.last_write_time(ec).time_since_epoch().count()) + "\n";
+        stamp += one;
+        return one;
     };
+    std::vector<std::pair<fs::path, std::string>> packs;   // and their stamps
     for (auto& f : files) {
-        look(fs::directory_entry(f, ec));
-        for (auto& p : patchFiles(f)) look(p);
+        const std::string one = look(fs::directory_entry(f, ec));
+        if (isPack(f)) packs.push_back({f, one});
+        else for (auto& p : patchFiles(f)) look(p.file);
     }
     if (!force && stamp == stamp_) return false;
     stamp_ = stamp;
     banks = builtin;
+    for (auto& [f, one] : packs)
+        if (Bank b = packBank(f, one, error); !b.files.empty()) banks.push_back(std::move(b));
+        else if (error.empty()) error = "Cannot read " + f.u8string();
+    own = (int)banks.size();
     for (auto& f : files) {
+        if (isPack(f)) continue;
         if (fs::is_directory(f, ec)) { banks.push_back(readFolder(f, error)); continue; }
         std::vector<uint8_t> bytes;
         if (!readFile(f.u8string(), bytes)) {
@@ -240,9 +317,8 @@ bool Library::rescan(bool force) {
     perfs.clear();
     voices.clear();
     fseqs.clear();
-    const int nb = (int)builtin.size();
     for (int j = 0; j < (int)banks.size(); ++j) {
-        const int k = (j + nb) % (int)banks.size();   // the folder's banks, then the built-in ones
+        const int k = (j + own) % (int)banks.size();   // the user's, then the built-in ones and the packs
         for (int i = 0; i < (int)banks[(size_t)k].perfs.size(); ++i) perfs.push_back({k, i});
         for (int i = 0; i < (int)banks[(size_t)k].voices.size(); ++i) voices.push_back({k, i});
         for (int i = 0; i < (int)banks[(size_t)k].fseqs.size(); ++i) fseqs.push_back({k, i});
@@ -268,8 +344,8 @@ int Library::bankOf(const std::string& path) const {
     return -1;
 }
 
-int Library::add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err) {
-    const std::string path = newPath(fs::u8path(dir), name, ".syx").u8string();
+int Library::add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err, const std::string& ext) {
+    const std::string path = newPath(fs::u8path(dir), name, ext).u8string();
     if (!writeFile(path, bytes)) {
         err = "cannot write " + path;
         return -1;
@@ -341,6 +417,10 @@ int Library::import(const std::string& path, std::string& err, Report* report) {
         return -1;
     }
     const std::string file = fs::u8path(path).filename().u8string();
+    if (Pack pack; isPack(fs::u8path(path)) && readPack(bytes, pack)) {   // as it is, named after its title
+        const std::string title = pack.title();
+        return add(title.empty() ? fs::u8path(path).stem().u8string() : title, bytes, err, ".synpack");
+    }
     Report own;
     Pending pending;
     presetsOf(banks, pending);
@@ -404,6 +484,11 @@ std::vector<int> Library::importAll(const std::vector<std::string>& paths, std::
     std::vector<File> files;
     std::vector<std::string> folders;   // in the order they first came
     for (auto& path : paths) {
+        if (std::string e; isPack(fs::u8path(path))) {
+            if (const int k = import(path, e, report); k >= 0) made.push_back(banks[(size_t)k].path);
+            else fail(e);
+            continue;
+        }
         File f{path, {}, 0, false};
         if (!readFile(path, f.bytes)) { fail("cannot read " + path); continue; }
         const std::string in = fs::u8path(path).parent_path().u8string();
@@ -579,18 +664,38 @@ bool Library::splice(int bank, std::vector<Splice> edits, std::string& err) {
 
 bool Library::remove(int bank, std::string& err) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
-    if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
+    if (banks[(size_t)bank].path.empty()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
     if (!moveTo(fs::u8path(dir) / "Deleted", banks[(size_t)bank].path, err)) return false;
     rescan(true);
     return true;
 }
 
+bool Library::unpack(int bank, std::string& err, std::string& path) {
+    if (bank < 0 || bank >= (int)banks.size() || !banks[(size_t)bank].packed) return false;
+    const fs::path file = fs::u8path(banks[(size_t)bank].path), folder = newPath(fs::u8path(dir), file.stem().u8string(), "");
+    std::vector<uint8_t> zip;
+    Pack pack;
+    std::error_code ec;
+    if (!readFile(file.u8string(), zip) || !readPack(zip, pack)) { err = "Cannot read " + file.u8string(); return false; }
+    bool ok = true;
+    for (auto& [name, p] : pack.patches) ok = ok && writeFile(newPath(folder, fs::u8path(name).stem().u8string(), ".synp").u8string(), synp::write(p));
+    for (auto& [name, bytes] : pack.files)
+        if (name != "index.json" && fs::u8path(name).filename() == fs::u8path(name)) ok = ok && writeFile((folder / fs::u8path(name)).u8string(), bytes);
+    if (!ok) {
+        err = "Cannot write in " + folder.u8string();
+        fs::remove_all(folder, ec);
+        return false;
+    }
+    path = folder.u8string();
+    return remove(bank, err);
+}
+
 bool Library::rename(int bank, const std::string& name, std::string& err, std::string* path) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
-    if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
+    if (banks[(size_t)bank].path.empty()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
     const fs::path from = fs::u8path(banks[(size_t)bank].path);
     std::error_code ec;
-    const std::string ext = fs::is_directory(from, ec) ? "" : ".syx";
+    const std::string ext = fs::is_directory(from, ec) ? "" : isPack(from) ? ".synpack" : ".syx";
     // Only the case changing keeps the name as it is; anything else is made unique like a new bank's.
     const fs::path to = lower(banks[(size_t)bank].name) == lower(name) ? fs::u8path(dir) / fs::u8path(name + ext) : newPath(fs::u8path(dir), name, ext);
     fs::rename(from, to, ec);
@@ -598,6 +703,13 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     if (path) *path = to.u8string();
     rescan(true);
     return true;
+}
+
+std::string bankRow(const Bank& b) {
+    std::error_code ec;
+    const fs::path at = fs::u8path(b.path);
+    const char* kind = b.path.empty() ? "" : lower(at.extension().u8string()) == ".synpack" ? "\tPack" : fs::is_directory(at, ec) ? "\t\tBank" : "\t\t\tSysEx";
+    return b.name + kind + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {

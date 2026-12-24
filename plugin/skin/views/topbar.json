@@ -2777,7 +2777,7 @@
       "key": "patch.import",
       "multiple": true,
       "types": {
-       "Patch files": "syx;fs1;synp;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
+       "Patch files": "syx;fs1;synp;synpack;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice",
        "All files": "*"
       },
       "title": "Import"
