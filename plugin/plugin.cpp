@@ -543,6 +543,8 @@ public:
         if (const int n = (int)std::lround(get(polyOpt)); n != polySent) dev.setPolyphony(kPoly[polySent = std::clamp(n, 0, 3)]);
         // FX Bypass, ours: a host param kept with the project, never in a patch or a dump.
         if (const int b = (int)std::lround(get(fxBypass)); b != fxBypassSent) dev.setFxBypass((fxBypassSent = b) != 0);
+        // Panic goes here and not from the worker, which can be late and would silence a note played after it.
+        if (const int p = (int)std::lround(get(panic)); p != panicSent && (panicSent = p) != 0) dev.allNotesOff();
         // Master Volume, ours: a level on FSVR's output, 64 unity and 24 dB down at 0 and up at 128 (#67).
         if (const double g = get(masterVol); g != gainSent) dev.setGain(std::pow(10.0, ((gainSent = g) - 64.0) * 24.0 / 64.0 / 20.0));
         std::unique_lock<std::mutex> lk(ctl, std::try_to_lock);
@@ -643,7 +645,7 @@ private:
     static constexpr int kPoly[4] = {32, 64, 96, 128};   // opt.poly's steps, the voices Device::setPolyphony gets
     double options[kScale + 1] = {};   // as Settings.json has them
     int loadLast = -1, speed = -1, filter32 = -1, polyOpt = -1, masterVol = -1, fxBypass = -1;
-    int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0;   // the audio thread's: the speed, filter voices, polyphony and bypass the engine has
+    int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0, panicSent = 0;   // the audio thread's: the speed, filter voices, polyphony, bypass and panic the engine has
     double gainSent = -1;                                    // and the Master Volume it has
     bool standalone = st.data("live.standalone") == "1";   // the format layer says so before we start
     std::string startup;               // the patch file a fresh instance plays first, if not A001
@@ -1328,7 +1330,6 @@ private:
         }
         for (int b = 0; b <= FxPresets::kSection; ++b)
             if (moved(fxPreset[b])) fxApply(b, (size_t)std::lround(get(fxPreset[b])));
-        if (moved(panic) && get(panic) > 0) dev.allNotesOff();
         if (moved(browseFocus) && get(browseFocus) >= 1) {
             focus((int)get(browseFocus) - 1);
             put(browseFocus, 0);

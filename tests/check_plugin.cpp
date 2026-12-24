@@ -266,7 +266,8 @@ int main() {
     };
     CHECK(a.until([&] { auto v = levels(); return *std::max_element(v.begin(), v.begin() + 8) > 0 && v[16] > 0; }), "part 1's levels never showed");
     a.set("gui.panic", 1);
-    CHECK(a.until([&] { return a.st->voices() == 0; }), "panic left %d notes", a.st->voices());
+    a.run();
+    CHECK(a.st->voices() == 0, "panic left %d notes after a block", a.st->voices());
     a.set("gui.panic", 0);
     CHECK(a.until([&] { auto v = levels(); return *std::max_element(v.begin(), v.end()) == 0; }), "a level stayed lit after panic");
     CHECK(a.st->save().find("live.oplevel") == std::string::npos, "the levels were saved");
