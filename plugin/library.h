@@ -55,7 +55,7 @@ public:
     // <file> (<reason>)", or in how many files).
     std::vector<int> importAll(const std::vector<std::string>& paths, std::string& err, Report* report = nullptr, const std::string& name = "");
     // Writes bytes as a new bank called name (made unique the same way); its index, or -1.
-    int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err);
+    int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err, const std::string& ext = ".syx");
     int bankOf(const std::string& path) const;
     // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
     // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
