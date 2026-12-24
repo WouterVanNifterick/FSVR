@@ -573,6 +573,7 @@ public:
     void saving() override {
         std::lock_guard<std::mutex> g(ctl);
         step();   // a session or a program change the worker has not reached yet is part of what is saved
+        if (st.loads() == loadsSeen) syncParams();   // and so is an edit no block has taken to the engine yet
         std::vector<uint8_t> dump;
         dev.getState(dump);
         st.setData("fsvr.engine", b64(dump.data(), dump.size()));
@@ -849,7 +850,7 @@ private:
         }
     }
 
-    // Audio thread: every param that moved since the engine last heard of it.
+    // Audio thread, or saving(): every param that moved since the engine last heard of it.
     void syncParams() {
         bool morphed[4] = {false, false, false, false};
         auto changed = [&](int i, double v) {

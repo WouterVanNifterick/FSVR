@@ -603,7 +603,7 @@ int main() {
         }
         return out;
     };
-    auto engine = [&] { a.run(4); a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
+    auto engine = [&] { a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
     auto saveAs = [&](int bank, const std::string& name) {
         a.st->setData("save.name", "");
         a.st->setData("save.open", "1");
@@ -1253,11 +1253,10 @@ int main() {
         a.set("perf.bank", 0);
         a.set("perf.program", 4);   // away first: the bulk above left the param on A013 and the engine on A002
         CHECK(a.until([&] { return a.data("perf.name") == "Snow Decay"; }), "A005 did not load before the lamp");
-        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on
-        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
+        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on; the LCD line is the last a load writes, and an edit before it is lost
+        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.data("live.lcd.perf") == "A013 Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
               a.data("perf.name").c_str(), a.get("gui.edited"));
         a.set("op.1.v.level.p1", 42);
-        a.run(4);
         auto voiceOf = [&](int bulk) {
             for (auto& b : engine())
                 if (b.first == bulk) return b.second;
