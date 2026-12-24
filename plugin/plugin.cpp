@@ -1629,8 +1629,10 @@ private:
             fseqs += f.name + "\t" + std::to_string(f.frames) + " frames\n";
         }
         std::string writable;
-        for (auto& b : lib.banks) (b.readonly() ? banks : writable) += b.name + "\n";
-        banks += writable;   // the built-in banks lead, as rescan() puts them
+        for (auto& b : lib.banks) {
+            banks += bankRow(b);
+            if (!b.readonly()) writable += b.name + "\n";
+        }
         st.setData("save.bank.list", writable);
         st.setData("perf.user.list", perfs);
         st.setData("voice.user.list", voices);
@@ -1894,7 +1896,7 @@ private:
         int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + (int)lib.builtin.size();
         if (k < 0 || k >= (int)lib.banks.size()) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
-            k = lib.add(bankName.empty() ? name : bankName, bytes, err);
+            k = lib.addFolder(bankName.empty() ? name : bankName, {{name, bytes}}, err);
         } else {
             const Bank& b = lib.banks[(size_t)k];
             std::vector<Library::Splice> e;
@@ -2579,7 +2581,7 @@ private:
     void describeBank(const std::string& ctx) {
         const size_t tab = ctx.find('\t');
         const int row = std::atoi(ctx.c_str());
-        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1);
+        const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1, ctx.find('\t', tab + 1) - tab - 1);
         bankTarget = row - 1;
         st.setData("bank.name", name);
         st.setData("bank.new_name", name);
@@ -2597,7 +2599,13 @@ private:
         const bool browsed = (int)get(browseBank) == k + 1;
         Loaded was = loaded();
         std::string err;
-        if (r == "delete") {
+        if (r == "convert") {
+            const int made = convertBank(k, err);
+            if (made < 0) { message(err); return; }
+            if (browsed) put(browseBank, made + 1);
+            if (was.path == path) was.path = lib.banks[(size_t)made].path;
+            message("\"" + old + "\" is a folder now; the file is in the library's Deleted folder");
+        } else if (r == "delete") {
             if (!lib.remove(k, err)) { message(err); return; }
             if (browsed) put(browseBank, 0);
             message("Deleted the bank \"" + old + "\" (kept in the library's Deleted folder)");
@@ -2663,6 +2671,34 @@ private:
         const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
         if (f) add(readdress(f->syx, 0x60, 0, 0));
         return out;
+    }
+
+    // A .syx bank as a folder: a .synp a preset, numbered as they stand, and the file to Deleted. The new bank, or -1.
+    int convertBank(int k, std::string& err) {
+        const Bank b = lib.banks[(size_t)k];
+        std::vector<std::pair<std::string, std::vector<uint8_t>>> presets;
+        std::set<int> voices, fseqs;   // those a performance has in its own file
+        auto add = [&](const std::vector<Item>& items, const std::set<int>& had) {
+            int n = 0;
+            for (int i = 0; i < (int)items.size(); ++i) {
+                if (items[(size_t)i].ofVoice || had.count(i)) continue;
+                const std::string number = std::to_string(1000 + ++n).substr(1);
+                presets.push_back({number + " " + trimmed(items[(size_t)i].name), copyOf(items[(size_t)i], &b)});
+            }
+        };
+        for (auto& perf : b.perfs) {
+            if (perf.ofVoice) continue;
+            if (perf.fromDx) { err = "\"" + b.name + "\" holds DX performances, which only a .syx keeps"; return -1; }
+            voices.insert(perf.partVoice, perf.partVoice + 4);
+            fseqs.insert(perf.fseq);
+        }
+        add(b.perfs, {});
+        add(b.voices, voices);
+        add(b.fseqs, fseqs);
+        const int made = lib.addFolder(b.name, presets, err);
+        if (made < 0) return -1;
+        const std::string folder = lib.banks[(size_t)made].path;
+        return lib.remove(lib.bankOf(b.path), err) ? lib.bankOf(folder) : -1;
     }
 
     void exportFseq(const std::string& path) {

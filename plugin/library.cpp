@@ -267,6 +267,22 @@ int Library::add(const std::string& name, const std::vector<uint8_t>& bytes, std
     return k;
 }
 
+int Library::addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err) {
+    const fs::path folder = newPath(fs::u8path(dir), name, "");
+    std::error_code ec;
+    fs::create_directories(folder, ec);
+    for (auto& [file, syx] : presets) {
+        PatchFile p;
+        setSysex(p, syx);
+        if (writeFile(newPath(folder, file, ".synp").u8string(), writePatchFile(p))) continue;
+        err = "Cannot write in " + folder.u8string();
+        fs::remove_all(folder, ec);
+        return -1;
+    }
+    rescan(true);
+    return bankOf(folder.u8string());
+}
+
 bool importPaths(const std::vector<std::string>& paths, std::vector<std::string>& files, std::string& err) {
     std::error_code ec;
     for (auto& path : paths) {
@@ -569,6 +585,13 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     if (path) *path = to.u8string();
     rescan(true);
     return true;
+}
+
+std::string bankRow(const Bank& b) {
+    std::error_code ec;
+    const fs::path at = fs::u8path(b.path);
+    const char* kind = b.path.empty() ? "" : lower(at.extension().u8string()) == ".synpack" ? "\tPack" : fs::is_directory(at, ec) ? "\t\tBank" : "\t\t\tSysEx";
+    return b.name + kind + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {

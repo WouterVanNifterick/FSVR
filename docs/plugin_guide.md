@@ -94,7 +94,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
 - **Rate presets** from 0 to 5 stars in the Rating column: click a star to rate the preset up to it, and double-click the stars or right-click the preset and choose Clear Rating to take the rating off. Any preset takes a rating, the built-in banks' too, and every FSVR shares them. The stars inside the Filter box at the top show only the presets rated at least that many, and the text beside them only the rows that hold what you type; double-click or right-click those stars to show every rating again. Messages from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
 - **Right-click a preset** to delete or rename it, or to edit, copy or paste its attributes (its category). The built-in banks' presets are read only, but their attributes open to read and copy.
-- **Right-click a bank** to delete or rename it. A deleted bank's file or folder moves to the library's `Deleted` folder, so it can come back.
+- **Right-click a bank** to delete or rename it, and a .syx bank to make it a folder of presets, one file each. A deleted bank's file or folder moves to the library's `Deleted` folder, so it can come back.
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
 - **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on.
 - **A bank named Internal** is the FS1R's internal memory: MSB 63, LSB 64 for its performances and 0 for its voices.

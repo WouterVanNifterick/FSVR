@@ -3050,7 +3050,7 @@ int main() {
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.data("item.what") == "performance \"Zap Two\""; }) && u.shows(M + "delete"),
               "Delete asked about \"%s\"", u.data("item.what").c_str());
         u.click(M + "delete");
-        CHECK(u.until([&] { return u.lineOf("bank.list", "GUI Bank") == 0; }), "deleting the bank's only preset left the bank");
+        CHECK(u.until([&] { return there(tmp / "Library" / "Deleted" / "Zap Edit.synp"); }) && u.lineOf("bank.list", "GUI Bank") > 0, "deleting the folder's only preset did not leave it empty");
 
         // ---- a bank's right-click menu: Rename, Delete; and the same from the keyboard, with Enter in each dialog
         auto press = [&](Key k) {
@@ -3068,9 +3068,16 @@ int main() {
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.get("bank.readonly") == 1; }) && !u.shows(M + "delete"), "the factory bank offered deleting");
         u.click(M + "cancel");
-        u.row("pages/library/banks", u.lineOf("bank.list", "My Presets"), true);
-        u.menuIs({"Bank: My Presets", "-", "Rename", "Delete"}, "a user bank's");
-        u.gui.keyDown(KeyEscape, false, false);
+        // A .syx bank has one more
+        {
+            u.st->setData("sysex.export", (tmp / "Library" / "Old.syx").u8string());
+            CHECK(u.until([&] { return u.lineOf("bank.list", "Old") > 0; }), "a .syx in the library folder is not a bank");
+            u.row("pages/library/banks", u.lineOf("bank.list", "Old"), true);
+            u.menuIs({"Bank: Old", "-", "Rename", "Delete", "Convert SysEx to Folder"}, "a .syx bank's");
+            u.gui.keyDown(KeyEscape, false, false);
+            fs::remove(tmp / "Library" / "Old.syx", ec);
+            CHECK(u.until([&] { return u.lineOf("bank.list", "Old") == 0; }), "the .syx is still a bank");
+        }
         // The focused list's ring lies under what is on a higher layer: the status box over the Banks column's foot
         // covers the ring's right edge, which shows above the box
         {
@@ -3109,7 +3116,7 @@ int main() {
         CHECK(press(KeyDelete) && u.until([&] { return u.gui.modal() == "dialog_bank_delete" && u.data("bank.name") == "Renamed Bank"; }),
               "Delete on the bank's row asked about \"%s\"", u.data("bank.name").c_str());
         press(KeyEnter);
-        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank.syx"),
+        CHECK(u.until([&] { return u.lineOf("bank.list", "Renamed Bank") == 0; }) && there(tmp / "Library" / "Deleted" / "Renamed Bank"),
               "Delete Bank did not move the bank to Deleted");
 
         // An .fs1, as other editors save a performance (its bulk and its four voices'), dropped on the window

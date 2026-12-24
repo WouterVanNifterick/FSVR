@@ -399,13 +399,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -1048,7 +1048,7 @@ int main() {
     a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Kept")) + "\tKept");
     settle();
     request("bank.request", "delete");
-    CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
+    CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept" / "My Shaman.synp"), "Delete Bank did not move \"Kept\" to Deleted");
 
     // A folder of .synp files is a bank, 2 before 10. Save, Rename and Delete each touch one file, and Delete Bank the folder.
     {
@@ -1413,6 +1413,35 @@ int main() {
         CHECK(a.until([&] { return a.get("part.cutoff.p1") > rest; }), "the wheel left the Cutoff at %g", a.get("part.cutoff.p1"));
         a.midi({0xB0, 1, 0});
         CHECK(a.until([&] { return a.get("part.cutoff.p1") == rest; }), "the Cutoff did not come back to %g with the wheel (%g)", rest, a.get("part.cutoff.p1"));
+    }
+
+    // Convert SysEx to Folder: the presets keep their order, a performance its voices, and the .syx goes to Deleted.
+    {
+        std::vector<uint8_t> dump = exported.syx;
+        const std::vector<uint8_t> dx = dx7Bank();
+        std::string second = "A Second One";
+        std::vector<uint8_t> other(dump.begin(), dump.begin() + (long)bulks(dump)[0].second.size() + 11);
+        std::copy(second.begin(), second.end(), other.begin() + 9);
+        dump.insert(dump.end(), other.begin(), other.end());
+        writeBytes(tmp / "Library" / "Old.syx", dump);
+        writeBytes(tmp / "Library" / "Old DX.syx", dx);
+        CHECK(a.until([&] { return lineOf("bank.list", "Old") > 0 && lineOf("bank.list", "Old DX") > 0; }), "the .syx files are no banks");
+        auto convert = [&](const std::string& name) {
+            a.set("browse.bank", lineOf("bank.list", name.c_str()));
+            a.st->setData("bank.context", std::to_string(lineOf("bank.list", name.c_str())) + "\t" + name + "\t\t\tSysEx");
+            settle();
+            request("bank.request", "convert");
+            CHECK(a.until([&] { return a.data("live.message").rfind("\"" + name + "\" is a folder now", 0) == 0; }), "\"%s\" was not converted (\"%s\")", name.c_str(), a.data("live.message").c_str());
+            CHECK(fs::exists(tmp / "Library" / "Deleted" / (name + ".syx")) && a.is("browse.bank", lineOf("bank.list", name.c_str())), "\"%s\" is not in Deleted, or not browsed", name.c_str());
+            return std::distance(fs::directory_iterator(tmp / "Library" / name), fs::directory_iterator());
+        };
+        CHECK(convert("Old") == 2, "the folder has not a file for each performance");
+        fsvr::PatchFile p;
+        CHECK(fsvr::readPatchFile(bytesOf(tmp / "Library" / "Old" / "001 Int Perf.synp"), p) && bulks(p.syx).size() == bulks(exported.syx).size(), "the first performance lost its voices");
+        CHECK(fs::exists(tmp / "Library" / "Old" / "002 A Second One.synp"), "the second performance is not the second file");
+        CHECK(convert("Old DX") == 32, "the DX7 bank's folder has not a file for each voice");
+        for (const char* name : {"Old", "Old DX"}) fs::remove_all(tmp / "Library" / name, ec);
+        CHECK(a.until([&] { return !lineOf("bank.list", "Old") && !lineOf("bank.list", "Old DX"); }), "the folders are still banks");
     }
 
     // A preset dropped on a bank is copied there, a performance with the voices and the Fseq it plays, factory ones too.

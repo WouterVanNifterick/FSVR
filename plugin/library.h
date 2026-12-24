@@ -53,6 +53,8 @@ public:
     std::vector<int> importAll(const std::vector<std::string>& paths, std::string& err, Report* report = nullptr, const std::string& name = "");
     // Writes bytes as a new bank called name (made unique the same way); its index, or -1.
     int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err);
+    // The same, as a folder: each preset's file name and sysex, a .synp in it.
+    int addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err);
     int bankOf(const std::string& path) const;
     // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
     // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
@@ -69,6 +71,10 @@ public:
 private:
     std::string stamp_;
 };
+
+// A bank's line in bank.list: its name, then "Pack", "Bank" (a folder) or "SysEx" in a cell of its own, so an optional
+// menu item with that cell in its label shows on that kind alone.
+std::string bankRow(const Bank& b);
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden
 // ones passed over. False when the folders hold more than kImportFiles (err says so), so a whole disk is refused.
