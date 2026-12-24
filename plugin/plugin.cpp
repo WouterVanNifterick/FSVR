@@ -1045,6 +1045,7 @@ private:
                 std::lock_guard<std::mutex> g(ctl);
                 step();
             }
+            if (!n) openSearch();   // here, so that a host which only looks at the plug-in opens nothing, and a request finds it open
             requests();
             if (fseqPos >= 0) st.set((size_t)fseqPos, dev.fseqPosition());   // the Fseq page's playback line
             if (++n % 30 == 0) {   // under ctl: a rescan rebuilds the banks a host's save reads
@@ -1052,7 +1053,6 @@ private:
                 if (lib.rescan()) writeLists();
                 libraryError();
             }
-            if (n == 1) openSearch();   // here, so that a host which only looks at the plug-in opens nothing
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
@@ -1668,8 +1668,8 @@ private:
     void writeRows() {
         static const char* lists[3] = {"live.browse.perf.list", "live.browse.voice.list", "live.browse.fseq.list"};
         static const char* starLists[3] = {"live.star.perf", "live.star.voice", "live.star.fseq"};
-        const int bank = (int)get(browseBank) - 1, cat = (int)get(browseCategory) - 2;
-        const bool all = get(browseAll) != 0;
+        const int bank = (int)sel[(size_t)browseBank] - 1, cat = (int)sel[(size_t)browseCategory] - 2;   // as selectors() saw them
+        const bool all = sel[(size_t)browseAll] != 0;
         for (int kind = 0; kind < 3; ++kind) {
             std::string out, stars;
             browsed[kind].clear();
