@@ -1368,6 +1368,7 @@ private:
             search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}, {"junk", Value::string("show")}}));
         }
         if (moved(browseMark)) writeRows();
+        nameColours();
         findTags();
         if (moved(browsePerf) && get(browsePerf) >= 1) pick(0, (int)get(browsePerf), 0);
         if (moved(browseFseq) && get(browseFseq) >= 1) pick(2, (int)get(browseFseq), 0);
@@ -2084,6 +2085,7 @@ private:
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
         const bool open = search.open(optionsFile(""), lib.dir, std::move(files), err);
         std::lock_guard<std::mutex> g(ctl);
+        readNames();
         if (!open) message("No search and no stars: " + err);
         else if (first) starRatings(), writeRows();
     }
@@ -2141,6 +2143,29 @@ private:
             if (search.found(markName(m), key)) return m;
         return 0;
     }
+    // The names the user gives the colours, which dialog_colours edits: each is its text data key's, until synp has it.
+    std::string markNames[kJunk];
+    int namesAsked = 0;
+    void readNames() {
+        search.call(valueOf({{"op", Value::string("tags")}, {"limit", Value::number(0)}}), [this, asked = ++namesAsked](const Value& answer) {
+            const Value *ok = answer.get("ok"), *names = ok ? ok->get("markNames") : nullptr;
+            if (!names || asked != namesAsked) return;
+            for (int m = 1; m < kJunk; ++m) {
+                const Value* name = names->get(std::to_string(m));
+                st.setData("live.mark.name." + std::to_string(m), markNames[m] = name ? name->str() : "");
+            }
+        });
+    }
+    void nameColours() {
+        for (int m = 1; m < kJunk; ++m) {
+            const std::string name = st.data("live.mark.name." + std::to_string(m));
+            if (name == markNames[m]) continue;
+            markNames[m] = name;
+            search.call(valueOf({{"op", Value::string("markName")}, {"color", Value::number(m)}, {"name", Value::string(name)}}), [](const Value&) {});
+            readNames();   // as synp has it: trimmed, or the old one when it is too long
+        }
+    }
+
     void mark(const std::string& key, int m) {   // 0 takes the colour off, kJunk junks it or takes it out
         const int was = markOf(key);
         const Value keys = Value::strings({key});
