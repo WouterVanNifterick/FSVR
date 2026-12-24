@@ -37,7 +37,45 @@
   "op8_line": "#a370eeff",
   "level": "#85d1a3ff",
   "lit": "#2fb487ff",
-  "caption": "#00000000"
+  "caption": "#00000000",
+  "plot_ring": "#25292cff",
+  "plot_grid": "#ffffff24",
+  "plot_zero": "#ffffff50",
+  "drive_zero": "#ffffff70",
+  "fx_handle": "#eef3f4ff",
+  "plot_curve": "#86eac2ff",
+  "plot_wave": "#ffb06aff",
+  "plot_tap": "#eef3f4ff",
+  "curve_handle": "#effff8ff",
+  "envelope_dots": "#ffffff59",
+  "velocity_off": "#00000066",
+  "velocity_rule": "#00000026",
+  "display_screen": "#384243ff",
+  "display_dots": "#c80800ff",
+  "scale_grid": "#5f7172ff",
+  "fseq_line2": "#f2f6f6ff",
+  "spectrum_line": "#17301fff",
+  "waveform_line": "#ffffffff",
+  "gap_fill": "#3a4546ff",
+  "row_fill": "#434f50ff",
+  "select_fill": "#82ca9cff",
+  "filter_caption_fill": "#8f9ea6ff",
+  "message_fill": "#1e2728ff",
+  "message_edge": "#96a6aeff",
+  "dialog_rim": "#1b2425ff",
+  "dialog_title_fill": "#232a2bff",
+  "dialog_title_line": "#5d6d6eff",
+  "field_fill": "#1e2728ff",
+  "field_rim": "#6f8081ff",
+  "about_fill": "#ffffffff",
+  "about_frame": "#e8e8e8ff",
+  "about_edge": "#c8c8c8ff",
+  "key_range_white": "#e6eceeff",
+  "key_range_black": "#1d2224ff",
+  "key_range_selected": "#82ca9cff",
+  "key_range_selected_black": "#3f7a55ff",
+  "key_range_gap": "#0c1112ff",
+  "key_range_arrow": "#111416ff"
  },
  "menu": {
   "font": "menu_black_10",
@@ -104,7 +142,23 @@
    "caret": "#475455ff",
    "selection": "#47545550"
   },
+  "op_chip_ink": {
+   "file": "SairaSemiCondensed-Regular.ttf",
+   "size": 14.0,
+   "colour": "#000000bf",
+   "tracking": 0.49,
+   "caret": "#475455ff",
+   "selection": "#47545550"
+  },
   "caption_white_12": {
+   "file": "SairaSemiCondensed-Regular.ttf",
+   "size": 14.0,
+   "colour": "#fffffff6",
+   "tracking": 0.49,
+   "caret": "#000000ff",
+   "selection": "#ffffffff"
+  },
+  "op_chip_white": {
    "file": "SairaSemiCondensed-Regular.ttf",
    "size": 14.0,
    "colour": "#fffffff6",
@@ -202,6 +256,21 @@
    "caret": "#ffffffff",
    "selection": "#ffffffff"
   },
+  "library_row_active_12": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#fbfbfbf5",
+   "tracking": 1.31,
+   "shadow": {
+    "colour": "#5f666752",
+    "offset": [
+     1,
+     2
+    ]
+   },
+   "caret": "#ffffffff",
+   "selection": "#ffffffff"
+  },
   "library_text_grey_10": {
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,
@@ -246,6 +315,14 @@
    "caret": "#000000ff",
    "selection": "#ffffffff"
   },
+  "matrix_value_ink": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#000000d6",
+   "tracking": 0.46,
+   "caret": "#000000ff",
+   "selection": "#ffffffff"
+  },
   "value_dark_12_inv": {
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,
@@ -255,6 +332,12 @@
    "selection": "#384243ff"
   },
   "tab_caption": {
+   "file": "SairaSemiCondensed-SemiBold.ttf",
+   "size": 16,
+   "colour": "#000000c8",
+   "tracking": 0.6
+  },
+  "tab_caption_active": {
    "file": "SairaSemiCondensed-SemiBold.ttf",
    "size": 16,
    "colour": "#000000c8",

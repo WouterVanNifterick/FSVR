@@ -554,6 +554,8 @@ public:
         if (const int n = (int)std::lround(get(polyOpt)); n != polySent) dev.setPolyphony(kPoly[polySent = std::clamp(n, 0, 3)]);
         // FX Bypass, ours: a host param kept with the project, never in a patch or a dump.
         if (const int b = (int)std::lround(get(fxBypass)); b != fxBypassSent) dev.setFxBypass((fxBypassSent = b) != 0);
+        // Panic goes here and not from the worker, which can be late and would silence a note played after it.
+        if (const int p = (int)std::lround(get(panic)); p != panicSent && (panicSent = p) != 0) dev.allNotesOff();
         // Master Volume, ours: a level on FSVR's output, 64 unity and 24 dB down at 0 and up at 128 (#67).
         if (const double g = get(masterVol); g != gainSent) dev.setGain(std::pow(10.0, ((gainSent = g) - 64.0) * 24.0 / 64.0 / 20.0));
         std::unique_lock<std::mutex> lk(ctl, std::try_to_lock);
@@ -586,6 +588,7 @@ public:
     void saving() override {
         std::lock_guard<std::mutex> g(ctl);
         step();   // a session or a program change the worker has not reached yet is part of what is saved
+        if (st.loads() == loadsSeen) syncParams(false);   // and so is an edit no block has taken to the engine yet
         std::vector<uint8_t> dump;
         dev.getState(dump);
         st.setData("fsvr.engine", b64(dump.data(), dump.size()));
@@ -655,7 +658,7 @@ private:
     static constexpr int kPoly[4] = {32, 64, 96, 128};   // opt.poly's steps, the voices Device::setPolyphony gets
     double options[kScale + 1] = {};   // as Settings.json has them
     int loadLast = -1, speed = -1, filter32 = -1, polyOpt = -1, masterVol = -1, fxBypass = -1;
-    int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0;   // the audio thread's: the speed, filter voices, polyphony and bypass the engine has
+    int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0, panicSent = 0;   // the audio thread's: the speed, filter voices, polyphony, bypass and panic the engine has
     double gainSent = -1;                                    // and the Master Volume it has
     bool standalone = st.data("live.standalone") == "1";   // the format layer says so before we start
     std::string startup;               // the patch file a fresh instance plays first, if not A001
@@ -672,7 +675,6 @@ private:
     std::vector<uint8_t> outMsg = std::vector<uint8_t>(64);
     std::array<uint8_t, 619> voiceBulk;
     int bankMsb[16], bankLsb[16];
-    int perfBankSel = -1;              // the performance bank a bank select chose (0x40 Int .. 0x43 PrC)
     uint32_t noise[4] = {1, 1, 1, 1};  // per part, the morph jitter's generator
     int seedSeen[4] = {-1, -1, -1, -1};
     std::atomic<int> lastNote{-1};
@@ -700,7 +702,7 @@ private:
     float scopeShown[32] = {};         // the harmonics the monitor last published
     bool scopeDrawn = false;
     int levelShown[4][17] = {};        // each part's levels as last published, in hundredths: 16 operators, then the part
-    std::atomic<int> userPerfs{0};     // lib.perfs.size() for the audio thread, which never touches the library itself
+    std::atomic<int> perfProgrammed{-1}, voiceProgrammed[4] = {-1, -1, -1, -1};   // a program change's pick from the library, for the worker: bank << 14 | program
 
     fsvr::MidiLink link;               // to a real FS1R, on two ports of its own
     Model unit;                        // what that FS1R holds, as far as the link has told it
@@ -783,7 +785,7 @@ private:
     double get(int i) const { return i >= 0 ? st.get((size_t)i) : 0; }
     void putUser(int param, int& loaded, int n) { loaded = n; put(param, n); }   // a U number, past the param's range too
     void put(int i, double v) {   // a value read back from the engine: it has it already, and no action follows
-        if (i < 0) return;
+        if (i < 0 || st.loads() != loadsSeen) return;   // a session that came in meanwhile keeps its own values
         if (i == browseBank && v != get(i)) st.setData("live.browse.filter", "");   // a bank the processor opens (an import, a save) opens unfiltered too
         st.set((size_t)i, v);
         base[(size_t)i] = sel[(size_t)i] = st.get((size_t)i);
@@ -880,8 +882,8 @@ private:
         }
     }
 
-    // Audio thread: every param that moved since the engine last heard of it.
-    void syncParams() {
+    // Audio thread, or saving(): every param that moved since the engine last heard of it.
+    void syncParams(bool audio = true) {
         bool morphed[4] = {false, false, false, false};
         auto changed = [&](int i, double v) {
             base[(size_t)i] = v;
@@ -936,7 +938,9 @@ private:
                 for (int ch : listeningChannels()) {
                     const uint8_t m[3] = {(uint8_t)(0xB0 | ch), (uint8_t)cc, (uint8_t)v};
                     dev.sendMidi(m, 3);
-                    if (get(midiSync) != 0) link.play(m, 3);
+                    if (get(midiSync) == 0) continue;
+                    if (audio) link.play(m, 3);   // only ever one thread's, so a save's goes the way edits do
+                    else link.send(std::vector<uint8_t>(m, m + 3));
                 }
             }
         }
@@ -985,14 +989,10 @@ private:
         }
         if (st8 == 0xB0 && n >= 3) {
             const int cc = b[1], v = b[2];
-            if (cc == 0) bankMsb[ch] = v;
-            if (cc == 32) {                        // the engine's own rule (midi.cpp control_change)
-                bankLsb[ch] = v;
-                if (model.sys[0x12] && bankMsb[ch] == 0x3F) {
-                    if (v >= 0x40 && v <= 0x43) perfBankSel = v;
-                    for (int p = 0; p < 4; ++p)
-                        if (v <= 0x0B && listens(p, ch)) st.set((size_t)partBank[p], v + 1);
-                }
+            if (cc == 0 || cc == 32) {             // kept for the next program change, as on the unit
+                (cc ? bankLsb : bankMsb)[ch] = v;
+                if (!cc && v != 0x3F) bankLsb[ch] = -1;
+                return;
             }
             if (cc != 64 && cc != 11) reread(passed);   // most write a part byte; the wheel moves the bytes its sets edit
         }
@@ -1006,26 +1006,35 @@ private:
         dev.sendMidi(b, (size_t)n);
     }
 
-    // Program change as the FS1R takes it, out of the factory banks and the user library: on the performance channel in Performance mode a performance of the bank selected (Int = the user's), in Multi mode a voice for each part on the channel, from its bank.
+    // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the library's
+    // Internal bank: on the performance channel a performance, on another a voice for each part there, in Multi mode or
+    // with the performance channel off. Bank select MSB 1 to 127, other than the unit's 63, is the library bank of that
+    // number, and LSB its next 128 programs.
     void programChange(int ch, int prog) {
         if (!model.sys[0x13]) return;              // program change receive off
+        int lsb = -1;                              // the bank selected since the last one, -1 for the current bank
+        const int msb = model.sys[0x12] ? bankMsb[ch] : -1, user = msb > 0 && msb != 0x3F ? msb : 0;
+        if (msb == 0x3F) std::swap(lsb, bankLsb[ch]);
+        const int programmed = user << 14 | (user ? std::max(0, bankLsb[ch]) : 0) << 7 | prog;
         const int pc = perfChannel();
-        if (model.sys[0x08] == 0) {
-            if (!(pc == 0x10 || (pc != 0x7F && ch == pc))) return;
-            int bank = perfBankSel;
-            if (bank < 0x40) bank = get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
-            if (bank == 0x40) {
-                if (prog + 1 <= userPerfs.load()) { st.set((size_t)perfUser, prog + 1); st.set((size_t)perfBank, 1); }
-            } else {
-                st.set((size_t)perfProgram, (bank - 0x41) * 128 + prog);
-                st.set((size_t)perfBank, 0);
-            }
+        if (pc == 0x10 || pc == ch) {
+            const int bank = lsb >= 0x40 && lsb <= 0x43 ? lsb : get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
+            const bool library = user || bank == 0x40;
+            perfProgrammed = library ? programmed : -1;
+            if (library) return;
+            st.set((size_t)perfProgram, (bank - 0x41) * 128 + prog);
+            st.set((size_t)perfBank, 0);
             return;
         }
+        if (pc != 0x7F && !model.sys[0x08]) return;
         for (int p = 0; p < 4; ++p) {
             if (!listens(p, ch) || get(partBank[p]) == 0) continue;
-            if (get(partBank[p]) == 1) st.set((size_t)partUser[p], prog + 1);
-            else st.set((size_t)partProgram[p], prog + 1);
+            const int bank = lsb >= 0 && lsb <= 0x0B ? lsb + 1 : (int)get(partBank[p]);
+            const bool library = user || bank == 1;
+            voiceProgrammed[p] = library ? programmed : -1;
+            if (library) continue;
+            st.set((size_t)partProgram[p], prog + 1);
+            st.set((size_t)partBank[p], bank);
         }
     }
 
@@ -1086,7 +1095,8 @@ private:
 
     void step() {   // under ctl: a session that arrived, what the engine did, what the params ask for
         const unsigned loads = st.loads();
-        if (!(loads & 1) && loads != loadsSeen) restore(loads);
+        if (loads & 1) return;   // a session is still coming in: what it has set so far is not a choice to act on
+        if (loads != loadsSeen) restore(loads);
         if (!startup.empty()) {
             // A performance the host chose before this first tick is what the instance plays; the Init Patch
             // would put the user bank under it, and the selectors below would then look for the host's
@@ -1105,6 +1115,8 @@ private:
         }
         hearUnit();
         selectors();
+        play(0, numbered(0, perfProgrammed.exchange(-1)), 0);
+        for (int p = 0; p < 4; ++p) play(1, numbered(1, voiceProgrammed[p].exchange(-1)), p);
         if (moved(midiLink)) linkStale = true;
         picked(midiOut, "midi.out", outPorts);
         picked(midiIn, "midi.in", inPorts);
@@ -1244,9 +1256,9 @@ private:
             if (fv >= 0 && fv < (int)factory.voices.size()) {
                 loadVoiceItem(factory.voices[(size_t)fv], p);
                 loaded = true;
-            } else if (const Item* u = vb == 1 ? lib.voice(prog + 1) : nullptr) {
-                loadVoiceItem(*u, p);
-                putUser(partUser[p], userVoice[p], prog + 1);
+            } else if (const int n = vb == 1 ? numbered(1, prog) : 0) {
+                loadVoiceItem(*lib.voice(n), p);
+                putUser(partUser[p], userVoice[p], n);
                 loaded = true;
             }
         }
@@ -1320,8 +1332,36 @@ private:
         for (int i : {fseqBank, fseqNumber, fseqUser}) fseq |= moved(i);
         const bool off = fseqPart >= 0 && sel[(size_t)fseqPart] == 0, on = moved(fseqPart) && off;
         if (perf) {
-            if (get(perfBank) == 1) loadUserPerf(userPerf = (int)get(perfUser));
-            else loadFactoryPerf((int)get(perfProgram));
+            if (get(perfBank) == 1) {
+                const int want = (int)get(perfUser);
+                const int count = (int)lib.perfs.size();
+                int n = want;
+                if (count <= 0) n = 1;
+                else {
+                    const int maxUser = (int)st.def((size_t)perfUser).max;
+                    const int cur = userPerf >= 1 && userPerf <= count ? userPerf : 0;
+                    const int curBank = cur ? lib.perfs[(size_t)cur - 1].bank : -1;
+                    auto firstInBank = [&](int bank) {
+                        for (int i = 1; i <= count; ++i)
+                            if (lib.perfs[(size_t)i - 1].bank == bank) return i;
+                        return 1;
+                    };
+                    auto lastInBank = [&](int bank) {
+                        int last = 0;
+                        for (int i = 1; i <= count; ++i)
+                            if (lib.perfs[(size_t)i - 1].bank == bank) last = i;
+                        return last ? last : count;
+                    };
+                    if (want == maxUser) n = lastInBank(curBank);   // Previous at the first wraps to the last of the bank
+                    else if (want > count) n = firstInBank(curBank); // Next at the last wraps to the first of the bank
+                    else if (curBank >= 0 && want >= 1 && want <= count && lib.perfs[(size_t)want - 1].bank != curBank &&
+                             (want == cur + 1 || want == cur - 1))
+                        n = want > cur ? firstInBank(curBank) : lastInBank(curBank);
+                    else if (want < 1) n = curBank >= 0 ? lastInBank(curBank) : 1;
+                }
+                if (n != want) put(perfUser, n);
+                loadUserPerf(userPerf = n);
+            } else loadFactoryPerf((int)get(perfProgram));
         }
         for (int p = 0; p < 4; ++p) {
             if (moved(partOn[p])) lamp(p);
@@ -1347,7 +1387,6 @@ private:
         }
         for (int b = 0; b <= FxPresets::kSection; ++b)
             if (moved(fxPreset[b])) fxApply(b, (size_t)std::lround(get(fxPreset[b])));
-        if (moved(panic) && get(panic) > 0) dev.allNotesOff();
         if (moved(browseFocus) && get(browseFocus) >= 1) {
             focus((int)get(browseFocus) - 1);
             put(browseFocus, 0);
@@ -1447,13 +1486,13 @@ private:
         dev.loadSyx(m.data(), m.size(), 0, p);
     }
 
+    // Neither loader writes the selectors: one the user moved while it worked is the next load.
     void loadFactoryPerf(int index) {
         if (index < 0 || index >= (int)factory.perfs.size()) return;
         const Item& it = factory.perfs[(size_t)index];
         dev.allNotesOff();
         dev.loadSyx(it.syx.data(), it.syx.size(), 0, 0);
         followPerf(it, nullptr);
-        put(perfBank, 0);
         st.setData("perf.user.name", "");
         adopt();
         put(edited, 0);
@@ -1467,8 +1506,6 @@ private:
         dev.allNotesOff();
         dev.loadSyx(it->syx.data(), it->syx.size(), 0, 0);
         followPerf(*it, &b);
-        put(perfBank, 1);
-        putUser(perfUser, userPerf, n);
         st.setData("perf.user.name", it->name);
         adopt();
         put(edited, 0);
@@ -1495,7 +1532,7 @@ private:
             else if (fv >= 0 && fv < (int)factory.voices.size()) loadVoiceItem(factory.voices[(size_t)fv], p);
             else if (vb == 1) {
                 if (const Item* v = internal(bank, &Bank::voices, prog)) from(v);
-                else if (const Item* u = lib.voice(prog + 1)) { loadVoiceItem(*u, p); putUser(partUser[p], userVoice[p], prog + 1); }
+                else if (const int n = numbered(1, prog)) { loadVoiceItem(*lib.voice(n), p); putUser(partUser[p], userVoice[p], n); }
             }
         }
         if (bank && perf.fseq >= 0) {
@@ -1507,9 +1544,9 @@ private:
                 if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
             } else if (const Item* f = internal(bank, &Bank::fseqs, num)) {
                 dev.loadSyx(f->syx.data(), f->syx.size(), 0, 0);
-            } else if (const Item* u = lib.fseq(num + 1)) {
-                dev.loadSyx(u->syx.data(), u->syx.size(), 0, 0);
-                putUser(fseqUser, userFseq, num + 1);
+            } else if (const int n = numbered(2, num)) {
+                dev.loadSyx(lib.fseq(n)->syx.data(), lib.fseq(n)->syx.size(), 0, 0);
+                putUser(fseqUser, userFseq, n);
             }
         }
         // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
@@ -1562,17 +1599,37 @@ private:
 
     // The Fseq the performance's bank and number name, which the host just picked.
     void loadNamedFseq() {
-        const int n = model.perf[0x17];
-        if (model.perf[0x16] & 1) return loadFactoryFseq(n);
-        if (!lib.fseq(n + 1)) return;
-        putUser(fseqUser, userFseq, n + 1);
-        loadUserFseq(n + 1);
+        if (model.perf[0x16] & 1) return loadFactoryFseq(model.perf[0x17]);
+        const int n = numbered(2, model.perf[0x17]);
+        if (!n) return;
+        putUser(fseqUser, userFseq, n);
+        loadUserFseq(n);
     }
 
-    // A row of the browsed user bank: list 0 performances, 1 voices (into part p), 2 Fseqs.
+    // The number MIDI selects a bank by: 5 for "5 Live", 0 for Internal, the FS1R's own memory, -1 for none.
+    static int bankNumber(const std::string& name) {
+        if (name == "Internal") return 0;
+        const size_t end = std::min(name.find(' '), name.size());
+        const int n = end <= 3 && name.find_first_not_of("0123456789") >= end ? std::atoi(name.c_str()) : 0;
+        return n ? n : -1;
+    }
+
+    // The U number of a program, bank << 14 | its place, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
+    int numbered(int list, int program) const {
+        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k)
+            if (bankNumber(lib.banks[(size_t)k].name) == program >> 14)
+                return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, program & 0x3FFF);
+        return 0;
+    }
+
+    // A row of the browsed user bank.
     void pick(int list, int row, int p) {
-        if (row < 1 || row > (int)browsed[list].size()) return;
-        const int n = browsed[list][(size_t)row - 1];
+        if (row >= 1 && row <= (int)browsed[list].size()) play(list, browsed[list][(size_t)row - 1], p);
+    }
+
+    // U number n of list 0 performances, 1 voices (into part p), 2 Fseqs.
+    void play(int list, int n, int p) {
+        if (!n) return;
         if (list == 0) {
             putUser(perfUser, userPerf, n);
             put(perfBank, 1);
@@ -1610,7 +1667,6 @@ private:
     }
 
     void writeLists() {   // after every change to the library
-        userPerfs = (int)lib.perfs.size();
         std::string perfs, voices, fseqs, banks;
         for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index]) + "\n";
         for (auto& r : lib.voices) {
@@ -2028,6 +2084,7 @@ private:
         if (std::string path = take("fsvr.export"); !path.empty()) exportPreset(path);
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
+        if (std::string d = take("bank.drop"); !d.empty()) dropOnBank(d);
         if (std::string c = st.data("item.context"); c != itemSeen) {
             std::lock_guard<std::mutex> g(ctl);
             describeItem(itemSeen = c);
@@ -2095,6 +2152,8 @@ private:
             loadUserFseq(n);
         } else if (!b.perfs.empty() && !b.perfs[0].ofVoice) {
             const int n = lib.number(lib.perfs, k, 0);
+            putUser(perfUser, userPerf, n);
+            put(perfBank, 1);
             loadUserPerf(n);
         } else if (!b.voices.empty()) {   // a bank of voices, whose performances only play them, loads its first into the part
             const int p = selectedPart(), n = lib.number(lib.voices, k, 0);
@@ -2444,6 +2503,7 @@ private:
     void playInitPatch() {
         if (const std::string init = initFile(); !init.empty()) return playInit(init);
         put(perfProgram, 0);
+        put(perfBank, 0);
         loadFactoryPerf(0);
     }
 
@@ -2928,6 +2988,51 @@ private:
         relocate(was, was.path);
         writeLists();
         describeBank(bankSeen);
+    }
+
+    // A preset dropped on a bank is copied into it. The drop's last fields are the preset's code and the bank's row.
+    void dropOnBank(const std::string& drop) {
+        const size_t row = drop.rfind('\t'), code = drop.rfind('\t', row - 1) + 1;
+        const std::string tab = browseTab();
+        std::lock_guard<std::mutex> g(ctl);
+        const Target from = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, drop.substr(code, row - code));
+        const Item* it = itemOf(from);
+        const int k = std::atoi(drop.c_str() + row) - 1;
+        if (!it || k >= (int)lib.banks.size()) return;
+        if (k < 0) { message("The Yamaha FS1R bank is read only"); return; }
+        if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
+        const Library::Ref* ref = refOf(from);
+        // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
+        size_t at = SIZE_MAX;
+        for (auto& perf : lib.banks[(size_t)k].perfs)
+            if (from.kind && !perf.fromDx) at = std::min(at, perf.at);
+        const std::string name = it->name;
+        const Loaded was = loaded();
+        std::string err;
+        if (!lib.splice(k, {{at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)}}, err)) { message(err); return; }
+        relocate(was, was.path);
+        writeLists();
+        message("Copied \"" + name + "\" to " + lib.banks[(size_t)k].name);
+    }
+
+    // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
+    std::vector<uint8_t> copyOf(const Item& it, const Bank* bank) {
+        if (it.address >= 0x40) return readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0);
+        std::vector<uint8_t> out = it.syx;
+        if (!it.address) return out;   // a DX voice
+        const uint8_t* d = it.data();
+        auto add = [&](const std::vector<uint8_t>& syx) { out.insert(out.end(), syx.begin(), syx.end()); };
+        for (int p = 0; p < 4; ++p) {
+            const uint8_t* q = d + 192 + 52 * p;
+            const int fv = factoryVoice(q[1], q[2]);
+            const Item* v = bank && it.partVoice[p] >= 0 ? &bank->voices[(size_t)it.partVoice[p]]
+                          : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
+                          : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
+            if (v) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
+        }
+        const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
+        if (f) add(readdress(f->syx, 0x60, 0, 0));
+        return out;
     }
 
     void exportFseq(const std::string& path) {

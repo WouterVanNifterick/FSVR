@@ -1158,14 +1158,14 @@
      "voice.peg.l4.{part}"
     ]
    ],
-   "grid": "#ffffff24",
-   "area": "#86eac24d",
-   "curve": "#86eac2ff",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
-   "area2": "#86eac205",
-   "glow": "#86eac222",
-   "ring": "#25292cff",
+   "grid": "@plot_grid",
+   "area": "@plot_curve/4d",
+   "curve": "@plot_curve",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
+   "area2": "@plot_curve/05",
+   "glow": "@plot_curve/22",
+   "ring": "@plot_ring",
    "model": "fsvr.peg",
    "stepsParam": "gui.eg_steps",
    "inputs": {

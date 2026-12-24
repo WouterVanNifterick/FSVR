@@ -2103,7 +2103,14 @@ void Gui::runAction(Node& n, int i, const Action& action) {
         if (n.w[i].param >= 0) {
             Hit h{&n, i, gen_};
             begin(h);
-            setPlain(h, state_.get(n.w[i].param) + a.amount);
+            double v = state_.get(n.w[i].param) + a.amount;
+            if (a.wrap) {
+                const ParamDef& d = state_.def((size_t)n.w[i].param);
+                const double lo = std::min(d.min, d.max), hi = std::max(d.min, d.max);
+                if (v > hi) v = lo;
+                else if (v < lo) v = hi;
+            }
+            setPlain(h, v);
             end();
         }
         return;

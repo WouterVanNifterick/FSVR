@@ -28,7 +28,7 @@ rem VS 2022 does not contract under /fp:precise (tools\dsp_bench.cpp writes the 
 set VOP3FLAGS=/nologo /O2 /EHsc /W3 /std:c++20 /fp:precise /I src
 rem The engine too: its lane kernels replay the scalar arithmetic operation for operation (fm::selfcheck tests it).
 set ENGINEFLAGS=/nologo /O2 /EHsc /W3 /std:c++17 /fp:precise /I synp\cpp\include
-set VOP3OBJ=build\vop3host\*.obj build\vop3host\isa0\*.obj build\vop3host\isa1\*.obj build\vop3host\isa2\*.obj
+set VOP3OBJ=build\vop3host\*.obj build\vop3host\effects\*.obj build\vop3host\isa0\*.obj build\vop3host\isa1\*.obj build\vop3host\isa2\*.obj
 set ENGINE=src\tonegen\*.cpp src\engine\render.cpp src\engine\controllers.cpp src\engine\fseq.cpp src\engine\midi.cpp src\engine\notes.cpp src\presets\patch.cpp src\presets\rom.cpp src\math\fastmath.cpp src\kernel\tonegen.cpp src\patchfiles\*.cpp %SYNP%
 rem The tone generator's lane kernel, once per instruction set (src\kernel\README.md), linked with the engine.
 set TGOBJ=build\kernel\isa0\*.obj build\kernel\isa1\*.obj build\kernel\isa2\*.obj
@@ -46,6 +46,7 @@ if "%~1"=="" (
   python "%~dp0tests\check_formant.py" || goto :done
   python "%~dp0tests\check_presets.py"
 ) else if "%~1"=="plugin" (
+  python "%~dp0tests\check_skin.py" || goto :done
   cmake -S . -B build\x64 -G "Visual Studio 17 2022" -A x64 -DFSVR_BUILD_PLUGIN=ON || goto :done
   cmake --build build\x64 --config Release -- -m || goto :done
   cmake -S . -B build\x86 -G "Visual Studio 17 2022" -A Win32 -DFSVR_BUILD_PLUGIN=ON || goto :done
@@ -74,8 +75,10 @@ exit /b %ERRORLEVEL%
 
 :vop3host
 if exist build\vop3host rmdir /s /q build\vop3host
-mkdir build\vop3host build\vop3host\isa0 build\vop3host\isa1 build\vop3host\isa2
-cl /c /MP %VOP3FLAGS% /DFSVR_HAVE_SSE2=1 /DFSVR_HAVE_AVX2=1 src\effects\*.cpp src\effects\host\*.cpp src\filters\*.cpp src\modulators\*.cpp src\fs1r\rom_tables.cpp src\kernel\dispatch.cpp /Fobuild\vop3host\ || exit /b 1
+mkdir build\vop3host build\vop3host\effects build\vop3host\isa0 build\vop3host\isa1 build\vop3host\isa2
+rem src\effects and src\filters both have a filter.cpp, so the effects get their own object folder.
+cl /c /MP %VOP3FLAGS% /DFSVR_HAVE_SSE2=1 /DFSVR_HAVE_AVX2=1 src\effects\*.cpp /Fobuild\vop3host\effects\ || exit /b 1
+cl /c /MP %VOP3FLAGS% /DFSVR_HAVE_SSE2=1 /DFSVR_HAVE_AVX2=1 src\effects\host\*.cpp src\filters\*.cpp src\modulators\*.cpp src\fs1r\rom_tables.cpp src\kernel\dispatch.cpp /Fobuild\vop3host\ || exit /b 1
 rem The lane kernels, once per instruction set (src\kernel\README.md): scalar, sse2, and avx2 under /arch:AVX2. The
 rem DSP's (the filter bank) with the DSP, the tone generator's (group_kernel.cpp) with the engine, which it reaches into.
 cl /c /MP %VOP3FLAGS% /DFSVR_ISA=0 src\kernel\isa\bank_kernel.cpp src\kernel\isa\table.cpp /Fobuild\vop3host\isa0\ || exit /b 1

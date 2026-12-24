@@ -797,7 +797,7 @@ struct Loader {
             r.multiple = a["multiple"].flag();
             for (auto& m : a["types"].members) r.vars.push_back({m.first, m.second.str()});
         }
-        else if (a.has("step")) { r.type = Action::Step; r.amount = a["step"].num(); }
+        else if (a.has("step")) { r.type = Action::Step; r.amount = a["step"].num(); r.wrap = a["wrap"].flag(); }
         else if (a.has("midi_map")) { r.type = Action::MidiMap; r.target = a["midi_map"].str(); }
         else if (a.has("modal")) { r.type = Action::Modal; r.target = a["modal"].str(); r.vars = vars(a["data"]); }
         else if (a.has("data")) { r.type = Action::Data; r.vars = vars(a["data"]); }

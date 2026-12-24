@@ -41,6 +41,7 @@
    "text": {
     "text": "Performances",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -77,6 +78,7 @@
    "text": {
     "text": "Voices",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -113,6 +115,7 @@
    "text": {
     "text": "Fseqs",
     "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
     "align": "center",
     "valign": "middle"
    },
@@ -166,7 +169,7 @@
     0
    ],
    "fill": {
-    "colour": "#8f9ea6ff"
+    "colour": "@filter_caption_fill"
    }
   },
   {
@@ -180,7 +183,7 @@
    ],
    "layer": 3,
    "fill": {
-    "colour": "#1e2728ff"
+    "colour": "@field_fill"
    },
    "key": "live.browse.filter",
    "editable": true,
@@ -233,8 +236,8 @@
     "text": "",
     "font": "library_row_white_12"
    },
-   "box": "#1e2728ff",
-   "edge": "#96a6aeff",
+   "box": "@message_fill",
+   "edge": "@message_edge",
    "padX": 12,
    "radius": 4
   },
@@ -273,12 +276,16 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
    "type": "list",
    "name": "banks",
+   "drop": {
+    "key": "bank.drop",
+    "cell": 1
+   },
    "rect": [
     17,
     65,
@@ -306,9 +313,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -401,7 +408,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    },
    "showIf": {
     "any": [
@@ -520,9 +527,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -595,7 +602,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#3a4546ff"
+    "colour": "@gap_fill"
    }
   },
   {
@@ -735,6 +742,7 @@
   {
    "type": "list",
    "name": "perfs_all",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -3869,9 +3877,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -3966,6 +3974,7 @@
   {
    "type": "list",
    "name": "voices_all",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -12476,9 +12485,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -13982,6 +13991,7 @@
   {
    "type": "list",
    "name": "voices_0",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -14128,9 +14138,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -14240,6 +14250,7 @@
   {
    "type": "list",
    "name": "perfs_1",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -14550,9 +14561,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -14647,6 +14658,7 @@
   {
    "type": "list",
    "name": "voices_1",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -15771,9 +15783,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -16046,6 +16058,7 @@
   {
    "type": "list",
    "name": "perfs_2",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -16204,9 +16217,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -16301,6 +16314,7 @@
   {
    "type": "list",
    "name": "voices_2",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -17065,9 +17079,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -17280,6 +17294,7 @@
   {
    "type": "list",
    "name": "perfs_3",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -17550,9 +17565,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -17647,6 +17662,7 @@
   {
    "type": "list",
    "name": "voices_3",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -18423,9 +18439,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -18640,6 +18656,7 @@
   {
    "type": "list",
    "name": "perfs_4",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -18798,9 +18815,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -18895,6 +18912,7 @@
   {
    "type": "list",
    "name": "voices_4",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -19353,9 +19371,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -19517,6 +19535,7 @@
   {
    "type": "list",
    "name": "perfs_5",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -19875,9 +19894,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -19972,6 +19991,7 @@
   {
    "type": "list",
    "name": "voices_5",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -20784,9 +20804,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -21007,6 +21027,7 @@
   {
    "type": "list",
    "name": "perfs_6",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -21173,9 +21194,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -21270,6 +21291,7 @@
   {
    "type": "list",
    "name": "voices_6",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -21872,9 +21894,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22060,6 +22082,7 @@
   {
    "type": "list",
    "name": "perfs_7",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22146,9 +22169,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22243,6 +22266,7 @@
   {
    "type": "list",
    "name": "voices_7",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22335,9 +22359,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22438,6 +22462,7 @@
   {
    "type": "list",
    "name": "perfs_8",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22676,9 +22701,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -22773,6 +22798,7 @@
   {
    "type": "list",
    "name": "voices_8",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23339,9 +23365,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23521,6 +23547,7 @@
   {
    "type": "list",
    "name": "perfs_9",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23607,9 +23634,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23704,6 +23731,7 @@
   {
    "type": "list",
    "name": "voices_9",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23868,9 +23896,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -23983,6 +24011,7 @@
   {
    "type": "list",
    "name": "perfs_10",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -24109,9 +24138,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24206,6 +24235,7 @@
   {
    "type": "list",
    "name": "voices_10",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -24448,9 +24478,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24576,6 +24606,7 @@
   {
    "type": "list",
    "name": "perfs_11",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -24902,9 +24933,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -24999,6 +25030,7 @@
   {
    "type": "list",
    "name": "voices_11",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -25499,9 +25531,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -25670,6 +25702,7 @@
   {
    "type": "list",
    "name": "perfs_12",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -26044,9 +26077,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -26141,6 +26174,7 @@
   {
    "type": "list",
    "name": "voices_12",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -26737,9 +26771,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -26924,6 +26958,7 @@
   {
    "type": "list",
    "name": "perfs_13",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -27146,9 +27181,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -27243,6 +27278,7 @@
   {
    "type": "list",
    "name": "voices_13",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -27599,9 +27635,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -27746,6 +27782,7 @@
   {
    "type": "list",
    "name": "perfs_14",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -27944,9 +27981,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -28041,6 +28078,7 @@
   {
    "type": "list",
    "name": "voices_14",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -28355,9 +28393,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -28495,6 +28533,7 @@
   {
    "type": "list",
    "name": "perfs_15",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -28597,9 +28636,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -28694,6 +28733,7 @@
   {
    "type": "list",
    "name": "voices_15",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -29146,9 +29186,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -29309,6 +29349,7 @@
   {
    "type": "list",
    "name": "perfs_16",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -29515,9 +29556,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -29612,6 +29653,7 @@
   {
    "type": "list",
    "name": "voices_16",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -30196,9 +30238,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -30381,6 +30423,7 @@
   {
    "type": "list",
    "name": "perfs_17",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -30523,9 +30566,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -30620,6 +30663,7 @@
   {
    "type": "list",
    "name": "voices_17",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -30880,9 +30924,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -31011,6 +31055,7 @@
   {
    "type": "list",
    "name": "perfs_18",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -31281,9 +31326,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -31378,6 +31423,7 @@
   {
    "type": "list",
    "name": "voices_18",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -31740,9 +31786,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -31888,6 +31934,7 @@
   {
    "type": "list",
    "name": "perfs_19",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32198,9 +32245,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32295,6 +32342,7 @@
   {
    "type": "list",
    "name": "voices_19",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32591,9 +32639,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32728,6 +32776,7 @@
   {
    "type": "list",
    "name": "perfs_20",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32870,9 +32919,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -32967,6 +33016,7 @@
   {
    "type": "list",
    "name": "voices_20",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33173,9 +33223,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33295,6 +33345,7 @@
   {
    "type": "list",
    "name": "perfs_22",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33421,9 +33472,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33518,6 +33569,7 @@
   {
    "type": "list",
    "name": "voices_22",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33658,9 +33710,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -33769,6 +33821,7 @@
   {
    "type": "list",
    "name": "fseqs",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34457,9 +34510,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34554,6 +34607,7 @@
   {
    "type": "list",
    "name": "perfs_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34610,9 +34664,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34715,6 +34769,7 @@
   {
    "type": "list",
    "name": "voices_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34771,9 +34826,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"
@@ -34874,6 +34929,7 @@
   {
    "type": "list",
    "name": "fseqs_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34930,9 +34986,9 @@
    },
    "rowHeight": 23,
    "rowGap": 2,
-   "rowFill": "#434f50ff",
-   "gapFill": "#3a4546ff",
-   "selectFill": "#82ca9cff",
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
    "row": {
     "font": "library_row_white_12",
     "valign": "middle"

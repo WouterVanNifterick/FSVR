@@ -64,10 +64,12 @@ A short list of places FSVR behaves differently **on purpose** is kept in [docs/
 
 Every push to `main` builds the same set through [GitHub Actions](https://github.com/musicastudio/FSVR/actions), so a build for an OS you do not own is always one Actions run away, including on a fork. `.github/workflows/build.yml` is four jobs:
 
-- **engine**, on `windows-latest`, `ubuntu-latest` and `macos-latest`. Plain CMake with no downloads, then `ctest`, which runs the effect and engine self checks everywhere. Uploads `FSVR-console-windows`.
+- **engine**, on `windows-latest` and `ubuntu-latest`. Plain CMake with no downloads, then `ctest`, which runs the effect and engine self checks. macOS runs the same build and checks at the end of its plugin leg, so a build waits for one Mac runner. Uploads `FSVR-console-windows`.
 - **plugin**, on Windows x64, Windows x86, Linux and macOS. Installs the X11, ALSA, JACK and PulseAudio headers on Linux, configures with `-DFSVR_BUILD_PLUGIN=ON`, runs the plug-in's own checks (`check_plugin`, `check_gui`) on the 64-bit legs, and uploads `FSVR-plugin-windows`, `FSVR-plugin-windows-x86`, `FSVR-plugin-linux` and `FSVR-plugin-macos`, each holding every format for that platform.
 - **installer**, on Linux. Checks out [musicastudio/Installer](https://github.com/musicastudio/Installer), packs the plug-in artifacts into it and builds `FSVR-Windows-Installer.exe`, `FSVR-MacOS-Installer.zip`, `FSVR-Linux-Installer` and `FSVR-MacOS-Update` (the bare binary the macOS updater runs), at the version in `CMakeLists.txt`.
 - **release**, on a `v*` tag only. Splits the plug-in artifacts into one zip per format, named as FM8.plus names its own (`FSVR-Windows-VST2-64.zip`, `FSVR-Windows-VST2-32-DXi.zip`, `FSVR-MacOS-AU.zip` and so on), adds the installers, the console and `SHA256SUMS.txt`, and attaches them to a GitHub release. The installers' updater never reads GitHub: musica.studio mirrors each release and serves the update from there.
+
+GitHub cancels a job it finds no runner for. When that is all that failed a build, `.github/workflows/rerun.yml` runs those jobs again, twice at most.
 
 Each night `.github/workflows/nightly.yml` takes the newest build of `main` that passed every check, without rebuilding it, and publishes its installers and plug-in zips as the [nightly](https://github.com/musicastudio/FSVR/releases/tag/nightly) pre-release, which the updater never offers. A night when `main` has not moved publishes nothing. New nightlies and releases are posted to the Discord channel with their download links, as are new issues and pull requests.
 
@@ -186,7 +188,7 @@ Ours, with no hardware counterpart:
 - `tests/abcheck.py` renders the regression cases and the Fat Line demo and compares them with a baseline sample for sample, which is the tier an optimisation commit names (`docs/performance.md`, Measuring). It loads the factory banks from `plugin/generated` (`-factory` on the renderers), so it needs no ROM image
 - `tests/check_plugin.cpp` drives the plug-in's processor the way a host does: factory banks, a saved session, Import SysEx, the bank browser, Import Audio, program change, panic, the monitor, Save to Bank, .synp and .fsvr presets, the right-click menus, and the Init Patch and the standalone's Load Last Patch. `ctest` runs it in a plug-in build
 - `tests/check_gui.cpp` drives the editor over the processor without a window, as a mouse and a keyboard would: the top bar's menus and toggles, every page by its tab or button, the operator panel and its waveform, the focus and the keys of a focused number, knob, dropdown and list, the browser's right-click menus, every dialog, the modal's veil, Escape and close X, the close prompt, the Options page (every scale, both keyboards and each setting) and About, then every page's dials, faders, dropdowns and toggles. `ctest` runs it as "gui"
-- `tests/check_wav.py`, `check_formant.py` and `check_presets.py`, the rest of what `build.bat test` runs; `check_isa.py` keeps each lane kernel inside its instruction set, `check_win7.py` keeps every Windows binary loadable on Windows 7 and `check_glibc.py` every Linux one runnable on Debian 13
+- `tests/check_wav.py`, `check_formant.py` and `check_presets.py`, the rest of what `build.bat test` runs; `check_isa.py` keeps each lane kernel inside its instruction set, `check_skin.py` keeps the views' colours in the palette, `check_win7.py` keeps every Windows binary loadable on Windows 7 and `check_glibc.py` every Linux one runnable on Debian 13
 
 **Tools.**
 

@@ -451,7 +451,8 @@ int main() {
     };
     CHECK(a.until([&] { auto v = levels(); return *std::max_element(v.begin(), v.begin() + 8) > 0 && v[16] > 0; }), "part 1's levels never showed");
     a.set("gui.panic", 1);
-    CHECK(a.until([&] { return a.st->voices() == 0; }), "panic left %d notes", a.st->voices());
+    a.run();
+    CHECK(a.st->voices() == 0, "panic left %d notes after a block", a.st->voices());
     a.set("gui.panic", 0);
     CHECK(a.until([&] { auto v = levels(); return *std::max_element(v.begin(), v.end()) == 0; }), "a level stayed lit after panic");
     CHECK(a.st->save().find("live.oplevel") == std::string::npos, "the levels were saved");
@@ -460,7 +461,7 @@ int main() {
     a.set("perf.program", 1);
     CHECK(a.until([&] { return a.is("part.bank.p1", 3) && a.is("part.program.p1", 95) && a.is("perf.category", 19); }),
           "A002 did not load (bank %g, program %g, category %g)", a.get("part.bank.p1"), a.get("part.program.p1"), a.get("perf.category"));
-    CHECK(a.until([&] { return a.data("morph.p1.bl") != zapVoice; }), "part 1 still holds %s", zapVoice.c_str());
+    CHECK(a.until([&] { return a.data("live.lcd.perf") == "A002 Shaman" && a.data("morph.p1.bl") != zapVoice; }), "part 1 still holds %s", zapVoice.c_str());   // the LCD line comes last in a load
 
     // Program change: bank select Preset B (LSB 0x42) then program 6 is B006. Part 1's voice is read first: B006's can
     // be in by the time the program is.
@@ -547,6 +548,13 @@ int main() {
     {
         const double hz = pitchOf(a);
         CHECK(hz > 255 && hz < 270, "the Init Patch plays C4 at %.1f Hz", hz);
+    }
+    {   // a pick made while another performance loads is not lost
+        const int first = rowOf(a, "perf.user.list", "Init Patch");
+        a.set("browse.perf", 2);
+        for (auto end = std::chrono::steady_clock::now() + std::chrono::seconds(8); !a.is("perf.user", first + 1) && std::chrono::steady_clock::now() < end;) std::this_thread::yield();
+        a.set("perf.user", first + 3);
+        CHECK(a.until([&] { return a.data("perf.name") == "FM Pair"; }), "a pick during a load gave way to \"%s\"", a.data("perf.name").c_str());
     }
     // Every template sounds but the two silences, and they are exactly 0.0, on every platform: an operator at output
     // level 0 played -95.6 dB before the chip's cut, and the notes before left the effect section on -1 DAC step.
@@ -788,7 +796,7 @@ int main() {
         }
         return out;
     };
-    auto engine = [&] { a.run(4); a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
+    auto engine = [&] { a.proc->saving(); return bulks(unb64(a.data("fsvr.engine"))); };
     auto saveAs = [&](int bank, const std::string& name) {
         a.st->setData("save.name", "");
         a.st->setData("save.open", "1");
@@ -1227,6 +1235,53 @@ int main() {
     request("bank.request", "delete");
     CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
 
+    // A folder of .synp files is a bank, 2 before 10. Save, Rename and Delete each touch one file, and Delete Bank the folder.
+    {
+        const fs::path folder = tmp / "Library" / "Folder";
+        fs::create_directories(folder, ec);
+        fs::create_directories(tmp / "Library" / ".hidden", ec);
+        for (const std::string n : {"10 Ten", "2 Two"}) {
+            fsvr::PatchFile p = exported;
+            for (size_t k = 0; k < 12; ++k) p.syx[9 + k] = k < n.size() ? n[k] : ' ';
+            p.name = n + " in full";
+            writeBytes(folder / (n + ".synp"), fsvr::writePatchFile(p));
+        }
+        synp::Patch other;   // another synth's
+        other.meta = exported.file.meta;
+        other.entries.push_back({"fs1x.json", {'{', '}'}});
+        writeBytes(folder / "Other.synp", synp::write(other));
+        a.st->setData("live.message", "");
+        auto row = [&](const char* name) { return rowOf(a, "browse.perf.list", name, 1); };
+        auto nameIn = [&](const char* file) {
+            fsvr::PatchFile p;
+            return fsvr::readPatchFile(bytesOf(folder / file), p) ? p.name : std::string("(none)");
+        };
+        auto pick = [&](const std::string& name) {
+            a.st->setData("item.context", "0\tU" + std::to_string(lineOf("perf.user.list", name)) + "\t" + name);
+            settle();
+        };
+        CHECK(a.until([&] { return lineOf("bank.list", "Folder") > 0; }), "the folder is no bank");
+        CHECK(!lineOf("bank.list", ".hidden") && !lineOf("bank.list", "Deleted"), "a hidden folder or Deleted is a bank");
+        a.set("browse.bank", lineOf("bank.list", "Folder"));
+        CHECK(a.until([&] { return row("2 Two") == 1 && row("10 Ten") == 2; }), "the folder lists \"%s\"", a.data("browse.perf.list").c_str());
+        settle();
+        CHECK(a.lines("browse.perf.list") == 2 && a.data("live.message").empty(), "another synth's patch: %d performances, \"%s\"", a.lines("browse.perf.list"), a.data("live.message").c_str());
+        saveAs(rowOf(a, "save.bank.list", "Folder"), "Third");
+        CHECK(a.until([&] { return row("Third") == 3; }) && nameIn("Third.synp") == "Third", "Save wrote no Third.synp (\"%s\")", a.data("live.message").c_str());
+        pick("2 Two");
+        a.st->setData("item.new_name", "Deux");
+        request("item.request", "rename");
+        CHECK(a.until([&] { return row("Deux") == 1; }) && nameIn("2 Two.synp") == "Deux", "Rename left \"%s\" in 2 Two.synp", nameIn("2 Two.synp").c_str());
+        CHECK(nameIn("10 Ten.synp") == "10 Ten in full", "Rename changed another file");
+        pick("10 Ten");
+        request("item.request", "delete");
+        CHECK(a.until([&] { return row("Third") == 2; }) && fs::exists(tmp / "Library" / "Deleted" / "10 Ten.synp"), "Delete did not move 10 Ten.synp to Deleted");
+        a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Folder")) + "\tFolder");
+        settle();
+        request("bank.request", "delete");
+        CHECK(a.until([&] { return !lineOf("bank.list", "Folder"); }) && fs::exists(tmp / "Library" / "Deleted" / "Folder" / "2 Two.synp"), "Delete Bank did not move the folder to Deleted");
+    }
+
     // A performance with no Fseq part, saved while the engine held an Fseq, plays at its own pitch when its copy is picked after a close and reopen. The preset carries that Fseq, and the engine's Fseq loader gives a performance without a part the first one, so the copy once played every part 1 note at the frame's pitch, its sequence running. The bank is shaped like an FS1R's dump again, from B014 "Full Tines" (a piano) in Fseq play mode with the Fseq pitch on part 1 alone, as the performance reported was; the Fseq the engine holds is the factory's 43 "ChuckRtm".
     {
         a.set("perf.bank", 0);
@@ -1346,6 +1401,10 @@ int main() {
         edit({9, 3, 8, 1, 3, 1, 5});
         a.set("fseq.number", 37);
         check("picking VocalArp", vocalArp);
+        std::vector<uint8_t> internal;   // the bank's Fseq 1, which is the host's Int 1
+        addBulk(internal, 0x60, 0, bytes(0x60));
+        writeBytes(tmp / "Library" / "Internal.syx", internal);
+        CHECK(a.until([&] { return rowOf(a, "bank.list", "Internal") > 0; }), "the Internal bank was not read");
         a.set("perf.program", 12);
         CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load (\"%s\")", a.data("perf.name").c_str());
         check("A013 Dirt Vocoder", dirtVocoder);
@@ -1362,9 +1421,9 @@ int main() {
 
         const std::string jan = a.data("fseq.display");
         hostSets(0x16, 0, 2);
-        hostPicks(0, 2);   // Int 1 is the user's first
-        CHECK(a.until([&] { return a.is("fseq.user", 1) && a.data("fseq.display") != jan; }), "the host's pick did not load the user's first Fseq (U%g)", a.get("fseq.user"));
-        CHECK(a.is("fseq.loop_mode", 0) && a.is("fseq.pitch_mode", 0), "the user's first Fseq kept Jan-On's loop mode or pitch mode");
+        hostPicks(0, 2);
+        check("the host picking Int 1", vocalArp);
+        CHECK(a.data("fseq.display") != jan, "the host's Int 1 did not load");
         hostSets(0x16, 1, 2);
         hostPicks(44, 2);
         check("the host picking Jan-On again", janOn);
@@ -1404,7 +1463,7 @@ int main() {
         settled("the host moving the Fseq part", edits);
         CHECK(a.is("fseq.part", 2), "the host's Fseq part shows %g", a.get("fseq.part"));
 
-        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the user's first.
+        // A saved preset's own Fseq stays when its part goes on: this one is Int 1, which is also the Internal bank's first.
         std::memcpy(fseq.data(), "OwnFseq ", 8);
         m.clear();
         addBulk(m, 0x60, 0, fseq);
@@ -1438,11 +1497,10 @@ int main() {
         a.set("perf.bank", 0);
         a.set("perf.program", 4);   // away first: the bulk above left the param on A013 and the engine on A002
         CHECK(a.until([&] { return a.data("perf.name") == "Snow Decay"; }), "A005 did not load before the lamp");
-        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on
-        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
+        a.set("perf.program", 12);   // A013 Dirt Vocoder, parts 1 and 2 on; the LCD line is the last a load writes, and an edit before it is lost
+        CHECK(a.until([&] { return a.data("perf.name") == "Dirt Vocoder" && a.data("live.lcd.perf") == "A013 Dirt Vocoder" && a.is("gui.edited", 0); }), "A013 did not load for the lamp (\"%s\", edited %g)",
               a.data("perf.name").c_str(), a.get("gui.edited"));
         a.set("op.1.v.level.p1", 42);
-        a.run(4);
         auto voiceOf = [&](int bulk) {
             for (auto& b : engine())
                 if (b.first == bulk) return b.second;
@@ -1458,6 +1516,78 @@ int main() {
         CHECK(a.is("op.1.v.level.p1", 42), "part 1's edit did not come back (level %g)", a.get("op.1.v.level.p1"));
     }
 
+    // Bank select and program change go where the FS1R's firmware takes them.
+    {
+        Rig m;
+        auto settle = [&] { m.until([] { return false; }, 200); };
+        auto play = [&](uint8_t ch, uint8_t lsb, uint8_t prog) {
+            settle();   // a system param set just before is in
+            m.midi({(uint8_t)(0xB0 | ch), 0, 0x3F});
+            m.midi({(uint8_t)(0xB0 | ch), 32, lsb});
+            m.midi({(uint8_t)(0xC0 | ch), prog});
+            settle();
+        };
+        auto part1 = [&](int bank, int program) { return m.is("part.bank.p1", bank) && m.is("part.program.p1", program); };
+        m.set("sys.pgm_mode", 1);   // Multi
+        play(0, 0x42, 5);
+        CHECK(m.until([&] { return m.data("perf.name") == "Spacy Aaah"; }), "in Multi mode the performance channel left \"%s\"", m.data("perf.name").c_str());
+        m.set("part.rcv_ch.p1", 1);
+        play(1, 1, 9);
+        CHECK(part1(2, 10), "in Multi mode part 1's channel chose bank %g program %g, not PrA 010", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.pgm_mode", 0);
+        play(1, 2, 4);
+        CHECK(part1(2, 10), "in Performance mode part 1's channel chose a voice");
+        m.set("sys.perf_channel", 17);   // off
+        play(1, 2, 4);
+        CHECK(part1(3, 5), "with no performance channel part 1's chose bank %g program %g, not PrB 005", m.get("part.bank.p1"), m.get("part.program.p1"));
+        m.set("sys.rx_program", 0);
+        play(1, 3, 6);
+        CHECK(part1(3, 5), "Receive Program Change off took a bank select or a program change");
+    }
+
+    // A library bank answers to the number its name starts with, and the one named Internal is Int.
+    {
+        const auto held = engine();
+        for (const bool live : {false, true}) {
+            std::vector<uint8_t> file;
+            for (int program = 1; program <= (live ? 129 : 2); ++program)
+                for (auto& b : held) {
+                    if (b.first != 0x10 && b.first != 0x40) continue;
+                    const std::string name = (live ? "Live " : "Int ") + std::to_string(program) + "        ";
+                    std::vector<uint8_t> d = b.second;
+                    std::copy_n(name.begin(), b.first == 0x10 ? 12 : 10, d.begin());
+                    addBulk(file, b.first, 0, d);
+                }
+            writeBytes(tmp / "Library" / (live ? "5 Live.syx" : "Internal.syx"), file);
+        }
+        Rig m;
+        auto play = [&](uint8_t ch, uint8_t msb, uint8_t lsb, uint8_t prog) {
+            m.midi({(uint8_t)(0xB0 | ch), 0, msb});
+            m.midi({(uint8_t)(0xB0 | ch), 32, lsb});
+            m.midi({(uint8_t)(0xC0 | ch), prog});
+        };
+        auto loads = [&](const std::string& perf) { return m.until([&] { return m.data("perf.name") == perf; }); };
+        CHECK(m.until([&] { return rowOf(m, "bank.list", "5 Live") > 0; }), "the bank was not read");
+        play(0, 5, 0, 1);
+        CHECK(loads("Live 2"), "MSB 5 program 2 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 5, 1, 0);
+        CHECK(loads("Live 129"), "MSB 5 LSB 1 program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 63, 64, 0);
+        CHECK(loads("Int 1"), "Int program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 5, 1, 1);   // past its 129
+        play(0, 6, 0, 0);   // no such bank
+        m.until([] { return false; }, 200);
+        CHECK(m.data("perf.name") == "Int 1", "a program no bank has loaded \"%s\"", m.data("perf.name").c_str());
+        m.set("sys.pgm_mode", 1);   // Multi
+        m.set("part.rcv_ch.p1", 1);
+        m.until([] { return false; }, 200);
+        play(1, 5, 0, 1);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Live 2"; }), "MSB 5 program 2 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(1, 63, 0, 0);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
+    }
+
     // A controller set on a part byte moves that byte, and the editor with it: A088 Fat Line sends KN1 and the wheel to part 1's cutoff at +16 (Synth::ctrl_write writes the byte), and it once swept the filter with the Cutoff shown standing still.
     {
         a.set("perf.bank", 0);
@@ -1468,6 +1598,58 @@ int main() {
         CHECK(a.until([&] { return a.get("part.cutoff.p1") > rest; }), "the wheel left the Cutoff at %g", a.get("part.cutoff.p1"));
         a.midi({0xB0, 1, 0});
         CHECK(a.until([&] { return a.get("part.cutoff.p1") == rest; }), "the Cutoff did not come back to %g with the wheel (%g)", rest, a.get("part.cutoff.p1"));
+    }
+
+    // A preset dropped on a bank is copied there, a performance with the voices and the Fseq it plays, factory ones too.
+    {
+        std::vector<uint8_t> unit, set;
+        int voices = 0, fseqs = 0;   // what the two dropped performances play
+        for (auto& b : engine()) {
+            std::vector<uint8_t> d = b.second;
+            if (b.first == 0x10) {
+                std::memcpy(d.data(), "Set Perf    ", 12);
+                addBulk(set, 0x10, 0, d);
+                std::memcpy(d.data(), "Unit Perf   ", 12);
+                d[192 + 1] = 1;   // part 1 plays Int voice 21
+                d[192 + 2] = 20;
+                addBulk(unit, 0x11, 0, d);
+                for (int part = 0; part < 4; ++part) voices += d[(size_t)(192 + 52 * part + 1)] != 0;
+                fseqs += d[0x15] != 0;
+            } else if (b.first == 0x40) {
+                std::memcpy(d.data(), "SETVOX    ", 10);
+                addBulk(set, 0x40, 0, d);
+                std::memcpy(d.data(), "UNITVOX   ", 10);
+                addBulk(unit, 0x51, 20, d);
+            }
+        }
+        writeBytes(tmp / "Library" / "Drag From.syx", unit);
+        writeBytes(tmp / "Library" / "Drag To.syx", set);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag From") && lineOf("bank.list", "Drag To"); }), "the two banks were not read");
+        a.set("browse.bank", lineOf("bank.list", "Drag To"));
+        auto drop = [&](const std::string& code, int row) {
+            a.st->setData("live.message", "");
+            request("bank.drop", "bank\tcopy\t1\t" + code + "\t" + std::to_string(row));
+            CHECK(a.until([&] { return !a.data("live.message").empty(); }), "dropping %s on bank %d did nothing", code.c_str(), row);
+        };
+        const int to = lineOf("bank.list", "Drag To");
+        drop("U" + std::to_string(lineOf("perf.user.list", "Unit Perf")), to);
+        drop("A001", to);
+        voices += 2;   // A001's, on part 1, and Set Perf's
+        fseqs += 1;
+        CHECK(a.lines("browse.perf.list") == 3 && a.lines("browse.voice.list") == voices && a.lines("browse.fseq.list") == fseqs, "the bank holds %d performances, %d voices and %d Fseqs, not 3, %d and %d (%s)",
+              a.lines("browse.perf.list"), a.lines("browse.voice.list"), a.lines("browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
+        const std::string ui = a.st->ui();
+        a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
+        drop("A001", to);
+        a.st->setUi(ui);
+        CHECK(a.lines("browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("browse.voice.list"), voices + 1);
+        for (const char* perf : {"Set Perf", "Unit Perf"}) {
+            a.set("browse.perf", rowOf(a, "browse.perf.list", perf, 1));
+            const std::string vox = perf[0] == 'S' ? "SETVOX" : "UNITVOX";
+            CHECK(a.until([&] { return a.data("perf.name") == perf && a.data("part.voice.p1") == vox; }), "\"%s\" plays \"%s\"", perf, a.data("part.voice.p1").c_str());
+        }
+        drop("A001", 0);
+        CHECK(a.data("live.message") == "The Yamaha FS1R bank is read only", "a drop on the factory bank said \"%s\"", a.data("live.message").c_str());
     }
 
     // A bank past 16,384 voices: every row loads. A merged DX7 .syx can hold 40,000, and the browser's row
@@ -1536,12 +1718,13 @@ int main() {
                 s.set("perf.program", 4);
                 CHECK(s.until([&] { return s.is("perf.bank", 0) && s.data("perf.name") == "Snow Decay"; }), "A005 did not load over the older Init Patch");
                 s.st->setData("opt.request", "init_set");
-                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "Snow Decay"; }),
+                // with ec: on Windows exists() throws for a file while it is being removed
+                CHECK(s.until([&] { return fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "Snow Decay"; }),
                       "Use Current over an Init.fsvr left %s and %s, the Init Patch \"%s\"", fs::exists(tmp / "Init.synp") ? "Init.synp" : "no Init.synp",
                       fs::exists(tmp / "Init.fsvr") ? "Init.fsvr" : "no Init.fsvr", s.data("opt.init_name").c_str());
                 writeBytes(tmp / "Init.fsvr", xml);
                 s.st->setData("opt.request", "init_clear");
-                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp") && !fs::exists(tmp / "Init.fsvr") && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
+                CHECK(s.until([&] { return !fs::exists(tmp / "Init.synp", ec) && !fs::exists(tmp / "Init.fsvr", ec) && s.data("opt.init_name") == "A001 Zap ! (factory)"; }),
                       "Use Factory left an Init Patch (\"%s\")", s.data("opt.init_name").c_str());
             }
             writeBytes(tmp / "Init.synp", kept);   // the rest goes on with Snow Decay's
@@ -1780,10 +1963,13 @@ int main() {
         CHECK(x.is("fseq.start", 40) && x.is("fseq.part", 0) && agree(), "Receive Fseq changed the performance: start %g, part %g", x.get("fseq.start"), x.get("fseq.part"));
         CHECK(sent() == sentBefore, "Receive Fseq sent the FS1R %d messages, the last %s", sent() - sentBefore, s.last().c_str());
         // a load goes as bulks: a performance, a part's voice, and a program change the FS1R never hears
-        CHECK(follows([&] { x.set("perf.program", 2); }), "a performance loaded here did not reach the FS1R");
+        CHECK(follows([&] { put({{"perf.bank", 0}, {"perf.program", 2}}); }), "a performance loaded here did not reach the FS1R");
         CHECK(follows([&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");
         CHECK(follows([&] { x.midi({0xC0, 7}); }), "a program change's performance did not reach the FS1R");
         CHECK(!s.has({0xC0, 7}), "the FS1R heard the program change, and would load a performance of its own");
+        CHECK(follows([&] { x.midi({0xB0, 0, 5}); x.midi({0xC0, 1}); }) && x.data("perf.name") == "Live 2", "a library bank's performance did not reach the FS1R (\"%s\")",
+              x.data("perf.name").c_str());
+        CHECK(!s.has({0xB0, 0, 5}) && !s.has({0xC0, 1}), "the FS1R heard the library's bank select or program change");
         CHECK(follows([&] { x.midi({0xF0, 0x43, 0x10, 0x5E, 0x31, 0x00, 0x02, 0x00, 0x09, 0xF7}); }), "a part's voice number from the host's sysex did not reach the FS1R");
         CHECK(s.count(0x00) > bulksThen, "three loads sent no bulk");
         // an Fseq the host picks is FSVR's to load, and the FS1R has FSVR's settings after it, the second time too
@@ -1793,6 +1979,14 @@ int main() {
             idle(x);
             CHECK(x.is("fseq.number", 5 + x.st->def((size_t)x.at("fseq.number")).min) && agree(), "an Fseq the host picked left the FS1R with other settings (number %g)", x.get("fseq.number"));
         }
+
+        // a knob goes as its controller, and one a save takes to the engine before any block does too
+        const auto knobGoes = [&](int v) { return x.until([&] { return s.has({0xB0, (uint8_t)x.get("sys.cc_kn1"), (uint8_t)v}); }); };
+        x.set("knob.1", 21);
+        CHECK(knobGoes(21), "KN1 did not reach the FS1R");
+        x.set("knob.1", 22);
+        x.proc->saving();
+        CHECK(knobGoes(22), "KN1 just before a save did not reach the FS1R");
 
         // what FSVR is played with goes on, while Thru is on
         x.midi({0x90, 60, 100});

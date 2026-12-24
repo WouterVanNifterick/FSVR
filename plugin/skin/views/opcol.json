@@ -109,10 +109,10 @@
    },
    "text": {
     "text": "1",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -175,10 +175,10 @@
    },
    "text": {
     "text": "2",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -241,10 +241,10 @@
    },
    "text": {
     "text": "3",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -307,10 +307,10 @@
    },
    "text": {
     "text": "4",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -373,10 +373,10 @@
    },
    "text": {
     "text": "5",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -439,10 +439,10 @@
    },
    "text": {
     "text": "6",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -505,10 +505,10 @@
    },
    "text": {
     "text": "7",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -571,10 +571,10 @@
    },
    "text": {
     "text": "8",
-    "font": "caption_grey_12",
+    "font": "op_chip_ink",
     "align": "center",
     "valign": "middle",
-    "onFont": "caption_white_12"
+    "onFont": "op_chip_white"
    },
    "pad": [
     2,
@@ -2051,14 +2051,14 @@
     ]
    ],
    "tip": "Drag a point to move it: sideways, the points after it move along; up and down, the stage after it keeps its length. Shift: finer. The curve is the engine's own, for middle C at velocity 64",
-   "grid": "#ffffff24",
+   "grid": "@plot_grid",
    "area": "@op{op}_line/40",
    "curve": "@op{op}_line",
-   "handle": "#effff8ff",
-   "dots": "#ffffff59",
+   "handle": "@curve_handle",
+   "dots": "@envelope_dots",
    "area2": "@op{op}_line/05",
    "glow": "@op{op}_line/22",
-   "ring": "#25292cff",
+   "ring": "@plot_ring",
    "width": 1,
    "model": "fsvr.aeg",
    "stepsParam": "gui.eg_steps",

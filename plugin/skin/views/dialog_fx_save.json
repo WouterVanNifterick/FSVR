@@ -20,7 +20,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#232a2bff"
+    "colour": "@dialog_title_fill"
    },
    "text": {
     "text": "Save Effect Preset",
@@ -46,7 +46,7 @@
    ],
    "layer": 1,
    "fill": {
-    "colour": "#5d6d6eff"
+    "colour": "@dialog_title_line"
    }
   },
   {
@@ -110,7 +110,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -124,7 +124,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -138,7 +138,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -152,7 +152,7 @@
    ],
    "layer": 7,
    "fill": {
-    "colour": "#1b2425ff"
+    "colour": "@dialog_rim"
    }
   },
   {
@@ -189,7 +189,7 @@
    ],
    "layer": 2,
    "fill": {
-    "colour": "#6f8081ff"
+    "colour": "@field_rim"
    }
   },
   {
@@ -203,7 +203,7 @@
    ],
    "layer": 3,
    "fill": {
-    "colour": "#1e2728ff"
+    "colour": "@field_fill"
    },
    "key": "fxp.new_name",
    "editable": true,
