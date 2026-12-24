@@ -2494,7 +2494,11 @@ private:
         const std::string tab = browseTab(), code = f.size() > 1 ? f[1] : "";
         target = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, code);
         const Item* it = itemOf(target);
-        targets = picksWith(target);
+        targets.clear();   // every pick when it is one of them, else it alone
+        std::istringstream picks(st.data(pickedKey(tab)));
+        for (std::string c; std::getline(picks, c);)
+            if (const Target pick = targetOf(target.kind, c); itemOf(pick)) targets.push_back(pick);
+        if (std::find(targets.begin(), targets.end(), target) == targets.end()) targets = {target};
         const char* kinds[3] = {"performance", "voice", "Fseq"};
         st.setData("item.name", it ? it->name : "");
         st.setData("item.what", targets.size() > 1 ? std::to_string(targets.size()) + " " + kinds[target.kind] + "s" : std::string(kinds[target.kind]) + " \"" + (it ? it->name : "") + "\"");
@@ -2510,15 +2514,6 @@ private:
 
     // A tab's list keeps the rows Ctrl and Shift clicks picked here, a code a line.
     static std::string pickedKey(const std::string& tab) { return "live.browse." + tab + ".picked"; }
-
-    // Every pick when t is one of them, else t alone.
-    std::vector<Target> picksWith(const Target& t) const {
-        std::vector<Target> out;
-        std::istringstream codes(st.data(pickedKey(browseTab())));
-        for (std::string code; std::getline(codes, code);)
-            if (const Target pick = targetOf(t.kind, code); itemOf(pick)) out.push_back(pick);
-        return std::find(out.begin(), out.end(), t) == out.end() ? std::vector<Target>{t} : out;
-    }
 
     // The performance the engine holds, if it is a user one: its bank's file and place, to find it again
     // by after the library changes under it.
@@ -2546,9 +2541,9 @@ private:
         const Item* it = itemOf(target);
         if (!it) return;
         if (r == "star") {   // any preset, the read-only banks' too
-            const bool on = !search.found("stars", keyOf(target));
-            for (auto& t : targets) star(keyOf(t), on);
-            return writeRows();
+            std::vector<std::string> stars;
+            for (auto& t : targets) stars.push_back(keyOf(t));
+            return star(stars, !search.found("stars", keyOf(target)));
         }
         if (r == "copy") {
             if (target.kind == 2 || !it->address) { message("An Fseq or a DX voice has no attributes to copy"); return; }
@@ -2605,7 +2600,8 @@ private:
         if (several) done = r == "delete" ? "Deleted " + std::to_string(keys.size()) + " presets" : std::to_string(keys.size()) + " presets are now " + kCategories[cat];
         std::string err;
         for (auto& [bank, e] : edits)
-            if (!lib.splice(bank, e, err)) { done = err; isLoaded = false; break; }
+            if (!lib.splice(bank, e, err, false)) { done = err; isLoaded = false; break; }
+        lib.rescan(true);
         if (r != "delete")
             for (auto& [t, key] : keys) rekeyed(key, keyOf(t));
         if (isLoaded && r != "delete") setPerf(name.empty() ? nullptr : &name, cat);   // the engine's copy follows its bank
@@ -2670,7 +2666,11 @@ private:
         const int k = std::atoi(drop.c_str() + row) - 1;
         if (k >= (int)lib.banks.size()) return;
         if (k < 0) { message("The Yamaha FS1R bank is read only"); return; }
-        std::vector<std::vector<uint8_t>> copies;   // all of them first: a copy moves the numbers of the presets after it
+        // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
+        size_t at = SIZE_MAX;
+        for (auto& perf : lib.banks[(size_t)k].perfs)
+            if (kind && !perf.fromDx) at = std::min(at, perf.at);
+        std::vector<Library::Splice> e;
         std::string name;
         std::istringstream codes(drop.substr(code, row - code));
         for (std::string c; std::getline(codes, c, ',');) {
@@ -2679,22 +2679,16 @@ private:
             if (!it) continue;
             if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
             const Library::Ref* ref = refOf(from);
-            copies.push_back(copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr));
+            e.push_back({at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)});
             name = it->name;
         }
-        if (copies.empty()) return;
-        // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
-        size_t at = SIZE_MAX;
-        for (auto& perf : lib.banks[(size_t)k].perfs)
-            if (kind && !perf.fromDx) at = std::min(at, perf.at);
-        std::vector<Library::Splice> e;
-        for (auto& c : copies) e.push_back({at, 0, c});
+        if (e.empty()) return;
         const Loaded was = loaded();
         std::string err;
         if (!lib.splice(k, e, err)) { message(err); return; }
         relocate(was, was.path);
         writeLists();
-        message("Copied " + (copies.size() == 1 ? "\"" + name + "\"" : std::to_string(copies.size()) + " presets") + " to " + lib.banks[(size_t)k].name);
+        message("Copied " + (e.size() == 1 ? "\"" + name + "\"" : std::to_string(e.size()) + " presets") + " to " + lib.banks[(size_t)k].name);
     }
 
     // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
