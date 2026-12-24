@@ -753,7 +753,7 @@ private:
     double get(int i) const { return i >= 0 ? st.get((size_t)i) : 0; }
     void putUser(int param, int& loaded, int n) { loaded = n; put(param, n); }   // a U number, past the param's range too
     void put(int i, double v) {   // a value read back from the engine: it has it already, and no action follows
-        if (i < 0) return;
+        if (i < 0 || st.loads() != loadsSeen) return;   // a session that came in meanwhile keeps its own values
         if (i == browseBank && v != get(i)) st.setData("live.browse.filter", "");   // a bank the processor opens (an import, a save) opens unfiltered too
         st.set((size_t)i, v);
         base[(size_t)i] = sel[(size_t)i] = st.get((size_t)i);
@@ -1050,7 +1050,8 @@ private:
 
     void step() {   // under ctl: a session that arrived, what the engine did, what the params ask for
         const unsigned loads = st.loads();
-        if (!(loads & 1) && loads != loadsSeen) restore(loads);
+        if (loads & 1) return;   // a session is still coming in: what it has set so far is not a choice to act on
+        if (loads != loadsSeen) restore(loads);
         if (!startup.empty()) {
             // A performance the host chose before this first tick is what the instance plays; the Init Patch
             // would put the user bank under it, and the selectors below would then look for the host's
