@@ -359,10 +359,10 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `library.dir` | text data | processor | The library folder |
 | `bank.list` | text data | processor | The library's banks, a name a line |
 | `perf.user.list`, `voice.user.list`, `fseq.user.list` | text data | processor | Every user item, a line each, tab-separated fields |
-| `browse.perf.list`, `browse.voice.list`, `browse.fseq.list` | text data | processor | The browsed user bank's rows, filtered by category |
+| `live.browse.perf.list`, `live.browse.voice.list`, `live.browse.fseq.list` | text data | processor | The browsed bank's rows, or every bank's, filtered by category |
 | `browse.bank`, `browse.category` | params (not the host's) | GUI | What the browser shows |
 | `live.browse.filter` | text data | GUI, processor | The browser's filter box; the processor empties it when the bank changes |
-| `browse.perf`, `browse.voice.pN`, `browse.fseq` | params (not the host's) | GUI | A row picked in a user bank's list |
+| `browse.perf`, `browse.voice.pN`, `browse.fseq` | params (not the host's) | GUI | A row picked in the browser's list |
 | `perf.user.name` | text data | processor | The loaded user performance's name |
 | `live.lcd.perf` | text data | processor | The LCD's performance line: the preset it loaded as ("A001 Zap !", a user one by its name) while the engine still holds that name, else the engine's own, so a performance bulk from the host shows |
 | `live.message` | text data | processor | What the last import, export or analysis did, in the browser's header |
@@ -403,7 +403,6 @@ The tables that are the unit's own readouts are `src/display/display.h`, transcr
 ## Open
 
 - **Names aren't editable.** The unit's formats hold 12-character performance names, 10-character voice names and 8-character Fseq names; the editor edits none of them yet.
-- **Factory items don't list under User banks and the other way round.** The factory bank's lists are static in the skin, a user bank's are the processor's; the Category column filters both.
 - **The LCD's performance name opens a quick browser** (`views/quick_browser.json`): the Browser page's performances with its search box, All and star filter, over whatever page shows. A row loads as it does there and the list stays open for the next.
 - **Note reserve** keeps the unit's 0..32 range. The engine allocates 64, 96 or 128 notes when the Options page says so (Polyphony), and scales the reserves to it rather than taking a wider byte the unit would clamp.
 - **Insertion destination names.** The Mod page's "Ins Param 1" to "14" stay numbered: the editor's names are misaligned, and the engine doesn't yet implement destinations 1 to 14, so which insertion parameter each drives is still to be worked out.
