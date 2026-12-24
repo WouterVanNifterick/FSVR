@@ -1748,7 +1748,7 @@ private:
         std::filesystem::path file = std::filesystem::u8path(b.path);
         if (std::filesystem::is_directory(file, ec)) file /= "pack.json";
         const auto time = std::filesystem::last_write_time(file, ec);
-        const std::string bank = b.name + "\t" + b.path + "\t" + (ec ? "" : std::to_string(time.time_since_epoch().count())) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
+        const std::string bank = b.name + "\t" + b.path + "\t" + (ec ? "" : std::to_string((long long)time.time_since_epoch().count())) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
         if (bank != infoBank) {
             infoBank = bank;
             const BankInfo info = bankInfo(b);
