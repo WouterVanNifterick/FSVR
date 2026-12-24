@@ -49,7 +49,7 @@ std::vector<std::string> characterOf(const Loads& loads) {
 void Sounds::read() {
     std::error_code ec;
     const auto time = std::filesystem::last_write_time(std::filesystem::u8path(path_), ec);
-    const std::string stamp = ec ? "" : std::to_string(time.time_since_epoch().count());
+    const std::string stamp = ec ? "" : std::to_string((long long)time.time_since_epoch().count());
     std::vector<uint8_t> bytes;
     Value v;
     if (stamp == stamp_ || !readFile(path_, bytes) || !synp::json::parse(bytes, v)) return;
