@@ -1667,7 +1667,6 @@ int main() {
             s.st->setData("tags.request", "ok");
             s.until([&] { return s.data("tags.request").empty(); });
         };
-        s.until([&] { return !s.data("live.tag.menu").empty(); });
         tag("A002", "", "warm,  for the gig ,warm");
         tag("A004", "", "warm");
         CHECK(s.until([&] { return s.data("live.tag.menu") == "Any Tag\tbrowse.tag=\nfor the gig\tbrowse.tag=for the gig\nwarm\tbrowse.tag=warm\n"; }), "the menu is \"%s\"", s.data("live.tag.menu").c_str());
@@ -1684,17 +1683,12 @@ int main() {
         const std::string one = "Tagged One  ";
         std::copy(one.begin(), one.end(), named.begin() + 9);
         writeBytes(tmp / "Library" / "Tagged.syx", named);
-        const auto row = [&](const std::string& name) {
-            const std::string list = s.data("perf.user.list");
-            const size_t at = ("\n" + list).find("\n" + name + "\t");
-            return at == std::string::npos ? 0 : (int)std::count(list.begin(), list.begin() + (long)at, '\n') + 1;
-        };
-        CHECK(s.until([&] { return row("Tagged One") > 0; }), "Tagged.syx is not in the list");
-        tag(("U" + std::to_string(row("Tagged One"))).c_str(), "", "mine");
+        CHECK(s.until([&] { return rowOf(s, "perf.user.list", "Tagged One") > 0; }), "Tagged.syx is not in the list");
+        tag(("U" + std::to_string(rowOf(s, "perf.user.list", "Tagged One"))).c_str(), "", "mine");
         s.until([&] { return s.data("live.tag.menu").find("mine") != std::string::npos; });
         s.st->setData("item.new_name", "Tagged Two");
         s.st->setData("item.request", "rename");
-        CHECK(s.until([&] { return row("Tagged Two") > 0; }), "Rename said \"%s\"", s.data("live.message").c_str());
+        CHECK(s.until([&] { return rowOf(s, "perf.user.list", "Tagged Two") > 0; }), "Rename said \"%s\"", s.data("live.message").c_str());
         s.st->setData("item.tags", "?");
         CHECK(s.until([&] { s.st->setData("tags.request", "open"); return s.data("item.tags") == "mine"; }), "renamed, its tags are \"%s\"", s.data("item.tags").c_str());
         fs::remove(tmp / "Library" / "Tagged.syx", ec);
