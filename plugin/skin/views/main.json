@@ -372,6 +372,7 @@
    "text": {
     "text": "Part 1",
     "font": "tab_caption",
+    "onFont": "tab_caption_active",
     "align": "center",
     "valign": "middle"
    },
@@ -392,6 +393,10 @@
       "equals": "p1"
      }
     ]
+   },
+   "onIf": {
+    "stack": "pages",
+    "view": "page_quick"
    }
   },
   {
@@ -407,6 +412,7 @@
    "text": {
     "text": "Part 2",
     "font": "tab_caption",
+    "onFont": "tab_caption_active",
     "align": "center",
     "valign": "middle"
    },
@@ -427,6 +433,10 @@
       "equals": "p2"
      }
     ]
+   },
+   "onIf": {
+    "stack": "pages",
+    "view": "page_quick"
    }
   },
   {
@@ -442,6 +452,7 @@
    "text": {
     "text": "Part 3",
     "font": "tab_caption",
+    "onFont": "tab_caption_active",
     "align": "center",
     "valign": "middle"
    },
@@ -462,6 +473,10 @@
       "equals": "p3"
      }
     ]
+   },
+   "onIf": {
+    "stack": "pages",
+    "view": "page_quick"
    }
   },
   {
@@ -477,6 +492,7 @@
    "text": {
     "text": "Part 4",
     "font": "tab_caption",
+    "onFont": "tab_caption_active",
     "align": "center",
     "valign": "middle"
    },
@@ -497,6 +513,10 @@
       "equals": "p4"
      }
     ]
+   },
+   "onIf": {
+    "stack": "pages",
+    "view": "page_quick"
    }
   },
   {

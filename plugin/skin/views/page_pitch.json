@@ -58,7 +58,7 @@
    "rect": [
     14,
     66,
-    138,
+    609,
     104
    ],
    "layer": 0,
@@ -70,10 +70,10 @@
    "type": "plate",
    "name": "peg_frame",
    "rect": [
-    167,
+    638,
     66,
-    318,
-    104
+    154,
+    236
    ],
    "layer": 0,
    "fill": {
@@ -84,40 +84,37 @@
    "type": "plate",
    "name": "part_frame",
    "rect": [
-    500,
-    66,
-    292,
-    104
+    14,
+    183,
+    609,
+    119
    ],
    "layer": 0,
    "fill": {
-    "image": "panels/group_box_tab"
+    "image": "panels/group_box"
    }
   },
   {
    "type": "plate",
    "name": "part_title_1",
    "rect": [
-    500,
-    46,
-    134,
-    20
+    20,
+    197,
+    52,
+    21
    ],
-   "layer": 0,
+   "layer": 1,
    "text": {
-    "text": "Part 1 offsets",
+    "text": "Part 1",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
-    22,
-    4,
-    22,
-    0
+    2,
+    2,
+    2,
+    2
    ],
-   "fill": {
-    "image": "panels/group_tab"
-   },
    "showIf": {
     "var": "part",
     "equals": "p1"
@@ -127,26 +124,23 @@
    "type": "plate",
    "name": "part_title_2",
    "rect": [
-    500,
-    46,
-    134,
-    20
+    20,
+    197,
+    52,
+    21
    ],
-   "layer": 0,
+   "layer": 1,
    "text": {
-    "text": "Part 2 offsets",
+    "text": "Part 2",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
-    22,
-    4,
-    22,
-    0
+    2,
+    2,
+    2,
+    2
    ],
-   "fill": {
-    "image": "panels/group_tab"
-   },
    "showIf": {
     "var": "part",
     "equals": "p2"
@@ -156,26 +150,23 @@
    "type": "plate",
    "name": "part_title_3",
    "rect": [
-    500,
-    46,
-    134,
-    20
+    20,
+    197,
+    52,
+    21
    ],
-   "layer": 0,
+   "layer": 1,
    "text": {
-    "text": "Part 3 offsets",
+    "text": "Part 3",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
-    22,
-    4,
-    22,
-    0
+    2,
+    2,
+    2,
+    2
    ],
-   "fill": {
-    "image": "panels/group_tab"
-   },
    "showIf": {
     "var": "part",
     "equals": "p3"
@@ -185,26 +176,23 @@
    "type": "plate",
    "name": "part_title_4",
    "rect": [
-    500,
-    46,
-    134,
-    20
+    20,
+    197,
+    52,
+    21
    ],
-   "layer": 0,
+   "layer": 1,
    "text": {
-    "text": "Part 4 offsets",
+    "text": "Part 4",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
-    22,
-    4,
-    22,
-    0
+    2,
+    2,
+    2,
+    2
    ],
-   "fill": {
-    "image": "panels/group_tab"
-   },
    "showIf": {
     "var": "part",
     "equals": "p4"
@@ -212,12 +200,34 @@
   },
   {
    "type": "plate",
+   "name": "part_title2",
+   "rect": [
+    20,
+    215,
+    52,
+    21
+   ],
+   "layer": 1,
+   "text": {
+    "text": "offsets",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "type": "plate",
    "name": "env_frame",
    "rect": [
     14,
-    183,
+    315,
     778,
-    353
+    221
    ],
    "layer": 0,
    "fill": {
@@ -281,7 +291,7 @@
    "type": "plate",
    "name": "peg_title",
    "rect": [
-    167,
+    638,
     46,
     94,
     20
@@ -306,7 +316,7 @@
    "type": "plate",
    "name": "pitch_0_label",
    "rect": [
-    46,
+    24,
     80,
     74,
     18
@@ -330,7 +340,7 @@
    "type": "number",
    "name": "pitch_0",
    "rect": [
-    46,
+    24,
     102,
     74,
     20
@@ -359,9 +369,9 @@
    "type": "plate",
    "name": "peg_range_label",
    "rect": [
-    181,
+    648,
     80,
-    82,
+    50,
     18
    ],
    "fill": {
@@ -383,8 +393,8 @@
    "type": "dropdown",
    "name": "peg_range",
    "rect": [
-    181,
-    102,
+    700,
+    80,
     82,
     18
    ],
@@ -432,8 +442,8 @@
    "type": "plate",
    "name": "peg_vel_label",
    "rect": [
-    283,
-    71,
+    633,
+    113,
     80,
     21
    ],
@@ -454,8 +464,8 @@
    "type": "dial",
    "name": "peg_vel",
    "rect": [
-    301,
-    92,
+    651,
+    134,
     44,
     44
    ],
@@ -470,8 +480,8 @@
    "type": "number",
    "name": "peg_vel_value",
    "rect": [
-    293,
-    137,
+    643,
+    179,
     60,
     22
    ],
@@ -496,8 +506,8 @@
    "type": "plate",
    "name": "peg_time_scale_label",
    "rect": [
-    373,
-    71,
+    703,
+    113,
     80,
     21
    ],
@@ -518,8 +528,8 @@
    "type": "dial",
    "name": "peg_time_scale",
    "rect": [
-    391,
-    92,
+    721,
+    134,
     44,
     44
    ],
@@ -534,8 +544,8 @@
    "type": "number",
    "name": "peg_time_scale_value",
    "rect": [
-    383,
-    137,
+    713,
+    179,
     60,
     22
    ],
@@ -560,8 +570,8 @@
    "type": "plate",
    "name": "part_0_label",
    "rect": [
-    516,
-    80,
+    76,
+    197,
     60,
     18
    ],
@@ -584,8 +594,8 @@
    "type": "number",
    "name": "part_0",
    "rect": [
-    516,
-    102,
+    76,
+    219,
     60,
     20
    ],
@@ -613,8 +623,8 @@
    "type": "plate",
    "name": "part_1_label",
    "rect": [
-    582,
-    80,
+    140,
+    197,
     60,
     18
    ],
@@ -637,8 +647,8 @@
    "type": "number",
    "name": "part_1",
    "rect": [
-    582,
-    102,
+    140,
+    219,
     60,
     20
    ],
@@ -666,8 +676,8 @@
    "type": "plate",
    "name": "part_3_label",
    "rect": [
-    648,
-    80,
+    204,
+    197,
     60,
     18
    ],
@@ -690,8 +700,8 @@
    "type": "number",
    "name": "part_3",
    "rect": [
-    648,
-    102,
+    204,
+    219,
     60,
     20
    ],
@@ -719,8 +729,8 @@
    "type": "plate",
    "name": "part_2_label",
    "rect": [
-    714,
-    80,
+    268,
+    197,
     60,
     18
    ],
@@ -743,8 +753,8 @@
    "type": "number",
    "name": "part_2",
    "rect": [
-    714,
-    102,
+    268,
+    219,
     60,
     20
    ],
@@ -773,7 +783,7 @@
    "name": "env_title",
    "rect": [
     20,
-    197,
+    329,
     37,
     21
    ],
@@ -795,9 +805,9 @@
    "name": "env_screen",
    "rect": [
     59,
-    201,
+    333,
     720,
-    262
+    130
    ],
    "fill": {
     "image": "displays/op_screen"
@@ -809,9 +819,9 @@
    "name": "envelope",
    "rect": [
     59,
-    201,
+    333,
     720,
-    262
+    130
    ],
    "kind": "stage_env",
    "surface": false,
