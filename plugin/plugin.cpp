@@ -1427,13 +1427,13 @@ private:
         dev.loadSyx(m.data(), m.size(), 0, p);
     }
 
+    // Neither loader writes the selectors: one the user moved while it worked is the next load.
     void loadFactoryPerf(int index) {
         if (index < 0 || index >= (int)factory.perfs.size()) return;
         const Item& it = factory.perfs[(size_t)index];
         dev.allNotesOff();
         dev.loadSyx(it.syx.data(), it.syx.size(), 0, 0);
         followPerf(it, nullptr);
-        put(perfBank, 0);
         st.setData("perf.user.name", "");
         adopt();
         put(edited, 0);
@@ -1447,8 +1447,6 @@ private:
         dev.allNotesOff();
         dev.loadSyx(it->syx.data(), it->syx.size(), 0, 0);
         followPerf(*it, &b);
-        put(perfBank, 1);
-        putUser(perfUser, userPerf, n);
         st.setData("perf.user.name", it->name);
         adopt();
         put(edited, 0);
@@ -1754,6 +1752,8 @@ private:
             loadUserFseq(n);
         } else if (!b.perfs.empty() && !b.perfs[0].ofVoice) {
             const int n = lib.number(lib.perfs, k, 0);
+            putUser(perfUser, userPerf, n);
+            put(perfBank, 1);
             loadUserPerf(n);
         } else if (!b.voices.empty()) {   // a bank of voices, whose performances only play them, loads its first into the part
             const int p = selectedPart(), n = lib.number(lib.voices, k, 0);
@@ -2103,6 +2103,7 @@ private:
     void playInitPatch() {
         if (const std::string init = initFile(); !init.empty()) return playInit(init);
         put(perfProgram, 0);
+        put(perfBank, 0);
         loadFactoryPerf(0);
     }
 

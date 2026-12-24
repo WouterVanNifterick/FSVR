@@ -363,6 +363,13 @@ int main() {
         const double hz = pitchOf(a);
         CHECK(hz > 255 && hz < 270, "the Init Patch plays C4 at %.1f Hz", hz);
     }
+    {   // a pick made while another performance loads is not lost
+        const int first = rowOf(a, "perf.user.list", "Init Patch");
+        a.set("browse.perf", 2);
+        for (auto end = std::chrono::steady_clock::now() + std::chrono::seconds(8); !a.is("perf.user", first + 1) && std::chrono::steady_clock::now() < end;) std::this_thread::yield();
+        a.set("perf.user", first + 3);
+        CHECK(a.until([&] { return a.data("perf.name") == "FM Pair"; }), "a pick during a load gave way to \"%s\"", a.data("perf.name").c_str());
+    }
     // Every template sounds but the two silences, and they are exactly 0.0, on every platform: an operator at output
     // level 0 played -95.6 dB before the chip's cut, and the notes before left the effect section on -1 DAC step.
     for (int row = 1; row <= 7; ++row) {

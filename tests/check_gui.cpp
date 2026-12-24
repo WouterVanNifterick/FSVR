@@ -345,7 +345,7 @@ int main() {
         u.row("pages/library/perfs_bank", 6);   // Noise, the last template
         CHECK(u.until([&] { return u.data("perf.name") == "Noise" && u.is("perf.bank", 1); }), "the last template did not load (\"%s\")",
               u.data("perf.name").c_str());
-        CHECK(u.shows("topbar/next_user_patch") && !u.shows("topbar/next_patch"), "a user performance shows the factory arrows");
+        CHECK(u.until([&] { return u.shows("topbar/next_user_patch") && !u.shows("topbar/next_patch"); }), "a user performance shows the factory arrows");
         const double userLast = u.get("perf.user");
         CHECK(u.is("perf.user", u.lines("perf.user.list")), "the last template is U%g of %d user performances", userLast, u.lines("perf.user.list"));
         u.click("topbar/next_user_patch");
@@ -368,7 +368,7 @@ int main() {
         CHECK(u.until([&] { return u.is("browse.bank", 1) && u.lines("browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("browse.perf.list"));
         const int bonusCount = u.lines("browse.perf.list");
         u.row("pages/library/perfs_bank", 0);   // the first user performance in the library
-        CHECK(u.until([&] { return u.is("perf.user", 1) && u.is("perf.bank", 1) && !u.data("perf.name").empty(); }), "the first user performance did not load");
+        CHECK(u.until([&] { return u.is("perf.user", 1) && u.is("perf.bank", 1) && u.data("perf.name") != "Silence EG 0"; }), "the first user performance did not load");
         const std::string bonusFirst = u.data("perf.name");
         u.set("perf.user", bonusCount);   // the last of the Bonus bank, not the last in the library
         CHECK(u.until([&] { return u.is("perf.user", bonusCount) && u.is("perf.bank", 1) && u.data("perf.name") != bonusFirst; }), "the last Bonus performance did not load");
