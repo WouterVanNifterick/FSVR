@@ -12,7 +12,9 @@
 #include "engine/tuning.h"
 #include "fx_presets.h"
 #include "library.h"
+#include "library_search.h"
 #include "patchfile.h"
+#include "synp/synp.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -450,6 +452,7 @@ public:
         buildFields();
         factory = readPatches(factoryBytes("fs1r_performances.syx"), "Yamaha FS1R");
         factory.voices = readPatches(factoryBytes("fs1r_presets.syx"), "").voices;
+        dxCategories();
         factory.fseqs = readPatches(factoryBytes("fs1r_fseqs.syx"), "").fseqs;
         lib.builtin = builtinBanks();
         dev.setSampleRate(fsvr::ENGINE_RATE);
@@ -469,7 +472,6 @@ public:
         lib.rescan(true);
         libraryError();
         readOptions();
-        readRatings();
         fxLoad();
         // What the LCD and the browser name is what plays: the worker's first look loads the Init Patch (Options), else
         // that factory performance (A001), unless a session arrives first. The standalone's app brings back the state
@@ -628,7 +630,7 @@ private:
     std::mt19937 fxRandom{std::random_device{}()};    // Random's pick
     bool fxMenusStale = true, fxStale = true;         // the menus, and the captions and marks, are to be written again
     int partBank[4], partProgram[4], partUser[4], morphX[4], morphY[4], jitterX[4], jitterY[4], morphSeed[4], morphEdit[4];
-    int browseBank = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
+    int browseBank = -1, browseAll = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
     int perfCategory = -1, edited = -1, saveBank = -1, itemCategory = -1, itemReadonly = -1, itemKind = -1, bankReadonly = -1;
     // The user performance, each part's user voice and the user Fseq loaded, by U number: what the browser lights.
@@ -679,8 +681,15 @@ private:
     std::condition_variable wake;
     bool quit = false;
     std::atomic<bool> notify{false};   // we changed params; the host re-reads them
-    std::vector<int> browsed[3];       // the browsed bank's rows as U numbers: performances, voices, Fseqs
-    std::map<std::pair<int, int>, int> listed;   // factory voices by bank and number: their category in the browser
+    // A preset in the browser: U number user of the library, else place factory of the factory's performances (kind 0),
+    // voices (1) or Fseqs (2).
+    struct Target {
+        int kind = -1, user = 0, factory = -1;
+        bool operator==(const Target& o) const { return kind == o.kind && user == o.user && factory == o.factory; }
+    };
+    std::vector<Target> browsed[3];    // the browser's rows: performances, voices, Fseqs
+    LibrarySearch search;              // the worker's
+    std::string searched;              // the text it was last asked for
     std::vector<uint8_t> fseqShown;    // the Fseq the page's display last had
     int messageTicks = 0;              // worker ticks until the status line clears
     std::string libError;              // the library's read error the status line last showed
@@ -726,7 +735,7 @@ private:
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
         loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume"); fxBypass = P("fx.bypass");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
-        browseBank = P("browse.bank"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
+        browseBank = P("browse.bank"); browseAll = P("browse.all"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
         for (int p = 0; p < 4; ++p) {
             const std::string s = "p" + std::to_string(p + 1);
@@ -756,7 +765,10 @@ private:
     void putUser(int param, int& loaded, int n) { loaded = n; put(param, n); }   // a U number, past the param's range too
     void put(int i, double v) {   // a value read back from the engine: it has it already, and no action follows
         if (i < 0 || st.loads() != loadsSeen) return;   // a session that came in meanwhile keeps its own values
-        if (i == browseBank && v != get(i)) st.setData("live.browse.filter", "");   // a bank the processor opens (an import, a save) opens unfiltered too
+        if (i == browseBank) {   // a bank the processor opens (an import, a save) opens unfiltered too
+            if (v != get(i)) st.setData("live.browse.filter", "");
+            put(browseAll, 0);
+        }
         st.set((size_t)i, v);
         base[(size_t)i] = sel[(size_t)i] = st.get((size_t)i);
         notify = true;
@@ -1040,10 +1052,12 @@ private:
                 if (lib.rescan()) writeLists();
                 libraryError();
             }
+            if (n == 1) openSearch();   // here, so that a host which only looks at the plug-in opens nothing
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
-                ratingClicks();
+                starClicks();
+                if (search.poll()) writeRows();
             }
             if (n % 2 == 0) harmonics();
             if (n % 3 == 1) waves();
@@ -1345,8 +1359,11 @@ private:
         const bool bank = moved(browseBank);
         if (bank && get(browseCategory) != 0) put(browseCategory, 0);   // another bank opens on All, never on an empty filter
         if (bank && !st.data("live.browse.filter").empty()) st.setData("live.browse.filter", "");   // nor with the last bank's text in the filter box
-        bool lists = bank | moved(browseCategory);
-        if (lists) writeLists();
+        if (bank | moved(browseCategory) | moved(browseAll)) writeRows();
+        if (const std::string text = st.data("live.browse.filter"); text != searched) {
+            searched = text;
+            search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
+        }
         if (moved(browsePerf) && get(browsePerf) >= 1) pick(0, (int)get(browsePerf), 0);
         if (moved(browseFseq) && get(browseFseq) >= 1) pick(2, (int)get(browseFseq), 0);
         for (int p = 0; p < 4; ++p)
@@ -1379,34 +1396,25 @@ private:
             const Library::Ref& r = lib.voices[(size_t)userVoice[p] - 1];
             const Item& v = lib.banks[(size_t)r.bank].voices[(size_t)r.index];
             bank = r.bank + 1;
-            cat = (v.address ? v.category : 0) + 2;
+            cat = std::clamp(v.category, 0, 22) + 2;
         } else if (vb >= 2) {
             bank = 0;
-            cat = listedCategory(vb, (int)get(partProgram[p]));
+            const int v = factoryVoice(vb, (int)get(partProgram[p]) - 1);
+            cat = v >= 0 ? factory.voices[(size_t)v].category + 2 : 0;
         }
         if (bank < 0) return;
         const int c = (int)get(browseCategory);
-        if (bank == (int)get(browseBank) && (c == 0 || c == cat)) return;
+        if (bank == (int)get(browseBank) && get(browseAll) == 0 && (c == 0 || c == cat)) return;
         put(browseBank, bank);
         if (c != 0 && c != cat) put(browseCategory, 0);
-        writeLists();
+        writeRows();
     }
 
-    // A factory voice's category as the browser's lists file it (the DX banks' voices carry no category byte, so
-    // the skin's are the only ones): its browse.category value, 2 up, or 0 when the lists do not have it.
-    int listedCategory(int bank, int program) {
-        if (listed.empty()) {
-            Json v;
-            if (hollow::parseJson(skinFile("views/library_browser.json"), v))
-                for (auto& w : v["widgets"].items)
-                    if (w["name"].str() == "voices_all")
-                        for (size_t i = 0; i < w["rows"].size(); ++i)
-                            for (int c = 0; c < 23; ++c)
-                                if (w["rows"][i][2].str() == kCategories[c])
-                                    listed[{w["set"]["part.bank.{part}"][i].integer(), w["values"][i].integer()}] = c + 2;
-        }
-        const auto it = listed.find({bank, program});
-        return it == listed.end() ? 0 : it->second;
+    // The factory's DX voices carry no category byte: theirs, one for each voice from C001 on.
+    void dxCategories() {
+        Json c;
+        if (!hollow::parseJson(skinFile("data/dx_categories.json"), c)) return;
+        for (size_t i = 0; i < c.size() && 256 + i < factory.voices.size(); ++i) factory.voices[256 + i].category = (int)c[i].integer();
     }
 
     // The read-only banks the library lists first, under the factory's: Yamaha's Bonus Tool Pack (tools/extract_bonus.py),
@@ -1573,9 +1581,24 @@ private:
         return 0;
     }
 
-    // A row of the browsed user bank.
+    // A row of the browser, a voice into part p.
     void pick(int list, int row, int p) {
-        if (row >= 1 && row <= (int)browsed[list].size()) play(list, browsed[list][(size_t)row - 1], p);
+        if (row < 1 || row > (int)browsed[list].size()) return;
+        const Target& t = browsed[list][(size_t)row - 1];
+        if (t.user) return play(list, t.user, p);
+        if (list == 0) {
+            put(perfProgram, t.factory);
+            put(perfBank, 0);
+            loadFactoryPerf(t.factory);
+        } else if (list == 1) {
+            choose(partBank[p], t.factory / 128 + 2);
+            choose(partProgram[p], t.factory % 128 + 1);
+            loadPartVoice(p);
+        } else {
+            choose(fseqNumber, t.factory);
+            choose(fseqBank, 1);
+            loadFactoryFseq(t.factory);
+        }
     }
 
     // U number n of list 0 performances, 1 voices (into part p), 2 Fseqs.
@@ -1636,48 +1659,58 @@ private:
         st.setData("voice.user.list", voices);
         st.setData("fseq.user.list", fseqs);
         st.setData("bank.list", banks);
-        // The browsed bank's rows, filtered by the category column (0 All, 1 User, then the categories).
-        const int b = (int)get(browseBank) - 1, cat = (int)get(browseCategory) - 2;
-        std::string rows[3];
-        for (auto& v : browsed) v.clear();
-        if (b >= 0 && b < (int)lib.banks.size()) {
-            const Bank& bank = lib.banks[(size_t)b];
-            for (int i = 0; i < (int)bank.perfs.size(); ++i)
-                if (cat < 0 || bank.perfs[(size_t)i].category == cat) {
-                    browsed[0].push_back(lib.number(lib.perfs, b, i));
-                    rows[0] += "U" + std::to_string(browsed[0].back()) + "\t" + perfRow(bank.perfs[(size_t)i]) + "\n";
-                }
-            for (int i = 0; i < (int)bank.voices.size(); ++i) {
-                const Item& v = bank.voices[(size_t)i];
-                if (cat >= 0 && (v.address ? v.category : 0) != cat) continue;
-                browsed[1].push_back(lib.number(lib.voices, b, i));
-                rows[1] += "U" + std::to_string(browsed[1].back()) + "\t" + v.name + "\t" + kCategories[v.address ? std::clamp(v.category, 0, 22) : 0] + "\n";
-            }
-            for (int i = 0; i < (int)bank.fseqs.size(); ++i) {
-                browsed[2].push_back(lib.number(lib.fseqs, b, i));
-                rows[2] += "U" + std::to_string(browsed[2].back()) + "\t" + bank.fseqs[(size_t)i].name + "\t" + std::to_string(bank.fseqs[(size_t)i].frames) + " frames\n";
-            }
-        }
-        st.setData("browse.perf.list", rows[0]);
-        st.setData("browse.voice.list", rows[1]);
-        st.setData("browse.fseq.list", rows[2]);
-        publishRatings();
-        syncBrowse();
+        writeRows();
     }
 
-    // The browsed bank's lists light what is loaded (nothing when it is from elsewhere), so a click on any
-    // other row loads it, and a lit row is never a stale one.
+    // The browser's rows: the chosen bank's, or every bank's, in the chosen category (0 All, 2 none, then the categories),
+    // and the starred ones' stars. The editor shows the rows that hold the search box's text, so one the library found
+    // for it by more than it shows (its tags, author) ends in that text, a cell with no column.
+    void writeRows() {
+        static const char* lists[3] = {"live.browse.perf.list", "live.browse.voice.list", "live.browse.fseq.list"};
+        static const char* starLists[3] = {"live.star.perf", "live.star.voice", "live.star.fseq"};
+        const int bank = (int)get(browseBank) - 1, cat = (int)get(browseCategory) - 2;
+        const bool all = get(browseAll) != 0;
+        for (int kind = 0; kind < 3; ++kind) {
+            std::string out, stars;
+            browsed[kind].clear();
+            auto add = [&](const Target& t, const std::string& from) {
+                const Item& it = *itemOf(t);
+                const int c = std::clamp(it.category, 0, 22);
+                if (kind < 2 && cat >= 0 && c != cat) return;
+                const std::string code = codeOf(t), &key = keyOf(t);
+                browsed[kind].push_back(t);
+                out += code + "\t" + (kind == 0 ? perfRow(it) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames"));
+                out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
+                if (search.found("stars", key)) stars += code + "\t1\n";
+            };
+            const size_t own = (kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs).size();
+            for (size_t i = 0; i < own && (all || bank < 0); ++i) add({kind, 0, (int)i}, "Yamaha FS1R");
+            const std::vector<Library::Ref>& refs = kind == 0 ? lib.perfs : kind == 1 ? lib.voices : lib.fseqs;
+            for (size_t i = 0; i < refs.size(); ++i)
+                if (all || refs[i].bank == bank) add({kind, (int)i + 1, -1}, lib.banks[(size_t)refs[i].bank].name);
+            st.setData(lists[kind], out);
+            st.setData(starLists[kind], stars);
+        }
+        syncBrowse();
+        st.setData("live.browse.view", (all ? "all" : std::to_string(bank)) + " " + std::to_string(cat));   // last: another view opens on its lit row or its top
+    }
+
+    // The browser lights what is loaded (nothing when the list does not have it), so a click on any other row loads it,
+    // and a lit row is never a stale one.
     void syncBrowse() {
-        auto row = [&](int list, int n) {
-            const auto it = std::find(browsed[list].begin(), browsed[list].end(), n);
-            return it == browsed[list].end() ? 0 : (int)(it - browsed[list].begin()) + 1;
+        auto row = [&](const Target& t) {
+            const auto it = std::find(browsed[t.kind].begin(), browsed[t.kind].end(), t);
+            return it == browsed[t.kind].end() ? 0 : (int)(it - browsed[t.kind].begin()) + 1;
         };
         auto set = [&](int i, int v) {   // a click the worker has not acted on yet stays
             if (i >= 0 && st.get((size_t)i) == sel[(size_t)i] && get(i) != v) put(i, v);
         };
-        set(browsePerf, get(perfBank) == 1 ? row(0, userPerf) : 0);
-        for (int p = 0; p < 4; ++p) set(browseVoice[p], get(partBank[p]) == 1 ? row(1, userVoice[p]) : 0);
-        set(browseFseq, get(fseqBank) == 0 ? row(2, userFseq) : 0);
+        set(browsePerf, row(get(perfBank) == 1 ? Target{0, userPerf, -1} : Target{0, 0, (int)get(perfProgram)}));
+        for (int p = 0; p < 4; ++p) {
+            const int bank = (int)get(partBank[p]);
+            set(browseVoice[p], row(bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)}));
+        }
+        set(browseFseq, row(get(fseqBank) == 0 ? Target{2, userFseq, -1} : Target{2, 0, (int)get(fseqNumber)}));
     }
 
     // ---- requests from the GUI ---------------------------------------------------------------------
@@ -2001,102 +2034,85 @@ private:
         writeFile(optionsFile("Settings.json"), std::vector<uint8_t>(j.begin(), j.end()));
     }
 
-    // ---- ratings: 0 to 5 stars on any preset, kept for every instance ---------------------------------
-    // A rating belongs to the preset's bytes, not to where it sits: the same sysex in two banks shares one, a
-    // factory or Bonus preset takes one without its read-only bank changing, and a moved or re-imported bank keeps
-    // its own. <Documents>/FSVR/Ratings.json holds them, {"p<hash>": 3, ...}, p v or f for the kind.
-    std::map<std::string, int> ratings;
+    // ---- stars: on any preset, kept for every instance ------------------------------------------------
 
-    static std::string ratingKey(int kind, const std::vector<uint8_t>& syx, uint64_t* cache = nullptr) {
-        uint64_t h = cache ? *cache : 0;
-        if (!h) {
-            h = 1469598103934665603ull;   // FNV-1a
-            for (uint8_t b : syx) h = (h ^ b) * 1099511628211ull;
-            if (cache) *cache = h;
-        }
-        char out[20];
-        std::snprintf(out, sizeof out, "%c%016llx", "pvf"[kind], (unsigned long long)h);
-        return out;
-    }
-    static std::string ratingKey(int kind, const Item& it) { return ratingKey(kind, it.syx, &it.hash); }   // hashed once an item
-
-    void readRatings() {
-        std::vector<uint8_t> raw;
-        Json j;
-        if (readFile(optionsFile("Ratings.json"), raw) && hollow::parseJson(std::string(raw.begin(), raw.end()), j))
-            for (auto& m : j.members)
-                if (const int n = (int)m.second.integer(); n >= 1 && n <= 5) ratings[m.first] = n;
+    // synp's key for a preset, which its star is kept under: the same sysex in two banks shares one, and a built-in
+    // preset takes a star without its bank changing. A performance made for a voice has the voice's.
+    const std::string& keyOf(const Target& t) const {
+        const Item* it = itemOf(t);
+        if (it->ofVoice) it = &lib.banks[(size_t)refOf(t)->bank].voices[(size_t)it->partVoice[0]];
+        if (it->key.empty()) it->key = synp::hashKey(it->syx);
+        return it->key;
     }
 
-    void writeRatings() {
-        std::string j = "{";
-        for (auto& r : ratings) j += std::string(j.size() > 1 ? ",\n " : "\n ") + "\"" + r.first + "\": " + std::to_string(r.second);
-        j += "\n}\n";
+    void openSearch() {
+        std::map<std::string, std::vector<uint8_t>> files;
+        for (const char* f : {"fs1r_performances.syx", "fs1r_presets.syx", "fs1r_fseqs.syx", "1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx", "templates.syx"})
+            files["Yamaha FS1R/" + std::string(f)] = factoryBytes(f);
         std::error_code ec;
-        std::filesystem::create_directories(std::filesystem::u8path(optionsFile("")), ec);
-        writeFile(optionsFile("Ratings.json"), std::vector<uint8_t>(j.begin(), j.end()));
+        const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
+        std::string err;
+        search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), err);
+        std::lock_guard<std::mutex> g(ctl);
+        if (!open) message("No search and no stars: " + err);
+        else if (first) starRatings(), writeRows();
     }
 
-    // Each kind's rated rows for the browser's Rating column, "code<TAB>stars" a line: the factory's by their codes
-    // and the library's by their U numbers.
-    void publishRatings() {
-        static const char* keys[3] = {"live.rating.perf", "live.rating.voice", "live.rating.fseq"};
+    using Value = synp::json::Value;
+    static Value valueOf(std::vector<std::pair<std::string, Value>> members) {
+        Value v = Value::object();
+        v.members = std::move(members);
+        return v;
+    }
+
+    // Ratings.json, which FSVR kept before the stars: its presets rated 4 or 5 get one, once. It names a preset by its
+    // kind and its sysex's FNV-1a hash.
+    void starRatings() {
+        std::vector<uint8_t> raw;
+        Json ratings;
+        if (!readFile(optionsFile("Ratings.json"), raw) || !hollow::parseJson(std::string(raw.begin(), raw.end()), ratings)) return;
+        auto rated = [&](const Target& t) {
+            uint64_t h = 1469598103934665603ull;
+            for (uint8_t b : itemOf(t)->syx) h = (h ^ b) * 1099511628211ull;
+            char name[20];
+            std::snprintf(name, sizeof name, "%c%016llx", "pvf"[t.kind], (unsigned long long)h);
+            if (ratings[name].integer() >= 4) star(keyOf(t), true);
+        };
+        const size_t own[3] = {factory.perfs.size(), factory.voices.size(), factory.fseqs.size()}, user[3] = {lib.perfs.size(), lib.voices.size(), lib.fseqs.size()};
         for (int kind = 0; kind < 3; ++kind) {
-            std::string out;
-            auto add = [&](const std::string& code, const Item& it) {
-                auto r = ratings.find(ratingKey(kind, it));
-                if (r != ratings.end()) out += code + "\t" + std::to_string(r->second) + "\n";
-            };
-            const std::vector<Item>& f = kind == 0 ? factory.perfs : kind == 1 ? factory.voices : factory.fseqs;
-            char code[8];
-            for (size_t i = 0; i < f.size(); ++i) {
-                if (kind == 2) std::snprintf(code, sizeof code, "%02d", (int)i + 1);
-                else std::snprintf(code, sizeof code, "%c%03d", 'A' + (int)(i / 128), (int)(i % 128) + 1);
-                add(code, f[i]);
-            }
-            const std::vector<Library::Ref>& l = kind == 0 ? lib.perfs : kind == 1 ? lib.voices : lib.fseqs;
-            for (size_t n = 1; n <= l.size(); ++n) {
-                const Bank& b = lib.banks[(size_t)l[n - 1].bank];
-                const std::vector<Item>& items = kind == 0 ? b.perfs : kind == 1 ? b.voices : b.fseqs;
-                add("U" + std::to_string(n), items[(size_t)l[n - 1].index]);
-            }
-            if (st.data(keys[kind]) != out) st.setData(keys[kind], out);
+            for (size_t i = 0; i < own[kind]; ++i) rated({kind, 0, (int)i});
+            for (size_t i = 1; i <= user[kind]; ++i) rated({kind, (int)i, -1});
         }
     }
 
-    // Worker: a star clicked in a Rating column ("code<TAB>stars<TAB>count"): the rating it lands on, 0 (a double-click)
-    // none. The count is new with each click, so a click is taken once by its value and the key is never cleared, which
-    // would race the editor writing the next one.
+    // A star clicked: "code<TAB>1<TAB>count". The count is new with each click, so a click is taken once by its value and the
+    // key is never cleared, which would race the editor writing the next one.
     std::string clickSeen[3];
-    void ratingClicks() {
-        static const char* keys[3] = {"live.rating.click.perf", "live.rating.click.voice", "live.rating.click.fseq"};
-        bool changed = false;
+    void starClicks() {
+        static const char* keys[3] = {"live.star.click.perf", "live.star.click.voice", "live.star.click.fseq"};
         for (int kind = 0; kind < 3; ++kind) {
             const std::string click = st.data(keys[kind]);
             if (click.empty() || click == clickSeen[kind]) continue;
             clickSeen[kind] = click;
-            const size_t tab = click.find('\t');
-            const int stars = tab == std::string::npos ? 0 : std::atoi(click.c_str() + tab + 1);
-            const Item* it = itemOf(targetOf(kind, click.substr(0, tab)));
-            if (!it || stars < 0 || stars > 5) continue;
-            const std::string key = ratingKey(kind, *it);
-            if (stars) ratings[key] = stars;
-            else ratings.erase(key);
-            changed = true;
+            toggleStar(targetOf(kind, click.substr(0, click.find('\t'))));
         }
-        if (!changed) return;
-        writeRatings();
-        publishRatings();
     }
 
-    // An item whose bytes changed in place (a rename, new attributes) keeps its rating.
-    void moveRating(int kind, const std::vector<uint8_t>& from, const std::vector<uint8_t>& to) {
-        auto r = ratings.find(ratingKey(kind, from));
-        if (r == ratings.end()) return;
-        const int n = r->second;
-        ratings.erase(r);
-        ratings[ratingKey(kind, to)] = n;
-        writeRatings();
+    void star(const std::string& key, bool on) {
+        search.change(valueOf({{"op", Value::string("star")}, {"keys", Value::strings({key})}, {"on", Value::boolean(on)}}), "stars", key, on);
+    }
+
+    // New sysex gives a preset of a .syx another key: what the user said of it goes along.
+    void rekeyed(const std::string& was, const std::string& now) {
+        if (was == now) return;
+        if (search.found("stars", was)) star(was, false), star(now, true);
+    }
+
+    void toggleStar(const Target& t) {
+        if (!itemOf(t)) return;
+        star(keyOf(t), !search.found("stars", keyOf(t)));
+        writeRows();
     }
 
     // The Init Patch's file: Init.synp, else an Init.fsvr as FSVR wrote it before patch files (XML); "" for none.
@@ -2428,9 +2444,7 @@ private:
 
     // ---- right-click on a browser row ---------------------------------------------------------------
 
-    // The row the right-click was on: the browser's tab says what it lists, and its code which one, "U12"
-    // a user item, "A001" a factory performance or voice, "01" a factory Fseq.
-    struct Target { int kind = -1, user = 0, factory = -1; };
+    // The row the right-click was on: the browser's tab says what it lists, and its code which one.
     Target target;
     std::string itemSeen, bankSeen;
     int clip = -1;                     // Copy Attributes: the category, -1 before any copy
@@ -2443,6 +2457,14 @@ private:
 
     // A browser row's item by its code: U and a number for the library's, A001 (a performance or voice) or 01
     // (an Fseq) for the factory's.
+    static std::string codeOf(const Target& t) {
+        char code[16];
+        if (t.user) std::snprintf(code, sizeof code, "U%d", t.user);
+        else if (t.kind == 2) std::snprintf(code, sizeof code, "%02d", t.factory + 1);
+        else std::snprintf(code, sizeof code, "%c%03d", 'A' + t.factory / 128, t.factory % 128 + 1);
+        return code;
+    }
+
     static Target targetOf(int kind, const std::string& code) {
         Target t;
         t.kind = kind;
@@ -2515,10 +2537,7 @@ private:
         const Item* it = itemOf(target);
         if (!it) return;
         const bool categorized = target.kind < 2 && it->address;
-        if (r == "clear_rating") {   // any preset, the read-only banks' too: a rating is not part of the bank
-            if (ratings.erase(ratingKey(target.kind, *it))) { writeRatings(); publishRatings(); }
-            return;
-        }
+        if (r == "star") return toggleStar(target);   // any preset, the read-only banks' too
         if (r == "copy") {
             if (!categorized) { message("An Fseq or a DX voice has no attributes to copy"); return; }
             clip = it->category;
@@ -2564,9 +2583,9 @@ private:
             return;
         }
         std::string err;
-        const std::vector<uint8_t> before = it->syx;
+        const std::string key = keyOf(target);
         if (!lib.splice(ref->bank, e, err)) { message(err); return; }
-        if (r != "delete") moveRating(target.kind, before, e.back().bytes);
+        if (r != "delete") rekeyed(key, keyOf(target));
         if (isLoaded && r != "delete") setPerf(name.empty() ? nullptr : &name, cat);   // the engine's copy follows its bank
         if (isLoaded && !name.empty()) st.setData("perf.user.name", name);
         relocate(was, path);

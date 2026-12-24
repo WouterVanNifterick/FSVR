@@ -837,12 +837,12 @@
    ],
    "surface": false
   },
-  "library/stars_filter": {
-   "tiles": 6,
+  "library/star_filter": {
+   "tiles": 2,
    "surface": false
   },
-  "library/stars_row": {
-   "tiles": 6,
+  "library/star": {
+   "tiles": 2,
    "surface": false
   },
   "library/toolbar_bar": {

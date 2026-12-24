@@ -173,12 +173,15 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
         const std::vector<uint8_t> syx = synp::sysex(p);
         Bank b = readPatches(syx, "");   // empty for another synth's patch
         const int voices = (int)all.voices.size(), fseqs = (int)all.fseqs.size();
+        const std::string uid = p.text("uid");
+        int entry = 0;   // of what the file holds: the first stands for the file
         for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
             for (Item& it : b.*kind) {
                 it.at += start;
                 it.amemAt += start;
                 for (int& v : it.partVoice) if (v >= 0) v += voices;
                 if (it.fseq >= 0) it.fseq += fseqs;
+                if (!uid.empty() && !it.ofVoice) it.key = synp::uidKey(uid, entry ? entry : -1), ++entry;
                 (all.*kind).push_back(std::move(it));
             }
         start += syx.size();

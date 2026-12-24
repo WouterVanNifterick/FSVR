@@ -21,6 +21,7 @@
 #include <cmath>
 #include <array>
 #include <set>
+#include <sstream>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -232,6 +233,12 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         CHECK(got == want, "%s: the menu reads %s", what, g.c_str());
         return got == want;
     }
+    void presetMenuIs(const std::string& title, const char* what) {   // what a preset's menu opens with
+        std::vector<std::string> want = {title, "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes"}, got = gui.menuLabels();
+        CHECK(std::find(got.begin(), got.end(), "Star") != got.end(), "%s: the menu has no Star", what);
+        got.resize(std::min(got.size(), want.size()));
+        CHECK(got == want, "%s: the menu does not open with Rename to Paste Attributes under \"%s\"", what, title.c_str());
+    }
     bool choose(const std::string& label) {
         const bool ok = gui.chooseMenu(label);
         CHECK(ok, "no menu item \"%s\" to choose", label.c_str());
@@ -341,8 +348,8 @@ int main() {
         // The LCD's arrows step the factory performances in the factory bank and the user performances in a user or
         // built-in bank; each bank shows the arrows bound to its own param, and both wrap at the ends.
         u.row("pages/library/banks", 2);   // Templates
-        CHECK(u.until([&] { return u.lines("browse.perf.list") == 7; }), "the Templates bank lists %d performances", u.lines("browse.perf.list"));
-        u.row("pages/library/perfs_bank", 6);   // Noise, the last template
+        CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", u.lines("live.browse.perf.list"));
+        u.row("pages/library/perfs", 6);   // Noise, the last template
         CHECK(u.until([&] { return u.data("perf.name") == "Noise" && u.is("perf.bank", 1); }), "the last template did not load (\"%s\")",
               u.data("perf.name").c_str());
         CHECK(u.until([&] { return u.shows("topbar/next_user_patch") && !u.shows("topbar/next_patch"); }), "a user performance shows the factory arrows");
@@ -354,7 +361,7 @@ int main() {
         u.click("topbar/prev_user_patch");
         CHECK(u.until([&] { return u.is("perf.user", userLast) && u.data("perf.name") == "Noise"; }), "Previous before the first template left U%g at \"%s\"",
               u.get("perf.user"), u.data("perf.name").c_str());
-        u.row("pages/library/perfs_bank", 2);   // Silence EG 0
+        u.row("pages/library/perfs", 2);   // Silence EG 0
         CHECK(u.until([&] { return u.data("perf.name") == "Silence EG 0" && u.is("perf.bank", 1); }), "the template did not load (\"%s\")",
               u.data("perf.name").c_str());
         const double userPerf = u.get("perf.user");
@@ -365,9 +372,9 @@ int main() {
         CHECK(u.until([&] { return u.data("perf.name") == "Silence EG 0" && u.is("perf.user", userPerf); }), "Previous left \"%s\" at U%g",
               u.data("perf.name").c_str(), u.get("perf.user"));
         u.row("pages/library/banks", 1);   // Bonus
-        CHECK(u.until([&] { return u.is("browse.bank", 1) && u.lines("browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("browse.perf.list"));
-        const int bonusCount = u.lines("browse.perf.list");
-        u.row("pages/library/perfs_bank", 0);   // the first user performance in the library
+        CHECK(u.until([&] { return u.is("browse.bank", 1) && u.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("live.browse.perf.list"));
+        const int bonusCount = u.lines("live.browse.perf.list");
+        u.row("pages/library/perfs", 0);   // the first user performance in the library
         CHECK(u.until([&] { return u.is("perf.user", 1) && u.is("perf.bank", 1) && u.data("perf.name") != "Silence EG 0"; }), "the first user performance did not load");
         const std::string bonusFirst = u.data("perf.name");
         u.set("perf.user", bonusCount);   // the last of the Bonus bank, not the last in the library
@@ -380,9 +387,9 @@ int main() {
         CHECK(u.until([&] { return u.is("perf.user", bonusCount) && u.data("perf.name") == bonusLast; }), "Previous before the first Bonus performance left U%g at \"%s\"",
               u.get("perf.user"), u.data("perf.name").c_str());
         u.row("pages/library/banks", 0);   // back to the factory bank
-        CHECK(u.until([&] { return u.is("browse.bank", 0) && u.shows("pages/library/perfs_all") && !u.shows("pages/library/perfs_bank"); }),
+        CHECK(u.until([&] { return u.is("browse.bank", 0) && u.lines("live.browse.perf.list") == 384; }),
               "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));
-        u.row("pages/library/perfs_all", 0);
+        u.row("pages/library/perfs", 0);
         CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.bank", 0); }), "Zap ! did not load (\"%s\")", u.data("perf.name").c_str());
         CHECK(u.shows("topbar/next_patch") && !u.shows("topbar/next_user_patch"), "a factory performance shows the user arrows");
         u.click("topbar/next_patch");
@@ -2503,149 +2510,52 @@ int main() {
             u.click("pages/library/tab_perf");   // back to the performances, where the browser's checks start
         }
 
-        // ---- ratings (#41): a star in a row's Rating cell rates the row up to it, drawn at once and without loading it; a
-        // double-click or Clear Rating takes it off; the Filter box's stars set the least rating shown. Every program list
-        // has the Programs bed's rect, so its cells are found from that whichever list shows. ----
+        // ---- stars: a click on a row's star puts it on or takes it off, without loading the row; the star beside the search
+        // box shows only the starred rows ----
         {
             Rect L, f;
-            const bool have = u.rect("pages/library/programs_bed", L) && u.rect("pages/library/min_rating", f);
-            const char* kinds[3] = {"perf", "voice", "fseq"};
-            auto starX = [&](int star) { return L.x + 720 + 16 * (star - 1); };   // the cell at 706, its art 6 in, 16 a star
-            // The first whole row's top: a list opened on its selected row can stand part way into the row above it.
-            auto top = [&] {
-                const auto& px = u.gui.pixels();
-                auto at = [&](int y) { return px[(size_t)y * u.gui.width() + L.x + 2] & 0xffffff; };
-                for (int y = L.y; y < L.y + 26; ++y)
-                    if (at(y) != 0x3a4546 && (y == L.y ? at(y + 23) == 0x3a4546 : at(y - 1) == 0x3a4546)) return y;
-                return L.y;
-            };
-            auto rowY = [&](int place) { return top() + place * 25 + 11; };
-            auto lit = [&](int place) { return (u.gui.pixels()[(size_t)rowY(place) * u.gui.width() + L.x + L.w - 20] & 0xffffff) == 0x82ca9c; };
-            auto drawn = [&](int place) {   // the lit stars the row shows: a lit star's middle is the row text's near white
-                const auto& px = u.gui.pixels();
-                int n = 0;
-                for (int s = 1; s <= 5; ++s) {
-                    const uint32_t p = px[(size_t)rowY(place) * u.gui.width() + starX(s)];
-                    if ((77 * (p >> 16 & 255) + 150 * (p >> 8 & 255) + 29 * (p & 255)) >> 8 > 200) ++n;
-                }
-                return n;
-            };
-            auto lineMap = [&](int kind) {
-                std::map<std::string, std::string> m;
-                const std::string d = u.data(std::string("live.rating.") + kinds[kind]);
-                for (size_t p = 0; p < d.size();) {
-                    const size_t e = std::min(d.find('\n', p), d.size()), t = d.find('\t', p);
-                    if (t < e) m[d.substr(p, t - p)] = d.substr(t + 1, e - t - 1);
-                    p = e + 1;
-                }
-                return m;
-            };
-            // The one code whose rating moved since `was`, and what it moved to ("" for none, "0" for taken off).
-            auto moved = [&](int kind, const std::map<std::string, std::string>& was, std::string& code) {
-                auto now = lineMap(kind);
-                std::string to;
-                int n = 0;
-                for (auto& e : now) if (!was.count(e.first) || was.at(e.first) != e.second) code = e.first, to = e.second, ++n;
-                for (auto& e : was) if (!now.count(e.first)) code = e.first, to = "0", ++n;
-                return n == 1 ? to : std::string();
-            };
-            // A star clicked (dbl: double-clicked) on the row at place: the row's rating becomes want, drawn at once.
-            auto rate = [&](int kind, int place, int star, int want, bool dbl, const char* where) {
-                const auto was = lineMap(kind);
-                const double program = u.get("perf.program"), voice = u.get("part.program.p1"), fseq = u.get("fseq.number");
-                u.clickAt(starX(star), rowY(place));
-                if (dbl) u.clickAt(starX(star), rowY(place), true);
-                std::string code, to;
-                const bool got = u.until([&] { to = moved(kind, was, code); return to == std::to_string(want); });
-                CHECK(got, "%s: star %d%s on row %d moved %s to \"%s\", not %d", where, star, dbl ? " (double-click)" : "", place, code.c_str(), to.c_str(), want);
-                u.run(2);   // what the editor shows now, with no click on the row
-                CHECK(drawn(place) == want, "%s: row %d draws %d stars after the click, not %d", where, place, drawn(place), want);
-                CHECK(u.get("perf.program") == program && u.get("part.program.p1") == voice && u.get("fseq.number") == fseq, "%s: a star loaded a preset", where);
-                return code;
-            };
-            if (have) {
+            if (u.rect("pages/library/perfs", L) && u.rect("pages/library/starred", f)) {
                 u.row("pages/library/banks", 0);
                 u.row("pages/library/category_list", 0);
-                u.run(4);
-                // the factory's performances: set, raise, lower, a double-click takes it off
-                const std::string c1 = rate(0, 1, 3, 3, false, "factory performances");
-                rate(0, 1, 5, 5, false, "factory performances, raised");
-                rate(0, 1, 2, 2, false, "factory performances, lowered");
-                rate(0, 1, 2, 0, true, "factory performances, double-clicked");
-                // Clear Rating from the row's right-click menu
-                rate(0, 2, 4, 4, false, "factory performances, row 2");
-                u.rclickAt(L.x + 60, rowY(2));
-                u.choose("Clear Rating");
-                CHECK(u.until([&] { return lineMap(0).empty(); }, 3000), "Clear Rating left \"%s\"", u.data("live.rating.perf").c_str());
-                u.run(2);
-                CHECK(drawn(2) == 0, "Clear Rating left row 2 drawing %d stars", drawn(2));
-                // the selected row
-                int sel = -1;
-                for (int p = 0; p < 16 && sel < 0; ++p) if (lit(p)) sel = p;
-                if (sel >= 0) {
-                    rate(0, sel, 3, 3, false, "the selected performance");
-                    CHECK(lit(sel), "a star on the selected row unlit it");
-                    rate(0, sel, 3, 0, true, "the selected performance, double-clicked");
-                }
-                // a scrolled list: the row under the pointer, not the one that was there before the scroll
-                u.gui.wheel(L.x + 200, L.y + 100, -8, false);
-                u.run(2);
-                const std::string c2 = rate(0, 0, 4, 4, false, "a scrolled list");
-                CHECK(c2 != c1, "the scrolled list rated %s, the row from before the scroll", c2.c_str());
-                rate(0, 0, 4, 0, true, "a scrolled list, double-clicked");
-                // the text filter: its first row is the one that holds the text
-                u.st->setData("live.browse.filter", "Nightmare");
-                u.run(4);
-                CHECK(rate(0, 0, 2, 2, false, "filtered by text") == "A003", "the text filter's first row was not A003 Nightmare");
-                rate(0, 0, 2, 0, true, "filtered by text, double-clicked");
-                u.st->setData("live.browse.filter", "");
-                // a category's list (Piano)
-                u.row("pages/library/category_list", 2);
-                u.run(4);
-                rate(0, 0, 5, 5, false, "the Piano category");
-                rate(0, 0, 5, 0, true, "the Piano category, double-clicked");
-                u.row("pages/library/category_list", 0);
-                // the factory's voices and Fseqs
-                u.click("pages/library/tab_voice");
-                u.run(4);
-                rate(1, 3, 4, 4, false, "factory voices");
-                rate(1, 3, 4, 0, true, "factory voices, double-clicked");
-                u.click("pages/library/tab_fseq");
-                u.run(4);
-                { const std::string fc = rate(2, 0, 1, 1, false, "factory Fseqs"); CHECK(fc.size() == 2 && std::isdigit((unsigned char)fc[0]) && std::isdigit((unsigned char)fc[1]), "a factory Fseq rated as \"%s\", not its two digits", fc.c_str()); }
-                rate(2, 0, 1, 0, true, "factory Fseqs, double-clicked");
-                // a library bank, whose rows the processor writes: Yamaha FS1R (Bonus)
-                u.click("pages/library/tab_perf");
-                u.row("pages/library/banks", 1);
-                CHECK(u.until([&] { return u.lines("browse.perf.list") > 3; }), "the Bonus bank listed no performances");   // the processor writes its rows
-                u.run(6);
-                CHECK(rate(0, 2, 3, 3, false, "the Bonus bank")[0] == 'U', "the Bonus bank's row did not rate by its U number");
-                rate(0, 2, 3, 0, true, "the Bonus bank, double-clicked");
-                // the Filter box's stars: rows under the least go, a double-click brings them back
-                u.row("pages/library/banks", 0);
-                u.run(4);
+                u.settle();
                 u.gui.wheel(L.x + 200, L.y + 100, 40, false);   // the top of the list
                 u.run(2);
-                rate(0, 0, 4, 4, false, "for the filter, a 4");
-                rate(0, 1, 2, 2, false, "for the filter, a 2");
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2);   // the Filter box's third star
-                CHECK(u.get("browse.min_rating") == 3, "the Filter box's third star set %g", u.get("browse.min_rating"));
+                const double program = u.get("perf.program");
+                auto stars = [&](const char* want, const char* what) {
+                    CHECK(u.until([&] { return u.data("live.star.perf") == want; }), "%s: the stars are \"%s\"", what, u.data("live.star.perf").c_str());
+                };
+                auto star = [&](int row) { u.clickAt(L.x + 6 + 774 + 10, L.y + row * 25 + 11); };
+                star(1);
+                stars("A002\t1\n", "a star clicked");
+                star(3);
+                stars("A002\t1\nA004\t1\n", "a second one");
+                u.shot("library_stars");
+                u.clickAt(f.x + f.w / 2, f.y + f.h / 2);
                 u.run(2);
-                CHECK(drawn(0) == 4 && drawn(1) == 0, "at 3 and up the list draws %d and %d stars on its first two rows, not 4 and none", drawn(0), drawn(1));
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2);   // the same star again keeps it
-                CHECK(u.get("browse.min_rating") == 3, "the Filter box's lit star changed the least to %g", u.get("browse.min_rating"));
-                u.clickAt(f.x + 6 + 10 + 2 * 20, f.y + f.h / 2, true);   // a double-click: every rating
-                CHECK(u.get("browse.min_rating") == 0, "a double-click left the least at %g", u.get("browse.min_rating"));
-                u.clickAt(f.x + 6 + 10 + 4 * 20, f.y + f.h / 2);   // the fifth star, then a right-click anywhere on them: every rating
-                CHECK(u.get("browse.min_rating") == 5, "the Filter box's fifth star set %g", u.get("browse.min_rating"));
-                u.rclickAt(f.x + 6 + 10 + 1 * 20, f.y + f.h / 2);
-                CHECK(u.get("browse.min_rating") == 0, "a right-click left the least at %g", u.get("browse.min_rating"));
-                CHECK(u.gui.menuLabels().empty(), "a right-click on the Filter box's stars opened a menu");
+                CHECK(u.get("browse.starred") == 1 && u.shownRows("pages/library/perfs") == 2, "the star beside the search box shows %d rows, not 2", u.shownRows("pages/library/perfs"));
+                star(1);   // the second row shown is A004
+                stars("A002\t1\n", "the second starred row's star");
+                u.clickAt(f.x + f.w / 2, f.y + f.h / 2);
                 u.run(2);
-                CHECK(drawn(0) == 4 && drawn(1) == 2, "the whole list back draws %d and %d stars, not 4 and 2", drawn(0), drawn(1));
-                rate(0, 0, 4, 0, true, "for the filter, cleared");
-                rate(0, 1, 2, 0, true, "for the filter, cleared");
+                CHECK(u.get("browse.starred") == 0 && u.shownRows("pages/library/perfs") == 16, "every row did not come back");
+                u.rclickAt(L.x + 60, L.y + 25 + 11);
+                u.choose("Star");
+                stars("", "Star in the row's menu");
+                CHECK(u.get("perf.program") == program, "a star loaded a preset");
             }
+        }
+
+        // ---- All: every bank's presets, each with its bank; a bank picked again lists its own ----
+        {
+            u.click("pages/library/all_banks");
+            CHECK(u.until([&] { return u.lines("live.browse.perf.list") == u.lines("perf.user.list") + 384; }), "All lists %d performances", u.lines("live.browse.perf.list"));
+            CHECK(!u.lit("pages/library/banks", 0), "the factory bank is lit while every bank is listed");
+            const Rect lit = [&] { Rect r; u.rect("pages/library/banks", r); return r; }();
+            const auto pixel = [&](int x) { return u.gui.pixels()[(size_t)(lit.y + 4) * u.gui.width() + x]; };
+            CHECK(pixel(lit.x + 2) == pixel(lit.x + lit.w - 20), "the factory bank's row is still drawn lit while every bank is listed");
+            u.shot("library_all");
+            u.row("pages/library/banks", 0);
+            CHECK(u.until([&] { return u.is("browse.all", 0) && u.lines("live.browse.perf.list") == 384; }), "the factory bank lists %d performances", u.lines("live.browse.perf.list"));
         }
 
         // ---- linked envelopes: an edit to one goes to the other linked ones, the whole envelope, on its layer --
@@ -2836,14 +2746,14 @@ int main() {
 
         // The browser shows the new bank, the saved row lit; clicking off it and back keeps its rows.
         const int bankRow = u.lineOf("bank.list", "GUI Bank");
-        CHECK(u.until([&] { return u.get("browse.bank") == bankRow && u.lines("browse.perf.list") == 1 && u.get("browse.perf") == 1; }),
-              "the browser is on bank %g, %d rows, row %g lit", u.get("browse.bank"), u.lines("browse.perf.list"), u.get("browse.perf"));
+        CHECK(u.until([&] { return u.get("browse.bank") == bankRow && u.lines("live.browse.perf.list") == 1 && u.get("browse.perf") == 1; }),
+              "the browser is on bank %g, %d rows, row %g lit", u.get("browse.bank"), u.lines("live.browse.perf.list"), u.get("browse.perf"));
         u.row("pages/library/category_list", 5);   // Guitar: a filter left from elsewhere
         u.row("pages/library/banks", 0);
         u.settle();
         u.row("pages/library/banks", bankRow);
-        CHECK(u.until([&] { return u.get("browse.category") == 0 && u.lines("browse.perf.list") == 1; }), "back on the bank: category %g, %d rows",
-              u.get("browse.category"), u.lines("browse.perf.list"));
+        CHECK(u.until([&] { return u.get("browse.category") == 0 && u.lines("live.browse.perf.list") == 1; }), "back on the bank: category %g, %d rows",
+              u.get("browse.category"), u.lines("live.browse.perf.list"));
         // A selected row keeps the keys that act on a selection and no others: Space and the letters are still
         // the host's transport and computer keyboard, and the chords still work.
         CHECK(u.gui.wantsKeys(), "a selected browser row did not take the keyboard");
@@ -2892,14 +2802,14 @@ int main() {
         // ---- a factory preset's right-click menu: read only, its attributes copy ----------------------
         u.row("pages/library/banks", 0);
         u.settle();
-        u.row("pages/library/perfs_all", 1, true);   // A002 Shaman
-        CHECK(u.lit("pages/library/perfs_all", 1) && !u.lit("pages/library/perfs_all", 0), "the right-clicked row is not the lit one");
-        u.menuIs({"Performance: Shaman", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes", "-", "Clear Rating"}, "a factory preset's");
+        u.row("pages/library/perfs", 1, true);   // A002 Shaman
+        CHECK(u.lit("pages/library/perfs", 1) && !u.lit("pages/library/perfs", 0), "the right-clicked row is not the lit one");
+        u.presetMenuIs("Performance: Shaman", "a factory preset's");
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.get("item.readonly") == 1; }) && !u.shows(M + "delete"),
               "a factory preset's Delete offered to delete it");
         u.click(M + "cancel");
-        u.row("pages/library/perfs_all", 1, true);
+        u.row("pages/library/perfs", 1, true);
         u.choose("Edit Attributes");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_attributes" && u.data("item.name") == "Shaman"; }) && !u.shows(M + "ok"),
               "a factory preset's attributes opened writable (\"%s\")", u.data("item.name").c_str());
@@ -2907,17 +2817,20 @@ int main() {
         CHECK(u.until([&] { return u.data("live.message").rfind("Copied", 0) == 0; }), "Copy Attributes said \"%s\"", u.data("live.message").c_str());
         u.click(M + "cancel");
         CHECK(u.gui.modal().empty(), "Cancel did not close Attributes");
-        u.row("pages/library/perfs_all", 2);   // a left-click after all that still loads, and lights its row alone
+        u.row("pages/library/perfs", 2);   // a left-click after all that still loads, and lights its row alone
         CHECK(u.until([&] { return u.data("perf.name") == "Nightmare"; }), "a left-click after the right-click menus loaded \"%s\"", u.data("perf.name").c_str());
-        CHECK(u.lit("pages/library/perfs_all", 2) && !u.lit("pages/library/perfs_all", 1), "after the right-click menus the lit row is not the loaded one");
+        CHECK(u.lit("pages/library/perfs", 2) && !u.lit("pages/library/perfs", 1), "after the right-click menus the lit row is not the loaded one");
 
         // ---- the filter box in the browser's header: the rows that hold its text, the clicks and the lit row kept ----
         {
-            const std::string L = "pages/library/", list = L + "perfs_all", box = L + "filter", kFilter = "live.browse.filter";
-            const Widget* all = nullptr;   // the factory performances' rows, to say what the box should leave
-            if (const View* lib = u.skin->view("library_browser"))
-                for (auto& w : lib->widgets)
-                    if (w.name == "perfs_all") all = &w;
+            const std::string L = "pages/library/", list = L + "perfs", box = L + "filter", kFilter = "live.browse.filter";
+            std::vector<std::vector<std::string>> all;   // the factory performances' rows, to say what the box should leave
+            std::istringstream in(u.data("live.browse.perf.list"));
+            for (std::string row; std::getline(in, row);) {
+                all.emplace_back();
+                std::istringstream cells(row);
+                for (std::string cell; std::getline(cells, cell, '\t');) all.back().push_back(cell);
+            }
             auto low = [](std::string s) { for (auto& c : s) c = (char)std::tolower((unsigned char)c); return s; };
             auto has = [&](const std::vector<std::string>& row, const std::string& needle) {
                 for (auto& cell : row)
@@ -2927,7 +2840,7 @@ int main() {
             auto expect = [&](const std::string& needle, const std::string& name, int& count, int& place) {   // rows kept, and where the one named stands among them
                 count = 0;
                 place = -1;
-                for (auto& row : all->rows)
+                for (auto& row : all)
                     if (has(row, needle)) {
                         if (row[1] == name) place = count;
                         ++count;
@@ -2939,8 +2852,8 @@ int main() {
                 u.run(3);
             };
             Rect fr;
-            CHECK(all && u.rect(box, fr), "the browser has no filter box");
-            if (all && u.rect(box, fr)) {
+            CHECK(all.size() == 384, "the factory bank lists %d performances", (int)all.size());
+            if (u.rect(box, fr)) {
                 int count = 0, place = 0;
                 CHECK(u.shownRows(list) == 16, "the browser shows %d rows with nothing typed", u.shownRows(list));
                 // Nightmare is the one loaded and lit: a filter that leaves it out lights nothing, and the row left loads what it names
@@ -2986,66 +2899,66 @@ int main() {
 
                 // a user bank's rows are the processor's text, and a right-click names its row by the place it has without the filter
                 u.settle();
-                u.st->setData("browse.perf.list", "U1\tAlpha One\tPiano\tA001\t1\nU2\tBravo Two\tBass\tA002\t2\nU3\tCharlie\tBass\tA003\t3\nU4\tDelta Four\tOrgan\tA004\t4\n");
+                u.st->setData("live.browse.perf.list", "U1\tAlpha One\tPiano\tA001\t1\nU2\tBravo Two\tBass\tA002\t2\nU3\tCharlie\tBass\tA003\t3\nU4\tDelta Four\tOrgan\tA004\t4\n");
                 u.run(3);
-                const std::string bank = L + "perfs_bank";
+                const std::string bank = L + "perfs";
                 CHECK(u.shownRows(bank) == 4, "the bank's list shows %d rows, not the 4 given", u.shownRows(bank));
                 filter("bass");
                 CHECK(u.shownRows(bank) == 2, "\"bass\" shows %d of the bank's rows, not 2", u.shownRows(bank));
                 u.row(bank, 1, true);
                 CHECK(u.data("item.context").rfind("2\tU3\tCharlie", 0) == 0, "the right-click on the second row left shown named \"%s\"", u.data("item.context").c_str());
-                u.menuIs({"Performance: Charlie", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes", "-", "Clear Rating"}, "a filtered user preset's");
+                u.presetMenuIs("Performance: Charlie", "a filtered user preset's");
                 u.gui.keyDown(KeyEscape, false, false);
                 u.run(2);
                 filter("bass");   // leaving the bank for another empties the box again, and coming back lists the processor's own rows
                 u.row(L + "banks", 0);
                 CHECK(u.until([&] { return u.data(kFilter).empty() && u.get("browse.bank") == 0; }), "the factory bank opened with \"%s\" in the filter", u.data(kFilter).c_str());
                 u.row(L + "banks", bankRow);
-                CHECK(u.until([&] { return u.get("browse.bank") == bankRow && u.lines("browse.perf.list") == 1; }), "back on the bank: %d rows", u.lines("browse.perf.list"));
+                CHECK(u.until([&] { return u.get("browse.bank") == bankRow && u.lines("live.browse.perf.list") == 1; }), "back on the bank: %d rows", u.lines("live.browse.perf.list"));
             }
         }
 
         {   // a preset dragged onto a bank
             Rect from{}, to{};
-            if (u.rect("pages/library/perfs_bank", from) && u.rect("pages/library/banks", to))
+            if (u.rect("pages/library/perfs", from) && u.rect("pages/library/banks", to))
                 u.drag(from.x + 80, from.y + 11, to.x + 40 - from.x - 80, to.y + bankRow * 25 - from.y);
-            CHECK(u.until([&] { return u.lines("browse.perf.list") == 2; }), "a preset dragged onto its bank left %d there (%s)", u.lines("browse.perf.list"),
+            CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 2; }), "a preset dragged onto its bank left %d there (%s)", u.lines("live.browse.perf.list"),
                   u.data("live.message").c_str());
-            u.row("pages/library/perfs_bank", 1, true);
+            u.row("pages/library/perfs", 1, true);
             u.choose("Delete");
             u.settle();
             u.click(M + "delete");
-            CHECK(u.until([&] { return u.lines("browse.perf.list") == 1; }), "the copy was not deleted");
+            CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 1; }), "the copy was not deleted");
         }
 
         // ---- a user preset's right-click menu: Rename, Edit Attributes, Paste Attributes, Delete --------
         u.row("pages/library/banks", bankRow);
         u.settle();
-        u.row("pages/library/perfs_bank", 0, true);
-        u.menuIs({"Performance: Zap Edit", "-", "Rename", "Delete", "-", "Edit Attributes", "Copy Attributes", "Paste Attributes", "-", "Clear Rating"}, "a user preset's");
+        u.row("pages/library/perfs", 0, true);
+        u.presetMenuIs("Performance: Zap Edit", "a user preset's");
         u.choose("Rename");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_rename" && u.data("item.new_name") == "Zap Edit"; }), "Rename opened on \"%s\"", u.data("item.new_name").c_str());
         u.settle();
         u.click(M + "name");
         u.fill("Zap Two");
         u.click(M + "rename");
-        CHECK(u.until([&] { return u.data("browse.perf.list").find("\tZap Two\t") != std::string::npos; }), "Rename did not rename (%s)", u.data("live.message").c_str());
-        u.row("pages/library/perfs_bank", 0, true);
+        CHECK(u.until([&] { return u.data("live.browse.perf.list").find("\tZap Two\t") != std::string::npos; }), "Rename did not rename (%s)", u.data("live.message").c_str());
+        u.row("pages/library/perfs", 0, true);
         u.choose("Paste Attributes");
-        CHECK(u.until([&] { return u.data("browse.perf.list").find("Zap Two\tVocal") != std::string::npos && u.get("item.category") == 19; }),
+        CHECK(u.until([&] { return u.data("live.browse.perf.list").find("Zap Two\tVocal") != std::string::npos && u.get("item.category") == 19; }),
               "Paste Attributes did not paste Shaman's Vocal");
         u.settle();
-        u.row("pages/library/perfs_bank", 0, true);
+        u.row("pages/library/perfs", 0, true);
         u.choose("Edit Attributes");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_attributes" && u.data("item.name") == "Zap Two"; }) && u.shows(M + "ok"), "a user preset's attributes are not writable");
         u.settle();
         u.click(M + "category");
         u.choose("Bass");
         u.click(M + "ok");
-        CHECK(u.until([&] { return u.data("browse.perf.list").find("Zap Two\tBass") != std::string::npos; }), "Edit Attributes did not set Bass");
-        u.row("pages/library/perfs_bank", 0);   // loads it (the rename moved nothing, but it is its own row now)
+        CHECK(u.until([&] { return u.data("live.browse.perf.list").find("Zap Two\tBass") != std::string::npos; }), "Edit Attributes did not set Bass");
+        u.row("pages/library/perfs", 0);   // loads it (the rename moved nothing, but it is its own row now)
         u.settle();
-        u.row("pages/library/perfs_bank", 0, true);
+        u.row("pages/library/perfs", 0, true);
         u.choose("Delete");
         CHECK(u.until([&] { return u.gui.modal() == "dialog_delete" && u.data("item.what") == "performance \"Zap Two\""; }) && u.shows(M + "delete"),
               "Delete asked about \"%s\"", u.data("item.what").c_str());
@@ -3175,8 +3088,8 @@ int main() {
             CHECK(u.gui.drop({fs1.u8string(), loose.u8string(), second.u8string()}), "the window refused three files");
             CHECK(u.until([&] { return u.lineOf("bank.list", shared) > 0 && u.get("browse.bank") == u.lineOf("bank.list", shared); }),
                   "the three files made no bank \"%s\" (%s)", shared.c_str(), u.data("live.message").c_str());
-            CHECK(u.until([&] { return u.lines("browse.perf.list") == 2 && u.lines("browse.voice.list") == 9; }), "the shared bank has %d performances and %d voices, not 2 and 9",
-                  u.lines("browse.perf.list"), u.lines("browse.voice.list"));
+            CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 2 && u.lines("live.browse.voice.list") == 9; }), "the shared bank has %d performances and %d voices, not 2 and 9",
+                  u.lines("live.browse.perf.list"), u.lines("live.browse.voice.list"));
             const char* const perfs[2] = {"Dropped Perf", "Second Perf"}, *const voices[2] = {"DROPVOX", "SECONDVOX"};
             for (int k = 0; k < 2; ++k) {
                 u.set("browse.perf", 0);
@@ -3196,7 +3109,7 @@ int main() {
                 return used;
             };
             auto focus = [&] { return u.gui.focusPath(); };
-            const std::string list = "pages/library/perfs_all", M = kModal;
+            const std::string list = "pages/library/perfs", M = kModal;
             auto litRows = [&] {   // how many of the list's rows are drawn lit, wherever it is scrolled to
                 Rect r;
                 if (!u.gui.widgetRect(list, r)) return -1;
@@ -3254,10 +3167,9 @@ int main() {
                   u.data("item.context").c_str());
             CHECK(u.gui.menuLabels().size() > 2 && u.gui.menuLabels()[0] == "Performance: Shaman", "Shift+F10 on Shaman's row opened no menu of its own");
             {   // the menu names the keys that choose its items without it
-                const std::vector<std::string> want = {"", "", "F2", "Delete", "", "Enter", "Ctrl+C", "Ctrl+V", "", ""};
                 std::string got;
                 for (auto& s : u.gui.menuShortcuts()) got += "[" + s + "]";
-                CHECK(u.gui.menuShortcuts() == want, "the row's menu names its keys as %s", got.c_str());
+                CHECK(got.rfind("[][][F2][Delete][][Enter][Ctrl+C][Ctrl+V]", 0) == 0, "the row's menu names its keys as %s", got.c_str());
             }
             u.shot("focus_row_menu");
             key(KeyEscape);

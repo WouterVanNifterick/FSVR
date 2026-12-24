@@ -31,7 +31,7 @@ His YSS236 core, the reference the C++ filter and effects were checked against, 
 
 **The editor** features aspects under their own licenses: glyphs of the [Saira](https://fonts.google.com/specimen/Saira) typeface (SIL Open Font License 1.1), icons from Google's [Material Symbols](https://fonts.google.com/icons) (Apache License 2.0), and the expert pages' icons, rendered from [Fontaudio](https://github.com/fefanto/fontaudio)'s `fad-cpu`, `fad-ADSR`, `fad-modsine`, `fad-keyboard`, `fad-filter-lowpass` and `fad-arpup` by fefanto (CC BY 4.0, the SVGs unchanged in `blender/icons/`). The layouts in `plugin/skin/views` and the tables in `plugin/skin/data` are this project's.
 
-**`synp/`, a git submodule, under its own licenses:** [synp](https://github.com/WouterVanNifterick/synp), the patch file format, by WouterVanNifterick. Its code, the C++ library in `synp/cpp` that FSVR builds and links, is under the MIT License (`synp/LICENSE`); its spec under the Creative Commons Attribution 4.0 International License (`synp/LICENSE-spec`).
+**`synp/`, a git submodule, under its own licenses:** [synp](https://github.com/WouterVanNifterick/synp), the patch file format, by WouterVanNifterick. Its code, the C++ library in `synp/cpp` that FSVR builds and links, is under the MIT License (`synp/LICENSE`), and the SQLite it carries is in the public domain; its spec under the Creative Commons Attribution 4.0 International License (`synp/LICENSE-spec`).
 
 **In `hollow/third_party/`, under their own licenses:** `stb/` (stb_image and stb_image_write, public domain or MIT), `strmbase/` (Microsoft's DirectShow BaseClasses, MIT, for the DXi), and `vst2/`, a minimal VST 2.4 ABI header written for this project from the public interface description.
 

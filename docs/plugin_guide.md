@@ -92,7 +92,10 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Drag a preset onto a bank** to copy it there, a performance with the voices and Fseq it plays.
 - **Drop files or a folder on the editor** to import them, as the Import menu does. A file nothing can be read in is named on the status line, with the reason.
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
-- **Rate presets** from 0 to 5 stars in the Rating column: click a star to rate the preset up to it, and double-click the stars or right-click the preset and choose Clear Rating to take the rating off. Any preset takes a rating, the built-in banks' too, and every FSVR shares them. The stars inside the Filter box at the top show only the presets rated at least that many, and the text beside them only the rows that hold what you type; double-click or right-click those stars to show every rating again. Messages from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
+- **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.
+- **Search** at the top right shows the presets that hold what you type: in their name, code, category or bank, or in the tags, author and notes of a `.synp`.
+- **All**, above the banks, lists every bank's presets together, to search them all at once.
+- **Messages** from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
 - **Right-click a preset** to delete or rename it, or to edit, copy or paste its attributes (its category). The built-in banks' presets are read only, but their attributes open to read and copy.
 - **Right-click a bank** to delete or rename it. A deleted bank's file or folder moves to the library's `Deleted` folder, so it can come back.
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
