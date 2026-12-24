@@ -282,6 +282,10 @@
   {
    "type": "list",
    "name": "banks",
+   "drop": {
+    "key": "bank.drop",
+    "cell": 1
+   },
    "rect": [
     17,
     65,
@@ -738,6 +742,7 @@
   {
    "type": "list",
    "name": "perfs_all",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -3969,6 +3974,7 @@
   {
    "type": "list",
    "name": "voices_all",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -13985,6 +13991,7 @@
   {
    "type": "list",
    "name": "voices_0",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -14243,6 +14250,7 @@
   {
    "type": "list",
    "name": "perfs_1",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -14650,6 +14658,7 @@
   {
    "type": "list",
    "name": "voices_1",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -16049,6 +16058,7 @@
   {
    "type": "list",
    "name": "perfs_2",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -16304,6 +16314,7 @@
   {
    "type": "list",
    "name": "voices_2",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -17283,6 +17294,7 @@
   {
    "type": "list",
    "name": "perfs_3",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -17650,6 +17662,7 @@
   {
    "type": "list",
    "name": "voices_3",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -18643,6 +18656,7 @@
   {
    "type": "list",
    "name": "perfs_4",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -18898,6 +18912,7 @@
   {
    "type": "list",
    "name": "voices_4",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -19520,6 +19535,7 @@
   {
    "type": "list",
    "name": "perfs_5",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -19975,6 +19991,7 @@
   {
    "type": "list",
    "name": "voices_5",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -21010,6 +21027,7 @@
   {
    "type": "list",
    "name": "perfs_6",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -21273,6 +21291,7 @@
   {
    "type": "list",
    "name": "voices_6",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22063,6 +22082,7 @@
   {
    "type": "list",
    "name": "perfs_7",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22246,6 +22266,7 @@
   {
    "type": "list",
    "name": "voices_7",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22441,6 +22462,7 @@
   {
    "type": "list",
    "name": "perfs_8",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -22776,6 +22798,7 @@
   {
    "type": "list",
    "name": "voices_8",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23524,6 +23547,7 @@
   {
    "type": "list",
    "name": "perfs_9",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23707,6 +23731,7 @@
   {
    "type": "list",
    "name": "voices_9",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -23986,6 +24011,7 @@
   {
    "type": "list",
    "name": "perfs_10",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -24209,6 +24235,7 @@
   {
    "type": "list",
    "name": "voices_10",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -24579,6 +24606,7 @@
   {
    "type": "list",
    "name": "perfs_11",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -25002,6 +25030,7 @@
   {
    "type": "list",
    "name": "voices_11",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -25673,6 +25702,7 @@
   {
    "type": "list",
    "name": "perfs_12",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -26144,6 +26174,7 @@
   {
    "type": "list",
    "name": "voices_12",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -26927,6 +26958,7 @@
   {
    "type": "list",
    "name": "perfs_13",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -27246,6 +27278,7 @@
   {
    "type": "list",
    "name": "voices_13",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -27749,6 +27782,7 @@
   {
    "type": "list",
    "name": "perfs_14",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -28044,6 +28078,7 @@
   {
    "type": "list",
    "name": "voices_14",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -28498,6 +28533,7 @@
   {
    "type": "list",
    "name": "perfs_15",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -28697,6 +28733,7 @@
   {
    "type": "list",
    "name": "voices_15",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -29312,6 +29349,7 @@
   {
    "type": "list",
    "name": "perfs_16",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -29615,6 +29653,7 @@
   {
    "type": "list",
    "name": "voices_16",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -30384,6 +30423,7 @@
   {
    "type": "list",
    "name": "perfs_17",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -30623,6 +30663,7 @@
   {
    "type": "list",
    "name": "voices_17",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -31014,6 +31055,7 @@
   {
    "type": "list",
    "name": "perfs_18",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -31381,6 +31423,7 @@
   {
    "type": "list",
    "name": "voices_18",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -31891,6 +31934,7 @@
   {
    "type": "list",
    "name": "perfs_19",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32298,6 +32342,7 @@
   {
    "type": "list",
    "name": "voices_19",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32731,6 +32776,7 @@
   {
    "type": "list",
    "name": "perfs_20",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -32970,6 +33016,7 @@
   {
    "type": "list",
    "name": "voices_20",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33298,6 +33345,7 @@
   {
    "type": "list",
    "name": "perfs_22",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33521,6 +33569,7 @@
   {
    "type": "list",
    "name": "voices_22",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -33772,6 +33821,7 @@
   {
    "type": "list",
    "name": "fseqs",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34557,6 +34607,7 @@
   {
    "type": "list",
    "name": "perfs_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34718,6 +34769,7 @@
   {
    "type": "list",
    "name": "voices_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,
@@ -34877,6 +34929,7 @@
   {
    "type": "list",
    "name": "fseqs_bank",
+   "drag": "{cell:2}",
    "rect": [
     381,
     65,

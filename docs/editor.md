@@ -350,6 +350,7 @@ The skin asks through params and the instance's text data; the processor (`plugi
 | `item.context`, `bank.context` | text data | GUI | The row a right-click was on: its index and cells, tab-separated (a list's `contextRow`) |
 | `item.name`, `item.what`, `item.new_name`, `item.max`, `item.category`, `item.readonly`, `item.kind` | text data, params (not the host's) | processor | That preset, for its modals |
 | `item.request` | text data | GUI | delete, rename, attributes, copy or paste on it |
+| `bank.drop` | text data | GUI | A preset dropped on a bank (a list's `drop`) |
 | `bank.name`, `bank.new_name`, `bank.readonly`, `bank.request` | text data, param (not the host's) | both | The same for a bank: delete or rename |
 | `perf.name` | text data | processor | The engine's performance name, Export Current Preset's file name |
 | `gui.edited` | param (not the host's) | processor | The performance changed since it was loaded or saved |
