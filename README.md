@@ -64,10 +64,12 @@ A short list of places FSVR behaves differently **on purpose** is kept in [docs/
 
 Every push to `main` builds the same set through [GitHub Actions](https://github.com/musicastudio/FSVR/actions), so a build for an OS you do not own is always one Actions run away, including on a fork. `.github/workflows/build.yml` is four jobs:
 
-- **engine**, on `windows-latest`, `ubuntu-latest` and `macos-latest`. Plain CMake with no downloads, then `ctest`, which runs the effect and engine self checks everywhere. Uploads `FSVR-console-windows`.
+- **engine**, on `windows-latest` and `ubuntu-latest`. Plain CMake with no downloads, then `ctest`, which runs the effect and engine self checks. macOS runs the same build and checks at the end of its plugin leg, so a build waits for one Mac runner. Uploads `FSVR-console-windows`.
 - **plugin**, on Windows x64, Windows x86, Linux and macOS. Installs the X11, ALSA, JACK and PulseAudio headers on Linux, configures with `-DFSVR_BUILD_PLUGIN=ON`, runs the plug-in's own checks (`check_plugin`, `check_gui`) on the 64-bit legs, and uploads `FSVR-plugin-windows`, `FSVR-plugin-windows-x86`, `FSVR-plugin-linux` and `FSVR-plugin-macos`, each holding every format for that platform.
 - **installer**, on Linux. Checks out [musicastudio/Installer](https://github.com/musicastudio/Installer), packs the plug-in artifacts into it and builds `FSVR-Windows-Installer.exe`, `FSVR-MacOS-Installer.zip`, `FSVR-Linux-Installer` and `FSVR-MacOS-Update` (the bare binary the macOS updater runs), at the version in `CMakeLists.txt`.
 - **release**, on a `v*` tag only. Splits the plug-in artifacts into one zip per format, named as FM8.plus names its own (`FSVR-Windows-VST2-64.zip`, `FSVR-Windows-VST2-32-DXi.zip`, `FSVR-MacOS-AU.zip` and so on), adds the installers, the console and `SHA256SUMS.txt`, and attaches them to a GitHub release. The installers' updater never reads GitHub: musica.studio mirrors each release and serves the update from there.
+
+GitHub cancels a job it finds no runner for. When that is all that failed a build, `.github/workflows/rerun.yml` runs those jobs again, twice at most.
 
 Each night `.github/workflows/nightly.yml` takes the newest build of `main` that passed every check, without rebuilding it, and publishes its installers and plug-in zips as the [nightly](https://github.com/musicastudio/FSVR/releases/tag/nightly) pre-release, which the updater never offers. A night when `main` has not moved publishes nothing. New nightlies and releases are posted to the Discord channel with their download links, as are new issues and pull requests.
 
