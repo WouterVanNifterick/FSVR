@@ -55,9 +55,10 @@ foreach(pair "clap|CLAP" "vst3|VST3" "auv2|AU" "standalone|Standalone" "vst2|${f
   endif()
 endforeach()
 
-target_link_libraries(fsvr_lib PRIVATE fsvrLib)
+target_link_libraries(fsvr_lib PRIVATE fsvrLib synp_library)
 target_compile_definitions(fsvr_lib PRIVATE FSVR_VERSION="${PROJECT_VERSION}")
 target_include_directories(fsvr_lib PRIVATE "${dr_libs_SOURCE_DIR}" "${stb_SOURCE_DIR}")
+target_sources(fsvr_lib PRIVATE bank_details.cpp)
 if(WIN32)
   target_link_libraries(fsvr_lib PRIVATE mfplat mfreadwrite mfuuid ole32 shell32)
 elseif(APPLE)

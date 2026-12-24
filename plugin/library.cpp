@@ -356,6 +356,21 @@ int Library::add(const std::string& name, const std::vector<uint8_t>& bytes, std
     return k;
 }
 
+int Library::addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err) {
+    const fs::path folder = newPath(fs::u8path(dir), name, "");
+    for (auto& [file, syx] : presets) {
+        PatchFile p;
+        setSysex(p, syx);
+        if (writeFile(newPath(folder, file, ".synp").u8string(), writePatchFile(p))) continue;
+        std::error_code ec;
+        err = "Cannot write in " + folder.u8string();
+        fs::remove_all(folder, ec);
+        return -1;
+    }
+    rescan(true);
+    return bankOf(folder.u8string());
+}
+
 bool importPaths(const std::vector<std::string>& paths, std::vector<std::string>& files, std::string& err) {
     std::error_code ec;
     for (auto& path : paths) {

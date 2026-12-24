@@ -1233,7 +1233,44 @@ int main() {
     a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Kept")) + "\tKept");
     settle();
     request("bank.request", "delete");
-    CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept.syx"), "Delete Bank did not move \"Kept\" to Deleted");
+    CHECK(a.until([&] { return !lineOf("bank.list", "Kept"); }) && fs::exists(tmp / "Library" / "Deleted" / "Kept" / "My Shaman.synp"), "Delete Bank did not move \"Kept\" to Deleted");
+
+    // Bank Details are the folder's pack.json, which keeps what else it says; Export Bank as Sound Pack zips it all.
+    {
+        const fs::path folder = tmp / "Library" / "Shared", png = tmp / "art.png", pack = tmp / "Shared.synpack";
+        const std::vector<uint8_t> art = {0x89, 'P', 'N', 'G', 1, 2, 3};
+        fs::create_directories(folder, ec);
+        writeBytes(folder / "One.synp", fsvr::writePatchFile(exported));
+        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\"}";
+        writeBytes(folder / "pack.json", {was.begin(), was.end()});
+        writeBytes(png, art);
+        CHECK(a.until([&] { return lineOf("bank.list", "Shared") > 0; }), "the folder is no bank");
+        a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Shared")) + "\tShared\t\tBank");
+        settle();
+        CHECK(a.data("bank.title") == "Old", "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
+        for (auto& [key, text] : std::map<std::string, std::string>{{"title", "Shared Sounds"}, {"author", "Ann, Bo"}, {"licence", "CC0"}, {"cover", png.u8string()}}) a.st->setData("bank." + key, text);
+        request("bank.request", "details");
+        CHECK(a.until([&] { return a.data("bank.cover") == "cover.png"; }) && bytesOf(folder / "cover.png") == art, "the cover was not copied (\"%s\")", a.data("live.message").c_str());
+        request("bank.export", pack.u8string());
+        CHECK(a.until([&] { return a.data("live.message") == "Saved Shared.synpack"; }), "Export said \"%s\"", a.data("live.message").c_str());
+        std::vector<synp::zip::Entry> entries;
+        CHECK(synp::zip::read(bytesOf(pack), entries), "the pack is no zip");
+        std::string top, names;
+        synp::json::Value v;
+        for (auto& e : entries) {
+            names += e.name.substr(e.name.find('/') + 1) + " ";
+            if (e.name.find("/pack.json") != std::string::npos) synp::json::parse(e.data, v);
+        }
+        for (const char* n : {"pack.json ", "index.json ", "cover.png ", "One.synp/meta.json "}) CHECK(names.find(n) != std::string::npos, "the pack has no %s(%s)", n, names.c_str());
+        auto text = [&](const char* key) { return v.get(key) ? v.get(key)->str() : std::string(); };
+        CHECK(text("title") == "Shared Sounds" && text("vendor") == "Me" && text("licence") == "CC0" && v.get("creators") && v.get("creators")->stringList() == std::vector<std::string>({"Ann", "Bo"}),
+              "the pack says %s", synp::json::stringify(v, 0).c_str());
+        a.st->setData("bank.cover", pack.u8string());
+        request("bank.request", "details");
+        CHECK(a.until([&] { return a.data("live.message") == "Shared.synpack is not a PNG"; }), "a cover that is no PNG: \"%s\"", a.data("live.message").c_str());
+        fs::remove_all(folder, ec);
+        CHECK(a.until([&] { return !lineOf("bank.list", "Shared"); }), "the folder is still a bank");
+    }
 
     // A folder of .synp files is a bank, 2 before 10. Save, Rename and Delete each touch one file, and Delete Bank the folder.
     {
@@ -1682,6 +1719,35 @@ int main() {
         CHECK(a.until([&] { return a.get("part.cutoff.p1") > rest; }), "the wheel left the Cutoff at %g", a.get("part.cutoff.p1"));
         a.midi({0xB0, 1, 0});
         CHECK(a.until([&] { return a.get("part.cutoff.p1") == rest; }), "the Cutoff did not come back to %g with the wheel (%g)", rest, a.get("part.cutoff.p1"));
+    }
+
+    // Convert SysEx to Folder: the presets keep their order, a performance its voices, and the .syx goes to Deleted.
+    {
+        std::vector<uint8_t> dump = exported.syx;
+        const std::vector<uint8_t> dx = dx7Bank();
+        std::string second = "A Second One";
+        std::vector<uint8_t> other(dump.begin(), dump.begin() + (long)bulks(dump)[0].second.size() + 11);
+        std::copy(second.begin(), second.end(), other.begin() + 9);
+        dump.insert(dump.end(), other.begin(), other.end());
+        writeBytes(tmp / "Library" / "Old.syx", dump);
+        writeBytes(tmp / "Library" / "Old DX.syx", dx);
+        CHECK(a.until([&] { return lineOf("bank.list", "Old") > 0 && lineOf("bank.list", "Old DX") > 0; }), "the .syx files are no banks");
+        auto convert = [&](const std::string& name) {
+            a.set("browse.bank", lineOf("bank.list", name.c_str()));
+            a.st->setData("bank.context", std::to_string(lineOf("bank.list", name.c_str())) + "\t" + name + "\t\t\tSysEx");
+            settle();
+            request("bank.request", "convert");
+            CHECK(a.until([&] { return a.data("live.message").rfind("\"" + name + "\" is a folder now", 0) == 0; }), "\"%s\" was not converted (\"%s\")", name.c_str(), a.data("live.message").c_str());
+            CHECK(fs::exists(tmp / "Library" / "Deleted" / (name + ".syx")) && a.is("browse.bank", lineOf("bank.list", name.c_str())), "\"%s\" is not in Deleted, or not browsed", name.c_str());
+            return std::distance(fs::directory_iterator(tmp / "Library" / name), fs::directory_iterator());
+        };
+        CHECK(convert("Old") == 2, "the folder has not a file for each performance");
+        fsvr::PatchFile p;
+        CHECK(fsvr::readPatchFile(bytesOf(tmp / "Library" / "Old" / "001 Int Perf.synp"), p) && bulks(p.syx).size() == bulks(exported.syx).size(), "the first performance lost its voices");
+        CHECK(fs::exists(tmp / "Library" / "Old" / "002 A Second One.synp"), "the second performance is not the second file");
+        CHECK(convert("Old DX") == 32, "the DX7 bank's folder has not a file for each voice");
+        for (const char* name : {"Old", "Old DX"}) fs::remove_all(tmp / "Library" / name, ec);
+        CHECK(a.until([&] { return !lineOf("bank.list", "Old") && !lineOf("bank.list", "Old DX"); }), "the folders are still banks");
     }
 
     // A preset dropped on a bank is copied there, a performance with the voices and the Fseq it plays, factory ones too.

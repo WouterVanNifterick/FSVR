@@ -1,0 +1,563 @@
+{
+ "size": [
+  480,
+  322
+ ],
+ "enter": "ok",
+ "focus": "title",
+ "fill": {
+  "image": "backgrounds/page"
+ },
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bar",
+   "rect": [
+    0,
+    0,
+    480,
+    30
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_fill"
+   },
+   "text": {
+    "text": "Bank Details",
+    "font": "caption_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    12,
+    1,
+    40,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "title_line",
+   "rect": [
+    0,
+    30,
+    480,
+    1
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_line"
+   }
+  },
+  {
+   "type": "button",
+   "name": "close_x",
+   "rect": [
+    450,
+    2,
+    26,
+    26
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_part"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "X",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "action": {
+    "modal": ""
+   },
+   "tip": "Close"
+  },
+  {
+   "type": "plate",
+   "name": "body",
+   "rect": [
+    12,
+    40,
+    456,
+    232
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "backgrounds/library_stripes"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_top",
+   "rect": [
+    0,
+    0,
+    480,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_bottom",
+   "rect": [
+    0,
+    321,
+    480,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_left",
+   "rect": [
+    0,
+    0,
+    1,
+    322
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_right",
+   "rect": [
+    479,
+    0,
+    1,
+    322
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "title_label",
+   "rect": [
+    20,
+    52,
+    92,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Title",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "title_rim",
+   "rect": [
+    113,
+    51,
+    340,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "title",
+   "rect": [
+    114,
+    52,
+    338,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "bank.title",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "author_label",
+   "rect": [
+    20,
+    86,
+    92,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Author",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "author_rim",
+   "rect": [
+    113,
+    85,
+    340,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "author",
+   "rect": [
+    114,
+    86,
+    338,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "bank.author",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "With several, commas between them"
+  },
+  {
+   "type": "plate",
+   "name": "description_label",
+   "rect": [
+    20,
+    120,
+    92,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Description",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "description_rim",
+   "rect": [
+    113,
+    119,
+    340,
+    76
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "description",
+   "rect": [
+    114,
+    120,
+    338,
+    74
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "bank.description",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "top",
+    "wrap": true
+   },
+   "pad": [
+    7,
+    5,
+    7,
+    3
+   ],
+   "multiline": true
+  },
+  {
+   "type": "plate",
+   "name": "licence_label",
+   "rect": [
+    20,
+    202,
+    92,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "License",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "licence_rim",
+   "rect": [
+    113,
+    201,
+    340,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "licence",
+   "rect": [
+    114,
+    202,
+    338,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "bank.licence",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "tip": "CC BY 4.0, for example"
+  },
+  {
+   "type": "plate",
+   "name": "cover_label",
+   "rect": [
+    20,
+    236,
+    92,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Cover",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "button",
+   "name": "cover",
+   "rect": [
+    114,
+    237,
+    338,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "{data:bank.cover|Choose a PNG...}",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "file": "open",
+    "key": "bank.cover",
+    "types": {
+     "PNG picture": "png"
+    },
+    "title": "Cover"
+   }
+  },
+  {
+   "type": "button",
+   "name": "ok",
+   "rect": [
+    236,
+    284,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "OK",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": "",
+    "data": {
+     "bank.request": "details"
+    }
+   }
+  },
+  {
+   "type": "button",
+   "name": "cancel",
+   "rect": [
+    356,
+    284,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Cancel",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": ""
+   }
+  }
+ ]
+}
