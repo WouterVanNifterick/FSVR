@@ -35,6 +35,8 @@ hollow_add_plugin(fsvr
   MACOS_ICON "${PROJECT_SOURCE_DIR}/icon.icns"
   BIN "${FSVR_BIN}")
 
+target_sources(fsvr_lib PRIVATE bank_info.cpp)
+
 # The license and the notices go beside each format in bin/, so every per-format zip carries them, named for
 # FSVR so they never collide with another vendor's files in a shared plug-in folder. The installer packs only
 # the plug-ins themselves and shows the license as a step of its own. The folders are hollow_add_plugin's.

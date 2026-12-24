@@ -373,8 +373,41 @@
    ],
    "view": "opcol",
    "showIf": {
-    "param": "gui.hide_editor",
-    "equals": 0
+    "all": [
+     {
+      "param": "gui.hide_editor",
+      "equals": 0
+     },
+     {
+      "not": {
+       "stack": "pages",
+       "view": "page_library"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "embed",
+   "name": "browser_info",
+   "rect": [
+    1251,
+    138,
+    255,
+    600
+   ],
+   "view": "browser_info",
+   "showIf": {
+    "all": [
+     {
+      "param": "gui.hide_editor",
+      "equals": 0
+     },
+     {
+      "stack": "pages",
+      "view": "page_library"
+     }
+    ]
    }
   },
   {

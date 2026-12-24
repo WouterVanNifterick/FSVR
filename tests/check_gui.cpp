@@ -2560,6 +2560,7 @@ int main() {
 
         // ---- linked envelopes: an edit to one goes to the other linked ones, the whole envelope, on its layer --
         {
+            u.click("tab_parts");   // the Browser page has no operator column
             u.click("opcol/layer_v");
             u.click("opcol/page_all_envs");
             u.set("op.1.v.eg_l1.p1", 91), u.set("op.1.v.eg_t2.p1", 33);

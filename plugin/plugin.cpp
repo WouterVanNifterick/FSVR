@@ -7,6 +7,7 @@
 #include "core/core.h"
 #include "embedded_skin.h"
 #include "audio_fseq.h"
+#include "bank_info.h"
 #include "fsvr.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
@@ -1044,6 +1045,7 @@ private:
             {
                 std::lock_guard<std::mutex> g(ctl);
                 step();
+                if (std::exchange(infoDue, false)) showInfo();
             }
             requests();
             if (fseqPos >= 0) st.set((size_t)fseqPos, dev.fseqPosition());   // the Fseq page's playback line
@@ -1705,12 +1707,84 @@ private:
         auto set = [&](int i, int v) {   // a click the worker has not acted on yet stays
             if (i >= 0 && st.get((size_t)i) == sel[(size_t)i] && get(i) != v) put(i, v);
         };
-        set(browsePerf, row(get(perfBank) == 1 ? Target{0, userPerf, -1} : Target{0, 0, (int)get(perfProgram)}));
-        for (int p = 0; p < 4; ++p) {
+        const std::array<Target, 6> now = nowLoaded();
+        set(browseFseq, row(now[0]));
+        for (size_t p = 0; p < 4; ++p) set(browseVoice[p], row(now[1 + p]));
+        set(browsePerf, row(now[5]));
+        infoDue = true;
+    }
+
+    // What is loaded: the Fseq, each part's voice, and the performance.
+    std::array<Target, 6> nowLoaded() {
+        std::array<Target, 6> out;
+        out[0] = get(fseqBank) == 0 ? Target{2, userFseq, -1} : Target{2, 0, (int)get(fseqNumber)};
+        for (size_t p = 0; p < 4; ++p) {
             const int bank = (int)get(partBank[p]);
-            set(browseVoice[p], row(bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)}));
+            out[1 + p] = bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)};
         }
-        set(browseFseq, row(get(fseqBank) == 0 ? Target{2, userFseq, -1} : Target{2, 0, (int)get(fseqNumber)}));
+        out[5] = get(perfBank) == 1 ? Target{0, userPerf, -1} : Target{0, 0, (int)get(perfProgram)};
+        return out;
+    }
+
+    // ---- the Browser page's right column: the bank chosen, and the preset loaded last
+
+    std::array<Target, 6> wasLoaded;
+    Target shown;
+    bool infoDue = true;                // something it shows may have changed
+    std::string infoBank, infoPreset;   // what it shows, to do each once
+    int infoLook = -1;                  // and the library's changes() when it was asked about the preset
+
+    void showInfo() {   // at a tick's end: a performance and the voices it brings load in one
+        const std::array<Target, 6> now = nowLoaded();
+        for (size_t i = 0; i < now.size(); ++i)   // a performance after the voices it brought
+            if (!(now[i] == wasLoaded[i])) shown = now[i];
+        wasLoaded = now;
+        const Item* it = shown.kind < 0 ? nullptr : itemOf(shown);
+        const Library::Ref* ref = it ? refOf(shown) : nullptr;
+        const int k = get(browseAll) == 0 ? (int)get(browseBank) - 1 : ref ? ref->bank : -1;
+        const Bank& b = k < 0 || k >= (int)lib.banks.size() ? factory : lib.banks[(size_t)k];
+
+        std::error_code ec;
+        std::filesystem::path file = std::filesystem::u8path(b.path);
+        if (std::filesystem::is_directory(file, ec)) file /= "pack.json";
+        const auto time = std::filesystem::last_write_time(file, ec);
+        const std::string bank = b.name + "\t" + b.path + "\t" + (ec ? "" : std::to_string(time.time_since_epoch().count())) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
+        if (bank != infoBank) {
+            infoBank = bank;
+            const BankInfo info = bankInfo(b);
+            st.setData("live.info.bank", b.path.empty() && k < 0 ? "Yamaha FS1R" : info.title);
+            st.setData("live.info.bank_text", info.text);
+            st.setData("live.info.cover", info.cover);
+        }
+
+        const std::string preset = it ? it->name + "\t" + codeOf(shown) + "\t" + keyOf(shown) : "";
+        std::string where = it ? codeOf(shown) + " in " + (ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R") : "";
+        if (it && shown.kind < 2 && it->category > 0) where = kCategories[std::clamp(it->category, 0, 22)] + ("\n" + where);
+        if (preset != infoPreset) {
+            infoPreset = preset;
+            infoLook = -1;
+            st.setData("live.info.preset", it ? it->name : "");
+            st.setData("live.info.preset_text", where);
+        }
+        if (!it || infoLook == search.changes()) return;
+        infoLook = search.changes();
+        // The library adds what the preset's file says: its author, its tags and its notes.
+        search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(keyOf(shown))}}), [this, preset, where](const Value& answer) {
+            const Value *ok = answer.get("ok"), *row = ok ? ok->get("row") : nullptr, *meta = ok ? ok->get("meta") : nullptr;
+            const Value *creators = row ? row->get("creators") : nullptr, *tags = meta ? meta->get("tags") : nullptr, *notes = meta ? meta->get("description") : nullptr;
+            if (preset != infoPreset) return;
+            auto joined = [](const Value* list) {
+                std::string out;
+                if (list)
+                    for (auto& s : list->stringList()) out += (out.empty() ? "" : ", ") + s;
+                return out;
+            };
+            std::string text = where;
+            if (const std::string by = joined(creators); !by.empty()) text += "\nby " + by;
+            if (const std::string t = joined(tags); !t.empty()) text += "\n\n" + t;
+            if (notes) text += "\n\n" + notes->str();
+            st.setData("live.info.preset_text", text);
+        });
     }
 
     // ---- requests from the GUI ---------------------------------------------------------------------
