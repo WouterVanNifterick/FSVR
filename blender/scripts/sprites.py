@@ -718,7 +718,8 @@ def sheet(family, width=600):
             o.location.y -= y * kit.PX
         x, row = x + w + 16, max(row, h)
     kit.frame(0, 0, width, y + row, 1)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(kit.ROOT, 'blender', family + '.blend'))
+    if not kit.DARK:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(kit.ROOT, 'blender', family + '.blend'))
 
 
 if __name__ == '__main__':
