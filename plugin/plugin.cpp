@@ -12,7 +12,6 @@
 #include "riff_player.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
-#include "bank_details.h"
 #include "fx_presets.h"
 #include "library.h"
 #include "library_search.h"
@@ -1794,17 +1793,19 @@ private:
         const int k = get(browseAll) == 0 ? (int)get(browseBank) - 1 : ref ? ref->bank : -1;
         const Bank& b = k < 0 || k >= (int)lib.banks.size() ? factory : lib.banks[(size_t)k];
 
-        std::error_code ec;
-        std::filesystem::path file = std::filesystem::u8path(b.path);
-        if (std::filesystem::is_directory(file, ec)) file /= "pack.json";
-        const auto time = std::filesystem::last_write_time(file, ec);
-        const std::string bank = b.name + "\t" + b.path + "\t" + (ec ? "" : std::to_string((long long)time.time_since_epoch().count())) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
+        const std::string bank = b.name + "\t" + b.path + "\t" + std::to_string(search.changes()) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
         if (bank != infoBank) {
             infoBank = bank;
-            const BankInfo info = bankInfo(b);
-            st.setData("live.info.bank", info.title);
-            st.setData("live.info.bank_text", info.text);
-            st.setData("live.info.cover", info.cover);
+            search.pack(b.path, [this, bank, name = b.name, counts = countsOf(b)](const Value& pack) {
+                if (bank != infoBank) return;
+                const BankInfo info = bankInfo(pack);
+                std::string text = (info.author.empty() ? "" : "by " + info.author + "\n") + counts;
+                for (auto& more : {info.description, info.licence})
+                    if (!more.empty()) text += "\n" + more + "\n";
+                st.setData("live.info.bank", info.title.empty() ? name : info.title);
+                st.setData("live.info.bank_text", text);
+                st.setData("live.info.cover", coverPath(pack));
+            });
         }
 
         const std::string preset = it ? it->name + "\t" + codeOf(shown) + "\t" + keyOf(shown) : "";
@@ -2670,6 +2671,7 @@ private:
     std::string itemSeen, bankSeen;
     int clip = -1;                     // Copy Attributes: the category, -1 before any copy
     int bankTarget = -2;               // the bank row: -1 the factory's, else a library bank
+    BankInfo bankPack;                 // what the library says of it
 
     std::string browseTab() const {
         Json ui;
@@ -2844,15 +2846,22 @@ private:
         message(done);
     }
 
-    Bank* folderBank() {   // the bank right-clicked, when it is a folder
-        std::error_code ec;
-        Bank* b = bankTarget >= 0 && bankTarget < (int)lib.banks.size() ? &lib.banks[(size_t)bankTarget] : nullptr;
-        return b && !b->readonly() && std::filesystem::is_directory(std::filesystem::u8path(b->path), ec) ? b : nullptr;
+    void exportBank(const std::string& file) {
+        if (bankPack.slug.empty()) return message("The library is still being read");
+        search.call(valueOf({{"op", Value::string("export")}, {"pack", Value::string(bankPack.slug)}, {"to", Value::string("synpack")}}), [this, file](const Value& answer) {
+            std::string err = failure(answer);
+            if (err.empty() && !writeFile(file, answer.get("ok")->get("bytes")->bytes)) err = "Cannot write " + file;
+            message(err.empty() ? "Saved " + std::filesystem::u8path(file).filename().u8string() : err);
+        });
     }
 
-    void exportBank(const std::string& file) {
-        std::string err;
-        if (const Bank* b = folderBank()) message(writeSoundPack(b->path, file, err) ? "Saved " + std::filesystem::u8path(file).filename().u8string() : err);
+    void showDetails(const BankInfo& d) {
+        bankPack = d;
+        st.setData("bank.title", d.title);
+        st.setData("bank.author", d.author);
+        st.setData("bank.description", d.description);
+        st.setData("bank.licence", d.licence);
+        st.setData("bank.cover", d.cover);
     }
 
     // The bank row: 0 the factory bank, then the library's banks in order.
@@ -2861,14 +2870,11 @@ private:
         const int row = std::atoi(ctx.c_str());
         const std::string name = tab == std::string::npos ? "" : ctx.substr(tab + 1, ctx.find('\t', tab + 1) - tab - 1);
         bankTarget = row - 1;
-        if (Bank* b = folderBank()) {
-            const BankDetails d = readBankDetails(b->path);
-            st.setData("bank.title", d.title);
-            st.setData("bank.author", d.author);
-            st.setData("bank.description", d.description);
-            st.setData("bank.licence", d.licence);
-            st.setData("bank.cover", d.cover);
-        }
+        showDetails({});
+        if (row > 0 && row <= (int)lib.banks.size())
+            search.pack(lib.banks[(size_t)row - 1].path, [this, ctx](const Value& pack) {
+                if (ctx == bankSeen) showDetails(bankInfo(pack));
+            });
         st.setData("bank.name", name);
         st.setData("bank.new_name", name);
         put(bankReadonly, row == 0 || (row <= (int)lib.banks.size() && lib.banks[(size_t)row - 1].path.empty()) ? 1 : 0);
@@ -2896,8 +2902,15 @@ private:
             if (browsed) put(browseBank, 0);
             message("Deleted the bank \"" + old + "\" (kept in the library's Deleted folder)");
         } else if (r == "details") {
-            const BankDetails d{trimmed(st.data("bank.title")), trimmed(st.data("bank.author")), trimmed(st.data("bank.description")), trimmed(st.data("bank.licence")), st.data("bank.cover")};
-            message(writeBankDetails(path, d, err) ? "Saved the details of \"" + old + "\"" : err);
+            if (bankPack.slug.empty()) return message("The library is still being read");
+            const Value edit = editBank({bankPack.slug, trimmed(st.data("bank.title")), trimmed(st.data("bank.author")), trimmed(st.data("bank.description")), trimmed(st.data("bank.licence")), st.data("bank.cover")});
+            if (edit.type == Value::Null) return message(std::filesystem::u8path(st.data("bank.cover")).filename().u8string() + " is not a PNG");
+            if (bankPack.theirs) search.call(valueOf({{"op", Value::string("editPack")}, {"pack", Value::string(bankPack.slug)}, {"set", valueOf({{"owner", Value::string("own")}})}}), nullptr);
+            search.call(edit, [this, old](const Value& answer) {
+                message(answer.get("ok") ? "Saved the details of \"" + old + "\"" : failure(answer));
+                describeBank(std::string(bankSeen));
+            }, true);
+            return;
         } else if (r == "rename") {
             const std::string name = trimmed(st.data("bank.new_name"));
             if (name.empty() || name == old) return;
