@@ -29,7 +29,7 @@ struct Item {
     std::shared_ptr<const std::vector<uint8_t>> vmem;   // and the VMEM message it is in, as read
     std::shared_ptr<const std::vector<uint8_t>> amem;   // and the AMEM message before it in the same file, if any
     size_t amemAt = 0;                                  // where that AMEM is in the file
-    mutable uint64_t hash = 0;     // its sysex's FNV-1a once something asked (the plug-in's ratings), 0 before
+    mutable std::string key;       // synp's key for it, once something asked (the plug-in's stars): its file's uid, else a hash of its sysex
     const uint8_t* data() const { return syx.data() + 9; }   // a native bulk's data, after its address
 };
 

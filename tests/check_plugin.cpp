@@ -341,9 +341,9 @@ int main() {
     CHECK(a.lines("perf.user.list") == 4 * 128 + 7 && bonusVoices == 4 * 128 + 7, "the built-in banks hold %d performances and %d voices",
           a.lines("perf.user.list"), bonusVoices);
     a.set("browse.bank", 1);
-    CHECK(a.until([&] { return a.lines("browse.perf.list") == 512; }), "the Bonus bank lists %d performances", a.lines("browse.perf.list"));
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", a.lines("live.browse.perf.list"));
     {   // a WX5 performance plays its own set's Int voices, not Best of DX's voice of the same number
-        const int wx = rowOf(a, "browse.perf.list", "Wx BadMoog", 1);
+        const int wx = rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1);
         a.set("browse.perf", wx);
         CHECK(wx && a.until([&] { return a.data("perf.user.name") == "Wx BadMoog" && a.data("morph.p1.bl") == "Syn Bass"; }),
               "Wx BadMoog loaded \"%s\" on part 1", a.data("morph.p1.bl").c_str());
@@ -358,7 +358,7 @@ int main() {
               "a Bonus preset did not describe itself read only");
     }
     a.set("browse.bank", 2);
-    CHECK(a.until([&] { return a.lines("browse.perf.list") == 7; }), "the Templates bank lists %d performances", a.lines("browse.perf.list"));
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", a.lines("live.browse.perf.list"));
     a.set("browse.perf", 1);
     CHECK(a.until([&] { return a.data("perf.user.name") == "Init Patch"; }), "the Init Patch template did not load");
     {
@@ -413,7 +413,7 @@ int main() {
 
     // A pick from the browsed user bank: its third voice into part 2.
     a.set("browse.bank", nb + 1);
-    CHECK(a.until([&] { return a.lines("browse.voice.list") == 32; }), "the browsed bank lists %d voices", a.lines("browse.voice.list"));
+    CHECK(a.until([&] { return a.lines("live.browse.voice.list") == 32; }), "the browsed bank lists %d voices", a.lines("live.browse.voice.list"));
     a.set("browse.voice.p2", 3);
     CHECK(a.until([&] { return a.is("part.bank.p2", 1) && a.is("part.user.p2", 3) && a.data("morph.p2.bl") == "TEST03"; }), "the pick did not load TEST03");
     // A pick is the processor's own change, made where the host cannot see it, and still marks the instance
@@ -568,17 +568,17 @@ int main() {
     CHECK(a.is("gui.edited", 0), "the saved performance still reads as edited");
     const int saved = lineOf("bank.list", "Saved");
     a.set("browse.bank", saved);
-    CHECK(a.until([&] { return a.lines("browse.perf.list") == 1; }), "the new bank lists %d performances", a.lines("browse.perf.list"));
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 1; }), "the new bank lists %d performances", a.lines("live.browse.perf.list"));
     a.set("save.bank", rowOf(a, "save.bank.list", "Saved"));
     request("save.request", "1");   // the same name again replaces it
-    CHECK(a.until([&] { return !a.data("live.message").empty(); }) && a.lines("browse.perf.list") == 1, "saving \"My Shaman\" again left %d performances (%s)",
-          a.lines("browse.perf.list"), a.data("live.message").c_str());
+    CHECK(a.until([&] { return !a.data("live.message").empty(); }) && a.lines("live.browse.perf.list") == 1, "saving \"My Shaman\" again left %d performances (%s)",
+          a.lines("live.browse.perf.list"), a.data("live.message").c_str());
     a.st->setData("save.name", "Second");
     request("save.request", "1");
     // Its message is the save's last word: the lists come first, then the bank and program it plays from, which a
     // program change the moment the lists show would race.
-    CHECK(a.until([&] { return a.data("live.message").rfind("Saved \"Second\"", 0) == 0; }) && a.lines("browse.perf.list") == 2,
-          "a second name did not add a performance (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
+    CHECK(a.until([&] { return a.data("live.message").rfind("Saved \"Second\"", 0) == 0; }) && a.lines("live.browse.perf.list") == 2,
+          "a second name did not add a performance (%d, %s)", a.lines("live.browse.perf.list"), a.data("live.message").c_str());
 
     // A saved preset loads back as it was saved: its performance, its four voices and its Fseq, byte for
     // byte but the name, after another performance in between.
@@ -686,7 +686,7 @@ int main() {
     const double edited = sound();
     const auto editedBytes = engine();
     saveAs(rowOf(a, "save.bank.list", "Saved"), "Round Trip");
-    CHECK(a.until([&] { return a.is("browse.bank", saved) && a.get("browse.perf") == lineOf("browse.perf.list", "U" + std::to_string((int)a.get("perf.user"))); }),
+    CHECK(a.until([&] { return a.is("browse.bank", saved) && a.get("browse.perf") == lineOf("live.browse.perf.list", "U" + std::to_string((int)a.get("perf.user"))); }),
           "the saved preset's row is not the lit one (row %g)", a.get("browse.perf"));
     sameAfterReload("a saved factory performance", edited, editedBytes);
 
@@ -730,22 +730,22 @@ int main() {
         const auto intBytes = engine();
         saveAs(rowOf(a, "save.bank.list", "Unit"), "Int Perf");
         a.set("browse.bank", lineOf("bank.list", "Unit"));
-        CHECK(a.until([&] { return a.lines("browse.perf.list") == 1; }), "saving over \"Int Perf\" left %d performances in its bank", a.lines("browse.perf.list"));
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 1; }), "saving over \"Int Perf\" left %d performances in its bank", a.lines("live.browse.perf.list"));
         sameAfterReload("a unit bank's performance saved over itself", intEdited, intBytes);
 
         // Another bank opens on All: a category left from the factory bank never hides a bank's presets.
         a.set("browse.bank", 0);
-        CHECK(a.until([&] { return a.lines("browse.perf.list") == 0; }), "the factory bank did not open");   // the worker has seen the change
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 384; }), "the factory bank did not open");   // the worker has seen the change
         a.set("browse.category", 7);   // Guitar
         a.set("browse.bank", lineOf("bank.list", "Unit"));
-        CHECK(a.until([&] { return a.is("browse.category", 0) && a.lines("browse.perf.list") == 1; }), "the bank opened on category %g with %d rows",
-              a.get("browse.category"), a.lines("browse.perf.list"));
+        CHECK(a.until([&] { return a.is("browse.category", 0) && a.lines("live.browse.perf.list") == 1; }), "the bank opened on category %g with %d rows",
+              a.get("browse.category"), a.lines("live.browse.perf.list"));
         // ... and with the browser's filter box empty, for the same reason: text typed for one bank never hides another's.
         a.set("browse.bank", 0);
-        CHECK(a.until([&] { return a.lines("browse.perf.list") == 0; }), "the factory bank did not open again");
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 384; }), "the factory bank did not open again");
         a.st->setData("live.browse.filter", "zap");
         a.set("browse.bank", lineOf("bank.list", "Unit"));
-        CHECK(a.until([&] { return a.data("live.browse.filter").empty() && a.lines("browse.perf.list") == 1; }), "the bank opened with \"%s\" in the filter box",
+        CHECK(a.until([&] { return a.data("live.browse.filter").empty() && a.lines("live.browse.perf.list") == 1; }), "the bank opened with \"%s\" in the filter box",
               a.data("live.browse.filter").c_str());
     }
 
@@ -792,21 +792,21 @@ int main() {
         const std::vector<uint8_t> junk(junkText.begin(), junkText.end());
         auto imported = [&](const char* bank, int perfs, int voices) {
             a.set("browse.category", 0);
-            return a.until([&] { return lineOf("bank.list", bank) > 0 && a.is("browse.bank", lineOf("bank.list", bank)) && a.lines("browse.perf.list") == perfs &&
-                                        a.lines("browse.voice.list") == voices && a.data("perf.user.name") == "Int Perf"; });
+            return a.until([&] { return lineOf("bank.list", bank) > 0 && a.is("browse.bank", lineOf("bank.list", bank)) && a.lines("live.browse.perf.list") == perfs &&
+                                        a.lines("live.browse.voice.list") == voices && a.data("perf.user.name") == "Int Perf"; });
         };
 
         file(tmp / "Presets" / "One.synp", presetBytes);
         file(tmp / "Presets" / "Two.synp", presetBytes);
         request("patch.import", (tmp / "Presets" / "One.synp").u8string() + "\n" + (tmp / "Presets" / "Two.synp").u8string());
-        CHECK(imported("Presets", 2, 8), "two .synp made no bank \"Presets\" of 2 performances (%d, %s)", a.lines("browse.perf.list"), a.data("live.message").c_str());
+        CHECK(imported("Presets", 2, 8), "two .synp made no bank \"Presets\" of 2 performances (%d, %s)", a.lines("live.browse.perf.list"), a.data("live.message").c_str());
         CHECK(a.data("hollow.modal").empty(), "two .synp opened %s", a.data("hollow.modal").c_str());
 
         file(tmp / "Mixed" / "One.fsvr", oldPreset("Int Perf", exported.syx));   // an older .fsvr among other files
         file(tmp / "Mixed" / "Bank.syx", dx7Bank());
         file(tmp / "Mixed" / "Junk.txt", junk);
         request("patch.import", (tmp / "Mixed" / "One.fsvr").u8string() + "\n" + (tmp / "Mixed" / "Bank.syx").u8string() + "\n" + (tmp / "Mixed" / "Junk.txt").u8string());
-        CHECK(imported("Mixed", 1, 36), "a .fsvr, a .syx and a .txt made no bank \"Mixed\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
+        CHECK(imported("Mixed", 1, 36), "a .fsvr, a .syx and a .txt made no bank \"Mixed\" (%d voices, %s)", a.lines("live.browse.voice.list"), a.data("live.message").c_str());
         // the worker writes the status line just after the lists imported() waits for
         CHECK(a.until([&] { return a.data("live.message").find("nothing FSVR can read in Junk.txt (not a patch file FSVR knows)") != std::string::npos; }),
               "the mixed import said \"%s\"", a.data("live.message").c_str());
@@ -817,7 +817,7 @@ int main() {
         file(tmp / "Deep" / "Junk.txt", junk);
         file(tmp / "Deep" / "Junk2.txt", junk);
         request("patch.import", (tmp / "Deep").u8string());
-        CHECK(imported("Deep", 1, 36), "a folder made no bank \"Deep\" (%d voices, %s)", a.lines("browse.voice.list"), a.data("live.message").c_str());
+        CHECK(imported("Deep", 1, 36), "a folder made no bank \"Deep\" (%d voices, %s)", a.lines("live.browse.voice.list"), a.data("live.message").c_str());
         CHECK(a.until([&] { return a.data("live.message").find("nothing FSVR can read in 2 files") != std::string::npos; }), "the folder's import said \"%s\"",
               a.data("live.message").c_str());
 
@@ -855,9 +855,9 @@ int main() {
             file(tmp / "DX7II" / "DX7II.syx", dump);
             request("patch.import", (tmp / "DX7II" / "DX7II.syx").u8string());
             a.set("browse.category", 0);
-            CHECK(a.until([&] { return lineOf("bank.list", "DX7II") > 0 && a.lines("browse.perf.list") == 32 && a.data("perf.user.name") == "DX7II Dual" &&
+            CHECK(a.until([&] { return lineOf("bank.list", "DX7II") > 0 && a.lines("live.browse.perf.list") == 32 && a.data("perf.user.name") == "DX7II Dual" &&
                                        a.data("morph.p1.bl") == "TEST02" && a.data("morph.p2.bl") == "TEST03"; }),
-                  "a DX7II PMEM did not load its first performance (%d performances, \"%s\", parts \"%s\" \"%s\", %s)", a.lines("browse.perf.list"),
+                  "a DX7II PMEM did not load its first performance (%d performances, \"%s\", parts \"%s\" \"%s\", %s)", a.lines("live.browse.perf.list"),
                   a.data("perf.user.name").c_str(), a.data("morph.p1.bl").c_str(), a.data("morph.p2.bl").c_str(), a.data("live.message").c_str());
 
             const fs::path kept = tmp / "Library" / "DX7II.syx";
@@ -876,7 +876,7 @@ int main() {
             // the slot loads as a plain INIT VOICE.
             const std::string ui = a.st->ui();
             a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
-            a.st->setData("item.context", "1\t" + uOf("browse.voice.list", "TEST02") + "\tTEST02");
+            a.st->setData("item.context", "1\t" + uOf("live.browse.voice.list", "TEST02") + "\tTEST02");
             CHECK(a.until([&] { return a.data("item.name") == "TEST02"; }), "the DX7II bank's voice row did not describe itself");
             request("item.request", "delete");
             CHECK(a.until([&] {
@@ -892,7 +892,7 @@ int main() {
             // A performance built from the DX7II's PMEM is not a bulk of its own in the file: Delete, Rename and
             // Edit Attributes leave the file as it is and say so, and Save over it adds an FS1R performance.
             const std::vector<uint8_t> pmemKept = onDisk();
-            a.st->setData("item.context", "0\t" + uOf("browse.perf.list", "DX7II Single") + "\tDX7II Single");
+            a.st->setData("item.context", "0\t" + uOf("live.browse.perf.list", "DX7II Single") + "\tDX7II Single");
             CHECK(a.until([&] { return a.data("item.name") == "DX7II Single"; }), "the DX7II performance row did not describe itself");
             for (const char* r : {"delete", "rename", "attributes"}) {
                 a.st->setData("item.new_name", "Other");
@@ -905,9 +905,9 @@ int main() {
             saveAs(rowOf(a, "save.bank.list", "DX7II"), "DX7II Dual");
             CHECK(a.until([&] { return onDisk().size() > pmemKept.size(); }), "saving over a DX7II performance added nothing (%s)", a.data("live.message").c_str());
             const std::vector<uint8_t> saved = onDisk();
-            CHECK(std::equal(pmemKept.begin(), pmemKept.end(), saved.begin()) && a.until([&] { return a.lines("browse.perf.list") == 33; }),
+            CHECK(std::equal(pmemKept.begin(), pmemKept.end(), saved.begin()) && a.until([&] { return a.lines("live.browse.perf.list") == 33; }),
                   "saving over a DX7II performance did not leave the PMEM and add one (%zu bytes, were %zu; %d performances)", saved.size(), pmemKept.size(),
-                  a.lines("browse.perf.list"));
+                  a.lines("live.browse.perf.list"));
 
             // A folder of DX files, the supplements, the bank and the performances apart, is kept as the files
             // were, one after the other, so the bank keeps its own bytes and each voice is there once.
@@ -916,9 +916,9 @@ int main() {
             file(tmp / "DXSet" / "3 PMEM.syx", pmem);
             request("patch.import", (tmp / "DXSet").u8string());
             a.set("browse.category", 0);
-            CHECK(a.until([&] { return lineOf("bank.list", "DXSet") > 0 && a.is("browse.bank", lineOf("bank.list", "DXSet")) && a.lines("browse.perf.list") == 32 &&
-                                       a.lines("browse.voice.list") == 32; }),
-                  "a folder of DX files made no bank of 32 performances and 32 voices (%d, %d, %s)", a.lines("browse.perf.list"), a.lines("browse.voice.list"),
+            CHECK(a.until([&] { return lineOf("bank.list", "DXSet") > 0 && a.is("browse.bank", lineOf("bank.list", "DXSet")) && a.lines("live.browse.perf.list") == 32 &&
+                                       a.lines("live.browse.voice.list") == 32; }),
+                  "a folder of DX files made no bank of 32 performances and 32 voices (%d, %d, %s)", a.lines("live.browse.perf.list"), a.lines("live.browse.voice.list"),
                   a.data("live.message").c_str());
             std::vector<uint8_t> whole = dx7iiAmem(), vmem = dx7Bank();
             whole.insert(whole.end(), vmem.begin(), vmem.end());
@@ -933,7 +933,7 @@ int main() {
             auto boundAndKept = [&](const char* bank) {
                 a.set("browse.category", 0);
                 const bool bound = a.until([&] { return lineOf("bank.list", bank) > 0 && a.is("browse.bank", lineOf("bank.list", bank)) &&
-                                                        a.lines("browse.perf.list") == 32 && a.lines("browse.voice.list") == 32; });
+                                                        a.lines("live.browse.perf.list") == 32 && a.lines("live.browse.voice.list") == 32; });
                 std::vector<uint8_t> b;
                 { std::ifstream f(tmp / "Library" / (std::string(bank) + ".syx"), std::ios::binary); b.assign(std::istreambuf_iterator<char>(f), {}); }
                 return bound && b == whole;
@@ -942,14 +942,14 @@ int main() {
             file(tmp / "DXFirst" / "1 AMEM.syx", dx7iiAmem());
             file(tmp / "DXFirst" / "2 VMEM.syx", dx7Bank());
             request("patch.import", (tmp / "DXFirst").u8string());
-            CHECK(boundAndKept("DXFirst"), "a folder whose PMEM sorts first lost its performances (%d, %d, %s)", a.lines("browse.perf.list"),
-                  a.lines("browse.voice.list"), a.data("live.message").c_str());
+            CHECK(boundAndKept("DXFirst"), "a folder whose PMEM sorts first lost its performances (%d, %d, %s)", a.lines("live.browse.perf.list"),
+                  a.lines("live.browse.voice.list"), a.data("live.message").c_str());
             file(tmp / "DXDrag" / "A.syx", dx7iiAmem());
             file(tmp / "DXDrag" / "B.syx", dx7Bank());
             file(tmp / "DXDrag" / "P.syx", pmem);
             request("patch.import", (tmp / "DXDrag" / "P.syx").u8string() + "\n" + (tmp / "DXDrag" / "A.syx").u8string() + "\n" + (tmp / "DXDrag" / "B.syx").u8string());
-            CHECK(boundAndKept("DXDrag"), "a drag handing the PMEM first lost its performances (%d, %d, %s)", a.lines("browse.perf.list"),
-                  a.lines("browse.voice.list"), a.data("live.message").c_str());
+            CHECK(boundAndKept("DXDrag"), "a drag handing the PMEM first lost its performances (%d, %d, %s)", a.lines("live.browse.perf.list"),
+                  a.lines("live.browse.voice.list"), a.data("live.message").c_str());
 
             // A TX802 performance naming a ROM preset its files lack plays the library's presets, taken from a bank
             // that imported them with its performances, and those banks are kept first in the new bank.
@@ -977,7 +977,7 @@ int main() {
             file(tmp / "TXPresets" / "P.syx", tx);
             request("patch.import", (tmp / "TXPresets").u8string());
             a.set("browse.category", 0);
-            CHECK(a.until([&] { return lineOf("bank.list", "TXPresets") > 0 && a.lines("browse.perf.list") == 1; }), "the TX802 presets with a performance did not import (%s)",
+            CHECK(a.until([&] { return lineOf("bank.list", "TXPresets") > 0 && a.lines("live.browse.perf.list") == 1; }), "the TX802 presets with a performance did not import (%s)",
                   a.data("live.message").c_str());
             const std::vector<uint8_t> select = {0xF0, 0x43, 0x10, 0x19, 0x4D, 0x00, 0xF7};
             std::vector<uint8_t> own = select, v = dx7Bank();
@@ -986,9 +986,9 @@ int main() {
             file(tmp / "TXUnit" / "P.syx", tx);
             request("patch.import", (tmp / "TXUnit").u8string());
             a.set("browse.category", 0);
-            CHECK(a.until([&] { return lineOf("bank.list", "TXUnit") > 0 && a.is("browse.bank", lineOf("bank.list", "TXUnit")) && a.lines("browse.perf.list") == 1 &&
-                                       a.lines("browse.voice.list") == 96 && a.data("perf.user.name") == "TX Preset" && a.data("morph.p1.bl") == "TEST03"; }),
-                  "a TX802 performance did not play the library's presets (%d performances, %d voices, %s)", a.lines("browse.perf.list"), a.lines("browse.voice.list"),
+            CHECK(a.until([&] { return lineOf("bank.list", "TXUnit") > 0 && a.is("browse.bank", lineOf("bank.list", "TXUnit")) && a.lines("live.browse.perf.list") == 1 &&
+                                       a.lines("live.browse.voice.list") == 96 && a.data("perf.user.name") == "TX Preset" && a.data("morph.p1.bl") == "TEST03"; }),
+                  "a TX802 performance did not play the library's presets (%d performances, %d voices, %s)", a.lines("live.browse.perf.list"), a.lines("live.browse.voice.list"),
                   a.data("live.message").c_str());
             std::vector<uint8_t> unit, want = v;
             want.insert(want.end(), v.begin(), v.end());
@@ -1095,6 +1095,8 @@ int main() {
         fs::create_directories(tmp / "Library" / ".hidden", ec);
         for (const std::string n : {"10 Ten", "2 Two"}) {
             fsvr::PatchFile p = exported;
+            p.file.meta.set("uid", synp::json::Value::string(synp::newUid()));
+            if (n == "10 Ten") p.file.meta.set("creators", synp::json::Value::strings({"Zebedee"}));
             for (size_t k = 0; k < 12; ++k) p.syx[9 + k] = k < n.size() ? n[k] : ' ';
             p.name = n + " in full";
             p.file.put("data/system.syx", {0xF0, 0x43, 0xF7});
@@ -1105,7 +1107,7 @@ int main() {
         other.entries.push_back({"fs1x.json", {'{', '}'}});
         writeBytes(folder / "Other.synp", synp::write(other));
         a.st->setData("live.message", "");
-        auto row = [&](const char* name) { return rowOf(a, "browse.perf.list", name, 1); };
+        auto row = [&](const char* name) { return rowOf(a, "live.browse.perf.list", name, 1); };
         auto nameIn = [&](const char* file) {
             fsvr::PatchFile p;
             return fsvr::readPatchFile(bytesOf(folder / file), p) ? p.name : std::string("(none)");
@@ -1117,9 +1119,25 @@ int main() {
         CHECK(a.until([&] { return lineOf("bank.list", "Folder") > 0; }), "the folder is no bank");
         CHECK(!lineOf("bank.list", ".hidden") && !lineOf("bank.list", "Deleted"), "a hidden folder or Deleted is a bank");
         a.set("browse.bank", lineOf("bank.list", "Folder"));
-        CHECK(a.until([&] { return row("2 Two") == 1 && row("10 Ten") == 2; }), "the folder lists \"%s\"", a.data("browse.perf.list").c_str());
+        CHECK(a.until([&] { return row("2 Two") == 1 && row("10 Ten") == 2; }), "the folder lists \"%s\"", a.data("live.browse.perf.list").c_str());
         settle();
-        CHECK(a.lines("browse.perf.list") == 2 && a.data("live.message").empty(), "another synth's patch: %d performances, \"%s\"", a.lines("browse.perf.list"), a.data("live.message").c_str());
+        CHECK(a.lines("live.browse.perf.list") == 2 && a.data("live.message").empty(), "another synth's patch: %d performances, \"%s\"", a.lines("live.browse.perf.list"), a.data("live.message").c_str());
+        // The search box finds what a row does not show, here its author, and All looks in every bank.
+        auto found = [&] {   // the rows marked with the text: the one of 10 Ten alone
+            const std::string d = a.data("live.browse.perf.list");
+            const size_t at = d.find("\tzebedee\n");
+            return at != std::string::npos && d.find("\tzebedee\n", at + 1) == std::string::npos && d.rfind("\t10 Ten", at) > d.rfind('\n', at);
+        };
+        a.st->setData("live.browse.filter", "zebedee");
+        CHECK(a.until(found, 5000), "the author found \"%s\"", a.data("live.browse.perf.list").c_str());
+        a.st->setData("live.browse.filter", "");
+        a.set("browse.all", 1);
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == a.lines("perf.user.list") + 384; }), "every bank lists %d performances", a.lines("live.browse.perf.list"));
+        a.st->setData("live.browse.filter", "zebedee");
+        CHECK(a.until(found, 5000), "the author was not found in every bank");
+        a.st->setData("live.browse.filter", "");
+        a.set("browse.all", 0);
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 2; }), "back in its bank: \"%s\"", a.data("live.browse.perf.list").c_str());
         saveAs(rowOf(a, "save.bank.list", "Folder"), "Third");
         CHECK(a.until([&] { return row("Third") == 3; }) && nameIn("Third.synp") == "Third", "Save wrote no Third.synp (\"%s\")", a.data("live.message").c_str());
         pick("2 Two");
@@ -1223,12 +1241,12 @@ int main() {
         CHECK(b.data("fsvr.engine") == a.data("fsvr.engine"), "the engine did not come back with the session");
         b.set("browse.category", 0);
         b.set("browse.bank", rowOf(b, "bank.list", "Unit Two"));
-        CHECK(b.until([&] { return b.lines("browse.perf.list") == 2; }), "the reopened instance lists %d performances in Unit Two", b.lines("browse.perf.list"));
+        CHECK(b.until([&] { return b.lines("live.browse.perf.list") == 2; }), "the reopened instance lists %d performances in Unit Two", b.lines("live.browse.perf.list"));
         // The session came back with the saved row lit, so the original first: the copy is then a pick, not
         // the engine the session restored.
-        b.set("browse.perf", rowOf(b, "browse.perf.list", "Tines Int", 1));
+        b.set("browse.perf", rowOf(b, "live.browse.perf.list", "Tines Int", 1));
         CHECK(b.until([&] { return b.data("perf.user.name") == "Tines Int"; }), "the reopened instance did not load \"Tines Int\" (\"%s\")", b.data("perf.name").c_str());
-        b.set("browse.perf", rowOf(b, "browse.perf.list", "Tines Copy", 1));
+        b.set("browse.perf", rowOf(b, "live.browse.perf.list", "Tines Copy", 1));
         CHECK(b.until([&] { return b.data("perf.user.name") == "Tines Copy" && b.is("part.attack.p1", 63); }), "the pick did not load \"Tines Copy\" (\"%s\")", b.data("perf.name").c_str());
         CHECK(b.is("fseq.part", 0), "Tines Copy came back with Fseq part %g", b.get("fseq.part"));
         const double back = pitchOf(b);
@@ -1382,8 +1400,8 @@ int main() {
         CHECK(a.until([&] { return a.data("perf.name") == "The Vocoder"; }) && name() != "OwnFseq ", "A023 did not load after the save");
         a.set("browse.category", 0);
         a.set("browse.bank", rowOf(a, "bank.list", "Unit Two"));
-        CHECK(a.until([&] { return rowOf(a, "browse.perf.list", "Own Fseq", 1) > 0; }), "Unit Two does not list \"Own Fseq\"");
-        a.set("browse.perf", rowOf(a, "browse.perf.list", "Own Fseq", 1));
+        CHECK(a.until([&] { return rowOf(a, "live.browse.perf.list", "Own Fseq", 1) > 0; }), "Unit Two does not list \"Own Fseq\"");
+        a.set("browse.perf", rowOf(a, "live.browse.perf.list", "Own Fseq", 1));
         CHECK(a.until([&] { return a.data("perf.user.name") == "Own Fseq" && a.is("gui.edited", 0); }), "\"Own Fseq\" did not load (\"%s\")", a.data("perf.name").c_str());
         check("the preset", edits);
         a.set("fseq.part", 1);
@@ -1602,15 +1620,15 @@ int main() {
         drop("A001", to);
         voices += 2;   // A001's, on part 1, and Set Perf's
         fseqs += 1;
-        CHECK(a.lines("browse.perf.list") == 3 && a.lines("browse.voice.list") == voices && a.lines("browse.fseq.list") == fseqs, "the bank holds %d performances, %d voices and %d Fseqs, not 3, %d and %d (%s)",
-              a.lines("browse.perf.list"), a.lines("browse.voice.list"), a.lines("browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
+        CHECK(a.lines("live.browse.perf.list") == 3 && a.lines("live.browse.voice.list") == voices && a.lines("live.browse.fseq.list") == fseqs, "the bank holds %d performances, %d voices and %d Fseqs, not 3, %d and %d (%s)",
+              a.lines("live.browse.perf.list"), a.lines("live.browse.voice.list"), a.lines("live.browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
         const std::string ui = a.st->ui();
         a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
         drop("A001", to);
         a.st->setUi(ui);
-        CHECK(a.lines("browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("browse.voice.list"), voices + 1);
+        CHECK(a.lines("live.browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("live.browse.voice.list"), voices + 1);
         for (const char* perf : {"Set Perf", "Unit Perf"}) {
-            a.set("browse.perf", rowOf(a, "browse.perf.list", perf, 1));
+            a.set("browse.perf", rowOf(a, "live.browse.perf.list", perf, 1));
             const std::string vox = perf[0] == 'S' ? "SETVOX" : "UNITVOX";
             CHECK(a.until([&] { return a.data("perf.name") == perf && a.data("part.voice.p1") == vox; }), "\"%s\" plays \"%s\"", perf, a.data("part.voice.p1").c_str());
         }
@@ -1640,7 +1658,7 @@ int main() {
         CHECK(a.until([&] { return lineOf("bank.list", "Zz Big") > 0; }, 30000), "the big bank did not import (%s)", a.data("live.message").c_str());
         a.set("browse.category", 0);
         a.set("browse.bank", lineOf("bank.list", "Zz Big"));
-        CHECK(a.until([&] { return a.lines("browse.voice.list") == 520 * 32; }, 30000), "the big bank lists %d voices", a.lines("browse.voice.list"));
+        CHECK(a.until([&] { return a.lines("live.browse.voice.list") == 520 * 32; }, 30000), "the big bank lists %d voices", a.lines("live.browse.voice.list"));
         a.set("browse.voice.p1", 16500);
         CHECK(a.is("browse.voice.p1", 16500), "row 16500 became %g", a.get("browse.voice.p1"));
         CHECK(a.until([&] { return a.data("morph.p1.bl") == "B515V20"; }), "row 16500 loaded \"%s\"", a.data("morph.p1.bl").c_str());
@@ -1757,37 +1775,34 @@ int main() {
               "Master Volume 0 and 128 are %+.2f and %+.2f dB from 64, not -24 and +24", 20 * std::log10(down / unity), 20 * std::log10(up / unity));
     }
 
-    // Ratings (#41): a star clicked in the browser's Rating column ("code<TAB>stars<TAB>count") rates the row's preset, for
-    // every instance and the next one, a factory preset by its code and a library one by its U number; 0 takes it off,
-    // and the same star twice keeps it.
+    // Stars: a click ("code<TAB>1<TAB>count") puts one on the row's preset, for every instance and the next one, and the next
+    // click takes it off. The presets an older FSVR rated 4 or 5 get theirs the first time.
     {
-        auto rated = [](Rig& s, const char* key, const std::string& line) {
-            const std::string d = s.data(key);
-            return ("\n" + d).find("\n" + line + "\n") != std::string::npos;
-        };
         int count = 0;
-        auto click = [&](Rig& s, const char* kind, const std::string& code, int stars) {
-            s.st->setData(std::string("live.rating.click.") + kind, code + "\t" + std::to_string(stars) + "\t" + std::to_string(++count));
+        auto click = [&](Rig& s, const char* kind, const std::string& code) {
+            s.st->setData(std::string("live.star.click.") + kind, code + "\t1\t" + std::to_string(++count));
         };
+        auto stars = [](Rig& s, const char* perf, const char* voice) {
+            CHECK(s.until([&] { return s.data("live.star.perf") == perf && s.data("live.star.voice") == voice; }, 5000), "the stars are \"%s\" and \"%s\", not \"%s\" and \"%s\"",
+                  s.data("live.star.perf").c_str(), s.data("live.star.voice").c_str(), perf, voice);
+        };
+        fs::remove(tmp / "library-state.json", ec);
+        std::ofstream(tmp / "Ratings.json") << "{\"pda21e2e4230a2b61\": 4, \"p7469583f8085b269\": 3}";   // A002 and A004
         {
             Rig s;
-            click(s, "perf", "A003", 3);
-            CHECK(s.until([&] { return rated(s, "live.rating.perf", "A003\t3"); }), "A003 was not rated 3 (\"%s\")", s.data("live.rating.perf").c_str());
-            CHECK(fs::exists(tmp / "Ratings.json"), "a rating wrote no Ratings.json");
-            click(s, "perf", "A003", 3);   // the same star again keeps it
-            s.until([] { return false; }, 300);
-            CHECK(rated(s, "live.rating.perf", "A003\t3"), "the same star twice left \"%s\"", s.data("live.rating.perf").c_str());
-            click(s, "voice", "U1", 5);
-            CHECK(s.until([&] { return rated(s, "live.rating.voice", "U1\t5"); }), "U1 was not rated 5 (\"%s\")", s.data("live.rating.voice").c_str());
+            stars(s, "A002\t1\n", "");
+            click(s, "perf", "A003");
+            click(s, "voice", "A001");
+            stars(s, "A002\t1\nA003\t1\n", "A001\t1\n");
+            click(s, "perf", "A002");
+            stars(s, "A003\t1\n", "A001\t1\n");
         }
         {
-            Rig s;   // a new instance has them
-            CHECK(s.until([&] { return rated(s, "live.rating.perf", "A003\t3") && rated(s, "live.rating.voice", "U1\t5"); }),
-                  "a new instance came up with ratings \"%s\" and \"%s\"", s.data("live.rating.perf").c_str(), s.data("live.rating.voice").c_str());
-            click(s, "perf", "A003", 0);
-            CHECK(s.until([&] { return s.data("live.rating.perf").empty(); }), "0 left A003 at \"%s\"", s.data("live.rating.perf").c_str());
-            click(s, "voice", "U1", 0);
-            CHECK(s.until([&] { return s.data("live.rating.voice").empty(); }), "0 left U1 at \"%s\"", s.data("live.rating.voice").c_str());
+            Rig s;
+            stars(s, "A003\t1\n", "A001\t1\n");
+            click(s, "perf", "A003");
+            click(s, "voice", "A001");
+            stars(s, "", "");
         }
     }
 
