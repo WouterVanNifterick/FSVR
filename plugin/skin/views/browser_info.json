@@ -1,0 +1,246 @@
+{
+ "size": [
+  255,
+  600
+ ],
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bank",
+   "rect": [
+    12,
+    10,
+    231,
+    22
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Bank",
+    "font": "title_dark_bold_12",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "bank_screen",
+   "rect": [
+    12,
+    36,
+    231,
+    246
+   ],
+   "layer": 2,
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "surface": false
+  },
+  {
+   "type": "custom",
+   "name": "cover",
+   "rect": [
+    16,
+    40,
+    223,
+    126
+   ],
+   "layer": 3,
+   "kind": "picture",
+   "key": "live.info.cover",
+   "card": {
+    "colour": "@display_screen",
+    "text": "{data:live.info.bank|}",
+    "pad": 12
+   },
+   "text": {
+    "text": "",
+    "font": "library_header_white_11"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "bank",
+   "rect": [
+    18,
+    170,
+    219,
+    22
+   ],
+   "layer": 3,
+   "key": "live.info.bank",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "bank_text",
+   "rect": [
+    18,
+    194,
+    219,
+    84
+   ],
+   "layer": 3,
+   "key": "live.info.bank_text",
+   "text": {
+    "text": "",
+    "font": "library_text_grey_10",
+    "wrap": true
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "tip": "What the bank says of itself, and what it holds"
+  },
+  {
+   "type": "plate",
+   "name": "title_preset",
+   "rect": [
+    12,
+    292,
+    231,
+    22
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Preset",
+    "font": "title_dark_bold_12",
+    "align": "left",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "preset_screen",
+   "rect": [
+    12,
+    318,
+    231,
+    274
+   ],
+   "layer": 2,
+   "fill": {
+    "image": "displays/op_screen"
+   },
+   "surface": false
+  },
+  {
+   "type": "textbox",
+   "name": "preset",
+   "rect": [
+    18,
+    324,
+    219,
+    22
+   ],
+   "layer": 3,
+   "key": "live.info.preset",
+   "text": {
+    "text": "",
+    "font": "library_row_white_12",
+    "valign": "middle"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_1",
+   "rect": [
+    18,
+    348,
+    108,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "1 {data:part.voice.p1|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 1 plays"
+  },
+  {
+   "type": "plate",
+   "name": "part_2",
+   "rect": [
+    130,
+    348,
+    108,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "2 {data:part.voice.p2|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 2 plays"
+  },
+  {
+   "type": "plate",
+   "name": "part_3",
+   "rect": [
+    18,
+    368,
+    108,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "3 {data:part.voice.p3|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 3 plays"
+  },
+  {
+   "type": "plate",
+   "name": "part_4",
+   "rect": [
+    130,
+    368,
+    108,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "4 {data:part.voice.p4|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 4 plays"
+  },
+  {
+   "type": "textbox",
+   "name": "preset_text",
+   "rect": [
+    18,
+    394,
+    219,
+    192
+   ],
+   "layer": 3,
+   "key": "live.info.preset_text",
+   "text": {
+    "text": "",
+    "font": "library_text_grey_10",
+    "wrap": true
+   },
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 8
+   },
+   "tip": "Where the preset is, who made it, its tags and its notes"
+  }
+ ]
+}

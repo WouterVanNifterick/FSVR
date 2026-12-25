@@ -1665,6 +1665,33 @@ int main() {
     }
 
     a.proc.reset();
+    // The Browser page's right column: what a folder's pack.json says and its cover, and what the preset loaded says of itself.
+    {
+        Rig s;
+        CHECK(s.until([&] { return s.data("live.info.bank") == "Yamaha FS1R" && s.data("live.info.preset") == "Zap !" && s.data("live.info.preset_text") == "Sound FX\nA001 in Yamaha FS1R"; }),
+              "the column shows \"%s\" and \"%s\"", s.data("live.info.bank").c_str(), s.data("live.info.preset_text").c_str());
+        const fs::path folder = tmp / "Library" / "Shown";
+        fsvr::PatchFile p = exported;
+        p.file.meta.set("uid", synp::json::Value::string(synp::newUid()));   // another bank may hold the same sysex
+        p.file.meta.set("creators", synp::json::Value::strings({"Ada", "Bob"}));
+        p.file.meta.set("tags", synp::json::Value::strings({"warm"}));
+        p.file.meta.set("description", synp::json::Value::string("Play it low."));
+        const std::string pack = "{\"title\": \"Shown Here\", \"creators\": [\"Cleo\"], \"description\": \"For the column.\", \"image\": \"cover.png\"}";
+        fs::create_directories(folder, ec);
+        writeBytes(folder / "pack.json", std::vector<uint8_t>(pack.begin(), pack.end()));
+        writeBytes(folder / "cover.png", {0x89, 'P', 'N', 'G'});
+        writeBytes(folder / "One.synp", fsvr::writePatchFile(p));
+        CHECK(s.until([&] { return rowOf(s, "bank.list", "Shown") > 0; }), "the folder is no bank");
+        s.set("browse.bank", rowOf(s, "bank.list", "Shown"));
+        CHECK(s.until([&] { return s.data("live.info.bank") == "Shown Here"; }) && s.data("live.info.bank_text").rfind("by Cleo\n1 performance\n", 0) == 0 &&
+                  s.data("live.info.cover") == (folder / "cover.png").u8string(),
+              "the bank's column says \"%s\", its cover \"%s\"", s.data("live.info.bank_text").c_str(), s.data("live.info.cover").c_str());
+        s.set("browse.perf", 1);
+        CHECK(s.until([&] { return s.data("live.info.preset_text").find("\nby Ada, Bob\n\nwarm\n\nPlay it low.") != std::string::npos; }, 5000), "the preset's column says \"%s\"",
+              s.data("live.info.preset_text").c_str());
+        fs::remove_all(folder, ec);
+    }
+
     // Options: a new instance plays the Init Patch. The standalone's app brings back the state it closed with, as a
     // session, as it starts: Load Last Patch keeps it, and otherwise the Init Patch plays over it. A host's session stays.
     {
