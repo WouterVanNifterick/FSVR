@@ -2041,9 +2041,10 @@ private:
         st.setData("save.bank_name", fresh);
     }
 
-    // The Save modal's row for a browser bank row: its list leaves out the built-in banks, so <New Bank> for one.
+    // The Save modal's row for a browser bank row: its list leaves out the read-only banks, so <New Bank> for one.
     int saveRow(int bank) const {
-        return bank > lib.own && bank <= (int)lib.banks.size() ? bank - lib.own : 0;
+        if (bank < 1 || bank > (int)lib.banks.size() || lib.banks[(size_t)bank - 1].readonly()) return 0;
+        return (int)std::count_if(lib.banks.begin(), lib.banks.begin() + bank, [](const Bank& b) { return !b.readonly(); });
     }
 
     // Save to Bank: the performance with its voices and Fseq into the bank the modal chose, or a new one.
@@ -2054,8 +2055,10 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         setPerf(&name, -1);
         const std::vector<uint8_t> bytes = presetBytes(name);
-        int k = (int)get(saveBank) < 1 ? -1 : (int)get(saveBank) - 1 + lib.own;
-        if (k < 0 || k >= (int)lib.banks.size()) {
+        const int row = (int)get(saveBank), banks = (int)lib.banks.size();
+        int k = row < 1 ? banks : 0;
+        while (k < banks && saveRow(k + 1) != row) ++k;
+        if (k == banks) {
             const std::string bankName = trimmed(st.data("save.bank_name"));
             k = lib.addFolder(bankName.empty() ? name : bankName, {{name, bytes}}, err);
         } else {
@@ -2169,10 +2172,12 @@ private:
     // synp's key for a preset, which its star is kept under: the same sysex in two banks shares one, and a built-in
     // preset takes a star without its bank changing. A performance made for a voice has the voice's.
     const std::string& keyOf(const Target& t) const {
-        const Item* it = itemOf(t);
-        if (it->ofVoice) it = &lib.banks[(size_t)refOf(t)->bank].voices[(size_t)it->partVoice[0]];
-        if (it->key.empty()) it->key = synp::hashKey(it->syx);
-        return it->key;
+        const Item& it = *itemOf(t);
+        return keyOf(it.ofVoice ? lib.banks[(size_t)refOf(t)->bank].voices[(size_t)it.partVoice[0]] : it);
+    }
+    static const std::string& keyOf(const Item& it) {
+        if (it.key.empty()) it.key = synp::hashKey(it.syx);
+        return it.key;
     }
 
     void openSearch() {
@@ -2273,12 +2278,13 @@ private:
         else search.change(valueOf({{"op", Value::string("mark")}, {"keys", keys}, {"color", Value::number(m)}}), "colours", m);
     }
 
-    // New sysex gives a preset of a .syx another key: what the user said of it goes along.
+    // A preset whose file had no uid has another key once it is written: what the user said of it goes along. The old key
+    // keeps it too, for a copy elsewhere has the same one.
     void rekeyed(const std::string& was, const std::string& now) {
         if (was == now) return;
-        search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(was)}}), [this, was, now](const Value& answer) { setTags(was, tagsIn(answer), {}), setTags(now, {}, tagsIn(answer)); });
-        if (search.found("stars", was)) star({was}, false), star({now}, true);
-        if (const int m = markOf(was)) mark(was, m == kJunk ? kJunk : 0), mark(now, m);
+        search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(was)}}), [this, now](const Value& answer) { setTags(now, {}, tagsIn(answer)); });
+        if (search.found("stars", was)) star({now}, true);
+        if (const int m = markOf(was)) mark(now, m);
     }
 
     void toggleStar(const Target& t) {
@@ -2716,6 +2722,14 @@ private:
         return bank == 1 ? Target{1, userVoice[p], -1} : Target{1, 0, factoryVoice(bank, (int)get(partProgram[p]) - 1)};
     }
 
+    // Why the presets of a library bank, or of the factory's (-1), cannot change; "" when they can.
+    std::string readOnly(int bank) const {
+        const Bank& b = bank < 0 ? factory : lib.banks[(size_t)bank];
+        if (!b.readonly()) return "";
+        const bool sysex = bankRow(b).find("\tSysEx") != std::string::npos;
+        return "The " + (bank < 0 ? "Yamaha FS1R" : b.name) + " bank is read only" + (sysex ? ". Convert SysEx to Folder, in the bank's menu, makes it one you can change" : "");
+    }
+
     void describeItem(const std::string& ctx) {   // under ctl
         std::vector<std::string> f;
         for (size_t a = 0; a <= ctx.size();) {
@@ -2736,10 +2750,9 @@ private:
         st.setData("item.what", targets.size() > 1 ? std::to_string(targets.size()) + " " + kinds[target.kind] + "s" : std::string(kinds[target.kind]) + " \"" + (it ? it->name : "") + "\"");
         st.setData("item.new_name", it ? it->name : "");
         st.setData("item.max", it ? std::to_string(nameLength(*it)) + " characters at most" : "");
-        const Library::Ref* ref = refOf(target);
-        const bool readonly = !ref || lib.banks[(size_t)ref->bank].readonly();
-        st.setData("item.bank", ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R");
-        put(itemReadonly, readonly ? 1 : 0);
+        const std::string why = readOnly(refOf(target) ? refOf(target)->bank : -1);
+        st.setData("item.why", why);
+        put(itemReadonly, why.empty() ? 0 : 1);
         put(itemKind, target.kind == 2 || (it && !it->address) ? 2 : target.kind);   // 2: no category (an Fseq, a DX voice)
         put(itemCategory, it && it->address ? std::clamp(it->category, 0, 22) : 0);
     }
@@ -2785,7 +2798,7 @@ private:
         }
         const bool several = targets.size() > 1 && (r == "delete" || r == "paste");
         const Loaded was = loaded();
-        std::map<int, std::vector<Library::Splice>, std::greater<int>> edits;   // by bank, the last first, for a bank left empty goes
+        std::map<int, std::vector<Library::Splice>> edits;   // by bank
         std::vector<std::pair<Target, std::string>> keys;
         bool isLoaded = false;
         std::string done, name;
@@ -2793,7 +2806,7 @@ private:
         for (const Target& t : several ? targets : std::vector<Target>{target}) {
             if (!(it = itemOf(t))) return;
             const Library::Ref* ref = refOf(t);
-            if (!ref || lib.banks[(size_t)ref->bank].readonly()) { message("The " + (ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R") + " presets are read only"); return; }
+            if (const std::string why = readOnly(ref ? ref->bank : -1); !why.empty()) return message(why);
             // Its bytes in the file are the whole DX performance bank, so there is no bulk of its own to change.
             if (it->fromDx) {
                 message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance");
@@ -2930,11 +2943,7 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         const int k = std::atoi(drop.c_str() + row) - 1;
         if (k >= (int)lib.banks.size()) return;
-        if (k < 0) { message("The Yamaha FS1R bank is read only"); return; }
-        // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
-        size_t at = SIZE_MAX;
-        for (auto& perf : lib.banks[(size_t)k].perfs)
-            if (kind && !perf.fromDx) at = std::min(at, perf.at);
+        if (const std::string why = readOnly(k); !why.empty()) return message(why);
         std::vector<Library::Splice> e;
         std::string name;
         std::istringstream codes(drop.substr(code, row - code));
@@ -2944,7 +2953,7 @@ private:
             if (!it) continue;
             if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
             const Library::Ref* ref = refOf(from);
-            e.push_back({at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)});
+            e.push_back({0, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)});
             name = it->name;
         }
         if (e.empty()) return;
@@ -2976,32 +2985,40 @@ private:
         return out;
     }
 
+    // A bank's performances, voices and Fseqs in order, without the voices and Fseqs a performance has in its own file.
+    static std::array<std::vector<const Item*>, 3> presetsOf(const Bank& b) {
+        std::array<std::vector<const Item*>, 3> out;
+        std::set<int> voices, fseqs;
+        auto add = [](std::vector<const Item*>& to, const std::vector<Item>& items, const std::set<int>& had) {
+            for (int i = 0; i < (int)items.size(); ++i)
+                if (!items[(size_t)i].ofVoice && !had.count(i)) to.push_back(&items[(size_t)i]);
+        };
+        for (auto& perf : b.perfs)
+            if (!perf.ofVoice) voices.insert(perf.partVoice, perf.partVoice + 4), fseqs.insert(perf.fseq);
+        add(out[0], b.perfs, {});
+        add(out[1], b.voices, voices);
+        add(out[2], b.fseqs, fseqs);
+        return out;
+    }
+
     // A .syx bank as a folder: a .synp a preset, numbered as they stand, and the file to Deleted. The new bank, or -1.
     int convertBank(int k, std::string& err) {
         const Bank b = lib.banks[(size_t)k];
-        std::vector<std::pair<std::string, std::vector<uint8_t>>> presets;
-        std::set<int> voices, fseqs;   // those a performance has in its own file
-        auto add = [&](const std::vector<Item>& items, const std::set<int>& had) {
-            int n = 0;
-            for (int i = 0; i < (int)items.size(); ++i) {
-                if (items[(size_t)i].ofVoice || had.count(i)) continue;
-                const std::string number = std::to_string(1000 + ++n).substr(1);
-                presets.push_back({number + " " + trimmed(items[(size_t)i].name), copyOf(items[(size_t)i], &b)});
-            }
-        };
-        for (auto& perf : b.perfs) {
-            if (perf.ofVoice) continue;
-            if (perf.fromDx) { err = "\"" + b.name + "\" holds DX performances, which only a .syx keeps"; return -1; }
-            voices.insert(perf.partVoice, perf.partVoice + 4);
-            fseqs.insert(perf.fseq);
-        }
-        add(b.perfs, {});
-        add(b.voices, voices);
-        add(b.fseqs, fseqs);
-        const int made = lib.addFolder(b.name, presets, err);
+        const auto was = presetsOf(b);
+        for (const Item* perf : was[0])
+            if (perf->fromDx) { err = "\"" + b.name + "\" holds DX performances, which only a .syx keeps"; return -1; }
+        std::vector<std::pair<std::string, std::vector<uint8_t>>> files;
+        for (auto& items : was)
+            for (size_t i = 0; i < items.size(); ++i)
+                files.push_back({(i < 999 ? std::to_string(1001 + i).substr(1) : std::to_string(i + 1)) + " " + trimmed(items[i]->name), copyOf(*items[i], &b)});
+        const int made = lib.addFolder(b.name, files, err);
         if (made < 0) return -1;
         const std::string folder = lib.banks[(size_t)made].path;
-        return lib.remove(lib.bankOf(b.path), err) ? lib.bankOf(folder) : -1;
+        if (!lib.remove(lib.bankOf(b.path), err)) return -1;
+        const auto now = presetsOf(lib.banks[(size_t)lib.bankOf(folder)]);
+        for (size_t kind = 0; kind < 3; ++kind)
+            for (size_t i = 0; i < was[kind].size() && was[kind].size() == now[kind].size(); ++i) rekeyed(keyOf(*was[kind][i]), keyOf(*now[kind][i]));
+        return lib.bankOf(folder);
     }
 
     void exportFseq(const std::string& path) {

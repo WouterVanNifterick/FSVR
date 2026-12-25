@@ -233,6 +233,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
     Bank all;
     all.name = folder.filename().u8string();
     all.path = folder.u8string();
+    all.folder = !isPack(folder);
     size_t start = 0;
     std::vector<std::pair<std::string, std::string>> patches;   // each file's name and kind
     for (auto& f : patchFiles(folder)) {
@@ -286,7 +287,6 @@ static Bank packBank(const fs::path& file, const std::string& stamp, std::string
         was = stamp;
         bank = readFolder(file, error);
         bank.name = file.stem().u8string();
-        bank.packed = true;
     }
     return bank;
 }
@@ -680,23 +680,12 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
     return true;
 }
 
-bool Library::splice(int bank, std::vector<Splice> edits, std::string& err, bool look) {
+bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
-    const std::string path = banks[(size_t)bank].path;
-    std::error_code ec;
-    if (fs::is_directory(fs::u8path(path), ec)) {
-        const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
-        if (look) rescan(true);
-        return ok;
-    }
-    std::vector<uint8_t> b;
-    if (!readFile(path, b)) { err = "Cannot read " + path; return false; }
-    if (!putIn(edits, b, path, err)) return false;
-    if (readPatches(b, "").empty()) return remove(bank, err);
-    if (!writeFile(path, b)) { err = "Cannot write " + path; return false; }
+    const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
     if (look) rescan(true);
-    return true;
+    return ok;
 }
 
 bool Library::remove(int bank, std::string& err) {
@@ -708,7 +697,7 @@ bool Library::remove(int bank, std::string& err) {
 }
 
 bool Library::unpack(int bank, std::string& err, std::string& path) {
-    if (bank < 0 || bank >= (int)banks.size() || !banks[(size_t)bank].packed) return false;
+    if (bank < 0 || bank >= (int)banks.size() || !isPack(fs::u8path(banks[(size_t)bank].path))) return false;
     const fs::path file = fs::u8path(banks[(size_t)bank].path), folder = newPath(fs::u8path(dir), file.stem().u8string(), "");
     std::vector<uint8_t> zip;
     Pack pack;

@@ -3043,6 +3043,19 @@ int main() {
             u.row("pages/library/banks", u.lineOf("bank.list", "Old"), true);
             u.menuIs({"Bank: Old", "-", "Rename", "Delete", "Convert SysEx to Folder"}, "a .syx bank's");
             u.gui.keyDown(KeyEscape, false, false);
+            // and its presets are read only: the dialogs say why
+            u.row("pages/library/banks", u.lineOf("bank.list", "Old"));
+            u.settle();
+            const std::pair<const char*, const char*> asks[] = {{"Rename", "dialog_rename"}, {"Delete", "dialog_delete"}, {"Edit Attributes", "dialog_attributes"}};
+            for (auto& [choice, dialog] : asks) {
+                u.row("pages/library/perfs", 0, true);
+                u.choose(choice);
+                CHECK(u.until([&] { return u.gui.modal() == dialog && u.get("item.readonly") == 1 && u.data("item.why").rfind("The Old bank is read only. Convert", 0) == 0; }) &&
+                          u.shows(M + "read_only"), "%s on a .syx bank's preset does not say why not (\"%s\")", choice, u.data("item.why").c_str());
+                u.settle();
+                u.shot((std::string("syx_") + dialog).c_str());
+                u.click(M + "cancel");
+            }
             fs::remove(tmp / "Library" / "Old.syx", ec);
             CHECK(u.until([&] { return u.lineOf("bank.list", "Old") == 0; }), "the .syx is still a bank");
         }

@@ -63,11 +63,11 @@ public:
     int bankOf(const std::string& path) const;
     // add() as a folder: each preset's file name and sysex, a .synp in it.
     int addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err);
-    // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
-    // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
-    // nothing (len 0) become a new one. False (err says why) when it cannot be written. Without look the caller rescans, after its last.
+    // Edits a folder's bank (the others refuse): each (at, len) range of it becomes the bytes given, in the patch file it falls
+    // in, and bytes that replace nothing (len 0) become a new one. False (err says why) when it cannot be written. Without look
+    // the caller rescans, after its last.
     struct Splice { size_t at, len; std::vector<uint8_t> bytes; };
-    bool splice(int bank, std::vector<Splice> edits, std::string& err, bool look = true);
+    bool splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look = true);
     // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
     // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
