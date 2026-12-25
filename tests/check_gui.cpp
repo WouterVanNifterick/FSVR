@@ -3230,12 +3230,12 @@ int main() {
             CHECK(reaches(KeyUp, 382), "Up from the last row left program %g, %d rows lit", u.get("perf.program"), litRows());
             CHECK(reaches(KeyHome, 0) && u.lit(list, 0), "Home left program %g, \"%s\" loaded", u.get("perf.program"), u.data("perf.name").c_str());
             CHECK(!key(KeyLeft) && !key(KeyRight) && !u.gui.keyDown(KeyNone, false, false), "a focused list took Left, Right or Space from the host");
-            // with a filter the keys move among the rows it leaves: Zap ! and, a hundred rows on, Zapper
+            // with a filter the keys move among the rows it leaves: Zap ! and BeatBox, for its voice Beat Zap
             u.click("pages/library/filter");
             u.typeKeys("zap");
             u.run(3);
             u.row(list, 0);
-            CHECK(focus() == list && reaches(KeyDown, 107) && u.lit(list, 1), "Down in the filtered list left program %g", u.get("perf.program"));
+            CHECK(focus() == list && reaches(KeyDown, 14) && u.lit(list, 1), "Down in the filtered list left program %g", u.get("perf.program"));
             CHECK(reaches(KeyHome, 0) && u.lit(list, 0), "Home in the filtered list left program %g", u.get("perf.program"));
             Rect fr;
             if (u.rect("pages/library/filter", fr)) u.clickAt(fr.x + fr.w - fr.h / 2, fr.y + fr.h / 2);   // its cross

@@ -252,10 +252,10 @@
    "layer": 4,
    "columns": [
     {
-     "width": 52
+     "width": 0
     },
     {
-     "width": 164
+     "width": 176
     },
     {
      "width": 116
@@ -264,7 +264,7 @@
      "width": 156
     },
     {
-     "width": 0
+     "width": 40
     },
     {
      "width": 0
@@ -314,14 +314,15 @@
      "{2}",
      "{3}",
      "{6}",
-     "{4}",
      "{5}",
+     "{4}",
      "",
-     "{7}"
+     "{8}"
     ]
    },
    "filter": "{data:live.browse.filter}",
-   "view": "live.browse.view"
+   "view": "live.browse.view",
+   "rowTip": "{cell:6}"
   },
   {
    "type": "button",
