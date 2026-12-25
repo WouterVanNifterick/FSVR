@@ -92,6 +92,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Several files at once** (picked together in the Import dialog, or dropped together, `.synp` and `.fsvr` presets among them) become one bank, named after the folder they came from (a dropped folder, read through its subfolders up to 2,000 files, after itself), and each performance in it keeps the voices and Fseq that came with it. A whole unit's dump, whose performances find their voices by internal number, still gets a bank of its own, since its numbers would clash with another file's.
 - **A sound pack** is read only. Right-click it and choose **Edit Pack** to make a folder of it, whose presets you can change; the pack itself goes to the `Deleted` folder.
 - **Drag a preset onto a bank** to copy it there, a performance with the voices and Fseq it plays.
+- **Select several** with Ctrl+click and Shift+click (Cmd on a Mac), which load nothing. Star, Delete, Paste Attributes and a drag are then for all of them.
 - **Drop files or a folder on the editor** to import them, as the Import menu does. A file nothing can be read in is named on the status line, with the reason.
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
 - **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.

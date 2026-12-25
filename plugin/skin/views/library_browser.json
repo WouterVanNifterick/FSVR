@@ -962,7 +962,9 @@
   {
    "type": "list",
    "name": "perfs",
-   "drag": "{cell:2}",
+   "drag": "{picked:# performances|{cell:2}}",
+   "picked": "live.browse.perf.picked",
+   "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
@@ -1079,7 +1081,7 @@
    "contextRow": "item.context",
    "context": [
     {
-     "label": "Performance: {cell:2}",
+     "label": "{picked:# performances|Performance: {cell:2}}",
      "value": 0,
      "disabled": true
     },
@@ -1155,7 +1157,9 @@
   {
    "type": "list",
    "name": "voices",
-   "drag": "{cell:2}",
+   "drag": "{picked:# voices|{cell:2}}",
+   "picked": "live.browse.voice.picked",
+   "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
@@ -1272,7 +1276,7 @@
    "contextRow": "item.context",
    "context": [
     {
-     "label": "Voice: {cell:2}",
+     "label": "{picked:# voices|Voice: {cell:2}}",
      "value": 0,
      "disabled": true
     },
@@ -1348,7 +1352,9 @@
   {
    "type": "list",
    "name": "fseqs",
-   "drag": "{cell:2}",
+   "drag": "{picked:# Fseqs|{cell:2}}",
+   "picked": "live.browse.fseq.picked",
+   "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
@@ -1465,7 +1471,7 @@
    "contextRow": "item.context",
    "context": [
     {
-     "label": "Fseq: {cell:2}",
+     "label": "{picked:# Fseqs|Fseq: {cell:2}}",
      "value": 0,
      "disabled": true
     },

@@ -27,10 +27,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <functional>
 #include <future>
 #include <map>
 #include <mutex>
 #include <random>
+#include <sstream>
 #include <thread>
 #include <tuple>
 
@@ -1619,6 +1621,7 @@ private:
     }
 
     void writeLists() {   // after every change to the library
+        for (const char* tab : {"perf", "voice", "fseq"}) st.setData(pickedKey(tab), "");   // the numbers have moved
         std::string perfs, voices, fseqs, banks;
         for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index]) + "\n";
         for (auto& r : lib.voices) {
@@ -1792,7 +1795,7 @@ private:
         if (take("save.open") == "1") openSave();
         if (take("save.request") == "1") saveToBank();
         if (std::string d = take("bank.drop"); !d.empty()) dropOnBank(d);
-        if (std::string c = st.data("item.context"); c != itemSeen) {
+        if (std::string c = st.data("item.context") + "\n" + st.data(pickedKey("perf")) + st.data(pickedKey("voice")) + st.data(pickedKey("fseq")); c != itemSeen) {
             std::lock_guard<std::mutex> g(ctl);
             describeItem(itemSeen = c);
         }
@@ -2486,6 +2489,7 @@ private:
 
     // The row the right-click was on: the browser's tab says what it lists, and its code which one.
     Target target;
+    std::vector<Target> targets;   // it, or every pick when it is one
     std::string itemSeen, bankSeen;
     int clip = -1;                     // Copy Attributes: the category, -1 before any copy
     int bankTarget = -2;               // the bank row: -1 the factory's, else a library bank
@@ -2545,9 +2549,14 @@ private:
         const std::string tab = browseTab(), code = f.size() > 1 ? f[1] : "";
         target = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, code);
         const Item* it = itemOf(target);
+        targets.clear();   // every pick when it is one of them, else it alone
+        std::istringstream picks(st.data(pickedKey(tab)));
+        for (std::string c; std::getline(picks, c);)
+            if (const Target pick = targetOf(target.kind, c); itemOf(pick)) targets.push_back(pick);
+        if (std::find(targets.begin(), targets.end(), target) == targets.end()) targets = {target};
         const char* kinds[3] = {"performance", "voice", "Fseq"};
         st.setData("item.name", it ? it->name : "");
-        st.setData("item.what", std::string(kinds[target.kind]) + " \"" + (it ? it->name : "") + "\"");
+        st.setData("item.what", targets.size() > 1 ? std::to_string(targets.size()) + " " + kinds[target.kind] + "s" : std::string(kinds[target.kind]) + " \"" + (it ? it->name : "") + "\"");
         st.setData("item.new_name", it ? it->name : "");
         st.setData("item.max", it ? std::to_string(nameLength(*it)) + " characters at most" : "");
         const Library::Ref* ref = refOf(target);
@@ -2557,6 +2566,9 @@ private:
         put(itemKind, target.kind == 2 || (it && !it->address) ? 2 : target.kind);   // 2: no category (an Fseq, a DX voice)
         put(itemCategory, it && it->address ? std::clamp(it->category, 0, 22) : 0);
     }
+
+    // A tab's list keeps the rows Ctrl and Shift clicks picked here, a code a line.
+    static std::string pickedKey(const std::string& tab) { return "live.browse." + tab + ".picked"; }
 
     // The performance the engine holds, if it is a user one: its bank's file and place, to find it again
     // by after the library changes under it.
@@ -2577,65 +2589,79 @@ private:
         if (best >= 0) putUser(perfUser, userPerf, lib.number(lib.perfs, k, best));
     }
 
-    // Delete, Rename, Edit Attributes (OK), Copy Attributes and Paste Attributes on the row; the factory's
-    // presets can be read and copied from, not changed.
+    // Delete, Rename, Edit Attributes (OK), Copy Attributes and Paste Attributes on the row, and Star, Delete and Paste
+    // Attributes on every pick; the factory's presets can be read and copied from, not changed.
     void itemRequest(const std::string& r) {
         std::lock_guard<std::mutex> g(ctl);
         const Item* it = itemOf(target);
         if (!it) return;
-        const bool categorized = target.kind < 2 && it->address;
-        if (r == "star") return toggleStar(target);   // any preset, the read-only banks' too
+        if (r == "star") {   // any preset, the read-only banks' too
+            std::vector<std::string> stars;
+            for (auto& t : targets) stars.push_back(keyOf(t));
+            return star(stars, !search.found("stars", keyOf(target)));
+        }
         if (r == "copy") {
-            if (!categorized) { message("An Fseq or a DX voice has no attributes to copy"); return; }
+            if (target.kind == 2 || !it->address) { message("An Fseq or a DX voice has no attributes to copy"); return; }
             clip = it->category;
             message("Copied the attributes of \"" + it->name + "\"");
             return;
         }
-        const Library::Ref* ref = refOf(target);
-        if (!ref || lib.banks[(size_t)ref->bank].readonly()) { message("The " + (ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R") + " presets are read only"); return; }
-        // Its bytes in the file are the whole DX performance bank, so there is no bulk of its own to change.
-        if (it->fromDx && (r == "delete" || r == "rename" || r == "attributes" || r == "paste")) {
-            message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance");
-            return;
-        }
-        const Bank& b = lib.banks[(size_t)ref->bank];
-        const std::string path = b.path, old = it->name;
+        const bool several = targets.size() > 1 && (r == "delete" || r == "paste");
         const Loaded was = loaded();
-        const bool isLoaded = target.kind == 0 && was.index == ref->index && was.path == path;
-        std::vector<Library::Splice> e;
+        std::map<int, std::vector<Library::Splice>, std::greater<int>> edits;   // by bank, the last first, for a bank left empty goes
+        std::vector<std::pair<Target, std::string>> keys;
+        bool isLoaded = false;
         std::string done, name;
         int cat = -1;
-        if (r == "delete") {
-            // A voice in a VMEM goes back to INIT VOICE, and its AMEM slot to a DX7 voice's, so the bank keeps 32
-            // voices and its numbering, and the slot loads as a plain INIT VOICE.
-            if (target.kind == 0) e = presetRanges(b, *it);
-            else if (it->slot < 0) e = {{it->at, it->len, {}}};
-            else {
-                e = {{it->at, it->len, vmemBlanked(*it)}};
-                if (it->amem) e.push_back({it->amemAt, it->amem->size(), amemBlanked(*it)});
+        for (const Target& t : several ? targets : std::vector<Target>{target}) {
+            if (!(it = itemOf(t))) return;
+            const Library::Ref* ref = refOf(t);
+            if (!ref || lib.banks[(size_t)ref->bank].readonly()) { message("The " + (ref ? lib.banks[(size_t)ref->bank].name : "Yamaha FS1R") + " presets are read only"); return; }
+            // Its bytes in the file are the whole DX performance bank, so there is no bulk of its own to change.
+            if (it->fromDx) {
+                message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance");
+                return;
             }
-            done = "Deleted \"" + old + "\"";
-        } else if (r == "rename") {
-            name = trimmed(st.data("item.new_name")).substr(0, (size_t)nameLength(*it));
-            if (name.empty() || name == old) return;
-            e.push_back({it->at, it->len, renamed(*it, name)});
-            done = "Renamed \"" + old + "\" to \"" + name + "\"";
-        } else if (r == "attributes" || r == "paste") {
-            cat = r == "paste" ? clip : (int)get(itemCategory);
-            if (!categorized) { message("An Fseq or a DX voice has no attributes"); return; }
-            if (cat < 0) { message("Copy the attributes of a preset first"); return; }
-            e.push_back({it->at, it->len, recategorized(*it, cat)});
-            done = "\"" + old + "\" is now " + kCategories[cat];
-        } else {
-            return;
+            const Bank& b = lib.banks[(size_t)ref->bank];
+            const std::string old = it->name;
+            isLoaded |= t.kind == 0 && was.index == ref->index && was.path == b.path;
+            std::vector<Library::Splice>& e = edits[ref->bank];
+            keys.push_back({t, keyOf(t)});
+            if (r == "delete") {
+                // A voice in a VMEM goes back to INIT VOICE, and its AMEM slot to a DX7 voice's, so the bank keeps 32
+                // voices and its numbering, and the slot loads as a plain INIT VOICE.
+                if (t.kind == 0) {
+                    for (auto& s : presetRanges(b, *it)) e.push_back(s);
+                } else if (it->slot < 0) {
+                    e.push_back({it->at, it->len, {}});
+                } else {
+                    e.push_back({it->at, it->len, vmemBlanked(*it)});
+                    if (it->amem) e.push_back({it->amemAt, it->amem->size(), amemBlanked(*it)});
+                }
+                done = "Deleted \"" + old + "\"";
+            } else if (r == "rename") {
+                name = trimmed(st.data("item.new_name")).substr(0, (size_t)nameLength(*it));
+                if (name.empty() || name == old) return;
+                e.push_back({it->at, it->len, renamed(*it, name)});
+                done = "Renamed \"" + old + "\" to \"" + name + "\"";
+            } else {
+                cat = r == "paste" ? clip : (int)get(itemCategory);
+                if (t.kind == 2 || !it->address) { message("An Fseq or a DX voice has no attributes"); return; }
+                if (cat < 0) { message("Copy the attributes of a preset first"); return; }
+                e.push_back({it->at, it->len, recategorized(*it, cat)});
+                done = "\"" + old + "\" is now " + kCategories[cat];
+            }
         }
+        if (several) done = r == "delete" ? "Deleted " + std::to_string(keys.size()) + " presets" : std::to_string(keys.size()) + " presets are now " + kCategories[cat];
         std::string err;
-        const std::string key = keyOf(target);
-        if (!lib.splice(ref->bank, e, err)) { message(err); return; }
-        if (r != "delete") rekeyed(key, keyOf(target));
+        for (auto& [bank, e] : edits)
+            if (!lib.splice(bank, e, err, false)) { done = err; isLoaded = false; break; }
+        lib.rescan(true);
+        if (r != "delete")
+            for (auto& [t, key] : keys) rekeyed(key, keyOf(t));
         if (isLoaded && r != "delete") setPerf(name.empty() ? nullptr : &name, cat);   // the engine's copy follows its bank
         if (isLoaded && !name.empty()) st.setData("perf.user.name", name);
-        relocate(was, path);
+        relocate(was, was.path);
         writeLists();
         describeItem(itemSeen);
         message(done);
@@ -2719,29 +2745,38 @@ private:
         describeBank(bankSeen);
     }
 
-    // A preset dropped on a bank is copied into it. The drop's last fields are the preset's code and the bank's row.
+    // The presets dropped on a bank are copied into it. The drop's last fields are their codes and the bank's row.
     void dropOnBank(const std::string& drop) {
         const size_t row = drop.rfind('\t'), code = drop.rfind('\t', row - 1) + 1;
         const std::string tab = browseTab();
+        const int kind = tab == "voice" ? 1 : tab == "fseq" ? 2 : 0;
         std::lock_guard<std::mutex> g(ctl);
-        const Target from = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, drop.substr(code, row - code));
-        const Item* it = itemOf(from);
         const int k = std::atoi(drop.c_str() + row) - 1;
-        if (!it || k >= (int)lib.banks.size()) return;
+        if (k >= (int)lib.banks.size()) return;
         if (k < 0) { message("The Yamaha FS1R bank is read only"); return; }
-        if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
-        const Library::Ref* ref = refOf(from);
         // A voice or an Fseq after a performance would be that performance's, so it goes ahead of the first one.
         size_t at = SIZE_MAX;
         for (auto& perf : lib.banks[(size_t)k].perfs)
-            if (from.kind && !perf.fromDx) at = std::min(at, perf.at);
-        const std::string name = it->name;
+            if (kind && !perf.fromDx) at = std::min(at, perf.at);
+        std::vector<Library::Splice> e;
+        std::string name;
+        std::istringstream codes(drop.substr(code, row - code));
+        for (std::string c; std::getline(codes, c, ',');) {
+            const Target from = targetOf(kind, c);
+            const Item* it = itemOf(from);
+            if (!it) continue;
+            if (it->fromDx) { message("\"" + it->name + "\" is a DX performance: edit it and Save to keep it as an FS1R performance"); return; }
+            const Library::Ref* ref = refOf(from);
+            e.push_back({at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)});
+            name = it->name;
+        }
+        if (e.empty()) return;
         const Loaded was = loaded();
         std::string err;
-        if (!lib.splice(k, {{at, 0, copyOf(*it, ref ? &lib.banks[(size_t)ref->bank] : nullptr)}}, err)) { message(err); return; }
+        if (!lib.splice(k, e, err)) { message(err); return; }
         relocate(was, was.path);
         writeLists();
-        message("Copied \"" + name + "\" to " + lib.banks[(size_t)k].name);
+        message("Copied " + (e.size() == 1 ? "\"" + name + "\"" : std::to_string(e.size()) + " presets") + " to " + lib.banks[(size_t)k].name);
     }
 
     // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.

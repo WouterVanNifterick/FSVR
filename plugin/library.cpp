@@ -661,14 +661,14 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
     return true;
 }
 
-bool Library::splice(int bank, std::vector<Splice> edits, std::string& err) {
+bool Library::splice(int bank, std::vector<Splice> edits, std::string& err, bool look) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
     const std::string path = banks[(size_t)bank].path;
     std::error_code ec;
     if (fs::is_directory(fs::u8path(path), ec)) {
         const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
-        rescan(true);
+        if (look) rescan(true);
         return ok;
     }
     std::vector<uint8_t> b;
@@ -676,7 +676,7 @@ bool Library::splice(int bank, std::vector<Splice> edits, std::string& err) {
     if (!putIn(edits, b, path, err)) return false;
     if (readPatches(b, "").empty()) return remove(bank, err);
     if (!writeFile(path, b)) { err = "Cannot write " + path; return false; }
-    rescan(true);
+    if (look) rescan(true);
     return true;
 }
 

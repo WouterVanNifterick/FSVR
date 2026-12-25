@@ -1632,6 +1632,22 @@ int main() {
             const std::string vox = perf[0] == 'S' ? "SETVOX" : "UNITVOX";
             CHECK(a.until([&] { return a.data("perf.name") == perf && a.data("part.voice.p1") == vox; }), "\"%s\" plays \"%s\"", perf, a.data("part.voice.p1").c_str());
         }
+        // several at once: dropped, then starred and deleted, as picked
+        drop("A003,A004", to);
+        CHECK(a.lines("live.browse.perf.list") == 5 && a.data("live.message") == "Copied 2 presets to Drag To", "two dropped left %d performances (%s)", a.lines("live.browse.perf.list"), a.data("live.message").c_str());
+        std::string codes[2];
+        for (int k = 0; k < 2; ++k) codes[k] = "U" + std::to_string(lineOf("perf.user.list", k ? "Acid King" : "Nightmare"));
+        a.st->setData("live.browse.perf.picked", codes[0] + "\n" + codes[1]);
+        a.st->setData("item.context", "4\t" + codes[1] + "\tAcid King");
+        CHECK(a.until([&] { return a.data("item.what") == "2 performances"; }), "two picked are \"%s\"", a.data("item.what").c_str());
+        request("item.request", "star");
+        CHECK(a.until([&] { return a.data("live.star.perf") == codes[0] + "\t1\n" + codes[1] + "\t1\n"; }), "the stars of two picked are \"%s\"", a.data("live.star.perf").c_str());
+        request("item.request", "star");
+        CHECK(a.until([&] { return a.data("live.star.perf").empty(); }), "starred again, the stars are \"%s\"", a.data("live.star.perf").c_str());
+        request("item.request", "delete");
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 3; }) && a.data("live.message") == "Deleted 2 presets", "deleting two picked left %d performances (%s)",
+              a.lines("live.browse.perf.list"), a.data("live.message").c_str());
+        CHECK(a.data("live.browse.perf.picked").empty(), "the picks stayed when the numbers moved");
         drop("A001", 0);
         CHECK(a.data("live.message") == "The Yamaha FS1R bank is read only", "a drop on the factory bank said \"%s\"", a.data("live.message").c_str());
     }
