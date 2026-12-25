@@ -21,6 +21,8 @@ int nameLength(const Item& it);   // 12 a performance, 10 a voice, 8 an Fseq
 std::vector<uint8_t> bulk(int ah, int am, int al, const uint8_t* data, size_t size);
 // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th; null for none.
 const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n);
+// Gives each item its place in the bank as its program number, each kind from 1.
+void numberByPlace(Bank& b);
 // Gives each part that plays an Int voice the bank's own, where none came with the performance.
 void tieInternals(Bank& b);
 

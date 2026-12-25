@@ -48,6 +48,11 @@ const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
     return n >= 0 && n < (int)items.size() ? &items[(size_t)n] : nullptr;
 }
 
+void numberByPlace(Bank& b) {
+    for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+        for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
+}
+
 void tieInternals(Bank& b) {
     for (Item& perf : b.perfs)
         for (int p = 0; p < 4; ++p) {
@@ -332,8 +337,7 @@ bool Library::rescan(bool force) {
         Bank b = readPatches(bytes, f.stem().u8string());
         if (b.empty()) continue;
         b.path = f.u8string();
-        for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
-            for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
+        numberByPlace(b);
         banks.push_back(std::move(b));
     }
     perfs.clear();

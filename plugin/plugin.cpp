@@ -1001,15 +1001,19 @@ private:
     // Program change as the FS1R's firmware takes it (v1.20, 0x159A8), out of the factory banks and the library's
     // Internal bank: on the performance channel a performance, on another a voice for each part there, in Multi mode or
     // with the performance channel off. Bank select MSB 1 to 127, other than the unit's 63, is the library bank of that
-    // number, and LSB its next 128 programs.
+    // number, and LSB its next 128 programs. The Bonus bank's four sets follow the unit's own banks at MSB 63: LSB 44 to 47
+    // hex their performances, 0C to 0F their voices.
     void programChange(int ch, int prog) {
         if (!model.sys[0x13]) return;              // program change receive off
         int lsb = -1;                              // the bank selected since the last one, -1 for the current bank
-        const int msb = model.sys[0x12] ? bankMsb[ch] : -1, user = msb > 0 && msb != 0x3F ? msb : 0;
-        if (msb == 0x3F) std::swap(lsb, bankLsb[ch]);
-        const int programmed = user << 14 | (user ? std::max(0, bankLsb[ch]) : 0) << 7 | prog;
-        const int pc = perfChannel();
-        if (pc == 0x10 || pc == ch) {
+        const int pc = perfChannel(), msb = model.sys[0x12] ? bankMsb[ch] : -1;
+        const bool perf = pc == 0x10 || pc == ch;
+        const int set = msb == 0x3F ? bankLsb[ch] - (perf ? 0x44 : 0x0C) : -1;
+        const bool bonus = set >= 0 && set < 4;
+        const int user = bonus || (msb > 0 && msb != 0x3F) ? msb : 0;
+        if (msb == 0x3F && !bonus) std::swap(lsb, bankLsb[ch]);
+        const int programmed = user << 14 | (bonus ? set : user ? std::max(0, bankLsb[ch]) : 0) << 7 | prog;
+        if (perf) {
             const int bank = lsb >= 0x40 && lsb <= 0x43 ? lsb : get(perfBank) == 1 ? 0x40 : 0x41 + (int)get(perfProgram) / 128;
             const bool library = user || bank == 0x40;
             perfProgrammed = library ? programmed : -1;
@@ -1439,6 +1443,7 @@ private:
             }
             bonus.voices.insert(bonus.voices.end(), b.voices.begin(), b.voices.end());
         }
+        numberByPlace(bonus);
         return {bonus, readPatches(factoryBytes("templates.syx"), "Templates")};
     }
 
@@ -1586,10 +1591,11 @@ private:
     }
 
     // The U number of a program, bank << 14 | its number less 1, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
+    // Bank 63, the unit's own MSB, is the Bonus bank, the library's first.
     int numbered(int list, int program) const {
-        for (int k = (int)lib.builtin.size(); program >= 0 && k < (int)lib.banks.size(); ++k) {
+        for (int k = 0; program >= 0 && k < (int)lib.banks.size(); ++k) {
             const Bank& b = lib.banks[(size_t)k];
-            if (synp::bankNumber(b.name) != program >> 14) continue;
+            if ((k ? synp::bankNumber(b.name) : 0x3F) != program >> 14) continue;
             const std::vector<Item>& items = list == 0 ? b.perfs : list == 1 ? b.voices : b.fseqs;
             const auto it = std::find_if(items.begin(), items.end(), [&](const Item& i) { return i.program == (program & 0x3FFF) + 1; });
             return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, (int)(it - items.begin()));

@@ -111,6 +111,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
 - **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on. In a folder, start a file's name with three digits to give the preset that program: `005 Bass.synp` is program 5. What you save there gets the first free number.
 - **A bank named Internal** is the FS1R's internal memory: MSB 63, LSB 64 for its performances and 0 for its voices.
+- **The four Bonus sets** come after the FS1R's own banks: MSB 63, LSB 68 to 71 for their performances and 12 to 15 for their voices.
 - **Play**, or Alt+A on any page, plays a short riff on the preset you loaded last: its own, if its `.synp` holds one, else one that suits its category.
 
 ## Fseqs

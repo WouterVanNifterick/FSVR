@@ -1494,6 +1494,13 @@ int main() {
         CHECK(loads("Live 2"), "MSB 5 program 2 loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 5, 1, 0);
         CHECK(loads("Live 129"), "MSB 5 LSB 1 program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        const int wx = rowOf(m, "perf.user.list", "Wx BadMoog") - rowOf(m, "perf.user.list", "HARDPNO PF") - 3 * 128;   // in the Bonus bank's last set
+        play(0, 63, 71, (uint8_t)wx);
+        CHECK(loads("Wx BadMoog"), "WX5 program %d loaded \"%s\"", wx + 1, m.data("perf.name").c_str());
+        m.midi({0xC0, 0});   // the set stays selected
+        CHECK(m.until([&] { return rowOf(m, "perf.user.list", "HARDPNO PF") + 3 * 128 == (int)m.get("perf.user"); }), "program 1 after it loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 63, 65, 1);
+        CHECK(loads("Shaman"), "Preset A program 2 after a Bonus set loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 63, 64, 0);
         CHECK(loads("Int 1"), "Int program 1 loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 5, 1, 1);   // past its 129
@@ -1507,6 +1514,8 @@ int main() {
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Live 2"; }), "MSB 5 program 2 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         play(1, 63, 0, 0);
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(1, 63, 12, 7);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "OLD JAZZ"; }), "Best of DX voice 8 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
 
         // In a folder a program is the number that starts its file's name, performances and voices each on their own.
