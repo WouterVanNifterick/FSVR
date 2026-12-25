@@ -4206,6 +4206,10 @@ void Gui::checkValues(Node& n, bool frame) {
                 }
                 if (const int mp = c.min.empty() ? -1 : state_.indexOf(subst(n, c.min)); mp >= 0) least += std::to_string(state_.get((size_t)mp)) + ' ';
             }
+            if (const std::string view = w.json["view"].str(); !view.empty()) least += state_.data(view);   // and the text naming what it lists
+            for (const Json* set : {&w.json["set"], &w.json["dataRows"]["set"]})   // and the params that light its rows
+                for (auto& m : set->members)
+                    if (const int p = paramOf(Hit{&n, (int)i, gen_}, m.first); p >= 0) looked += std::to_string(state_.get((size_t)p)) + ' ';
             if (!w.picked.empty()) {   // and the rows picked
                 const std::string ref = subst(n, w.picked);
                 looked += ref + '#' + std::to_string(state_.dataRevision(ref)) + '\x1f';

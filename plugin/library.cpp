@@ -232,12 +232,15 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
             if (auto& items = b.voices.empty() ? b.fseqs : b.voices; !items.empty()) items[0].program = file;
         if (!b.perfs.empty()) b.perfs[0].program = file;
         const int voices = (int)all.voices.size(), fseqs = (int)all.fseqs.size();
+        const std::string uid = p.text("uid");
+        int entry = 0;   // of what the file holds: the first stands for the file
         for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
             for (Item& it : b.*kind) {
                 it.at += start;
                 it.amemAt += start;
                 for (int& v : it.partVoice) if (v >= 0) v += voices;
                 if (it.fseq >= 0) it.fseq += fseqs;
+                if (!uid.empty() && !it.ofVoice) it.key = synp::uidKey(uid, entry ? entry : -1), ++entry;
                 (all.*kind).push_back(std::move(it));
             }
         start += syx.size();

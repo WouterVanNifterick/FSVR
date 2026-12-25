@@ -25,7 +25,7 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
 hollow_add_plugin(fsvr
   NAME "FSVR"
   SKIN "${CMAKE_CURRENT_SOURCE_DIR}/skin"
-  SOURCES plugin.cpp fx_presets.cpp library.cpp patchfile.cpp audio_decode.cpp audio_fseq.cpp midi_link.cpp midi_ports.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
+  SOURCES plugin.cpp fx_presets.cpp library.cpp library_search.cpp patchfile.cpp audio_decode.cpp audio_fseq.cpp midi_link.cpp midi_ports.cpp "${CMAKE_CURRENT_BINARY_DIR}/factory.cpp"
   BUNDLE_ID studio.musica.fsvr
   VERSION ${PROJECT_VERSION}
   VENDOR musica.studio
