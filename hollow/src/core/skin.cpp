@@ -959,6 +959,7 @@ struct Loader {
             w.gridW = std::max(1, px(g["cell"].items[0].num()));
             w.gridH = std::max(1, px(g["cell"].items[1].num()));
             w.gridGap = px(g["gap"].num());
+            w.gridParam = g["param"].str();
         }
         w.listClick = j["click"].str();
         w.picked = j["picked"].str();

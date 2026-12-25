@@ -2552,6 +2552,18 @@ int main() {
                 u.choose("Star");
                 stars("", "Star in the row's menu");
                 CHECK(u.get("perf.program") == program, "a star loaded a preset");
+
+                // Grid: the same rows as cells of 158 x 44, five to a line, and a click on one still chooses it
+                u.click("pages/library/grid");
+                u.run(2);
+                const double was = u.get("browse.perf");
+                u.clickAt(L.x + 161 + 60, L.y + 47 + 20);
+                CHECK(u.until([&] { return u.get("browse.perf") == 7; }), "the second cell of the grid's second line chose row %g, not 7", u.get("browse.perf"));
+                u.shot("library_grid");
+                u.click("pages/library/grid");
+                u.run(2);
+                u.clickAt(L.x + 60, L.y + (int)(was - 1) * 25 + 11);
+                CHECK(u.until([&] { return u.get("browse.perf") == was; }), "back in the list row %g did not load", was);
             }
         }
 
