@@ -1,34 +1,15 @@
-// How presets sound, measured from a note each: synp's character: tags (synp/spec/format.md, section 5), kept in a file by
-// synp's key for the preset's sysex.
+// A note of a preset, on an engine beside the one that plays: what synp tells the preset's character: tags from
+// (synp/character.h).
 #pragma once
-#include <cstdint>
-#include <map>
-#include <mutex>
-#include <string>
-#include <utility>
-#include <vector>
+#include "patchfiles/patchfiles.h"
+#include "synp/character.h"
 
 namespace fsvr {
 
-using Loads = std::vector<std::pair<std::vector<uint8_t>, int>>;   // sysex, each with the part it goes to
+// What loads an item of a bank: its sysex, and behind a performance the voices and the Fseq it plays from that bank.
+std::vector<uint8_t> loadsOf(const Item& it, const Bank& bank);
 
-// Bright or Dark, and Fast or Slow, of C4 held for 2 seconds; neither of a pair for a preset between them.
-std::vector<std::string> characterOf(const Loads& loads);
-
-// Sounds.json, which every instance writes to: read again whenever it changed. Safe to use from any thread.
-class Sounds {
-public:
-    explicit Sounds(std::string path) : path_(std::move(path)) {}
-    std::string stamp();   // another once the file changed, which it then reads
-    bool has(const std::string& key);
-    std::vector<std::string> tags(const std::string& key);
-    void add(const std::map<std::string, std::vector<std::string>>& measured);
-
-private:
-    void read();
-    std::string path_, stamp_;
-    std::mutex m_;
-    std::map<std::string, std::vector<std::string>> tags_;
-};
+// Plays a performance or a voice, given as loadsOf or a .synp has it; factory holds the presets a performance names.
+bool playNote(const Bank& factory, const synp::AnalyserItem& item, int key, int velocity, double seconds, synp::Sound& out);
 
 } // namespace fsvr

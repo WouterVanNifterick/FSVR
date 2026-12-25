@@ -14,7 +14,6 @@
 #include "library.h"
 #include "library_search.h"
 #include "patchfile.h"
-#include "sounds.h"
 #include "synp/synp.h"
 #include <algorithm>
 #include <array>
@@ -496,7 +495,6 @@ public:
         }
         wake.notify_all();
         worker.join();
-        keepMeasured();
     }
 
     void prepare(double rate, int) override {
@@ -1060,7 +1058,6 @@ private:
             if (n % 10 == 0) watchOptions();
             {
                 std::lock_guard<std::mutex> g(ctl);
-                measure();
                 starClicks();
                 if (search.poll()) writeRows();
             }
@@ -1422,12 +1419,10 @@ private:
         bonus.name = "Yamaha FS1R (Bonus)";
         for (const char* f : {"1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx"}) {
             Bank b = readPatches(factoryBytes(f), "");
-            const int base = (int)bonus.voices.size();
+            tieInternals(b);
             for (Item& perf : b.perfs) {
-                for (int p = 0; p < 4; ++p) {
-                    const uint8_t* q = perf.data() + 192 + 52 * p;
-                    if (const Item* v = q[1] == 1 ? internal(&b, &Bank::voices, q[2]) : nullptr) perf.partVoice[p] = base + (int)(v - b.voices.data());
-                }
+                for (int& v : perf.partVoice)
+                    if (v >= 0) v += (int)bonus.voices.size();
                 bonus.perfs.push_back(perf);
             }
             bonus.voices.insert(bonus.voices.end(), b.voices.begin(), b.voices.end());
@@ -1507,15 +1502,6 @@ private:
         }
         // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
         if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
-    }
-
-    // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th.
-    static const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
-        if (!b) return nullptr;
-        const std::vector<Item>& items = b->*list;
-        for (auto& it : items)
-            if (it.number == n) return &it;
-        return n >= 0 && n < (int)items.size() ? &items[(size_t)n] : nullptr;
     }
 
     void loadPartVoice(int p) {
@@ -1767,8 +1753,7 @@ private:
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
         if (take("live.measure.request") == "1") {
             std::lock_guard<std::mutex> g(ctl);
-            if (toMeasure.empty()) startMeasuring();
-            else toMeasure.erase(toMeasure.begin(), toMeasure.end() - 1);   // the one under way is the last
+            toggleMeasuring();
         }
         if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
@@ -2068,7 +2053,7 @@ private:
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
         std::string err;
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
-        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory.voices, sounds, err);
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory, err);
         std::lock_guard<std::mutex> g(ctl);
         if (!open) message("No search and no stars: " + err);
         else if (first) starRatings();
@@ -2680,29 +2665,23 @@ private:
         message("Copied \"" + name + "\" to " + lib.banks[(size_t)k].name);
     }
 
-    // A preset's sysex for another bank.
+    // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
     std::vector<uint8_t> copyOf(const Item& it, const Bank* bank) {
-        std::vector<uint8_t> out;
-        for (auto& [syx, part] : loadsOf(it, bank)) out.insert(out.end(), syx.begin(), syx.end());
-        return out;
-    }
-
-    // What loads a preset: a performance is followed by the voices and the Fseq it plays.
-    Loads loadsOf(const Item& it, const Bank* bank) {
-        if (it.address >= 0x40) return {{readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0), 0}};
-        Loads out = {{it.syx, 0}};
+        if (it.address >= 0x40) return readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0);
+        std::vector<uint8_t> out = it.syx;
         if (!it.address) return out;   // a DX voice
         const uint8_t* d = it.data();
+        auto add = [&](const std::vector<uint8_t>& syx) { out.insert(out.end(), syx.begin(), syx.end()); };
         for (int p = 0; p < 4; ++p) {
             const uint8_t* q = d + 192 + 52 * p;
             const int fv = factoryVoice(q[1], q[2]);
             const Item* v = bank && it.partVoice[p] >= 0 ? &bank->voices[(size_t)it.partVoice[p]]
                           : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
                           : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
-            if (v) out.push_back({v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx, p});
+            if (v) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
         }
         const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
-        if (f) out.push_back({readdress(f->syx, 0x60, 0, 0), 0});
+        if (f) add(readdress(f->syx, 0x60, 0, 0));
         return out;
     }
 
@@ -2742,42 +2721,39 @@ private:
         message("Made \"" + lib.banks[(size_t)k].name + "\": " + std::to_string(frames) + " frames");
     }
 
-    // ---- Measure Sounds: how the performances or voices listed sound, one at a time on an engine beside the one that plays
+    // ---- Measure Sounds: synp plays a note of every performance or voice listed, on an engine of its own (sounds.h)
 
-    const std::shared_ptr<Sounds> sounds = std::make_shared<Sounds>(optionsFile("Sounds.json"));
-    std::vector<std::pair<std::string, Loads>> toMeasure;   // by key, the next one last
-    std::map<std::string, std::vector<std::string>> measured;
-    std::future<std::vector<std::string>> measuring;
+    Value measuring;         // the presets to measure, Null when it is off
+    bool asked = false;      // an answer is to come
+    int measured = 0;
 
-    void startMeasuring() {
-        const int kind = browseTab() == "voice" ? 1 : 0;
-        sounds->stamp();   // reads what another instance measured
-        for (auto& t : browsed[kind]) {
-            const Item& it = *itemOf(t);
-            const std::string key = synp::hashKey(it.syx);
-            if (!it.ofVoice && !sounds->has(key)) toMeasure.push_back({key, loadsOf(it, refOf(t) ? &lib.banks[(size_t)refOf(t)->bank] : nullptr)});
+    void toggleMeasuring() {
+        if (measuring.type == Value::Object) {
+            measuring = Value();
+        } else {
+            std::vector<std::string> keys;
+            for (auto& t : browsed[browseTab() == "voice" ? 1 : 0]) keys.push_back(keyOf(t));
+            measuring = valueOf({{"keys", Value::strings(keys)}, {"entries", Value::boolean(true)}, {"junk", Value::string("show")}});
+            measured = 0;
         }
-        if (toMeasure.empty()) message("Every sound listed is measured");
+        measure();
     }
 
-    void keepMeasured() {
-        if (!measured.empty()) sounds->add(measured);
-        measured.clear();
-    }
-
-    void measure() {   // each tick of the worker
-        if (measuring.valid()) {
-            if (measuring.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-            measured[toMeasure.back().first] = measuring.get();
-            toMeasure.pop_back();
-            message("Measured " + std::to_string(measured.size()) + " sounds, " + std::to_string(toMeasure.size()) + " to go");
-            if (toMeasure.empty()) {
-                keepMeasured();
-                search.call(valueOf({{"op", Value::string("refresh")}}), [](const Value&) {});   // which takes in the new tags
-            }
-        }
-        if (!toMeasure.empty()) measuring = std::async(std::launch::async, characterOf, toMeasure.back().second);
-        st.setData("live.measure", toMeasure.empty() ? "" : "Stop");
+    void measure() {   // one at a time, until none is left
+        const bool on = measuring.type == Value::Object;
+        st.setData("live.measure", on ? "Stop" : "");
+        if (!on || asked) return;
+        asked = true;
+        search.call(valueOf({{"op", Value::string("analyse")}, {"query", measuring}}), [this](const Value& answer) {
+            asked = false;
+            const Value* ok = answer.get("ok");
+            const int left = ok ? (int)ok->get("left")->n : 0;
+            measured += ok ? (int)ok->get("done")->n : 0;
+            message(!ok ? "Cannot measure the sounds" : measured ? "Measured " + std::to_string(measured) + " sounds, " + std::to_string(left) + " to go"
+                                                                 : "Every sound listed is measured");
+            if (!left) measuring = Value();
+            measure();
+        });
     }
 
     // ---- the monitor -------------------------------------------------------------------------------

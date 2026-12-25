@@ -38,6 +38,23 @@ std::vector<uint8_t> readdress(const std::vector<uint8_t>& syx, int ah, int am, 
     return bulk(ah, am, al, syx.data() + 9, syx.size() - 11);
 }
 
+const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
+    if (!b) return nullptr;
+    const std::vector<Item>& items = b->*list;
+    for (auto& it : items)
+        if (it.number == n) return &it;
+    return n >= 0 && n < (int)items.size() ? &items[(size_t)n] : nullptr;
+}
+
+void tieInternals(Bank& b) {
+    for (Item& perf : b.perfs)
+        for (int p = 0; p < 4; ++p) {
+            const uint8_t* q = perf.data() + 192 + 52 * p;
+            const Item* v = q[1] == 1 && perf.partVoice[p] < 0 ? internal(&b, &Bank::voices, q[2]) : nullptr;
+            if (v) perf.partVoice[p] = (int)(v - b.voices.data());
+        }
+}
+
 int nameLength(const Item& it) { return it.address >= 0x60 ? 8 : it.address >= 0x40 || !it.address ? 10 : 12; }
 
 // The checksum of the last message in syx: a native bulk's over its byte count, address and data, a DX
