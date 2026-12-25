@@ -1,4 +1,5 @@
 #include "library_search.h"
+#include "preset_features.h"
 #include "synp/library.h"
 #include "synp/synp.h"
 #include <mutex>
@@ -14,9 +15,12 @@ constexpr size_t kPage = 10000;   // the most synp answers at once
 
 // Tells synp what a .syx holds, item by item, as readPatches reads it.
 class Adapter final : public synp::Adapter {
+    std::vector<fsvr::Item> presets;   // the voices a performance plays from PrA to PrK
+
 public:
+    explicit Adapter(std::vector<fsvr::Item> p) : presets(std::move(p)) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "1"; }
+    std::string version() const override { return "2"; }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -41,6 +45,7 @@ public:
                     one.category = {synp::midiCategory(it.category)};
                     one.categoryNative = synp::kFs1rCodes[it.category];
                 }
+                one.generated = featuresOf(it, b.voices, presets);
                 one.bytes = it.syx;
                 out.push_back(std::move(one));
             }
@@ -68,13 +73,13 @@ LibrarySearch::~LibrarySearch() {
 }
 
 bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
-                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::string& err) {
+                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
     c.watch = 0;   // FSVR looks for changes itself, and asks for a refresh
-    c.adapters = {std::make_shared<Adapter>()};
+    c.adapters = {std::make_shared<Adapter>(std::move(presets))};
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";

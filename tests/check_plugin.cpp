@@ -1990,6 +1990,18 @@ int main() {
         }
     }
 
+    // The feature filter, on the factory's performances
+    {
+        Rig s;
+        const std::pair<int, int> features[] = {{1, 32}, {2, 203}, {3, 129}, {4, 16}};   // FSEQ, Formant, Unvoiced, Mono
+        for (auto& f : features) {
+            s.set("browse.find.feature", f.first);
+            CHECK(s.until([&] { return s.lines("live.browse.perf.list") == f.second; }), "feature %d shows %d performances, not %d", f.first, s.lines("live.browse.perf.list"), f.second);
+        }
+        s.set("browse.find.feature", 0);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
+    }
+
     // The link to a real FS1R, the FS1R being FSVR's own engine at the far end of the Studio's wires: Detect finds
     // its two ports and its device number, edits and loads reach it, Receive brings its memory back, and what it
     // sends of its own accord is taken without going back to it.
@@ -2132,6 +2144,9 @@ int main() {
         CHECK(follows([&] { nudge("part.program.p1"); }), "a part's new voice did not reach the FS1R");
         CHECK(follows([&] { x.midi({0xC0, 7}); }), "a program change's performance did not reach the FS1R");
         CHECK(!s.has({0xC0, 7}), "the FS1R heard the program change, and would load a performance of its own");
+        x.set("browse.bank", 0);
+        CHECK(x.until([&] { return x.lines("live.browse.perf.list") == 384; }), "the browser does not list the factory's performances");
+        CHECK(follows([&] { x.set("browse.perf", 12); }) && x.is("perf.bank", 0) && x.is("perf.program", 11), "a performance clicked in the browser did not reach the FS1R (program %g)", x.get("perf.program"));
         CHECK(follows([&] { x.midi({0xB0, 0, 5}); x.midi({0xC0, 1}); }) && x.data("perf.name") == "Live 2", "a library bank's performance did not reach the FS1R (\"%s\")",
               x.data("perf.name").c_str());
         CHECK(!s.has({0xB0, 0, 5}) && !s.has({0xC0, 1}), "the FS1R heard the library's bank select or program change");
