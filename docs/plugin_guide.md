@@ -39,7 +39,7 @@ The header is the unit's front panel: the Master Volume, the LCD, a pod of Save,
 
 - **Volume** is the Master Volume, FSVR's output level: 64 leaves it as the engine plays it, 0 takes it 24 dB down and 128 24 dB up. It is kept with the session in a host and with the standalone's state, and is no part of the performance, which has its own Volume on the Performance page.
 
-- **The LCD** shows the performance (click it for the factory performance menu; the arrows step through the factory performances, or through the user performances of the playing bank, wrapping at the ends), the selected part's voice and receive channel, the voices sounding (POLY) and the CPU. A user item shows as U and its number.
+- **The LCD** shows the performance (click it to find and load another; the arrows step through the factory performances, or through the user performances of the playing bank, wrapping at the ends), the selected part's voice and receive channel, the voices sounding (POLY) and the CPU. A user item shows as U and its number.
 - **Part 1 to 4** pick the part the edit pages show. Every part's params exist on their own, so a host automates a known part whichever is selected.
 - **Tone and KN.** With Tone lit the four knobs are the part's Attack, Release, Formant and FM; with KN lit they are KN1 to KN4, the control sources the performance's controller sets route.
 - **The monitor** shows the last note's first 32 harmonics and the output level. The top bezel button is panic, all notes off while held; the lower one arms MIDI learn: click a control, move a controller, and that CC drives it from then on. The assignments are saved with the session.

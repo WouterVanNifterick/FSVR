@@ -483,6 +483,23 @@ int main() {
         u.click(M + "close_x");
         CHECK(u.gui.modal().empty(), "About's X did not close it");
 
+        // the LCD's performance name opens the quick browser: what is typed finds, a click loads, and it stays open
+        u.click("topbar/patch_list");
+        CHECK(u.gui.modal() == "quick_browser", "the LCD's name opened \"%s\"", u.gui.modal().c_str());
+        u.shot("quick_browser");
+        u.click(M + "filter");
+        u.typeKeys("shaman", "live.browse.filter");
+        u.run(3);
+        Rect ql;
+        if (u.rect(M + "perfs", ql)) u.clickAt(ql.x + 60, ql.y + 11);
+        CHECK(u.until([&] { return u.data("live.lcd.perf") == "A002 Shaman"; }) && u.gui.modal() == "quick_browser", "the quick browser loaded \"%s\"", u.data("live.lcd.perf").c_str());
+        u.st->setData("live.browse.filter", "");
+        u.run(2);
+        if (u.rect(M + "perfs", ql)) u.clickAt(ql.x + 60, ql.y + 11);
+        CHECK(u.until([&] { return u.data("live.lcd.perf") == "A001 Zap !"; }), "the first row loaded \"%s\"", u.data("live.lcd.perf").c_str());
+        u.click(M + "close");
+        CHECK(u.gui.modal().empty(), "Close did not close the quick browser");
+
         // ---- every page: the tabs, and the operator column's buttons ----------------------------------
         const std::pair<const char*, const char*> pages[] = {
             {"tab_parts", "page_parts"}, {"tab_performance", "page_master"}, {"tab_effects", "page_fx"}, {"tab_fseq", "page_fseq"},

@@ -1,0 +1,362 @@
+{
+ "size": [
+  560,
+  470
+ ],
+ "focus": "filter",
+ "fill": {
+  "image": "backgrounds/page"
+ },
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bar",
+   "rect": [
+    0,
+    0,
+    560,
+    30
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_fill"
+   },
+   "text": {
+    "text": "Performances",
+    "font": "caption_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    12,
+    1,
+    40,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "title_line",
+   "rect": [
+    0,
+    30,
+    560,
+    1
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_line"
+   }
+  },
+  {
+   "type": "button",
+   "name": "close_x",
+   "rect": [
+    530,
+    2,
+    26,
+    26
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_part"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "X",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "action": {
+    "modal": ""
+   },
+   "tip": "Close"
+  },
+  {
+   "type": "plate",
+   "name": "body",
+   "rect": [
+    12,
+    38,
+    536,
+    384
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "backgrounds/library_stripes"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_top",
+   "rect": [
+    0,
+    0,
+    560,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_bottom",
+   "rect": [
+    0,
+    469,
+    560,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_left",
+   "rect": [
+    0,
+    0,
+    1,
+    470
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_right",
+   "rect": [
+    559,
+    0,
+    1,
+    470
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "filter",
+   "rect": [
+    16,
+    42,
+    422,
+    25
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "live.browse.filter",
+   "editable": true,
+   "editOn": "click",
+   "commit": "typing",
+   "clear": true,
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    0,
+    7,
+    2
+   ],
+   "tip": "Shows the presets that hold this text in any column, or these words in their name, tags, author or bank"
+  },
+  {
+   "type": "button",
+   "name": "all_banks",
+   "rect": [
+    448,
+    45,
+    56,
+    18
+   ],
+   "layer": 5,
+   "param": "browse.all",
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "action": {
+    "value": 1
+   },
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "All",
+    "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Lists the presets of every bank"
+  },
+  {
+   "type": "button",
+   "name": "starred",
+   "rect": [
+    517,
+    44,
+    20,
+    22
+   ],
+   "layer": 3,
+   "param": "browse.starred",
+   "toggle": true,
+   "fill": {
+    "image": "library/star_filter"
+   },
+   "tip": "Shows only the starred presets"
+  },
+  {
+   "type": "list",
+   "name": "perfs",
+   "rect": [
+    12,
+    72,
+    536,
+    350
+   ],
+   "layer": 4,
+   "columns": [
+    {
+     "width": 52
+    },
+    {
+     "width": 164
+    },
+    {
+     "width": 116
+    },
+    {
+     "width": 156
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 24,
+     "image": "library/star",
+     "tileCell": true,
+     "lookup": "live.star.perf",
+     "click": "live.star.click.perf",
+     "steps": 1,
+     "min": "browse.starred"
+    }
+   ],
+   "param": "browse.perf",
+   "values": [],
+   "rows": [],
+   "scroll": {
+    "track": "scrollbars/list_track",
+    "thumb": "scrollbars/library_thumb_flat",
+    "width": 14
+   },
+   "rowHeight": 23,
+   "rowGap": 2,
+   "rowFill": "@row_fill",
+   "gapFill": "@gap_fill",
+   "selectFill": "@select_fill",
+   "row": {
+    "font": "library_row_white_12",
+    "valign": "middle"
+   },
+   "selectRow": {
+    "font": "library_row_black_12",
+    "valign": "middle"
+   },
+   "pad": [
+    6,
+    0,
+    0,
+    0
+   ],
+   "dataRows": {
+    "key": "live.browse.perf.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{2}",
+     "{3}",
+     "{6}",
+     "{4}",
+     "{5}",
+     "",
+     "{7}"
+    ]
+   },
+   "filter": "{data:live.browse.filter}",
+   "view": "live.browse.view"
+  },
+  {
+   "type": "button",
+   "name": "close",
+   "rect": [
+    436,
+    434,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Close",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": ""
+   }
+  }
+ ]
+}
