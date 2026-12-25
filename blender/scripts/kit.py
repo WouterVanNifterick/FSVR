@@ -317,13 +317,20 @@ def graphite(name='Graphite', tint=(1, 1, 1), bend=8.0, grain=0.55):
     L.new(gr.outputs['Color'], z.inputs[0])
     mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
     mul.inputs['Factor'].default_value = 1
-    L.new(env.outputs['Color'], mul.inputs['A'])
+    ma = next(s for s in mul.inputs if s.name == 'A' and s.type == 'RGBA')
+    mb = next(s for s in mul.inputs if s.name == 'B' and s.type == 'RGBA')
+    mr = next(s for s in mul.outputs if s.name == 'Result' and s.type == 'RGBA')
+    L.new(env.outputs['Color'], ma)
     tn = nt.nodes.new('ShaderNodeCombineColor'); L.new(z.outputs[0], tn.inputs[0]); L.new(z.outputs[0], tn.inputs[1]); L.new(z.outputs[0], tn.inputs[2])
-    L.new(tn.outputs[0], mul.inputs['B'])
+    L.new(tn.outputs[0], mb)
     tint_n = nt.nodes.new('ShaderNodeMix'); tint_n.data_type = 'RGBA'; tint_n.blend_type = 'MULTIPLY'
-    tint_n.inputs['Factor'].default_value = 1; tint_n.inputs['B'].default_value = (*tint, 1)
-    L.new(mul.outputs['Result'], tint_n.inputs['A'])
-    L.new(tint_n.outputs['Result'], b.inputs['Base Color'])
+    tint_n.inputs['Factor'].default_value = 1
+    ta = next(s for s in tint_n.inputs if s.name == 'A' and s.type == 'RGBA')
+    tb = next(s for s in tint_n.inputs if s.name == 'B' and s.type == 'RGBA')
+    tr = next(s for s in tint_n.outputs if s.name == 'Result' and s.type == 'RGBA')
+    tb.default_value = (*tint, 1)
+    L.new(mr, ta)
+    L.new(tr, b.inputs['Base Color'])
     bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.20 * grain
     bump.inputs['Distance'].default_value = 0.015 * PX
     L.new(gr.outputs['Color'], bump.inputs['Height'])
