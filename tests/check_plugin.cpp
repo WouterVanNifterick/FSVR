@@ -1910,6 +1910,31 @@ int main() {
         CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
     }
 
+    // Colours and junk: a dot in the list, one colour alone, and junk only where it is asked for
+    {
+        Rig s;
+        auto mark = [&](const char* code, const char* m, const std::string& now, int rows) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("mark.request", m);
+            CHECK(s.until([&] { return s.data("live.mark.perf") == now && s.lines("live.browse.perf.list") == rows; }), "mark %s on %s: \"%s\", %d performances", m, code,
+                  s.data("live.mark.perf").c_str(), s.lines("live.browse.perf.list"));
+        };
+        mark("A002", "3", "A002\t3\n", 384);
+        mark("A002", "5", "A002\t5\n", 384);
+        mark("A004", "1", "A002\t5\nA004\t1\n", 384);
+        mark("A003", "8", "A002\t5\nA004\t1\n", 383);
+        auto shows = [&](int choice, const char* name) {
+            s.set("browse.mark", choice);
+            CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 1 && rowOf(s, "live.browse.perf.list", name, 1) == 1; }), "colour %d lists %d performances", choice, s.lines("live.browse.perf.list"));
+        };
+        shows(5, "Shaman");
+        shows(8, "Nightmare");
+        mark("A003", "8", "", 0);
+        s.set("browse.mark", 0);
+        mark("A002", "0", "A004\t1\n", 384);
+        mark("A004", "0", "", 384);
+    }
+
     // The Effects page's preset menus. A type's menu follows its type, its presets in one list, or in submenus when there are many;
     // a pick writes its words and the caption names it; a setting no entry has reads "Custom"; the user's own
     // save, recall and delete through FxPresets.json; and Effects From writes a performance's whole section, types

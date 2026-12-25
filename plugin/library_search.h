@@ -7,7 +7,6 @@
 #include <functional>
 #include <map>
 #include <memory>
-#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -31,9 +30,9 @@ public:
               std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err);
     // Keeps the presets a query finds (synp's catalog.md, section 3) under a name, junk too; none for a query that is Null.
     void find(const std::string& name, synp::json::Value query);
-    bool found(const std::string& name, const std::string& key) const;
-    // A request that puts its keys among those found under a name, or takes them out.
-    void change(synp::json::Value request, const std::string& name, bool in);
+    int found(const std::string& name, const std::string& key) const;   // 0, else the preset's colour, 1 without one
+    // A request that puts its keys among those found under a name, as found() gives them, or at 0 takes them out.
+    void change(synp::json::Value request, const std::string& name, int as);
     // Any other request of synp's library (spec/library.md, sections 7 and 8); done gets the answer in a later poll. Without
     // one it is a change to keep, which closing waits for.
     void call(synp::json::Value request, std::function<void(const synp::json::Value&)> done);
@@ -47,7 +46,7 @@ private:
         synp::json::Value query;
         int asked = 0;       // the last request, the only one whose answer counts
         bool fresh = false;  // not answered yet
-        std::set<std::string> keys, coming;
+        std::map<std::string, int> keys, coming;
     };
     void ask(const std::string& name, size_t offset = 0);
     std::shared_ptr<synp::Library> lib_;

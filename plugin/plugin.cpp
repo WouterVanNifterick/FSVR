@@ -740,6 +740,7 @@ private:
         perfCategory = P("perf.category"); edited = P("gui.edited"); saveBank = P("save.bank");
         loadLast = P("opt.load_last"); speed = P("opt.speed"); filter32 = P("opt.filter32"); polyOpt = P("opt.poly"); masterVol = P("master.volume"); fxBypass = P("fx.bypass");
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
+        browseMark = P("browse.mark");
         browseBank = P("browse.bank"); browseAll = P("browse.all"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
         browseSimilar[0] = P("browse.similar.perf");
@@ -1364,6 +1365,7 @@ private:
             searched = text;
             search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
         }
+        if (moved(browseMark)) writeRows();
         findTags();
         for (int kind : {0, 1})
             if (moved(browseSimilar[kind])) findSimilar(kind);
@@ -1662,10 +1664,11 @@ private:
     void writeRows() {
         static const char* lists[3] = {"live.browse.perf.list", "live.browse.voice.list", "live.browse.fseq.list"};
         static const char* starLists[3] = {"live.star.perf", "live.star.voice", "live.star.fseq"};
+        static const char* markLists[3] = {"live.mark.perf", "live.mark.voice", "live.mark.fseq"};
         const int bank = (int)sel[(size_t)browseBank] - 1, cat = (int)sel[(size_t)browseCategory] - 2;   // as selectors() saw them
         const bool all = sel[(size_t)browseAll] != 0;
         for (int kind = 0; kind < 3; ++kind) {
-            std::string out, stars;
+            std::string out, stars, marks;
             browsed[kind].clear();
             auto add = [&](const Target& t, const std::string& from) {
                 const Item& it = *itemOf(t);
@@ -1674,10 +1677,13 @@ private:
                 const std::string code = codeOf(t), &key = keyOf(t);
                 if (!ownTag.empty() && !search.found("own tag", key)) return;
                 if (!tagged.empty() && !search.found("tags", key)) return;
+                const int mark = markOf(key), only = (int)sel[(size_t)browseMark];
+                if (only ? mark != only : mark == kJunk) return;
                 browsed[kind].push_back(t);
                 out += code + "\t" + (kind == 0 ? perfRow(it) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames"));
                 out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
                 if (search.found("stars", key)) stars += code + "\t1\n";
+                if (mark) marks += code + "\t" + std::to_string(mark) + "\n";
             };
             const bool similar = kind < 2 && get(browseSimilar[kind]) != 0 && !alike[kind].empty();   // from every bank, in their own order
             std::map<size_t, std::pair<Target, std::string>> alikes;
@@ -1691,6 +1697,7 @@ private:
             for (auto& a : alikes) add(a.second.first, a.second.second);
             st.setData(lists[kind], out);
             st.setData(starLists[kind], stars);
+            st.setData(markLists[kind], marks);
         }
         syncBrowse();
         st.setData("live.browse.view", (all ? "all" : std::to_string(bank)) + " " + std::to_string(cat) + " " + std::to_string(alike[0].size() + alike[1].size()));   // last: another view opens on its lit row or its top
@@ -1845,6 +1852,10 @@ private:
         if (std::string r = take("tags.request"); !r.empty()) tagsRequest(r);
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
+        if (std::string r = take("mark.request"); !r.empty()) {
+            std::lock_guard<std::mutex> g(ctl);
+            if (itemOf(target)) mark(keyOf(target), std::atoi(r.c_str()));
+        }
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
         if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
@@ -2142,6 +2153,10 @@ private:
         std::error_code ec;
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
         std::string err;
+        Value colours = Value::array();
+        for (int m = 1; m < kJunk; ++m) colours.items.push_back(Value::number(m));
+        search.find("colours", valueOf({{"marks", colours}}));
+        search.find("junk", valueOf({{"junk", Value::string("only")}}));
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
         const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory.voices, err);
         std::lock_guard<std::mutex> g(ctl);
@@ -2189,11 +2204,23 @@ private:
         search.change(valueOf({{"op", Value::string("star")}, {"keys", Value::strings(keys)}, {"on", Value::boolean(on)}}), "stars", on);
     }
 
+    // A preset's colour, 1 to 7, or kJunk: listed only when browse.mark asks for junk. synp keeps both, as it does the stars.
+    static constexpr int kJunk = 8;
+    int browseMark = -1;
+    int markOf(const std::string& key) const { return search.found("junk", key) ? kJunk : search.found("colours", key); }
+    void mark(const std::string& key, int m) {   // 0 takes the colour off, kJunk junks it or takes it out
+        const Value keys = Value::strings({key});
+        const bool junk = markOf(key) != kJunk;
+        if (m == kJunk) search.change(valueOf({{"op", Value::string("junk")}, {"keys", keys}, {"on", Value::boolean(junk)}}), "junk", junk);
+        else search.change(valueOf({{"op", Value::string("mark")}, {"keys", keys}, {"color", Value::number(m)}}), "colours", m);
+    }
+
     // New sysex gives a preset of a .syx another key: what the user said of it goes along.
     void rekeyed(const std::string& was, const std::string& now) {
         if (was == now) return;
         search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(was)}}), [this, was, now](const Value& answer) { setTags(was, tagsIn(answer), {}), setTags(now, {}, tagsIn(answer)); });
         if (search.found("stars", was)) star({was}, false), star({now}, true);
+        if (const int m = markOf(was)) mark(was, m == kJunk ? kJunk : 0), mark(now, m);
     }
 
     void toggleStar(const Target& t) {

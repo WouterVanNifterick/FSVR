@@ -2,6 +2,7 @@
 #include "preset_features.h"
 #include "synp/library.h"
 #include "synp/synp.h"
+#include <algorithm>
 #include <mutex>
 #include <utility>
 
@@ -127,7 +128,7 @@ void LibrarySearch::ask(const std::string& name, size_t offset) {
         const Value* ok = answer.get("ok");
         const Value* rows = ok ? ok->get("rows") : nullptr;
         if (!rows || asked != q.asked) return;
-        for (auto& row : rows->items) q.coming.insert(row.get("key")->str());
+        for (auto& row : rows->items) q.coming[row.get("key")->str()] = std::max(1, (int)row.get("mark")->n);
         if (rows->items.size() == kPage) return ask(name, offset + kPage);
         news_ |= q.fresh || q.coming != q.keys;
         q.fresh = false;
@@ -147,14 +148,16 @@ void LibrarySearch::find(const std::string& name, Value query) {
     ask(name);
 }
 
-bool LibrarySearch::found(const std::string& name, const std::string& key) const {
+int LibrarySearch::found(const std::string& name, const std::string& key) const {
     const auto q = queries_.find(name);
-    return q != queries_.end() && q->second.keys.count(key);
+    if (q == queries_.end()) return 0;
+    const auto k = q->second.keys.find(key);
+    return k == q->second.keys.end() ? 0 : k->second;
 }
 
-void LibrarySearch::change(Value request, const std::string& name, bool in) {
+void LibrarySearch::change(Value request, const std::string& name, int as) {
     for (auto& key : request.get("keys")->stringList()) {
-        if (in) queries_[name].keys.insert(key);
+        if (as) queries_[name].keys[key] = as;
         else queries_[name].keys.erase(key);
     }
     news_ = true;

@@ -36994,6 +36994,25 @@
   "host": false
  },
  {
+  "id": "browse.mark",
+  "name": "Browse Colour",
+  "min": 0,
+  "max": 8,
+  "steps": 8,
+  "labels": [
+   "Any Colour",
+   "Red",
+   "Orange",
+   "Yellow",
+   "Green",
+   "Cyan",
+   "Blue",
+   "Purple",
+   "Junk"
+  ],
+  "host": false
+ },
+ {
   "id": "browse.focus",
   "name": "Browse Focus",
   "min": 0,
