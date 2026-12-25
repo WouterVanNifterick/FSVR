@@ -9,6 +9,7 @@
 #include "audio_fseq.h"
 #include "bank_info.h"
 #include "fsvr.h"
+#include "riff_player.h"
 #include "display/egview.h"
 #include "engine/tuning.h"
 #include "bank_details.h"
@@ -532,13 +533,14 @@ public:
         clockEnd = c0 + perFrame * frames;
         const uint8_t c = 0xF8;
         for (double f; (f = std::floor((nextClock - c0) / perFrame + 1e-3)) < frames; nextClock += 1) queue((int)std::max(f, 0.0), &c, 1);
-        std::stable_sort(ev, ev + events, [](const Event& a, const Event& b) { return a.frame < b.frame; });
     }
 
-    void queue(int frame, const uint8_t* b, int n) {
+    void queue(int frame, const uint8_t* b, int n) {   // by time, after those of the same frame
         if (n <= 0 || events >= kEvents || used + (size_t)n > arena.size()) return;
         std::memcpy(arena.data() + used, b, (size_t)n);
-        ev[events++] = {frame, used, n};
+        int at = events++;
+        for (; at > 0 && ev[at - 1].frame > frame; --at) ev[at] = ev[at - 1];
+        ev[at] = {frame, used, n};
         used += (size_t)n;
     }
 
@@ -550,7 +552,7 @@ public:
         // FX Bypass, ours: a host param kept with the project, never in a patch or a dump.
         if (const int b = (int)std::lround(get(fxBypass)); b != fxBypassSent) dev.setFxBypass((fxBypassSent = b) != 0);
         // Panic goes here and not from the worker, which can be late and would silence a note played after it.
-        if (const int p = (int)std::lround(get(panic)); p != panicSent && (panicSent = p) != 0) dev.allNotesOff();
+        if (const int p = (int)std::lround(get(panic)); p != panicSent && (panicSent = p) != 0) riff.stop(), dev.allNotesOff();
         // Master Volume, ours: a level on FSVR's output, 64 unity and 24 dB down at 0 and up at 128 (#67).
         if (const double g = get(masterVol); g != gainSent) dev.setGain(std::pow(10.0, ((gainSent = g) - 64.0) * 24.0 / 64.0 / 20.0));
         std::unique_lock<std::mutex> lk(ctl, std::try_to_lock);
@@ -558,6 +560,10 @@ public:
         const bool live = lk.owns_lock() && !(loads & 1) && loads == loadsSeen;
         if (live) syncParams();
         transportClock(frames);
+        riff.run(frames, hostRate, [&](int frame, const uint8_t* b, int n) {
+            st.midiIn(b, n);
+            queue(frame, b, n);
+        });
         int at = 0;
         for (int e = 0; e < events; ++e) {
             const int t = std::clamp(ev[e].frame, at, frames);
@@ -1196,6 +1202,9 @@ private:
         st.setData("fsvr.version", FSVR_VERSION);   // a session saved by another version carries its number
         st.setData("fsvr.contributors", contributors());
         followParams();
+        riff.stop();
+        riffFile = nullptr;
+        riffCategory = (int)get(perfCategory);
         writeLists();
         names();
         applyOptions();
@@ -1433,6 +1442,29 @@ private:
         return {bonus, readPatches(factoryBytes("templates.syx"), "Templates")};
     }
 
+    // ---- Play --------------------------------------------------------------------------------------
+
+    RiffPlayer riff;
+    std::shared_ptr<const std::vector<uint8_t>> riffFile;   // the riff of the patch loaded last, if its file holds one
+    int riffCategory = 0;                                   // else its category's
+
+    void cue(const Item& it) {
+        riff.stop();
+        riffFile = it.riff;
+        riffCategory = it.address ? it.category : 0;   // a DX voice has none
+    }
+
+    void playRiff() {   // or stops it
+        static const char* const files[23] = {"keys", "keys", "bells", "organ", "keys", "bass", "strings", "strings", "brass", "slow-lead", "slow-lead", "lead",
+                                              "pad", "held", "bells", "hit", "held", "hit", "keys", "pad", "keys", "held", "held"};   // by kCategories
+        if (riff.playing()) return riff.stop();
+        synp::Riff r;
+        std::string err;
+        if (!riffFile || !synp::readRiff(*riffFile, r, err))
+            synp::readRiff(factoryBytes((std::string(files[std::clamp(riffCategory, 0, 22)]) + ".mid").c_str()), r, err);
+        riff.play(std::move(r));
+    }
+
     // ---- loading -----------------------------------------------------------------------------------
 
     void loadVoiceItem(const Item& it, int p) {
@@ -1472,6 +1504,7 @@ private:
     // A part playing a library voice gets that voice's U number, so the part shows the voice it plays and an
     // edit of its bank or number starts from it, rather than from a U number left by an earlier load.
     void followPerf(const Item& perf, const Bank* bank) {
+        cue(perf);
         const uint8_t* d = perf.data();
         const int k = bank && bank >= lib.banks.data() && bank < lib.banks.data() + lib.banks.size() ? (int)(bank - lib.banks.data()) : -1;
         for (int p = 0; p < 4; ++p) {
@@ -1512,6 +1545,7 @@ private:
         const Item* it = vb == 1 ? lib.voice(userVoice[p])
                        : factoryVoice(vb, (int)get(partProgram[p]) - 1) >= 0 ? &factory.voices[(size_t)factoryVoice(vb, (int)get(partProgram[p]) - 1)] : nullptr;
         if (!it) return;
+        cue(*it);
         dev.allNotesOff();
         loadVoiceItem(*it, p);
         adopt();
@@ -1824,6 +1858,11 @@ private:
     }
 
     void requests() {
+        if (take("live.riff.play") == "1") {
+            std::lock_guard<std::mutex> g(ctl);
+            playRiff();
+        }
+        st.setData("live.riff", riff.playing() ? "Stop" : "");
         if (std::string path = take("patch.import"); !path.empty()) importFiles(path, false);
         if (std::string path = take("fseq.import"); !path.empty()) importFiles(path, true);
         if (std::string path = take("sysex.export"); !path.empty()) exportSyx(path);
@@ -2528,10 +2567,11 @@ private:
         if (!readFile(path, raw)) { message("Cannot read " + path); return {}; }
         PatchFile file;
         if (!readPatchFile(raw, file)) { message(std::filesystem::u8path(path).filename().u8string() + " is not an FSVR preset"); return {}; }
-        const Bank b = readPatches(file.syx, "");
+        Bank b = readPatches(file.syx, "");
         if (b.perfs.empty()) { message("No performance in " + std::filesystem::u8path(path).filename().u8string()); return {}; }
         std::string name = trimmed(file.name).substr(0, 12);
         if (name.empty()) name = b.perfs[0].name;
+        b.perfs[0].riff = riffOf(file.file);
         dev.allNotesOff();
         dev.loadSyx(b.perfs[0].syx.data(), b.perfs[0].syx.size(), 0, 0);
         followPerf(b.perfs[0], &b);

@@ -9,7 +9,7 @@ FetchContent_MakeAvailable(dr_libs stb)
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
 # presets/ by tools/extract_bonus.py and tools/make_templates.py. The Effects page's preset menus are
-# tools/make_fx_presets.py's.
+# tools/make_fx_presets.py's. The riffs are the browser's Play's (riffs/README.md).
 hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFactoryFileCount FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_presets.syx"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_performances.syx"
@@ -20,7 +20,18 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
     "${PROJECT_SOURCE_DIR}/presets/bonus/2_Popular.syx"
     "${PROJECT_SOURCE_DIR}/presets/bonus/3_Cyber.syx"
     "${PROJECT_SOURCE_DIR}/presets/bonus/4_WX5.syx"
-    "${PROJECT_SOURCE_DIR}/presets/templates.syx")
+    "${PROJECT_SOURCE_DIR}/presets/templates.syx"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/keys.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/bass.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/lead.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/slow-lead.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/pad.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/strings.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/brass.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/organ.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/bells.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/held.mid"
+    "${CMAKE_CURRENT_SOURCE_DIR}/riffs/hit.mid")
 
 hollow_add_plugin(fsvr
   NAME "FSVR"

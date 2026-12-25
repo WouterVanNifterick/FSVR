@@ -24,6 +24,7 @@ struct Item {
     int fseq = -1;                         // and the Fseq that came with them
     bool fromDx = false;           // a performance built from a DX one: at and len are the whole DX bank's, and its part voices whole VMEMs
     bool ofVoice = false;          // and one made for a voice of a file with no performance, playing it alone on part 1
+    std::shared_ptr<const std::vector<uint8_t>> riff;   // the MIDI file its patch file is played by, if it holds one
     size_t at = 0, len = 0;        // its bytes in the bank's file (a DX voice: from its ACED; a VMEM voice: the whole VMEM)
     int slot = -1;                 // a VMEM voice: its place in the bank, 0..31
     std::shared_ptr<const std::vector<uint8_t>> vmem;   // and the VMEM message it is in, as read

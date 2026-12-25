@@ -241,6 +241,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
             if (error.empty()) error = "Cannot read " + f.path().u8string();
             continue;
         }
+        const auto riff = riffOf(p);
         const std::vector<uint8_t> syx = synp::sysex(p);
         Bank b = readPatches(syx, "");   // empty for another synth's patch
         // The patch itself: its performance, or else its voice or Fseq, and the performance made for that voice.
@@ -255,6 +256,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
             for (Item& it : b.*kind) {
                 it.at += start;
                 it.amemAt += start;
+                it.riff = riff;
                 for (int& v : it.partVoice) if (v >= 0) v += voices;
                 if (it.fseq >= 0) it.fseq += fseqs;
                 if (!uid.empty() && !it.ofVoice) it.key = synp::uidKey(uid, entry ? entry : -1), ++entry;

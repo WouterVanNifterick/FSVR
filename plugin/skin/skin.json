@@ -1216,6 +1216,7 @@
   {"chord": "f3", "set": {"part": "p3"}},
   {"chord": "f4", "set": {"part": "p4"}},
   {"chord": "shift+f1", "modal": "dialog_about"},
+  {"chord": "alt+a", "data": {"live.riff.play": "1"}},
   {"chord": "ctrl+s", "modal": "dialog_save", "data": {"save.open": "1", "save.then_close": ""}},
   {"chord": "ctrl+o", "file": "open", "key": "patch.import", "multiple": true, "types": {"Patch files": "syx;fs1;synp;synpack;fsvr;mid;midi;ini;bin;dat;dx7;dx7voice", "All files": "*"}, "title": "Import"},
   {"chord": "ctrl+comma", "goto": "page_options", "stack": "pages"}

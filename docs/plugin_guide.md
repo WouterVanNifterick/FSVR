@@ -70,6 +70,7 @@ Every page has a chord, so you can get around without the mouse. Hover any butto
 | **Alt+X** / **Alt+S** | Effects / Fseq |
 | **Alt+B** / **Alt+Z** / **Alt+T** / **Alt+R** | Browser / Quick Control / Parts / Performance |
 | **Alt+N** | Voiced and unvoiced, back and forth (the V and N switches) |
+| **Alt+A** | Audition: plays a riff on the preset loaded, and stops it |
 | **Shift+1** to **Shift+4** | The part the edit pages show |
 | **Ctrl+Minus** / **Ctrl+Plus** | The window smaller / larger, 50% to 200% |
 
@@ -110,6 +111,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Yamaha FS1R** lists the factory's presets only; yours are in the banks you saved them to.
 - **Start a bank's name with a number** and MIDI reaches it: "5 Live" is bank select MSB 5, its first preset program 1. LSB 1 selects the presets from 129, LSB 2 those from 257, and so on. In a folder, start a file's name with three digits to give the preset that program: `005 Bass.synp` is program 5. What you save there gets the first free number.
 - **A bank named Internal** is the FS1R's internal memory: MSB 63, LSB 64 for its performances and 0 for its voices.
+- **Play**, or Alt+A on any page, plays a short riff on the preset you loaded last: its own, if its `.synp` holds one, else one that suits its category.
 
 ## Fseqs
 
