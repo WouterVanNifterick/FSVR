@@ -738,6 +738,8 @@ private:
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
         browseBank = P("browse.bank"); browseAll = P("browse.all"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
+        for (size_t i = 0; i < st.size(); ++i)
+            if (st.def(i).id.rfind("browse.find.", 0) == 0) browseFind.push_back((int)i);
         for (int p = 0; p < 4; ++p) {
             const std::string s = "p" + std::to_string(p + 1);
             partBank[p] = P("part.bank." + s); partProgram[p] = P("part.program." + s); partUser[p] = P("part.user." + s);
@@ -1350,6 +1352,7 @@ private:
             searched = text;
             search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
         }
+        findTags();
         if (moved(browsePerf) && get(browsePerf) >= 1) pick(0, (int)get(browsePerf), 0);
         if (moved(browseFseq) && get(browseFseq) >= 1) pick(2, (int)get(browseFseq), 0);
         for (int p = 0; p < 4; ++p)
@@ -1654,6 +1657,7 @@ private:
                 const int c = std::clamp(it.category, 0, 22);
                 if (kind < 2 && cat >= 0 && c != cat) return;
                 const std::string code = codeOf(t), &key = keyOf(t);
+                if (!tagged.empty() && !search.found("tags", key)) return;
                 browsed[kind].push_back(t);
                 out += code + "\t" + (kind == 0 ? perfRow(it) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames"));
                 out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
@@ -1667,6 +1671,18 @@ private:
         }
         syncBrowse();
         st.setData("live.browse.view", (all ? "all" : std::to_string(bank)) + " " + std::to_string(cat));   // last: another view opens on its lit row or its top
+    }
+
+    // The dropdowns under the lists: each asks for a tag, its param's name after browse.find. and its item's label.
+    std::vector<int> browseFind;
+    std::string tagged;
+    void findTags() {
+        std::string text;
+        for (int i : browseFind)
+            if (const auto& d = st.def((size_t)i); get(i) != 0) text += d.id.substr(12) + ":" + d.labels[(size_t)get(i)] + " ";
+        if (text == tagged) return;
+        tagged = text;
+        search.find("tags", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
     }
 
     // The browser lights what is loaded (nothing when the list does not have it), so a click on any other row loads it,
@@ -2028,7 +2044,7 @@ private:
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
         std::string err;
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
-        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, err);
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory.voices, err);
         std::lock_guard<std::mutex> g(ctl);
         if (!open) message("No search and no stars: " + err);
         else if (first) starRatings();

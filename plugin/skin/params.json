@@ -36978,6 +36978,22 @@
   "host": false
  },
  {
+  "id": "browse.find.feature",
+  "name": "Browse Feature",
+  "min": 0,
+  "max": 5,
+  "steps": 5,
+  "labels": [
+   "Any Feature",
+   "FSEQ",
+   "Formant",
+   "Unvoiced",
+   "Mono",
+   "Poly"
+  ],
+  "host": false
+ },
+ {
   "id": "part.on.p1",
   "name": "P1 On",
   "min": 0,

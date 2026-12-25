@@ -1806,6 +1806,18 @@ int main() {
         }
     }
 
+    // The feature filter, on the factory's performances
+    {
+        Rig s;
+        const std::pair<int, int> features[] = {{1, 32}, {2, 203}, {3, 129}, {4, 16}};   // FSEQ, Formant, Unvoiced, Mono
+        for (auto& f : features) {
+            s.set("browse.find.feature", f.first);
+            CHECK(s.until([&] { return s.lines("live.browse.perf.list") == f.second; }), "feature %d shows %d performances, not %d", f.first, s.lines("live.browse.perf.list"), f.second);
+        }
+        s.set("browse.find.feature", 0);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
+    }
+
     // The Effects page's preset menus. A type's menu follows its type, its presets in one list, or in submenus when there are many;
     // a pick writes its words and the caption names it; a setting no entry has reads "Custom"; the user's own
     // save, recall and delete through FxPresets.json; and Effects From writes a performance's whole section, types
