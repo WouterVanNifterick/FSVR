@@ -1933,6 +1933,15 @@ int main() {
         s.set("browse.mark", 0);
         mark("A002", "0", "A004\t1\n", 384);
         mark("A004", "0", "", 384);
+        // a colour's name reaches another instance, and one too long is refused
+        s.st->setData("live.mark.name.3", " For the gig ");
+        CHECK(s.until([&] { return s.data("live.mark.name.3") == "For the gig"; }), "the third colour is \"%s\"", s.data("live.mark.name.3").c_str());
+        s.st->setData("live.mark.name.3", std::string(33, 'x'));
+        CHECK(s.until([&] { return s.data("live.mark.name.3") == "For the gig"; }), "a long name left \"%s\"", s.data("live.mark.name.3").c_str());
+        Rig other;
+        CHECK(other.until([&] { return other.data("live.mark.name.3") == "For the gig"; }), "another instance names it \"%s\"", other.data("live.mark.name.3").c_str());
+        s.st->setData("live.mark.name.3", "");
+        s.until([] { return false; }, 200);
     }
 
     // The Effects page's preset menus. A type's menu follows its type, its presets in one list, or in submenus when there are many;

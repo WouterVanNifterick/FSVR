@@ -811,43 +811,43 @@
      "value": 0
     },
     {
-     "label": "Red",
+     "label": "{data:live.mark.name.1|Red}",
      "value": 1,
      "icon": "library/mark_dots",
      "tile": 1
     },
     {
-     "label": "Orange",
+     "label": "{data:live.mark.name.2|Orange}",
      "value": 2,
      "icon": "library/mark_dots",
      "tile": 2
     },
     {
-     "label": "Yellow",
+     "label": "{data:live.mark.name.3|Yellow}",
      "value": 3,
      "icon": "library/mark_dots",
      "tile": 3
     },
     {
-     "label": "Green",
+     "label": "{data:live.mark.name.4|Green}",
      "value": 4,
      "icon": "library/mark_dots",
      "tile": 4
     },
     {
-     "label": "Cyan",
+     "label": "{data:live.mark.name.5|Cyan}",
      "value": 5,
      "icon": "library/mark_dots",
      "tile": 5
     },
     {
-     "label": "Blue",
+     "label": "{data:live.mark.name.6|Blue}",
      "value": 6,
      "icon": "library/mark_dots",
      "tile": 6
     },
     {
-     "label": "Purple",
+     "label": "{data:live.mark.name.7|Purple}",
      "value": 7,
      "icon": "library/mark_dots",
      "tile": 7
@@ -857,6 +857,16 @@
      "value": 8,
      "icon": "library/mark_dots",
      "tile": 8
+    },
+    {
+     "separator": true
+    },
+    {
+     "label": "Name Colours",
+     "value": 9,
+     "action": {
+      "modal": "dialog_colours"
+     }
     }
    ],
    "captionFromItem": true,
@@ -1335,7 +1345,7 @@
      "label": "Colour",
      "items": [
       {
-       "label": "Red",
+       "label": "{data:live.mark.name.1|Red}",
        "value": 11,
        "icon": "library/mark_dots",
        "tile": 1,
@@ -1346,7 +1356,7 @@
        }
       },
       {
-       "label": "Orange",
+       "label": "{data:live.mark.name.2|Orange}",
        "value": 12,
        "icon": "library/mark_dots",
        "tile": 2,
@@ -1357,7 +1367,7 @@
        }
       },
       {
-       "label": "Yellow",
+       "label": "{data:live.mark.name.3|Yellow}",
        "value": 13,
        "icon": "library/mark_dots",
        "tile": 3,
@@ -1368,7 +1378,7 @@
        }
       },
       {
-       "label": "Green",
+       "label": "{data:live.mark.name.4|Green}",
        "value": 14,
        "icon": "library/mark_dots",
        "tile": 4,
@@ -1379,7 +1389,7 @@
        }
       },
       {
-       "label": "Cyan",
+       "label": "{data:live.mark.name.5|Cyan}",
        "value": 15,
        "icon": "library/mark_dots",
        "tile": 5,
@@ -1390,7 +1400,7 @@
        }
       },
       {
-       "label": "Blue",
+       "label": "{data:live.mark.name.6|Blue}",
        "value": 16,
        "icon": "library/mark_dots",
        "tile": 6,
@@ -1401,7 +1411,7 @@
        }
       },
       {
-       "label": "Purple",
+       "label": "{data:live.mark.name.7|Purple}",
        "value": 17,
        "icon": "library/mark_dots",
        "tile": 7,
@@ -1647,7 +1657,7 @@
      "label": "Colour",
      "items": [
       {
-       "label": "Red",
+       "label": "{data:live.mark.name.1|Red}",
        "value": 11,
        "icon": "library/mark_dots",
        "tile": 1,
@@ -1658,7 +1668,7 @@
        }
       },
       {
-       "label": "Orange",
+       "label": "{data:live.mark.name.2|Orange}",
        "value": 12,
        "icon": "library/mark_dots",
        "tile": 2,
@@ -1669,7 +1679,7 @@
        }
       },
       {
-       "label": "Yellow",
+       "label": "{data:live.mark.name.3|Yellow}",
        "value": 13,
        "icon": "library/mark_dots",
        "tile": 3,
@@ -1680,7 +1690,7 @@
        }
       },
       {
-       "label": "Green",
+       "label": "{data:live.mark.name.4|Green}",
        "value": 14,
        "icon": "library/mark_dots",
        "tile": 4,
@@ -1691,7 +1701,7 @@
        }
       },
       {
-       "label": "Cyan",
+       "label": "{data:live.mark.name.5|Cyan}",
        "value": 15,
        "icon": "library/mark_dots",
        "tile": 5,
@@ -1702,7 +1712,7 @@
        }
       },
       {
-       "label": "Blue",
+       "label": "{data:live.mark.name.6|Blue}",
        "value": 16,
        "icon": "library/mark_dots",
        "tile": 6,
@@ -1713,7 +1723,7 @@
        }
       },
       {
-       "label": "Purple",
+       "label": "{data:live.mark.name.7|Purple}",
        "value": 17,
        "icon": "library/mark_dots",
        "tile": 7,
@@ -1959,7 +1969,7 @@
      "label": "Colour",
      "items": [
       {
-       "label": "Red",
+       "label": "{data:live.mark.name.1|Red}",
        "value": 11,
        "icon": "library/mark_dots",
        "tile": 1,
@@ -1970,7 +1980,7 @@
        }
       },
       {
-       "label": "Orange",
+       "label": "{data:live.mark.name.2|Orange}",
        "value": 12,
        "icon": "library/mark_dots",
        "tile": 2,
@@ -1981,7 +1991,7 @@
        }
       },
       {
-       "label": "Yellow",
+       "label": "{data:live.mark.name.3|Yellow}",
        "value": 13,
        "icon": "library/mark_dots",
        "tile": 3,
@@ -1992,7 +2002,7 @@
        }
       },
       {
-       "label": "Green",
+       "label": "{data:live.mark.name.4|Green}",
        "value": 14,
        "icon": "library/mark_dots",
        "tile": 4,
@@ -2003,7 +2013,7 @@
        }
       },
       {
-       "label": "Cyan",
+       "label": "{data:live.mark.name.5|Cyan}",
        "value": 15,
        "icon": "library/mark_dots",
        "tile": 5,
@@ -2014,7 +2024,7 @@
        }
       },
       {
-       "label": "Blue",
+       "label": "{data:live.mark.name.6|Blue}",
        "value": 16,
        "icon": "library/mark_dots",
        "tile": 6,
@@ -2025,7 +2035,7 @@
        }
       },
       {
-       "label": "Purple",
+       "label": "{data:live.mark.name.7|Purple}",
        "value": 17,
        "icon": "library/mark_dots",
        "tile": 7,
