@@ -1643,29 +1643,41 @@ private:
 
     // ---- lists -------------------------------------------------------------------------------------
 
-    std::string perfRow(const Item& it) const {
-        const uint8_t* d = it.data();
-        std::string voices, chans;
-        std::vector<std::string> seen;
+    std::string perfRow(const Item& it, const Bank* bank) const {   // its voices are those of the parts that receive
+        std::string voices;
+        std::set<std::string> seen;
         for (int p = 0; p < 4; ++p) {
-            const uint8_t* q = d + 192 + 52 * p;
-            const int bank = q[1], ch = q[4], mx = q[3];
-            if (!bank) continue;
-            char code[16];
-            std::snprintf(code, sizeof code, "%c%03d", bank >= 2 ? "  ABCDEFGHIJK"[bank] : 'U', q[2] + 1);
-            voices += (voices.empty() ? "" : " ") + std::string(code);
-            std::string c = ch == 16 ? "Perf" : ch == 127 ? "off" : mx < 16 && mx > ch ? std::to_string(ch + 1) + "-" + std::to_string(mx + 1) : std::to_string(ch + 1);
-            if (std::find(seen.begin(), seen.end(), c) == seen.end()) seen.push_back(c);
+            const uint8_t* q = it.data() + 192 + 52 * p;
+            const Item* v = q[1] && q[4] != 127 ? voiceOf(it, bank, p) : nullptr;
+            if (v && seen.insert(trimmed(v->name)).second) voices += (voices.empty() ? "" : ", ") + trimmed(v->name);
         }
-        std::sort(seen.begin(), seen.end());
-        for (auto& c : seen) chans += (chans.empty() ? "" : ", ") + c;
-        return it.name + "\t" + kCategories[std::clamp(it.category, 0, 22)] + "\t" + voices + "\t" + chans;
+        return it.name + "\t" + kCategories[std::clamp(it.category, 0, 22)] + "\t" + voices;
+    }
+
+    // A preset's bank, its number there and what a host sends to load it, as the browser's rows have them.
+    std::string placeOf(const Target& t) const {
+        const Library::Ref* ref = refOf(t);
+        const Bank* bank = ref ? &lib.banks[(size_t)ref->bank] : nullptr;
+        const bool builtin = ref && ref->bank < (int)lib.builtin.size();
+        const int program = builtin ? ref->index + 1 : ref ? itemOf(t)->program : t.kind == 2 ? t.factory + 1 : t.factory % 128 + 1;
+        int msb = 0x3F, lsb = (t.kind ? 1 : 0x41) + t.factory / 128;
+        if (ref) {
+            msb = builtin ? -1 : synp::bankNumber(bank->name);
+            lsb = msb ? (program - 1) / 128 : t.kind ? 0 : 0x40;
+            if (!msb) msb = program > 128 ? -1 : 0x3F;   // Internal
+            else if (msb == 0x3F) msb = -1;              // the unit's own
+        }
+        char number[16] = "", midi[80] = "";
+        if (program > 0) std::snprintf(number, sizeof number, "%03d", program);
+        if (program > 0 && msb > 0 && t.kind < 2) std::snprintf(midi, sizeof midi, "MIDI: bank select MSB %d, LSB %d, program %d", msb, lsb, (program - 1) % 128 + 1);
+        const std::string preset = t.kind == 2 ? "FS1R Preset" : std::string("FS1R Preset ") + (char)('A' + t.factory / 128);
+        return std::string(number) + "\t" + (bank ? bank->name : preset) + "\t" + midi;
     }
 
     void writeLists() {   // after every change to the library
         for (const char* tab : {"perf", "voice", "fseq"}) st.setData(pickedKey(tab), "");   // the numbers have moved
         std::string perfs, voices, fseqs, banks;
-        for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index]) + "\n";
+        for (auto& r : lib.perfs) perfs += perfRow(lib.banks[(size_t)r.bank].perfs[(size_t)r.index], &lib.banks[(size_t)r.bank]) + "\n";
         for (auto& r : lib.voices) {
             const Item& v = lib.banks[(size_t)r.bank].voices[(size_t)r.index];
             voices += v.name + "\t" + kCategories[v.address ? std::clamp(v.category, 0, 22) : 0] + "\n";
@@ -1700,8 +1712,9 @@ private:
         for (int kind = 0; kind < 3; ++kind) {
             std::string out, stars, marks;
             browsed[kind].clear();
-            auto add = [&](const Target& t, const std::string& from) {
+            auto add = [&](const Target& t) {
                 const Item& it = *itemOf(t);
+                const Library::Ref* ref = refOf(t);
                 const int c = std::clamp(it.category, 0, 22);
                 if (kind < 2 && cat >= 0 && c != cat) return;
                 const std::string code = codeOf(t), &key = keyOf(t);
@@ -1710,21 +1723,21 @@ private:
                 const int mark = markOf(key), only = (int)sel[(size_t)browseMark];
                 if (only ? mark != only : mark == kJunk) return;
                 browsed[kind].push_back(t);
-                out += code + "\t" + (kind == 0 ? perfRow(it) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames"));
-                out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
+                out += code + "\t" + (kind == 0 ? perfRow(it, ref ? &lib.banks[(size_t)ref->bank] : nullptr) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames") + "\t");
+                out += "\t" + placeOf(t) + "\t" + (search.found("text", key) ? searched : "") + "\n";
                 if (search.found("stars", key)) stars += code + "\t1\n";
                 if (mark) marks += code + "\t" + std::to_string(mark) + "\n";
             };
             const bool similar = kind < 2 && get(browseSimilar[kind]) != 0 && !alike[kind].empty();   // from every bank, in their own order
-            std::map<size_t, std::pair<Target, std::string>> alikes;
-            auto list = [&](const Target& t, const std::string& from) {
-                if (!similar) return add(t, from);
-                if (const auto a = alike[kind].find(keyOf(t)); a != alike[kind].end()) alikes.emplace(a->second, std::make_pair(t, from));
+            std::map<size_t, Target> alikes;
+            auto list = [&](const Target& t) {
+                if (!similar) return add(t);
+                if (const auto a = alike[kind].find(keyOf(t)); a != alike[kind].end()) alikes.emplace(a->second, t);
             };
-            for (int i = 0; (all || similar || bank < 0) && itemOf({kind, 0, i}); ++i) list({kind, 0, i}, "Yamaha FS1R");
+            for (int i = 0; (all || similar || bank < 0) && itemOf({kind, 0, i}); ++i) list({kind, 0, i});
             for (int n = 1; const Library::Ref* ref = refOf({kind, n, -1}); ++n)
-                if (all || similar || ref->bank == bank) list({kind, n, -1}, lib.banks[(size_t)ref->bank].name);
-            for (auto& a : alikes) add(a.second.first, a.second.second);
+                if (all || similar || ref->bank == bank) list({kind, n, -1});
+            for (auto& a : alikes) add(a.second);
             st.setData(lists[kind], out);
             st.setData(starLists[kind], stars);
             st.setData(markLists[kind], marks);
@@ -2962,6 +2975,15 @@ private:
         message("Copied " + (e.size() == 1 ? "\"" + name + "\"" : std::to_string(e.size()) + " presets") + " to " + lib.banks[(size_t)k].name);
     }
 
+    // The voice part p of a performance plays: its bank's, the factory's or an internal one; null when it is not there.
+    const Item* voiceOf(const Item& perf, const Bank* bank, int p) const {
+        const uint8_t* q = perf.data() + 192 + 52 * p;
+        const int fv = factoryVoice(q[1], q[2]);
+        return bank && perf.partVoice[p] >= 0 ? &bank->voices[(size_t)perf.partVoice[p]]
+             : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
+             : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
+    }
+
     // A preset's sysex for another bank: a performance is followed by the voices and the Fseq it plays.
     std::vector<uint8_t> copyOf(const Item& it, const Bank* bank) {
         if (it.address >= 0x40) return readdress(it.syx, it.address < 0x60 ? 0x40 : 0x60, 0, 0);
@@ -2969,14 +2991,8 @@ private:
         if (!it.address) return out;   // a DX voice
         const uint8_t* d = it.data();
         auto add = [&](const std::vector<uint8_t>& syx) { out.insert(out.end(), syx.begin(), syx.end()); };
-        for (int p = 0; p < 4; ++p) {
-            const uint8_t* q = d + 192 + 52 * p;
-            const int fv = factoryVoice(q[1], q[2]);
-            const Item* v = bank && it.partVoice[p] >= 0 ? &bank->voices[(size_t)it.partVoice[p]]
-                          : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv]
-                          : q[1] == 1 ? internal(bank, &Bank::voices, q[2]) : nullptr;
-            if (v) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
-        }
+        for (int p = 0; p < 4; ++p)
+            if (const Item* v = voiceOf(it, bank, p)) add(v->address ? readdress(v->syx, 0x40 + p, 0, 0) : v->syx);
         const Item* f = bank && it.fseq >= 0 ? &bank->fseqs[(size_t)it.fseq] : d[0x15] ? internal(d[0x16] & 1 ? &factory : bank, &Bank::fseqs, d[0x17]) : nullptr;
         if (f) add(readdress(f->syx, 0x60, 0, 0));
         return out;

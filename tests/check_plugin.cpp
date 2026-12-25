@@ -340,7 +340,14 @@ int main() {
     const int nb = 2, bonusVoices = a.lines("voice.user.list");
     CHECK(a.lines("perf.user.list") == 4 * 128 + 7 && bonusVoices == 4 * 128 + 7, "the built-in banks hold %d performances and %d voices",
           a.lines("perf.user.list"), bonusVoices);
+    // A row holds its voices, its number in its bank, the bank and what a host sends for it
+    auto shows = [](Rig& r, const char* list, const std::string& row) {
+        CHECK(r.until([&] { return ("\n" + r.data(list)).find("\n" + row + "\t") != std::string::npos; }), "%s has no row \"%s\"", list, row.c_str());
+    };
+    shows(a, "live.browse.perf.list", "A001\tZap !\tSound FX\tReso SE\t001\tFS1R Preset A\tMIDI: bank select MSB 63, LSB 65, program 1");
+    CHECK(a.data("live.browse.voice.list").find("\t\t128\tFS1R Preset K\tMIDI: bank select MSB 63, LSB 11, program 128\t") != std::string::npos, "the last factory voice has not its place");
     a.set("browse.bank", 1);
+    shows(a, "live.browse.perf.list", "U8\tOld Jazz\tPiano\tOLD JAZZ\t008\tYamaha FS1R (Bonus)\t");   // the parts that do not receive are left out
     CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", a.lines("live.browse.perf.list"));
     {   // a WX5 performance plays its own set's Int voices, not Best of DX's voice of the same number
         const int wx = rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1);
@@ -1503,6 +1510,11 @@ int main() {
         CHECK(loads("Shaman"), "Preset A program 2 after a Bonus set loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 63, 64, 0);
         CHECK(loads("Int 1"), "Int program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        for (const auto& [bank, midi] : {std::pair<const char*, const char*>{"5 Live", "\t129\t5 Live\tMIDI: bank select MSB 5, LSB 1, program 1\t"},
+                                         {"Internal", "\t001\tInternal\tMIDI: bank select MSB 63, LSB 64, program 1\t"}}) {
+            m.set("browse.bank", rowOf(m, "bank.list", bank));
+            CHECK(m.until([&] { return m.data("live.browse.perf.list").find(midi) != std::string::npos; }), "%s has no row with \"%s\"", bank, midi);
+        }
         play(0, 5, 1, 1);   // past its 129
         play(0, 6, 0, 0);   // no such bank
         m.until([] { return false; }, 200);
