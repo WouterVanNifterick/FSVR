@@ -902,6 +902,53 @@
    }
   },
   {
+   "type": "button",
+   "name": "similar",
+   "rect": [
+    855,
+    513,
+    112,
+    24
+   ],
+   "layer": 4,
+   "param": "browse.similar.{browse}",
+   "toggle": true,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Similar",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "tip": "Lists the presets most like the one loaded, from every bank",
+   "showIf": {
+    "any": [
+     {
+      "var": "browse",
+      "equals": "perf"
+     },
+     {
+      "var": "browse",
+      "equals": "voice"
+     }
+    ]
+   }
+  },
+  {
    "type": "plate",
    "name": "head_channels",
    "rect": [

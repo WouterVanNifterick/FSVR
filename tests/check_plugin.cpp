@@ -1858,6 +1858,16 @@ int main() {
             CHECK(s.until([&] { return s.lines("live.browse.perf.list") == f.second; }), "feature %d shows %d performances, not %d", f.first, s.lines("live.browse.perf.list"), f.second);
         }
         s.set("browse.find.feature", 0);
+
+        // Similar: other presets of every bank, and its list again when it is off
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
+        s.set("browse.perf", 2);
+        CHECK(s.until([&] { return s.data("live.lcd.perf") == "A002 Shaman"; }), "the second row loaded \"%s\"", s.data("live.lcd.perf").c_str());
+        s.set("browse.similar.perf", 1);
+        CHECK(s.until([&] { return s.data("live.message").find(" presets like \"Shaman\"") != std::string::npos; }), "Similar said \"%s\"", s.data("live.message").c_str());
+        const int alike = std::atoi(s.data("live.message").c_str());   // of synp's 200, a sysex that two banks hold counts once
+        CHECK(alike > 100 && s.until([&] { return s.lines("live.browse.perf.list") == alike; }) && s.data("live.browse.perf.list").find("\tShaman\t") == std::string::npos, "Similar lists %d performances, not %d", s.lines("live.browse.perf.list"), alike);
+        s.set("browse.similar.perf", 0);
         CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
     }
 

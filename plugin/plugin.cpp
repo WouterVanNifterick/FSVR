@@ -635,6 +635,7 @@ private:
     bool fxMenusStale = true, fxStale = true;         // the menus, and the captions and marks, are to be written again
     int partBank[4], partProgram[4], partUser[4], morphX[4], morphY[4], jitterX[4], jitterY[4], morphSeed[4], morphEdit[4];
     int browseBank = -1, browseAll = -1, browseCategory = -1, browsePerf = -1, browseFseq = -1, browseVoice[4], knob[4];
+    int browseSimilar[2] = {-1, -1};
     int browseFocus = -1, partOn[4];   // the Parts page's voice field (the part, from 1) and its lamps
     int perfCategory = -1, edited = -1, saveBank = -1, itemCategory = -1, itemReadonly = -1, itemKind = -1, bankReadonly = -1;
     // The user performance, each part's user voice and the user Fseq loaded, by U number: what the browser lights.
@@ -741,6 +742,8 @@ private:
         itemCategory = P("item.category"); itemReadonly = P("item.readonly"); itemKind = P("item.kind"); bankReadonly = P("bank.readonly");
         browseBank = P("browse.bank"); browseAll = P("browse.all"); browseCategory = P("browse.category"); browsePerf = P("browse.perf"); browseFseq = P("browse.fseq");
         browseFocus = P("browse.focus");
+        browseSimilar[0] = P("browse.similar.perf");
+        browseSimilar[1] = P("browse.similar.voice");
         for (size_t i = 0; i < st.size(); ++i)
             if (st.def(i).id.rfind("browse.find.", 0) == 0) browseFind.push_back((int)i);
         for (int p = 0; p < 4; ++p) {
@@ -1357,6 +1360,8 @@ private:
             search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
         }
         findTags();
+        for (int kind : {0, 1})
+            if (moved(browseSimilar[kind])) findSimilar(kind);
         if (moved(browsePerf) && get(browsePerf) >= 1) pick(0, (int)get(browsePerf), 0);
         if (moved(browseFseq) && get(browseFseq) >= 1) pick(2, (int)get(browseFseq), 0);
         for (int p = 0; p < 4; ++p)
@@ -1668,14 +1673,21 @@ private:
                 out += "\t" + from + "\t" + (search.found("text", key) ? searched : "") + "\n";
                 if (search.found("stars", key)) stars += code + "\t1\n";
             };
-            for (int i = 0; (all || bank < 0) && itemOf({kind, 0, i}); ++i) add({kind, 0, i}, "Yamaha FS1R");
+            const bool similar = kind < 2 && get(browseSimilar[kind]) != 0 && !alike[kind].empty();   // from every bank, in their own order
+            std::map<size_t, std::pair<Target, std::string>> alikes;
+            auto list = [&](const Target& t, const std::string& from) {
+                if (!similar) return add(t, from);
+                if (const auto a = alike[kind].find(keyOf(t)); a != alike[kind].end()) alikes.emplace(a->second, std::make_pair(t, from));
+            };
+            for (int i = 0; (all || similar || bank < 0) && itemOf({kind, 0, i}); ++i) list({kind, 0, i}, "Yamaha FS1R");
             for (int n = 1; const Library::Ref* ref = refOf({kind, n, -1}); ++n)
-                if (all || ref->bank == bank) add({kind, n, -1}, lib.banks[(size_t)ref->bank].name);
+                if (all || similar || ref->bank == bank) list({kind, n, -1}, lib.banks[(size_t)ref->bank].name);
+            for (auto& a : alikes) add(a.second.first, a.second.second);
             st.setData(lists[kind], out);
             st.setData(starLists[kind], stars);
         }
         syncBrowse();
-        st.setData("live.browse.view", (all ? "all" : std::to_string(bank)) + " " + std::to_string(cat));   // last: another view opens on its lit row or its top
+        st.setData("live.browse.view", (all ? "all" : std::to_string(bank)) + " " + std::to_string(cat) + " " + std::to_string(alike[0].size() + alike[1].size()));   // last: another view opens on its lit row or its top
     }
 
     // The dropdowns under the lists: each asks for a tag, its param's name after browse.find. and its item's label.
@@ -1688,6 +1700,28 @@ private:
         if (text == tagged) return;
         tagged = text;
         search.find("tags", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
+    }
+
+    // Similar lists the presets that share the most of its tags with the performance loaded, or the part's voice (synp's
+    // similar), the most alike first. It stays that preset's while others are loaded from the list.
+    std::map<std::string, size_t> alike[2];   // a performance's or a voice's place, by its key
+    void findSimilar(int kind) {
+        alike[kind].clear();
+        const Target t = nowPlaying(kind, selectedPart());
+        const Item* it = itemOf(t);
+        if (get(browseSimilar[kind]) != 0 && !it) message("Load a preset first");
+        else if (get(browseSimilar[kind]) != 0) {
+            const Value query = valueOf({{"kind", Value::string(kind ? "voice" : "performance")}, {"entries", Value::boolean(true)}});
+            search.call(valueOf({{"op", Value::string("similar")}, {"key", Value::string(keyOf(t))}, {"query", query}, {"limit", Value::number(200)}}),
+                        [this, kind, name = it->name](const Value& answer) {
+                            const Value* ok = answer.get("ok");
+                            if (!ok) return;
+                            for (auto& row : ok->get("rows")->items) alike[kind].emplace(row.get("key")->str(), alike[kind].size());
+                            message(std::to_string(alike[kind].size()) + " presets like \"" + name + "\"");
+                            writeRows();
+                        });
+        }
+        writeRows();
     }
 
     // The browser lights what is loaded (nothing when the list does not have it), so a click on any other row loads it,

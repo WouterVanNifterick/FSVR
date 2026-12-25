@@ -373,7 +373,7 @@ int main() {
         CHECK(u.until([&] { return u.data("perf.name") == "Silence EG 0" && u.is("perf.user", userPerf); }), "Previous left \"%s\" at U%g",
               u.data("perf.name").c_str(), u.get("perf.user"));
         u.row("pages/library/banks", 1);   // Bonus
-        CHECK(u.until([&] { return u.data("live.browse.view") == "0 -2" && u.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("live.browse.perf.list"));
+        CHECK(u.until([&] { return u.data("live.browse.view") == "0 -2 0" && u.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", u.lines("live.browse.perf.list"));
         const int bonusCount = u.lines("live.browse.perf.list");
         u.row("pages/library/perfs", 0);   // the first user performance in the library
         CHECK(u.until([&] { return u.is("perf.user", 1) && u.is("perf.bank", 1) && u.data("perf.name") != "Silence EG 0"; }), "the first user performance did not load");
@@ -397,7 +397,7 @@ int main() {
         CHECK(u.until([&] { return u.is("perf.user", 1) && u.data("perf.name") == bonusFirst; }), "Next twice from U%d left U%g at \"%s\"",
               bonusCount - 1, u.get("perf.user"), u.data("perf.name").c_str());
         u.row("pages/library/banks", 0);   // back to the factory bank
-        CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2" && u.lines("live.browse.perf.list") == 384; }),
+        CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2 0" && u.lines("live.browse.perf.list") == 384; }),
               "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));
         u.row("pages/library/perfs", 0);
         CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.bank", 0); }), "Zap ! did not load (\"%s\")", u.data("perf.name").c_str());

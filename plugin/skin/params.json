@@ -36950,6 +36950,22 @@
   "host": false
  },
  {
+  "id": "browse.similar.perf",
+  "name": "Browse Similar Performances",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.similar.voice",
+  "name": "Browse Similar Voices",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "fseq.position",
   "name": "Fseq Position",
   "min": 0,

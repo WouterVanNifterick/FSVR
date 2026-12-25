@@ -95,6 +95,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Select several** with Ctrl+click and Shift+click (Cmd on a Mac), which load nothing. Star, Delete, Paste Attributes and a drag are then for all of them.
 - **Drop files or a folder on the editor** to import them, as the Import menu does. A file nothing can be read in is named on the status line, with the reason.
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
+- **Similar**, under the lists, shows the performances or voices most like the one loaded, from every bank, the most alike first. It keeps that list while you load presets from it; click it again to leave it.
 - **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.
 - **Search** at the top right shows the presets that hold what you type: in their name, code, category or bank, or in the tags, author and notes of a `.synp`.
 - **All**, above the banks, lists every bank's presets together, to search them all at once.
