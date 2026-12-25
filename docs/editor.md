@@ -86,6 +86,7 @@ The unit holds 128 internal performances, 128 voices (or 64 and six Fseqs). FSVR
 - **The feature filter** under the lists (`browse.find.feature`) shows the presets with one of synp's `feature:` tags, which `plugin/preset_features.h` reads from their sysex when the library's catalog is made; the search box takes the tags too (`feature:mono`). A dropdown bound to a param named `browse.find.<key>` filters by the tag `<key>:<its label>` with no more code.
 - **A part plays the voice it shows.** A user performance's parts playing its bank's voices (the ones saved after it, or its bank's Int voices) take those voices' U numbers, so the browser lights them.
 - **The lit row is what plays.** The lists light the loaded performance, each part's voice and the Fseq when they show them, and nothing when they come from elsewhere.
+- **Own tags.** `dialog_tags` edits a preset's as one line; synp keeps them with the stars in `library-state.json`. The menu under the lists (`live.tag.menu`) stores the one shown as the text data `browse.tag`, by name, so a session keeps it when the list of tags changes.
 
 ## Unit-only settings without controls
 

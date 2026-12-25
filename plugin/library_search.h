@@ -39,6 +39,7 @@ public:
     void call(synp::json::Value request, std::function<void(const synp::json::Value&)> done);
     // Takes in what the library answered since the last poll: true when something else is found, or the library changed.
     bool poll();
+    int changes() const { return changes_; }   // how often the library changed
 
 private:
     struct Inbox;
@@ -53,6 +54,7 @@ private:
     std::shared_ptr<Inbox> inbox_;
     std::map<std::string, Query> queries_;
     bool wrote_ = false, news_ = false;
+    int changes_ = 0;
 };
 
 } // namespace fsvr

@@ -828,6 +828,37 @@
    ]
   },
   {
+   "type": "dropdown",
+   "name": "tag",
+   "rect": [
+    395,
+    513,
+    120,
+    22
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "{data:browse.tag|Any Tag}",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    8,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    1,
+    1
+   ],
+   "itemsData": "live.tag.menu",
+   "tip": "Shows only the presets with this tag of your own"
+  },
+  {
    "type": "plate",
    "name": "head_category",
    "rect": [
@@ -1186,6 +1217,16 @@
      }
     },
     {
+     "label": "Tags",
+     "value": 9,
+     "action": {
+      "modal": "dialog_tags",
+      "data": {
+       "tags.request": "open"
+      }
+     }
+    },
+    {
      "separator": true
     },
     {
@@ -1381,6 +1422,16 @@
      }
     },
     {
+     "label": "Tags",
+     "value": 9,
+     "action": {
+      "modal": "dialog_tags",
+      "data": {
+       "tags.request": "open"
+      }
+     }
+    },
+    {
      "separator": true
     },
     {
@@ -1572,6 +1623,16 @@
      "action": {
       "data": {
        "item.request": "paste"
+      }
+     }
+    },
+    {
+     "label": "Tags",
+     "value": 9,
+     "action": {
+      "modal": "dialog_tags",
+      "data": {
+       "tags.request": "open"
       }
      }
     },

@@ -1068,6 +1068,7 @@ private:
                 std::lock_guard<std::mutex> g(ctl);
                 starClicks();
                 if (search.poll()) writeRows();
+                if (tagsLook != search.changes()) tagsLook = search.changes(), listTags();
             }
             if (n % 2 == 0) harmonics();
             if (n % 3 == 1) waves();
@@ -1355,6 +1356,10 @@ private:
         if (bank && get(browseCategory) != 0) put(browseCategory, 0);   // another bank opens on All, never on an empty filter
         if (bank && !st.data("live.browse.filter").empty()) st.setData("live.browse.filter", "");   // nor with the last bank's text in the filter box
         if (bank | moved(browseCategory) | moved(browseAll)) writeRows();
+        if (const std::string t = st.data("browse.tag"); t != ownTag) {
+            ownTag = t;
+            search.find("own tag", t.empty() ? Value() : valueOf({{"userTags", Value::strings({t})}}));
+        }
         if (const std::string text = st.data("live.browse.filter"); text != searched) {
             searched = text;
             search.find("text", text.empty() ? Value() : valueOf({{"text", Value::string(text)}}));
@@ -1667,6 +1672,7 @@ private:
                 const int c = std::clamp(it.category, 0, 22);
                 if (kind < 2 && cat >= 0 && c != cat) return;
                 const std::string code = codeOf(t), &key = keyOf(t);
+                if (!ownTag.empty() && !search.found("own tag", key)) return;
                 if (!tagged.empty() && !search.found("tags", key)) return;
                 browsed[kind].push_back(t);
                 out += code + "\t" + (kind == 0 ? perfRow(it) : it.name + "\t" + (kind == 1 ? kCategories[c] : std::to_string(it.frames) + " frames"));
@@ -1836,6 +1842,7 @@ private:
         if (std::string c = st.data("bank.context"); c != bankSeen) describeBank(bankSeen = c);
         if (std::string r = take("item.request"); !r.empty()) itemRequest(r);
         if (std::string r = take("bank.request"); !r.empty()) bankRequest(r);
+        if (std::string r = take("tags.request"); !r.empty()) tagsRequest(r);
         if (std::string path = take("fseq.export"); !path.empty()) exportFseq(path);
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
@@ -2185,11 +2192,61 @@ private:
     // New sysex gives a preset of a .syx another key: what the user said of it goes along.
     void rekeyed(const std::string& was, const std::string& now) {
         if (was == now) return;
+        search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(was)}}), [this, was, now](const Value& answer) { setTags(was, tagsIn(answer), {}), setTags(now, {}, tagsIn(answer)); });
         if (search.found("stars", was)) star({was}, false), star({now}, true);
     }
 
     void toggleStar(const Target& t) {
         if (itemOf(t)) star({keyOf(t)}, !search.found("stars", keyOf(t)));
+    }
+
+    // The user's own tags (synp's), edited in dialog_tags as one line with a comma between them, and the menu under the lists
+    // that shows one of them, by its name in the text data browse.tag.
+    std::string ownTag, tagsKey;             // the tag shown, and the preset the dialog is on
+    std::vector<std::string> tagsWere;       // and its tags when it opened
+
+    static std::vector<std::string> tagsIn(const Value& answer) {
+        const Value *ok = answer.get("ok"), *row = ok ? ok->get("row") : nullptr;
+        return row ? row->get("userTags")->stringList() : std::vector<std::string>();
+    }
+
+    void setTags(const std::string& key, const std::vector<std::string>& were, const std::vector<std::string>& now) {
+        if (were == now) return;
+        search.change(valueOf({{"op", Value::string("tag")}, {"keys", Value::strings({key})}, {"remove", Value::strings(were)}, {"add", Value::strings(now)}}), "own tag",
+                      std::find(now.begin(), now.end(), ownTag) != now.end());
+    }
+
+    void tagsRequest(const std::string& r) {
+        std::lock_guard<std::mutex> g(ctl);
+        if (r == "open") {
+            if (!itemOf(target)) return;
+            search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(tagsKey = keyOf(target))}}), [this](const Value& answer) {
+                std::string line;
+                for (auto& t : tagsWere = tagsIn(answer)) line += (line.empty() ? "" : ", ") + t;
+                st.setData("item.tags", line);
+            });
+            return;
+        }
+        std::vector<std::string> now;
+        std::istringstream line(st.data("item.tags"));
+        for (std::string t; std::getline(line, t, ',');)
+            if (t = trimmed(t); !t.empty() && std::find(now.begin(), now.end(), t) == now.end()) now.push_back(t);
+        setTags(tagsKey, tagsWere, now);
+    }
+
+    int tagsLook = -1;   // the library's changes() when they were listed
+    void listTags() {
+        const Value query = valueOf({{"entries", Value::boolean(true)}, {"junk", Value::string("show")}});
+        search.call(valueOf({{"op", Value::string("tags")}, {"query", query}, {"limit", Value::number(10000)}}), [this](const Value& answer) {
+            const Value *ok = answer.get("ok"), *tags = ok ? ok->get("tags") : nullptr;
+            if (!tags) return;
+            std::set<std::string> own;
+            for (auto& t : tags->items)
+                if (t.get("source")->str() == "user") own.insert(synp::tagOf(t.get("key")->str(), t.get("value")->str()));
+            std::string menu = "Any Tag\tbrowse.tag=\n";
+            for (auto& t : own) menu += hollow::menuLine(t) + "\tbrowse.tag=" + t + "\n";
+            st.setData("live.tag.menu", menu);
+        });
     }
 
     // The Init Patch's file: Init.synp, else an Init.fsvr as FSVR wrote it before patch files (XML); "" for none.

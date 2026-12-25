@@ -174,6 +174,7 @@ bool LibrarySearch::poll() {
     for (auto& a : answers) a();
     if (changed) {
         news_ = true;
+        ++changes_;
         for (auto& q : queries_) ask(q.first);
     }
     return std::exchange(news_, false);

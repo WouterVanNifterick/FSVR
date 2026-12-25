@@ -98,6 +98,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Similar**, under the lists, shows the performances or voices most like the one loaded, from every bank, the most alike first. It keeps that list while you load presets from it; click it again to leave it.
 - **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.
 - **Search** at the top right shows the presets that hold what you type: in their name, code, category or bank, or in the tags, author and notes of a `.synp`.
+- **Your own tags**: choose **Tags** in a preset's right-click menu and type them with a comma between them. **Search** finds them, and **Any Tag**, under the lists, shows the presets with one of them.
 - **All**, above the banks, lists every bank's presets together, to search them all at once.
 - **Any Feature**, under the banks, narrows a list to the presets that use an Fseq, formant or unvoiced operators, or a mono or poly part.
 - **Messages** from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
