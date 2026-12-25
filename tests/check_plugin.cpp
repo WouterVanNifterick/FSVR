@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -92,6 +93,14 @@ static int rowOf(const Rig& a, const char* key, const std::string& text, int fie
         p = e + 1;
     }
     return 0;
+}
+
+// The Bank column's names, a line each: a bank's, then its sections', two spaces in.
+static std::string bankNames(const Rig& a) {
+    std::string names;
+    std::istringstream rows(a.data("bank.list"));
+    for (std::string row; std::getline(rows, row);) names += row.substr(0, row.find('\t')) + "\n";
+    return names;
 }
 
 // The fundamental of a held C4 in Hz: the left channel's last 4096 samples after a third of a second,
@@ -334,10 +343,10 @@ int main() {
     }
 
     // The built-in banks lead the list, read only, under the factory's: the Bonus Tool Pack's four sets and the Templates.
-    const std::string builtins = "Yamaha FS1R (Bonus)\nTemplates\n";
-    CHECK(a.data("bank.list") == builtins && a.data("save.bank.list").empty(), "an empty library lists \"%s\", and Save offers \"%s\"",
+    const std::string builtins = "  Preset A\n  Preset B\n  Preset C\nFS1R Bonus\n  Best of DX\n  Popular\n  Cyber\n  WX5\nTemplates\n";
+    CHECK(bankNames(a) == builtins && a.data("save.bank.list").empty(), "an empty library lists \"%s\", and Save offers \"%s\"",
           a.data("bank.list").c_str(), a.data("save.bank.list").c_str());
-    const int nb = 2, bonusVoices = a.lines("voice.user.list");
+    const int nb = 9, bonusVoices = a.lines("voice.user.list");
     CHECK(a.lines("perf.user.list") == 4 * 128 + 7 && bonusVoices == 4 * 128 + 7, "the built-in banks hold %d performances and %d voices",
           a.lines("perf.user.list"), bonusVoices);
     // A row holds its voices, its number in its bank, the bank and what a host sends for it
@@ -346,25 +355,30 @@ int main() {
     };
     shows(a, "live.browse.perf.list", "A001\tZap !\tSound FX\tReso SE\t001\tFS1R Preset A\tMIDI: bank select MSB 63, LSB 65, program 1");
     CHECK(a.data("live.browse.voice.list").find("\t\t128\tFS1R Preset K\tMIDI: bank select MSB 63, LSB 11, program 128\t") != std::string::npos, "the last factory voice has not its place");
-    a.set("browse.bank", 1);
-    shows(a, "live.browse.perf.list", "U8\tOld Jazz\tPiano\tOLD JAZZ\t008\tYamaha FS1R (Bonus)\t");   // the parts that do not receive are left out
+    a.set("browse.bank", 2);
+    shows(a, "live.browse.perf.list", "B001\tSweepy Voice");
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", a.lines("live.browse.perf.list"));
+    a.set("browse.bank", 4);
+    shows(a, "live.browse.perf.list", "U8\tOld Jazz\tPiano\tOLD JAZZ\t008\tFS1R Best of DX\tMIDI: bank select MSB 63, LSB 68, program 8");   // the parts that do not receive are left out
     CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", a.lines("live.browse.perf.list"));
     {   // a WX5 performance plays its own set's Int voices, not Best of DX's voice of the same number
         const int wx = rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1);
         a.set("browse.perf", wx);
         CHECK(wx && a.until([&] { return a.data("perf.user.name") == "Wx BadMoog" && a.data("morph.p1.bl") == "Syn Bass"; }),
               "Wx BadMoog loaded \"%s\" on part 1", a.data("morph.p1.bl").c_str());
-        a.st->setData("bank.context", "1\tYamaha FS1R (Bonus)");
+        a.st->setData("bank.context", "6\t  Popular");   // a section's menu is its bank's
         a.run(4);   // the worker describes the row before the request names it
         a.st->setData("live.message", "");
         a.st->setData("bank.request", "delete");
-        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }) && a.data("bank.list") == builtins,
+        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }) && a.data("bank.name") == "FS1R Bonus" && bankNames(a) == builtins,
               "deleting the Bonus bank said \"%s\"", a.data("live.message").c_str());
         a.st->setData("item.context", "0\tU" + std::to_string(rowOf(a, "perf.user.list", "Wx BadMoog")) + "\tWx BadMoog");
-        CHECK(a.until([&] { return a.data("item.name") == "Wx BadMoog" && a.is("item.readonly", 1) && a.data("item.bank") == "Yamaha FS1R (Bonus)"; }),
+        CHECK(a.until([&] { return a.data("item.name") == "Wx BadMoog" && a.is("item.readonly", 1); }),
               "a Bonus preset did not describe itself read only");
     }
-    a.set("browse.bank", 2);
+    a.set("browse.bank", 8);
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 128 && rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1); }), "WX5 lists %d performances", a.lines("live.browse.perf.list"));
+    a.set("browse.bank", 9);
     CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", a.lines("live.browse.perf.list"));
     a.set("browse.perf", 1);
     CHECK(a.until([&] { return a.data("perf.user.name") == "Init Patch"; }), "the Init Patch template did not load");
@@ -407,13 +421,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\n" && a.data("bank.list").find("Test Bank\t\t\tSysEx\t") != std::string::npos; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -1186,7 +1200,7 @@ int main() {
         request("patch.import", (tmp / "my-pack.synpack").u8string());
         CHECK(a.until([&] { return a.data("perf.name") == "Pack 2"; }) && fs::exists(lib / "Mine.synpack"), "importing a pack loaded \"%s\" (\"%s\")",
               a.data("perf.name").c_str(), a.data("live.message").c_str());
-        CHECK(lineOf("bank.list", "Mine") == 3 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in two", lineOf("bank.list", "Mine"));
+        CHECK(lineOf("bank.list", "Mine") == nb + 1 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in ones", lineOf("bank.list", "Mine"));
         const int n = lineOf("perf.user.list", "Pack 2");
         CHECK(n && lineOf("perf.user.list", "Pack 10") == n + 1, "the pack's presets are U%d and U%d", n, lineOf("perf.user.list", "Pack 10"));
         a.st->setData("item.context", "0\tU" + std::to_string(n) + "\tPack 2");
@@ -1197,7 +1211,7 @@ int main() {
         context("Mine");
         a.st->setData("bank.new_name", "Ours");
         request("bank.request", "rename");
-        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == 3; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
+        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == nb + 1; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
         context("Ours");
         request("bank.request", "unpack");
         CHECK(a.until([&] { return rowOf(a, "save.bank.list", "Ours") > 0; }), "Edit Pack made no bank to save in (\"%s\")", a.data("live.message").c_str());
@@ -1515,6 +1529,10 @@ int main() {
             m.set("browse.bank", rowOf(m, "bank.list", bank));
             CHECK(m.until([&] { return m.data("live.browse.perf.list").find(midi) != std::string::npos; }), "%s has no row with \"%s\"", bank, midi);
         }
+        const int live = rowOf(m, "bank.list", "5 Live");   // and its sections, 128 programs each
+        CHECK(rowOf(m, "bank.list", "  1-128") == live + 1 && rowOf(m, "bank.list", "  129") == live + 2, "5 Live has not its two sections");
+        m.set("browse.bank", live + 2);
+        CHECK(m.until([&] { return m.lines("live.browse.perf.list") == 1 && rowOf(m, "live.browse.perf.list", "Live 129", 1); }), "its second lists %d performances", m.lines("live.browse.perf.list"));
         play(0, 5, 1, 1);   // past its 129
         play(0, 6, 0, 0);   // no such bank
         m.until([] { return false; }, 200);
@@ -1645,8 +1663,10 @@ int main() {
               a.lines("live.browse.perf.list"), a.lines("live.browse.voice.list"), a.lines("live.browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
         const std::string ui = a.st->ui();
         a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
-        drop("A001", to);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag To") == to + 8; }), "the Voices tab has not the factory's eleven sections");
+        drop("A001", to + 8);
         a.st->setUi(ui);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag To") == to; }), "the Performances tab has not its three sections back");
         CHECK(a.lines("live.browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("live.browse.voice.list"), voices + 1);
         for (const char* perf : {"Set Perf", "Unit Perf"}) {
             a.set("browse.perf", rowOf(a, "live.browse.perf.list", perf, 1));
@@ -2154,7 +2174,7 @@ int main() {
     // Measure Sounds gives the presets listed their character, for the filter to find
     {
         Rig s;
-        s.set("browse.bank", 2);
+        s.set("browse.bank", rowOf(s, "bank.list", "Templates"));
         CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", s.lines("live.browse.perf.list"));
         s.st->setData("live.measure.request", "1");
         CHECK(s.until([&] { return s.data("live.message") == "Measured 7 sounds, 0 to go"; }, 30000), "measuring said \"%s\"", s.data("live.message").c_str());

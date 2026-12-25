@@ -850,6 +850,10 @@
    "tiles": 9,
    "surface": false
   },
+  "library/fold": {
+   "tiles": 2,
+   "surface": false
+  },
   "library/toolbar_bar": {
    "slice": [
     0,

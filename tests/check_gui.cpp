@@ -132,11 +132,21 @@ struct Ui {   // one instance and its editor, run a block and a GUI tick at a ti
         gui.rightUp(x, y, false);
         run(2);
     }
+    int bankShown(int n) const {   // where the Bank column shows its row n: the sections of the banks before it are folded away
+        std::istringstream rows(st->data("bank.list"));
+        int folded = 0, own = 0;
+        std::string row;
+        for (int k = 1; k <= n && std::getline(rows, row); ++k)
+            if (row.compare(0, 1, " ") == 0) ++own;
+            else folded += own, own = 0;
+        return n - folded;
+    }
     // A list's row n (browser lists: 23 px rows, 2 px apart), counted from the list's top as it is scrolled.
     bool row(const std::string& list, int n, bool right = false) {
         Rect r;
         run();   // the list scrolled to what it now shows
         if (!rect(list, r)) return false;
+        if (list == "pages/library/banks") n = bankShown(n);
         const int x = r.x + 60, y = r.y + n * 25 + 11;
         if (right) rclickAt(x, y);
         else clickAt(x, y);
@@ -414,6 +424,25 @@ int main() {
         u.row("pages/library/banks", 0);   // back to the factory bank
         CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2 0" && u.lines("live.browse.perf.list") == 384; }),
               "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));
+        {   // its mark unfolds its sections: three of performances, eleven of voices
+            Rect r;
+            CHECK(u.rect("pages/library/banks", r), "the Bank column is not on the page");
+            u.clickAt(r.x + 5, r.y + 11);
+            u.row("pages/library/banks", 2);
+            CHECK(u.until([&] { return u.data("live.browse.view") == "-1.1 -2 0" && u.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", u.lines("live.browse.perf.list"));
+            u.shot("library_sections");
+            u.click("pages/library/tab_voice");
+            CHECK(u.until([&] { return u.lineOf("bank.list", "  Preset K") == 11; }) && u.data("live.browse.view") == "-1.1 -2 0", "the Voices tab has not the voices' sections");
+            u.row("pages/library/banks", 11);
+            CHECK(u.until([&] { return u.data("live.browse.view") == "-1.10 -2 0" && u.lines("live.browse.voice.list") == 128; }), "Preset K lists %d voices", u.lines("live.browse.voice.list"));
+            u.click("pages/library/tab_perf");   // which has no K
+            CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2 0" && u.lines("live.browse.perf.list") == 384; }), "back on Performances the bank lists %d", u.lines("live.browse.perf.list"));
+            u.clickAt(r.x + 5, r.y + 11);
+            u.row("pages/library/banks", 1);
+            CHECK(u.until([&] { return u.data("live.browse.view") == "0 -2 0"; }), "the folded bank shows its sections still");
+            u.row("pages/library/banks", 0);
+            CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2 0"; }), "the factory bank did not come back");
+        }
         u.row("pages/library/perfs", 0);
         CHECK(u.until([&] { return u.data("perf.name") == "Zap !" && u.is("perf.bank", 0); }), "Zap ! did not load (\"%s\")", u.data("perf.name").c_str());
         CHECK(u.shows("topbar/next_patch") && !u.shows("topbar/next_user_patch"), "a factory performance shows the user arrows");
@@ -2976,7 +3005,7 @@ int main() {
         {   // a preset dragged onto a bank
             Rect from{}, to{};
             if (u.rect("pages/library/perfs", from) && u.rect("pages/library/banks", to))
-                u.drag(from.x + 80, from.y + 11, to.x + 40 - from.x - 80, to.y + bankRow * 25 - from.y);
+                u.drag(from.x + 80, from.y + 11, to.x + 40 - from.x - 80, to.y + u.bankShown(bankRow) * 25 - from.y);
             CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 2; }), "a preset dragged onto its bank left %d there (%s)", u.lines("live.browse.perf.list"),
                   u.data("live.message").c_str());
             u.row("pages/library/perfs", 1, true);

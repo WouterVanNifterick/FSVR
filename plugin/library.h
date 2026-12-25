@@ -83,9 +83,11 @@ private:
     std::string stamp_;
 };
 
-// A bank's line in bank.list: its name, then "Pack", "Bank" (a folder) or "SysEx" in a cell of its own, so an optional
-// menu item with that cell in its label shows on that kind alone.
-std::string bankRow(const Bank& b);
+// The names of a bank's sections: its pages of 128 programs, as bank select LSB counts them. None when one page holds them all.
+std::vector<std::string> sections(const Bank& b, std::vector<Item> Bank::*list);
+// A bank's line in bank.list: its name, or a section's, two spaces in; then "Pack", "Bank" (a folder) or "SysEx" in a cell
+// of its own, so an optional menu item with that cell in its label shows on that kind alone; then the bank's name.
+std::string bankRow(const Bank& b, const std::string& section = "");
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden
 // ones passed over. False when the folders hold more than kImportFiles (err says so), so a whole disk is refused.

@@ -746,11 +746,22 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     return true;
 }
 
-std::string bankRow(const Bank& b) {
+std::vector<std::string> sections(const Bank& b, std::vector<Item> Bank::*list) {
+    int last = 0;
+    for (const Item& it : b.*list) last = std::max(last, it.program);
+    std::vector<std::string> out;
+    for (int from = 1; last > 128 && from <= last; from += 128) {
+        const int to = std::min(from + 127, last);
+        out.push_back(out.size() < b.sections.size() ? b.sections[out.size()] : std::to_string(from) + (to > from ? "-" + std::to_string(to) : ""));
+    }
+    return out;
+}
+
+std::string bankRow(const Bank& b, const std::string& section) {
     std::error_code ec;
     const fs::path at = fs::u8path(b.path);
-    const char* kind = b.path.empty() ? "" : lower(at.extension().u8string()) == ".synpack" ? "\tPack" : fs::is_directory(at, ec) ? "\t\tBank" : "\t\t\tSysEx";
-    return b.name + kind + "\n";
+    const char* kind = b.path.empty() ? "\t\t\t" : lower(at.extension().u8string()) == ".synpack" ? "\tPack\t\t" : fs::is_directory(at, ec) ? "\t\tBank\t" : "\t\t\tSysEx";
+    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {
