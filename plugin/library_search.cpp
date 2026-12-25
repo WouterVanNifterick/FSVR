@@ -1,5 +1,7 @@
 #include "library_search.h"
+#include "library.h"
 #include "preset_features.h"
+#include "sounds.h"
 #include "synp/library.h"
 #include "synp/synp.h"
 #include <algorithm>
@@ -16,12 +18,12 @@ constexpr size_t kPage = 10000;   // the most synp answers at once
 
 // Tells synp what a .syx holds, item by item, as readPatches reads it.
 class Adapter final : public synp::Adapter {
-    std::vector<fsvr::Item> presets;   // the voices a performance plays from PrA to PrK
+    const std::shared_ptr<const Bank> factory;   // its voices are what a performance plays from PrA to PrK
 
 public:
-    explicit Adapter(std::vector<fsvr::Item> p) : presets(std::move(p)) {}
+    explicit Adapter(std::shared_ptr<const Bank> f) : factory(std::move(f)) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "2"; }
+    std::string version() const override { return "3"; }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -34,7 +36,8 @@ public:
     }
 
     bool contents(const std::vector<uint8_t>& bytes, std::vector<Item>& out) const override {
-        const Bank b = readPatches(bytes, "");
+        Bank b = readPatches(bytes, "");
+        tieInternals(b);
         auto add = [&](const std::vector<fsvr::Item>& items, const char* kind) {
             for (auto& it : items) {
                 if (it.ofVoice) continue;   // made for a voice, not in the file
@@ -46,8 +49,9 @@ public:
                     one.category = {synp::midiCategory(it.category)};
                     one.categoryNative = synp::kFs1rCodes[it.category];
                 }
-                one.generated = featuresOf(it, b.voices, presets);
+                one.generated = featuresOf(it, b.voices, factory->voices);
                 one.bytes = it.syx;
+                one.loads = loadsOf(it, b);
                 out.push_back(std::move(one));
             }
         };
@@ -74,13 +78,18 @@ LibrarySearch::~LibrarySearch() {
 }
 
 bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
-                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err) {
+                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, const Bank& factoryBank, std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
     c.watch = 0;   // FSVR looks for changes itself, and asks for a refresh
-    c.adapters = {std::make_shared<Adapter>(std::move(presets))};
+    const auto presets = std::make_shared<const Bank>(factoryBank);
+    c.adapters = {std::make_shared<Adapter>(presets)};
+    const auto play = [presets](const synp::AnalyserItem& it, int key, int velocity, double seconds, synp::Sound& out) {
+        return playNote(*presets, it, key, velocity, seconds, out);
+    };
+    c.analysers = {synp::characterAnalyser(play, "1")};   // another when the engine sounds different
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";
@@ -105,7 +114,10 @@ bool LibrarySearch::open(const std::string& userData, const std::string& folder,
 }
 
 void LibrarySearch::call(Value request, std::function<void(const Value&)> done) {
-    if (!lib_) return;
+    if (!lib_) {
+        if (done) done(Value());
+        return;
+    }
     wrote_ |= !done;
     lib_->call(std::move(request), [box = inbox_, done = std::move(done)](Value answer) {
         if (!done) return;

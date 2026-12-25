@@ -2090,6 +2090,18 @@ int main() {
         writeBytes(file, std::vector<uint8_t>(good.begin(), good.end()));
     }
 
+    // Measure Sounds gives the presets listed their character, for the filter to find
+    {
+        Rig s;
+        s.set("browse.bank", 2);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", s.lines("live.browse.perf.list"));
+        s.st->setData("live.measure.request", "1");
+        CHECK(s.until([&] { return s.data("live.message") == "Measured 7 sounds, 0 to go"; }, 30000), "measuring said \"%s\"", s.data("live.message").c_str());
+        s.set("browse.find.character", 2);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") > 0 && s.lines("live.browse.perf.list") < 7; }, 10000), "%d of the Templates are dark", s.lines("live.browse.perf.list"));
+        s.set("browse.find.character", 0);
+    }
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {

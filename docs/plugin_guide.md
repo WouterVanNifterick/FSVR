@@ -102,6 +102,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Your own tags**: choose **Tags** in a preset's right-click menu and type them with a comma between them. **Search** finds them, and **Any Tag**, under the lists, shows the presets with one of them.
 - **All**, above the banks, lists every bank's presets together, to search them all at once.
 - **Any Feature**, under the banks, narrows a list to the presets that use an Fseq, formant or unvoiced operators, or a mono or poly part.
+- **Any Character**, beside it, narrows a list to the bright, dark, fast or slow sounds. Click **Measure Sounds** first: it plays a note of every preset listed, in the background and unheard.
 - **Messages** from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
 - **Grid**, above the list at the right, shows the presets as cells instead of rows, so more of them fit.
 - **Right-click a preset** to delete or rename it, or to edit, copy or paste its attributes (its category). The built-in banks' presets are read only, but their attributes open to read and copy.

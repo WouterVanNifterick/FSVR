@@ -1422,12 +1422,10 @@ private:
         bonus.name = "Yamaha FS1R (Bonus)";
         for (const char* f : {"1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx"}) {
             Bank b = readPatches(factoryBytes(f), "");
-            const int base = (int)bonus.voices.size();
+            tieInternals(b);
             for (Item& perf : b.perfs) {
-                for (int p = 0; p < 4; ++p) {
-                    const uint8_t* q = perf.data() + 192 + 52 * p;
-                    if (const Item* v = q[1] == 1 ? internal(&b, &Bank::voices, q[2]) : nullptr) perf.partVoice[p] = base + (int)(v - b.voices.data());
-                }
+                for (int& v : perf.partVoice)
+                    if (v >= 0) v += (int)bonus.voices.size();
                 bonus.perfs.push_back(perf);
             }
             bonus.voices.insert(bonus.voices.end(), b.voices.begin(), b.voices.end());
@@ -1507,15 +1505,6 @@ private:
         }
         // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
         if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
-    }
-
-    // A bank's internal memory item by its number: the bulk dumped from that number, else the n-th.
-    static const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
-        if (!b) return nullptr;
-        const std::vector<Item>& items = b->*list;
-        for (auto& it : items)
-            if (it.number == n) return &it;
-        return n >= 0 && n < (int)items.size() ? &items[(size_t)n] : nullptr;
     }
 
     void loadPartVoice(int p) {
@@ -1858,6 +1847,10 @@ private:
             if (itemOf(target)) mark(keyOf(target), std::atoi(r.c_str()));
         }
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
+        if (take("live.measure.request") == "1") {
+            std::lock_guard<std::mutex> g(ctl);
+            toggleMeasuring();
+        }
         if (std::string r = take("fxp.request"); !r.empty()) fxRequest(r);
         if (std::string r = take("clip.request"); !r.empty()) clipRequest(r);
         for (int p = 0; p < 4; ++p)
@@ -2159,7 +2152,7 @@ private:
         search.find("colours", valueOf({{"marks", colours}}));
         search.find("junk", valueOf({{"junk", Value::string("only")}}));
         search.find("stars", valueOf({{"starred", Value::boolean(true)}}));
-        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory.voices, err);
+        const bool open = search.open(optionsFile(""), lib.dir, std::move(files), read, factory, err);
         std::lock_guard<std::mutex> g(ctl);
         readNames();
         if (!open) message("No search and no stars: " + err);
@@ -3005,6 +2998,41 @@ private:
         if (get(fseqPart) == 0) choose(fseqPart, 1);
         loadUserFseq(n);
         message("Made \"" + lib.banks[(size_t)k].name + "\": " + std::to_string(frames) + " frames");
+    }
+
+    // ---- Measure Sounds: synp plays a note of every performance or voice listed, on an engine of its own (sounds.h)
+
+    Value measuring;         // the presets to measure, Null when it is off
+    bool asked = false;      // an answer is to come
+    int measured = 0;
+
+    void toggleMeasuring() {
+        if (measuring.type == Value::Object) {
+            measuring = Value();
+        } else {
+            std::vector<std::string> keys;
+            for (auto& t : browsed[browseTab() == "voice" ? 1 : 0]) keys.push_back(keyOf(t));
+            measuring = valueOf({{"keys", Value::strings(keys)}, {"entries", Value::boolean(true)}, {"junk", Value::string("show")}});
+            measured = 0;
+        }
+        measure();
+    }
+
+    void measure() {   // one at a time, until none is left
+        const bool on = measuring.type == Value::Object;
+        st.setData("live.measure", on ? "Stop" : "");
+        if (!on || asked) return;
+        asked = true;
+        search.call(valueOf({{"op", Value::string("analyse")}, {"query", measuring}}), [this](const Value& answer) {
+            asked = false;
+            const Value* ok = answer.get("ok");
+            const int left = ok ? (int)ok->get("left")->n : 0;
+            measured += ok ? (int)ok->get("done")->n : 0;
+            message(!ok ? "Cannot measure the sounds" : measured ? "Measured " + std::to_string(measured) + " sounds, " + std::to_string(left) + " to go"
+                                                                 : "Every sound listed is measured");
+            if (!left) measuring = Value();
+            measure();
+        });
     }
 
     // ---- the monitor -------------------------------------------------------------------------------

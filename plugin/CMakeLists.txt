@@ -34,7 +34,7 @@ hollow_add_plugin(fsvr
   WINDOWS_ICON "${PROJECT_SOURCE_DIR}/icon.ico"
   MACOS_ICON "${PROJECT_SOURCE_DIR}/icon.icns"
   BIN "${FSVR_BIN}")
-target_sources(fsvr_lib PRIVATE preset_features.cpp)
+target_sources(fsvr_lib PRIVATE preset_features.cpp sounds.cpp)
 
 target_sources(fsvr_lib PRIVATE bank_info.cpp)
 

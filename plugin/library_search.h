@@ -25,9 +25,9 @@ class LibrarySearch {
 public:
     ~LibrarySearch();   // sends the last change first
     // userData is the folder of the catalog and the stars, folder the user's banks, builtin the plug-in's own files, which read gives,
-    // and presets the voices of PrA to PrK.
+    // and factoryBank the presets.
     bool open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
-              std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err);
+              std::function<bool(const std::string&, std::vector<uint8_t>&)> read, const Bank& factoryBank, std::string& err);
     // Keeps the presets a query finds (synp's catalog.md, section 3) under a name, junk too; none for a query that is Null.
     void find(const std::string& name, synp::json::Value query);
     int found(const std::string& name, const std::string& key) const;   // 0, else the preset's colour, 1 without one
