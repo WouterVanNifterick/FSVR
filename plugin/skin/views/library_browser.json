@@ -627,6 +627,64 @@
    ]
   },
   {
+   "type": "dropdown",
+   "name": "feature",
+   "rect": [
+    17,
+    513,
+    120,
+    22
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "...",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    8,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    1,
+    1
+   ],
+   "items": [
+    {
+     "label": "Any Feature",
+     "value": 0
+    },
+    {
+     "label": "FSEQ",
+     "value": 1
+    },
+    {
+     "label": "Formant",
+     "value": 2
+    },
+    {
+     "label": "Unvoiced",
+     "value": 3
+    },
+    {
+     "label": "Mono",
+     "value": 4
+    },
+    {
+     "label": "Poly",
+     "value": 5
+    }
+   ],
+   "captionFromItem": true,
+   "param": "browse.find.feature",
+   "tip": "Shows only the presets that use this: a Formant Sequence, a formant or unvoiced operator, or a mono or poly part"
+  },
+  {
    "type": "plate",
    "name": "programs_frame",
    "rect": [
