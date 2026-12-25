@@ -657,75 +657,110 @@
      "All"
     ],
     [
+     "No category",
      "No category"
     ],
     [
-     "Piano"
+     "Piano",
+     "Category Piano"
     ],
     [
-     "Chromatic"
+     "Chromatic",
+     "Category Chromatic"
     ],
     [
-     "Organ"
+     "Organ",
+     "Category Organ"
     ],
     [
-     "Guitar"
+     "Guitar",
+     "Category Guitar"
     ],
     [
-     "Bass"
+     "Bass",
+     "Category Bass"
     ],
     [
-     "Strings"
+     "Strings",
+     "Category Strings"
     ],
     [
-     "Ensemble"
+     "Ensemble",
+     "Category Ensemble"
     ],
     [
-     "Brass"
+     "Brass",
+     "Category Brass"
     ],
     [
-     "Reed"
+     "Reed",
+     "Category Reed"
     ],
     [
-     "Pipe"
+     "Pipe",
+     "Category Pipe"
     ],
     [
-     "Synth Lead"
+     "Synth Lead",
+     "Category Synth Lead"
     ],
     [
-     "Synth Pad"
+     "Synth Pad",
+     "Category Synth Pad"
     ],
     [
-     "Synth FX"
+     "Synth FX",
+     "Category Synth FX"
     ],
     [
-     "Ethnic"
+     "Ethnic",
+     "Category Ethnic"
     ],
     [
-     "Percussive"
+     "Percussive",
+     "Category Percussive"
     ],
     [
-     "Sound FX"
+     "Sound FX",
+     "Category Sound FX"
     ],
     [
-     "Drums"
+     "Drums",
+     "Category Drums"
     ],
     [
-     "Synth Comp"
+     "Synth Comp",
+     "Category Synth Comp"
     ],
     [
-     "Vocal"
+     "Vocal",
+     "Category Vocal"
     ],
     [
-     "Combination"
+     "Combination",
+     "Category Combination"
     ],
     [
-     "Material Wave"
+     "Material Wave",
+     "Category Material Wave"
     ],
     [
-     "Sequence"
+     "Sequence",
+     "Category Sequence"
     ]
    ],
+   "columns": [
+    {
+     "width": 150
+    },
+    {
+     "width": 0
+    }
+   ],
+   "drop": {
+    "key": "category.drop",
+    "cell": 2
+   },
    "scroll": {
     "track": "scrollbars/list_track",
     "thumb": "scrollbars/library_thumb_flat",
@@ -882,100 +917,119 @@
    }
   },
   {
-   "type": "dropdown",
-   "name": "colour",
+   "type": "list",
+   "name": "colours",
    "rect": [
-    269,
+    393,
     513,
-    120,
+    458,
     22
    ],
    "layer": 4,
-   "fill": {
-    "image": "buttons/dropdown_small"
+   "param": "browse.mark",
+   "rows": [
+    [
+     "",
+     "All",
+     "No Colour"
+    ],
+    [
+     "1",
+     "{data:live.mark.name.1|Red}",
+     "{data:live.mark.name.1|Red}"
+    ],
+    [
+     "2",
+     "{data:live.mark.name.2|Orange}",
+     "{data:live.mark.name.2|Orange}"
+    ],
+    [
+     "3",
+     "{data:live.mark.name.3|Yellow}",
+     "{data:live.mark.name.3|Yellow}"
+    ],
+    [
+     "4",
+     "{data:live.mark.name.4|Green}",
+     "{data:live.mark.name.4|Green}"
+    ],
+    [
+     "5",
+     "{data:live.mark.name.5|Cyan}",
+     "{data:live.mark.name.5|Cyan}"
+    ],
+    [
+     "6",
+     "{data:live.mark.name.6|Blue}",
+     "{data:live.mark.name.6|Blue}"
+    ],
+    [
+     "7",
+     "{data:live.mark.name.7|Purple}",
+     "{data:live.mark.name.7|Purple}"
+    ],
+    [
+     "8",
+     "Junk",
+     "Junk"
+    ]
+   ],
+   "grid": {
+    "cell": [
+     50,
+     22
+    ],
+    "gap": 1
    },
-   "text": {
-    "text": "...",
-    "font": "value_dark_12",
+   "rowHeight": 22,
+   "columns": [
+    {
+     "width": 14,
+     "image": "library/mark_dots",
+     "tileCell": true,
+     "at": [
+      1,
+      1,
+      13,
+      20
+     ]
+    },
+    {
+     "width": 35,
+     "at": [
+      15,
+      1,
+      35,
+      20
+     ]
+    },
+    {
+     "width": 0
+    }
+   ],
+   "drop": {
+    "key": "mark.drop",
+    "cell": 3
+   },
+   "rowFill": "@row_fill",
+   "selectFill": "@select_fill",
+   "row": {
+    "font": "library_swatch_white_11",
     "valign": "middle"
    },
-   "pad": [
-    8,
-    2,
-    21,
-    2
-   ],
-   "pressOffset": [
-    1,
-    1
-   ],
-   "items": [
-    {
-     "label": "Any Colour",
-     "value": 0
-    },
-    {
-     "label": "{data:live.mark.name.1|Red}",
-     "value": 1,
-     "icon": "library/mark_dots",
-     "tile": 1
-    },
-    {
-     "label": "{data:live.mark.name.2|Orange}",
-     "value": 2,
-     "icon": "library/mark_dots",
-     "tile": 2
-    },
-    {
-     "label": "{data:live.mark.name.3|Yellow}",
-     "value": 3,
-     "icon": "library/mark_dots",
-     "tile": 3
-    },
-    {
-     "label": "{data:live.mark.name.4|Green}",
-     "value": 4,
-     "icon": "library/mark_dots",
-     "tile": 4
-    },
-    {
-     "label": "{data:live.mark.name.5|Cyan}",
-     "value": 5,
-     "icon": "library/mark_dots",
-     "tile": 5
-    },
-    {
-     "label": "{data:live.mark.name.6|Blue}",
-     "value": 6,
-     "icon": "library/mark_dots",
-     "tile": 6
-    },
-    {
-     "label": "{data:live.mark.name.7|Purple}",
-     "value": 7,
-     "icon": "library/mark_dots",
-     "tile": 7
-    },
-    {
-     "label": "Junk",
-     "value": 8,
-     "icon": "library/mark_dots",
-     "tile": 8
-    },
-    {
-     "separator": true
-    },
+   "selectRow": {
+    "font": "library_swatch_black_11",
+    "valign": "middle"
+   },
+   "context": [
     {
      "label": "Name Colours",
-     "value": 9,
      "action": {
       "modal": "dialog_colours"
      }
     }
    ],
-   "captionFromItem": true,
-   "param": "browse.mark",
-   "tip": "Shows only the presets marked with this colour, or the junk, which no other list shows"
+   "rowTip": "{cell:2}: click to list these only, or drop presets here. Right-click to name the colours"
   },
   {
    "type": "plate",
@@ -1031,7 +1085,7 @@
    "type": "dropdown",
    "name": "tag",
    "rect": [
-    395,
+    269,
     513,
     120,
     22

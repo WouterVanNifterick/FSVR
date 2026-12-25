@@ -93,12 +93,13 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Several files at once** (picked together in the Import dialog, or dropped together, `.synp` and `.fsvr` presets among them) become one bank, named after the folder they came from (a dropped folder, read through its subfolders up to 2,000 files, after itself), and each performance in it keeps the voices and Fseq that came with it. A whole unit's dump, whose performances find their voices by internal number, still gets a bank of its own, since its numbers would clash with another file's.
 - **A sound pack** is read only. Right-click it and choose **Edit Pack** to make a folder of it, whose presets you can change; the pack itself goes to the `Deleted` folder.
 - **Drag a preset onto a bank** to copy it there, a performance with the voices and Fseq it plays.
-- **Select several** with Ctrl+click and Shift+click (Cmd on a Mac), which load nothing. Star, Delete, Paste Attributes and a drag are then for all of them.
+- **Select several** with Ctrl+click and Shift+click (Cmd on a Mac), which load nothing. Star, Colour, Junk, Tags, Delete, Paste Attributes and a drag are then for all of them.
 - **Drop files or a folder on the editor** to import them, as the Import menu does. A file nothing can be read in is named on the status line, with the reason.
 - **Save > Export to FS1R SysEx** writes the whole unit, system settings included, as bulk dumps a real FS1R takes.
 - **Similar**, under the lists, shows the performances or voices most like the one loaded, from every bank, the most alike first. It keeps that list while you load presets from it; click it again to leave it.
 - **Star a preset** with the star at the end of its row, or right-click it and choose Star; the same again takes it off. Any preset takes one, the built-in banks' too, and every FSVR shares them. The star beside the search box shows only the starred ones.
-- **Colour and Junk**, in a preset's right-click menu, mark it with one of seven colours or put it away: junk shows only when you choose **Junk** in the colour menu under the lists, which also lists one colour alone. **Name Colours**, in the same menu, gives the colours names of your own. Nothing is deleted.
+- **Colour and Junk**, in a preset's right-click menu, mark it with one of seven colours or put it away. The strip under the lists shows one colour alone, or the junk, which no other list shows; you can also **drag presets onto a colour** there, and onto **All** to take it off. Right-click the strip for **Name Colours**. Nothing is deleted.
+- **Drag presets onto a category** to change theirs, in a folder bank.
 - **Search** at the top right shows the presets that hold what you type: in their name, code, category or bank, or in the tags, author and notes of a `.synp`.
 - **Your own tags**: choose **Tags** in a preset's right-click menu and type them with a comma between them. **Search** finds them, and **Any Tag**, under the lists, shows the presets with one of them.
 - **All**, above the banks, lists every bank's presets together, to search them all at once.

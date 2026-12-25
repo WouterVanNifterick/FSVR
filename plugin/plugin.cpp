@@ -1883,8 +1883,10 @@ private:
         if (std::string path = take("fseq.import_audio"); !path.empty()) importAudio(path);
         if (std::string r = take("mark.request"); !r.empty()) {
             std::lock_guard<std::mutex> g(ctl);
-            if (itemOf(target)) mark(keyOf(target), std::atoi(r.c_str()));
+            if (itemOf(target)) mark(keysOf(targets), std::atoi(r.c_str()));
         }
+        for (const char* key : {"mark.drop", "category.drop"})
+            if (std::string d = take(key); !d.empty()) dropOnFilter(d, key[0] == 'm');
         if (std::string r = take("opt.request"); !r.empty()) optionRequest(r);
         if (take("live.measure.request") == "1") {
             std::lock_guard<std::mutex> g(ctl);
@@ -2174,6 +2176,11 @@ private:
         if (it->key.empty()) it->key = synp::hashKey(it->syx);
         return it->key;
     }
+    std::vector<std::string> keysOf(const std::vector<Target>& presets) const {
+        std::vector<std::string> keys;
+        for (auto& t : presets) keys.push_back(keyOf(t));
+        return keys;
+    }
 
     void openSearch() {
         std::vector<std::string> files;
@@ -2266,9 +2273,10 @@ private:
         }
     }
 
-    void mark(const std::string& key, int m) {   // 0 takes the colour off, kJunk junks it or takes it out
-        const Value keys = Value::strings({key});
-        const bool junk = markOf(key) != kJunk;
+    void mark(const std::string& key, int m) { mark(std::vector<std::string>{key}, m); }
+    void mark(const std::vector<std::string>& presets, int m) {   // 0 takes the colour off, kJunk junks them or, when they all are junk, takes them out
+        const Value keys = Value::strings(presets);
+        const bool junk = std::any_of(presets.begin(), presets.end(), [this](const std::string& key) { return markOf(key) != kJunk; });
         if (m == kJunk) search.change(valueOf({{"op", Value::string("junk")}, {"keys", keys}, {"on", Value::boolean(junk)}}), "junk", junk);
         else search.change(valueOf({{"op", Value::string("mark")}, {"keys", keys}, {"color", Value::number(m)}}), "colours", m);
     }
@@ -2287,17 +2295,19 @@ private:
 
     // The user's own tags (synp's), edited in dialog_tags as one line with a comma between them, and the menu under the lists
     // that shows one of them, by its name in the text data browse.tag.
-    std::string ownTag, tagsKey;             // the tag shown, and the preset the dialog is on
-    std::vector<std::string> tagsWere;       // and its tags when it opened
+    std::string ownTag;                      // the tag shown
+    std::vector<std::string> tagsKeys;       // the presets the dialog is on
+    std::vector<std::string> tagsWere;       // and the right-clicked one's tags when it opened
 
     static std::vector<std::string> tagsIn(const Value& answer) {
         const Value *ok = answer.get("ok"), *row = ok ? ok->get("row") : nullptr;
         return row ? row->get("userTags")->stringList() : std::vector<std::string>();
     }
 
-    void setTags(const std::string& key, const std::vector<std::string>& were, const std::vector<std::string>& now) {
+    void setTags(const std::string& key, const std::vector<std::string>& were, const std::vector<std::string>& now) { setTags(std::vector<std::string>{key}, were, now); }
+    void setTags(const std::vector<std::string>& keys, const std::vector<std::string>& were, const std::vector<std::string>& now) {
         if (were == now) return;
-        search.change(valueOf({{"op", Value::string("tag")}, {"keys", Value::strings({key})}, {"remove", Value::strings(were)}, {"add", Value::strings(now)}}), "own tag",
+        search.change(valueOf({{"op", Value::string("tag")}, {"keys", Value::strings(keys)}, {"remove", Value::strings(were)}, {"add", Value::strings(now)}}), "own tag",
                       std::find(now.begin(), now.end(), ownTag) != now.end());
     }
 
@@ -2305,7 +2315,8 @@ private:
         std::lock_guard<std::mutex> g(ctl);
         if (r == "open") {
             if (!itemOf(target)) return;
-            search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(tagsKey = keyOf(target))}}), [this](const Value& answer) {
+            tagsKeys = keysOf(targets);
+            search.call(valueOf({{"op", Value::string("get")}, {"key", Value::string(keyOf(target))}}), [this](const Value& answer) {
                 std::string line;
                 for (auto& t : tagsWere = tagsIn(answer)) line += (line.empty() ? "" : ", ") + t;
                 st.setData("item.tags", line);
@@ -2316,7 +2327,12 @@ private:
         std::istringstream line(st.data("item.tags"));
         for (std::string t; std::getline(line, t, ',');)
             if (t = trimmed(t); !t.empty() && std::find(now.begin(), now.end(), t) == now.end()) now.push_back(t);
-        setTags(tagsKey, tagsWere, now);
+        std::vector<std::string> gone, added;   // several presets each keep the tags that stood there and the dialog did not show
+        for (auto& t : tagsWere)
+            if (std::find(now.begin(), now.end(), t) == now.end()) gone.push_back(t);
+        for (auto& t : now)
+            if (std::find(tagsWere.begin(), tagsWere.end(), t) == tagsWere.end()) added.push_back(t);
+        setTags(tagsKeys, gone, added);
     }
 
     int tagsLook = -1;   // the library's changes() when they were listed
@@ -2766,30 +2782,25 @@ private:
         if (best >= 0) putUser(perfUser, userPerf, lib.number(lib.perfs, k, best));
     }
 
-    // Delete, Rename, Edit Attributes (OK), Copy Attributes and Paste Attributes on the row, and Star, Delete and Paste
-    // Attributes on every pick; the factory's presets can be read and copied from, not changed.
-    void itemRequest(const std::string& r) {
+    // Delete, Rename, Edit Attributes (OK), Copy Attributes and Paste Attributes on the row, and Star, Delete, Paste
+    // Attributes and a category (cat) on every pick; the factory's presets can be read and copied from, not changed.
+    void itemRequest(const std::string& r, int cat = -1) {
         std::lock_guard<std::mutex> g(ctl);
         const Item* it = itemOf(target);
         if (!it) return;
-        if (r == "star") {   // any preset, the read-only banks' too
-            std::vector<std::string> stars;
-            for (auto& t : targets) stars.push_back(keyOf(t));
-            return star(stars, !search.found("stars", keyOf(target)));
-        }
+        if (r == "star") return star(keysOf(targets), !search.found("stars", keyOf(target)));   // any preset, the read-only banks' too
         if (r == "copy") {
             if (target.kind == 2 || !it->address) { message("An Fseq or a DX voice has no attributes to copy"); return; }
             clip = it->category;
             message("Copied the attributes of \"" + it->name + "\"");
             return;
         }
-        const bool several = targets.size() > 1 && (r == "delete" || r == "paste");
+        const bool several = targets.size() > 1 && (r == "delete" || r == "paste" || r == "category");
         const Loaded was = loaded();
         std::map<int, std::vector<Library::Splice>, std::greater<int>> edits;   // by bank, the last first, for a bank left empty goes
         std::vector<std::pair<Target, std::string>> keys;
         bool isLoaded = false;
         std::string done, name;
-        int cat = -1;
         for (const Target& t : several ? targets : std::vector<Target>{target}) {
             if (!(it = itemOf(t))) return;
             const Library::Ref* ref = refOf(t);
@@ -2822,7 +2833,7 @@ private:
                 e.push_back({it->at, it->len, renamed(*it, name)});
                 done = "Renamed \"" + old + "\" to \"" + name + "\"";
             } else {
-                cat = r == "paste" ? clip : (int)get(itemCategory);
+                if (r != "category") cat = r == "paste" ? clip : (int)get(itemCategory);
                 if (t.kind == 2 || !it->address) { message("An Fseq or a DX voice has no attributes"); return; }
                 if (cat < 0) { message("Copy the attributes of a preset first"); return; }
                 e.push_back({it->at, it->len, recategorized(*it, cat)});
@@ -2920,6 +2931,26 @@ private:
         relocate(was, was.path);
         writeLists();
         describeBank(bankSeen);
+    }
+
+    // The presets dropped on a row of the colours or the categories get it: 0 takes a colour off, category 0 is the second row.
+    void dropOnFilter(const std::string& drop, bool colour) {
+        const size_t row = drop.rfind('\t'), code = drop.rfind('\t', row - 1) + 1;
+        const std::string tab = browseTab();
+        std::vector<Target> dropped;
+        std::istringstream codes(drop.substr(code, row - code));
+        std::unique_lock<std::mutex> g(ctl);
+        for (std::string c; std::getline(codes, c, ',');)
+            if (const Target t = targetOf(tab == "voice" ? 1 : tab == "fseq" ? 2 : 0, c); itemOf(t)) dropped.push_back(t);
+        const int to = std::atoi(drop.c_str() + row);
+        if (dropped.empty()) return;
+        if (colour) return mark(keysOf(dropped), to);
+        target = dropped[0];
+        targets = dropped;
+        g.unlock();
+        itemRequest("category", to - 1);
+        g.lock();
+        describeItem(itemSeen);   // the row right-clicked last is the menu's again
     }
 
     // The presets dropped on a bank are copied into it. The drop's last fields are their codes and the bank's row.

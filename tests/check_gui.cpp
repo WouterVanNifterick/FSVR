@@ -2876,6 +2876,25 @@ int main() {
         CHECK(u.until([&] { return u.data("perf.name") == "Nightmare"; }), "a left-click after the right-click menus loaded \"%s\"", u.data("perf.name").c_str());
         CHECK(u.lit("pages/library/perfs", 2) && !u.lit("pages/library/perfs", 1), "after the right-click menus the lit row is not the loaded one");
 
+        // Presets dragged onto a colour take it, and a click on the colour lists them alone
+        {
+            Rect list, strip;
+            if (u.rect("pages/library/perfs", list) && u.rect("pages/library/colours", strip)) {
+                auto cell = [&](int n) { return strip.x + n * 51 + 25; };
+                u.drag(list.x + 60, list.y + 2 * 25 + 11, cell(4) - list.x - 60, strip.y + 11 - list.y - 2 * 25 - 11);
+                CHECK(u.until([&] { return u.data("live.mark.perf") == "A003\t4\n"; }), "a drag onto green marked \"%s\"", u.data("live.mark.perf").c_str());
+                u.clickAt(cell(4), strip.y + 11);
+                CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 1; }), "a click on green lists %d performances", u.lines("live.browse.perf.list"));
+                u.settle();
+                CHECK((u.gui.pixels()[(size_t)(strip.y + 1) * u.gui.width() + cell(4)] & 0xffffff) == 0x82ca9c, "the chosen colour is not lit");
+                u.shot("library_colours");
+                u.drag(list.x + 60, list.y + 11, cell(0) - list.x - 60, strip.y + 11 - list.y - 11);
+                CHECK(u.until([&] { return u.data("live.mark.perf").empty(); }), "a drag onto All left \"%s\"", u.data("live.mark.perf").c_str());
+                u.clickAt(cell(0), strip.y + 11);
+                CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 384; }), "All lists %d performances", u.lines("live.browse.perf.list"));
+            }
+        }
+
         // ---- the filter box in the browser's header: the rows that hold its text, the clicks and the lit row kept ----
         {
             const std::string L = "pages/library/", list = L + "perfs", box = L + "filter", kFilter = "live.browse.filter";

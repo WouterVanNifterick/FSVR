@@ -1973,6 +1973,47 @@ int main() {
         s.set("browse.mark", 0);
         mark("A002", "0", "A004\t1\n", 384);
         mark("A004", "0", "", 384);
+        // several picked take it together, and so do those dropped on a colour; All takes it off
+        s.st->setData("live.browse.perf.picked", "A005\nA006\nA007");
+        mark("A006", "2", "A005\t2\nA006\t2\nA007\t2\n", 384);
+        auto drop = [&](const char* key, const char* what) { s.st->setData(key, what); };
+        drop("mark.drop", "4\tcopy\t1\tA005,A008\t4");
+        CHECK(s.until([&] { return s.data("live.mark.perf") == "A005\t4\nA006\t2\nA007\t2\nA008\t4\n"; }), "two dropped on green: \"%s\"", s.data("live.mark.perf").c_str());
+        drop("mark.drop", "\tcopy\t2\tA005,A006,A007,A008\t0");
+        CHECK(s.until([&] { return s.data("live.mark.perf").empty(); }), "four dropped on All: \"%s\"", s.data("live.mark.perf").c_str());
+        // their tags: those added in the dialog go to each, which keeps its own
+        s.st->setData("live.browse.perf.picked", "");
+        auto tags = [&](const char* code, const char* was, const char* now) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("item.tags", "?");
+            s.st->setData("tags.request", "open");
+            CHECK(s.until([&] { return s.data("item.tags") == was; }), "%s has the tags \"%s\", not \"%s\"", code, s.data("item.tags").c_str(), was);
+            s.st->setData("item.tags", now);
+            s.st->setData("tags.request", "ok");
+            s.until([&] { return s.data("tags.request").empty(); });
+        };
+        tags("A005", "", "one");
+        s.st->setData("live.browse.perf.picked", "A005\nA006");
+        tags("A006", "", "both");
+        s.st->setData("live.browse.perf.picked", "");
+        tags("A005", "one, both", "");
+        tags("A006", "both", "");
+        // dropped on a category: a folder's presets take it, a read-only bank's say why not
+        fsvr::PatchFile p;
+        fsvr::setSysex(p, exported.syx);
+        fs::create_directories(tmp / "Library" / "Cats", ec);
+        for (const char* name : {"One.synp", "Two.synp"}) writeBytes(tmp / "Library" / "Cats" / name, fsvr::writePatchFile(p));
+        CHECK(s.until([&] { return rowOf(s, "bank.list", "Cats") > 0; }), "the folder is not in the list");
+        s.set("browse.bank", rowOf(s, "bank.list", "Cats"));
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 2; }), "the folder lists %d performances", s.lines("live.browse.perf.list"));
+        const std::string rows = s.data("live.browse.perf.list");
+        const std::string first = rows.substr(0, rows.find('\t')), second = rows.substr(rows.find('\n') + 1, rows.find('\t', rows.find('\n')) - rows.find('\n') - 1);
+        drop("category.drop", ("Category Drums\tcopy\t3\t" + first + "," + second + "\t18").c_str());
+        CHECK(s.until([&] { return s.data("live.message") == "2 presets are now Drums"; }) && rowOf(s, "live.browse.perf.list", "Drums", 2) == 1, "a drop on Drums said \"%s\"", s.data("live.message").c_str());
+        s.set("browse.bank", 0);
+        drop("category.drop", "Category Drums\tcopy\t4\tA002\t18");
+        CHECK(s.until([&] { return s.data("live.message").find("read only") != std::string::npos; }), "a factory preset dropped on Drums said \"%s\"", s.data("live.message").c_str());
+        fs::remove_all(tmp / "Library" / "Cats", ec);
         // a colour's name reaches another instance, and one too long is refused
         s.st->setData("live.mark.name.3", " For the gig ");
         CHECK(s.until([&] { return s.data("live.mark.name.3") == "For the gig"; }), "the third colour is \"%s\"", s.data("live.mark.name.3").c_str());
