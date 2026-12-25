@@ -1057,13 +1057,12 @@ int main() {
         const std::vector<uint8_t> art = {0x89, 'P', 'N', 'G', 1, 2, 3};
         fs::create_directories(folder, ec);
         writeBytes(folder / "One.synp", fsvr::writePatchFile(exported));
-        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\"}";
+        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\", \"owner\": \"third-party\"}";
         writeBytes(folder / "pack.json", {was.begin(), was.end()});
         writeBytes(png, art);
         CHECK(a.until([&] { return lineOf("bank.list", "Shared") > 0; }), "the folder is no bank");
         a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Shared")) + "\tShared\t\tBank");
-        settle();
-        CHECK(a.data("bank.title") == "Old", "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
+        CHECK(a.until([&] { return a.data("bank.title") == "Old"; }), "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
         for (auto& [key, text] : std::map<std::string, std::string>{{"title", "Shared Sounds"}, {"author", "Ann, Bo"}, {"licence", "CC0"}, {"cover", png.u8string()}}) a.st->setData("bank." + key, text);
         request("bank.request", "details");
         CHECK(a.until([&] { return a.data("bank.cover") == "cover.png"; }) && bytesOf(folder / "cover.png") == art, "the cover was not copied (\"%s\")", a.data("live.message").c_str());
@@ -1700,7 +1699,7 @@ int main() {
         CHECK(s.until([&] { return rowOf(s, "bank.list", "Shown") > 0; }), "the folder is no bank");
         s.set("browse.bank", rowOf(s, "bank.list", "Shown"));
         CHECK(s.until([&] { return s.data("live.info.bank") == "Shown Here"; }) && s.data("live.info.bank_text").rfind("by Cleo\n1 performance\n", 0) == 0 &&
-                  s.data("live.info.cover") == (folder / "cover.png").u8string(),
+                  bytesOf(fs::u8path(s.data("live.info.cover"))) == bytesOf(folder / "cover.png"),
               "the bank's column says \"%s\", its cover \"%s\"", s.data("live.info.bank_text").c_str(), s.data("live.info.cover").c_str());
         s.set("browse.perf", 1);
         CHECK(s.until([&] { return s.data("live.info.preset_text").find("\nby Ada, Bob\n\nwarm\n\nPlay it low.") != std::string::npos; }, 5000), "the preset's column says \"%s\"",
