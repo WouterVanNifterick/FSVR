@@ -1726,6 +1726,16 @@ int main() {
         Rig s;
         CHECK(s.until([&] { return s.data("live.info.bank") == "Yamaha FS1R" && s.data("live.info.preset") == "Zap !" && s.data("live.info.preset_text") == "Sound FX\nA001 in Yamaha FS1R"; }),
               "the column shows \"%s\" and \"%s\"", s.data("live.info.bank").c_str(), s.data("live.info.preset_text").c_str());
+        // The built-in banks say who made them, and a set of the Bonus bank has a cover of its own.
+        CHECK(s.until([&] { return s.data("live.info.bank_text").rfind("by Yamaha\n384 performances\n", 0) == 0 && !s.data("live.info.cover").empty(); }, 30000), "the factory bank says \"%s\"",
+              s.data("live.info.bank_text").c_str());
+        s.set("browse.bank", rowOf(s, "bank.list", "FS1R Bonus"));
+        CHECK(s.until([&] { return s.data("live.info.bank_text").rfind("by Yamaha, Jan Beiling\n512 performances\n", 0) == 0; }), "the Bonus bank says \"%s\"", s.data("live.info.bank_text").c_str());
+        const std::string cover = s.data("live.info.cover");
+        s.set("browse.bank", rowOf(s, "bank.list", "  WX5"));
+        CHECK(s.until([&] { return s.data("live.info.cover") != cover && !s.data("live.info.cover").empty(); }), "WX5 has the Bonus bank's cover");
+        s.set("browse.perf", rowOf(s, "live.browse.perf.list", "Wx BadMoog", 1));
+        CHECK(s.until([&] { return s.data("live.info.preset_text").find("\nby Jan Beiling") != std::string::npos; }, 5000), "Wx BadMoog says \"%s\"", s.data("live.info.preset_text").c_str());
         const fs::path folder = tmp / "Library" / "Shown";
         fsvr::PatchFile p = exported;
         p.file.meta.set("uid", synp::json::Value::string(synp::newUid()));   // another bank may hold the same sysex

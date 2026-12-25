@@ -1850,11 +1850,18 @@ private:
         const Library::Ref* ref = it ? refOf(shown) : nullptr;
         const int k = get(browseAll) == 0 ? chosenBank().bank : ref ? ref->bank : -1;
         const Bank& b = k < 0 || k >= (int)lib.banks.size() ? factory : lib.banks[(size_t)k];
+        const int page = get(browseAll) == 0 ? chosenBank().section : it ? (it->program - 1) / 128 : -1;
+        const std::string set = page >= 0 && page < (int)b.sections.size() ? b.sections[(size_t)page] : "";   // which may have a cover of its own
 
-        const std::string bank = b.name + "\t" + b.path + "\t" + std::to_string(search.changes()) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
+        const std::string at = b.name + "\t" + b.path + "\t", bank = at + set + "\t" + std::to_string(search.changes()) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
         if (bank != infoBank) {
+            if (infoBank.rfind(at, 0) != 0) {   // another bank: what is known at once, for the library may be busy
+                st.setData("live.info.bank", b.name);
+                st.setData("live.info.bank_text", countsOf(b));
+                st.setData("live.info.cover", "");
+            }
             infoBank = bank;
-            search.pack(b.path, [this, bank, name = b.name, counts = countsOf(b)](const Value& pack) {
+            search.pack(b, [this, bank, set, name = b.name, counts = countsOf(b)](const Value& pack) {
                 if (bank != infoBank) return;
                 const BankInfo info = bankInfo(pack);
                 std::string text = (info.author.empty() ? "" : "by " + info.author + "\n") + counts;
@@ -1862,7 +1869,9 @@ private:
                     if (!more.empty()) text += "\n" + more + "\n";
                 st.setData("live.info.bank", info.title.empty() ? name : info.title);
                 st.setData("live.info.bank_text", text);
-                st.setData("live.info.cover", coverPath(pack));
+                std::vector<uint8_t> png = factoryBytes((set + ".cover.png").c_str());
+                if (const Value* cover = pack.get("cover"); cover && png.empty()) png = cover->get("bytes")->bytes;
+                st.setData("live.info.cover", coverPath(png));
             });
         }
 
@@ -2235,11 +2244,12 @@ private:
     }
 
     void openSearch() {
-        std::vector<std::string> files;
-        for (const char* f : {"fs1r_performances.syx", "fs1r_presets.syx", "fs1r_fseqs.syx", "1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx", "templates.syx"})
-            files.push_back("Yamaha FS1R/" + std::string(f));
+        std::vector<std::string> files = {"FS1R/fs1r_performances.syx", "FS1R/fs1r_presets.syx", "FS1R/fs1r_fseqs.syx", "Bonus/1_Best_of_DX.syx",
+                                          "Bonus/2_Popular.syx", "Bonus/3_Cyber.syx", "Bonus/4_WX5.syx", "Templates/templates.syx"};
         auto read = [](const std::string& file, std::vector<uint8_t>& out) {
-            out = factoryBytes(file.c_str() + file.find('/') + 1);
+            const size_t slash = file.find('/');
+            out = factoryBytes(file.c_str() + slash + 1);
+            if (out.empty()) out = factoryBytes((file.substr(0, slash) + "." + file.substr(slash + 1)).c_str());   // "FS1R/pack.json" is packs/FS1R.pack.json
             return !out.empty();
         };
         std::error_code ec;
@@ -2933,7 +2943,7 @@ private:
         bankTarget = row - 1;
         showDetails({});
         if (row > 0 && row <= (int)lib.banks.size())
-            search.pack(lib.banks[(size_t)row - 1].path, [this, ctx](const Value& pack) {
+            search.pack(lib.banks[(size_t)row - 1], [this, ctx](const Value& pack) {
                 if (ctx == bankSeen) showDetails(bankInfo(pack));
             });
         st.setData("bank.name", name);

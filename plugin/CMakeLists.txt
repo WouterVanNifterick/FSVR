@@ -9,7 +9,8 @@ FetchContent_MakeAvailable(dr_libs stb)
 # The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
 # tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
 # presets/ by tools/extract_bonus.py and tools/make_templates.py. The Effects page's preset menus are
-# tools/make_fx_presets.py's. The riffs are the browser's Play's (riffs/README.md).
+# tools/make_fx_presets.py's. The riffs are the browser's Play's (riffs/README.md). packs/ says who made the banks, and
+# holds their covers and those of the Bonus bank's sets.
 hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFactoryFileCount FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_presets.syx"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_performances.syx"
@@ -21,6 +22,16 @@ hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFact
     "${PROJECT_SOURCE_DIR}/presets/bonus/3_Cyber.syx"
     "${PROJECT_SOURCE_DIR}/presets/bonus/4_WX5.syx"
     "${PROJECT_SOURCE_DIR}/presets/templates.syx"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/FS1R.pack.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/FS1R.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Bonus.pack.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Bonus.items.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Bonus.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Best of DX.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Popular.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Cyber.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/WX5.cover.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packs/Templates.pack.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/keys.mid"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/bass.mid"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/lead.mid"
