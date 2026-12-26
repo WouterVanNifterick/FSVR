@@ -1033,20 +1033,20 @@
   },
   {
    "type": "plate",
-   "name": "head_code",
+   "name": "head_number",
    "showIf": {
     "param": "browse.grid",
     "equals": 0
    },
    "rect": [
-    387,
+    833,
     42,
     100,
     25
    ],
    "layer": 5,
    "text": {
-    "text": "Code",
+    "text": "No.",
     "font": "library_header_white_11"
    },
    "pad": [
@@ -1064,7 +1064,7 @@
     "equals": 0
    },
    "rect": [
-    439,
+    387,
     42,
     100,
     25
@@ -1116,7 +1116,7 @@
    "type": "plate",
    "name": "head_category",
    "rect": [
-    621,
+    557,
     42,
     100,
     25
@@ -1155,16 +1155,16 @@
   },
   {
    "type": "plate",
-   "name": "head_parts",
+   "name": "head_voices",
    "rect": [
-    903,
+    873,
     42,
     100,
     25
    ],
    "layer": 5,
    "text": {
-    "text": "Parts",
+    "text": "Voices",
     "font": "library_header_white_11"
    },
    "pad": [
@@ -1235,46 +1235,13 @@
   },
   {
    "type": "plate",
-   "name": "head_channels",
-   "rect": [
-    1063,
-    42,
-    100,
-    25
-   ],
-   "layer": 5,
-   "text": {
-    "text": "Channels",
-    "font": "library_header_white_11"
-   },
-   "pad": [
-    0,
-    2,
-    0,
-    0
-   ],
-   "showIf": {
-    "all": [
-     {
-      "param": "browse.grid",
-      "equals": 0
-     },
-     {
-      "var": "browse",
-      "equals": "perf"
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
    "name": "head_bank",
    "showIf": {
     "param": "browse.grid",
     "equals": 0
    },
    "rect": [
-    737,
+    673,
     42,
     100,
     25
@@ -1314,16 +1281,10 @@
    },
    "columns": [
     {
-     "width": 52,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 0
     },
     {
-     "width": 182,
+     "width": 170,
      "at": [
       6,
       2,
@@ -1341,13 +1302,19 @@
      ]
     },
     {
-     "width": 166
-    },
-    {
      "width": 160
     },
     {
-     "width": 78
+     "width": 40,
+     "at": [
+      112,
+      23,
+      42,
+      19
+     ]
+    },
+    {
+     "width": 268
     },
     {
      "width": 20,
@@ -1410,11 +1377,12 @@
      "{2}",
      "{3}",
      "{6}",
-     "{4}",
      "{5}",
+     "{4}",
      "",
      "",
-     "{7}"
+     "{7}",
+     "{8}"
     ]
    },
    "contextRow": "item.context",
@@ -1601,7 +1569,8 @@
     }
    ],
    "filter": "{data:live.browse.filter}",
-   "view": "live.browse.view"
+   "view": "live.browse.view",
+   "rowTip": "{cell:9}"
   },
   {
    "type": "list",
@@ -1626,16 +1595,10 @@
    },
    "columns": [
     {
-     "width": 52,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 0
     },
     {
-     "width": 182,
+     "width": 170,
      "at": [
       6,
       2,
@@ -1653,13 +1616,19 @@
      ]
     },
     {
-     "width": 166
-    },
-    {
      "width": 160
     },
     {
-     "width": 78
+     "width": 40,
+     "at": [
+      112,
+      23,
+      42,
+      19
+     ]
+    },
+    {
+     "width": 268
     },
     {
      "width": 20,
@@ -1721,12 +1690,13 @@
      "{1}",
      "{2}",
      "{3}",
-     "{4}",
+     "{6}",
+     "{5}",
      "",
      "",
      "",
-     "",
-     "{5}"
+     "{7}",
+     "{8}"
     ]
    },
    "contextRow": "item.context",
@@ -1913,7 +1883,8 @@
     }
    ],
    "filter": "{data:live.browse.filter}",
-   "view": "live.browse.view"
+   "view": "live.browse.view",
+   "rowTip": "{cell:9}"
   },
   {
    "type": "list",
@@ -1938,16 +1909,10 @@
    },
    "columns": [
     {
-     "width": 52,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 0
     },
     {
-     "width": 182,
+     "width": 170,
      "at": [
       6,
       2,
@@ -1965,13 +1930,19 @@
      ]
     },
     {
-     "width": 166
-    },
-    {
      "width": 160
     },
     {
-     "width": 78
+     "width": 40,
+     "at": [
+      112,
+      23,
+      42,
+      19
+     ]
+    },
+    {
+     "width": 268
     },
     {
      "width": 20,
@@ -2033,12 +2004,13 @@
      "{1}",
      "{2}",
      "",
-     "{4}",
+     "{6}",
+     "{5}",
      "{3}",
      "",
      "",
-     "",
-     "{5}"
+     "{7}",
+     "{8}"
     ]
    },
    "contextRow": "item.context",
@@ -2225,7 +2197,8 @@
     }
    ],
    "filter": "{data:live.browse.filter}",
-   "view": "live.browse.view"
+   "view": "live.browse.view",
+   "rowTip": "{cell:9}"
   },
   {
    "type": "button",
