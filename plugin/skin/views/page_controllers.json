@@ -17,12 +17,12 @@
   },
   {
    "type": "plate",
-   "name": "sets_frame",
+   "name": "vc_1_frame",
    "rect": [
     14,
     66,
-    1207,
-    248
+    146,
+    474
    ],
    "layer": 0,
    "fill": {
@@ -31,16 +31,16 @@
   },
   {
    "type": "plate",
-   "name": "sets_title",
+   "name": "vc_1",
    "rect": [
     14,
     46,
-    136,
+    70,
     20
    ],
    "layer": 0,
    "text": {
-    "text": "Controller Sets",
+    "text": "VC1",
     "font": "caption_grey_12",
     "align": "left"
    },
@@ -56,347 +56,11 @@
   },
   {
    "type": "plate",
-   "name": "src_kn1_label",
+   "name": "vc_1_dest_label",
    "rect": [
+    21,
     76,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "KN1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_kn2_label",
-   "rect": [
-    118,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "KN2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_kn3_label",
-   "rect": [
-    160,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "KN3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_kn4_label",
-   "rect": [
-    202,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "KN4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_mc1_label",
-   "rect": [
-    244,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "MC1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_mc2_label",
-   "rect": [
-    286,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "MC2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_mc3_label",
-   "rect": [
-    328,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "MC3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_mc4_label",
-   "rect": [
-    370,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "MC4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_fc_label",
-   "rect": [
-    412,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "FC",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_bc_label",
-   "rect": [
-    454,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "BC",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_mw_label",
-   "rect": [
-    496,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "MW",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_cat_label",
-   "rect": [
-    538,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "CAT",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_pat_label",
-   "rect": [
-    580,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "PAT",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "src_pb_label",
-   "rect": [
-    622,
-    76,
-    38,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "PB",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "dest_label",
-   "rect": [
-    672,
-    76,
-    196,
+    132,
     18
    ],
    "fill": {
@@ -415,434 +79,12 @@
    ]
   },
   {
-   "type": "plate",
-   "name": "depth_label",
-   "rect": [
-    874,
-    76,
-    56,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "Depth",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "part_1_label",
-   "rect": [
-    940,
-    76,
-    40,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "P1",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "part_2_label",
-   "rect": [
-    984,
-    76,
-    40,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "P2",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "part_3_label",
-   "rect": [
-    1028,
-    76,
-    40,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "P3",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "part_4_label",
-   "rect": [
-    1072,
-    76,
-    40,
-    18
-   ],
-   "fill": {
-    "colour": "@caption"
-   },
-   "text": {
-    "text": "P4",
-    "font": "caption_grey_12",
-    "align": "center"
-   },
-   "pad": [
-    1,
-    2,
-    1,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "vc_1",
-   "rect": [
-    35,
-    101,
-    52,
-    21
-   ],
-   "layer": 1,
-   "text": {
-    "text": "VC1",
-    "font": "caption_grey_12",
-    "align": "left"
-   },
-   "pad": [
-    2,
-    2,
-    2,
-    2
-   ]
-  },
-  {
-   "type": "button",
-   "name": "vc_1_kn1",
-   "rect": [
-    76,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.kn1",
-   "tip": "VC1 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_kn2",
-   "rect": [
-    118,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.kn2",
-   "tip": "VC1 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_kn3",
-   "rect": [
-    160,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.kn3",
-   "tip": "VC1 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_kn4",
-   "rect": [
-    202,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.kn4",
-   "tip": "VC1 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_mc1",
-   "rect": [
-    244,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.mc1",
-   "tip": "VC1 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_mc2",
-   "rect": [
-    286,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.mc2",
-   "tip": "VC1 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_mc3",
-   "rect": [
-    328,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.mc3",
-   "tip": "VC1 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_mc4",
-   "rect": [
-    370,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.mc4",
-   "tip": "VC1 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_fc",
-   "rect": [
-    412,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.fc",
-   "tip": "VC1 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_bc",
-   "rect": [
-    454,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.bc",
-   "tip": "VC1 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_mw",
-   "rect": [
-    496,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.mw",
-   "tip": "VC1 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_cat",
-   "rect": [
-    538,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.cat",
-   "tip": "VC1 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_pat",
-   "rect": [
-    580,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.pat",
-   "tip": "VC1 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_1_pb",
-   "rect": [
-    622,
-    100,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.1.src.pb",
-   "tip": "VC1 by PB"
-  },
-  {
    "type": "dropdown",
    "name": "vc_1_dest",
    "rect": [
-    672,
-    100,
-    196,
+    21,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -983,11 +225,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -1063,11 +307,35 @@
    "param": "ctrl.1.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_1_depth_label",
+   "rect": [
+    21,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_1_depth",
    "rect": [
-    874,
-    100,
+    97,
+    124,
     56,
     18
    ],
@@ -1096,12 +364,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_1_part_1_label",
+   "rect": [
+    29,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_1_part_2_label",
+   "rect": [
+    63,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_1_part_3_label",
+   "rect": [
+    97,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_1_part_4_label",
+   "rect": [
+    131,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_1_part_1",
    "rect": [
-    940,
-    100,
-    40,
+    21,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1131,9 +495,9 @@
    "type": "button",
    "name": "vc_1_part_2",
    "rect": [
-    984,
-    100,
-    40,
+    55,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1163,9 +527,9 @@
    "type": "button",
    "name": "vc_1_part_3",
    "rect": [
-    1028,
-    100,
-    40,
+    89,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1195,9 +559,9 @@
    "type": "button",
    "name": "vc_1_part_4",
    "rect": [
-    1072,
-    100,
-    40,
+    123,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1224,314 +588,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_1_kn1",
+   "rect": [
+    21,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.kn1",
+   "tip": "VC1 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_kn2",
+   "rect": [
+    21,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.kn2",
+   "tip": "VC1 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_kn3",
+   "rect": [
+    21,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.kn3",
+   "tip": "VC1 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_kn4",
+   "rect": [
+    21,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.kn4",
+   "tip": "VC1 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_mc1",
+   "rect": [
+    21,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.mc1",
+   "tip": "VC1 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_mc2",
+   "rect": [
+    21,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.mc2",
+   "tip": "VC1 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_mc3",
+   "rect": [
+    21,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.mc3",
+   "tip": "VC1 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_mc4",
+   "rect": [
+    21,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.mc4",
+   "tip": "VC1 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_fc",
+   "rect": [
+    21,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.fc",
+   "tip": "VC1 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_bc",
+   "rect": [
+    21,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.bc",
+   "tip": "VC1 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_mw",
+   "rect": [
+    21,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.mw",
+   "tip": "VC1 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_cat",
+   "rect": [
+    21,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.cat",
+   "tip": "VC1 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_pat",
+   "rect": [
+    21,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.pat",
+   "tip": "VC1 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_1_pb",
+   "rect": [
+    21,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.1.src.pb",
+   "tip": "VC1 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_2_frame",
+   "rect": [
+    166,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_2",
    "rect": [
-    35,
-    127,
-    52,
-    21
+    166,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC2",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_2_dest_label",
+   "rect": [
+    173,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_2_kn1",
-   "rect": [
-    76,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.kn1",
-   "tip": "VC2 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_kn2",
-   "rect": [
-    118,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.kn2",
-   "tip": "VC2 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_kn3",
-   "rect": [
-    160,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.kn3",
-   "tip": "VC2 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_kn4",
-   "rect": [
-    202,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.kn4",
-   "tip": "VC2 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_mc1",
-   "rect": [
-    244,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.mc1",
-   "tip": "VC2 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_mc2",
-   "rect": [
-    286,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.mc2",
-   "tip": "VC2 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_mc3",
-   "rect": [
-    328,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.mc3",
-   "tip": "VC2 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_mc4",
-   "rect": [
-    370,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.mc4",
-   "tip": "VC2 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_fc",
-   "rect": [
-    412,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.fc",
-   "tip": "VC2 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_bc",
-   "rect": [
-    454,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.bc",
-   "tip": "VC2 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_mw",
-   "rect": [
-    496,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.mw",
-   "tip": "VC2 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_cat",
-   "rect": [
-    538,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.cat",
-   "tip": "VC2 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_pat",
-   "rect": [
-    580,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.pat",
-   "tip": "VC2 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_2_pb",
-   "rect": [
-    622,
-    126,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.2.src.pb",
-   "tip": "VC2 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_2_dest",
    "rect": [
-    672,
-    126,
-    196,
+    173,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -1672,11 +1231,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -1752,11 +1313,35 @@
    "param": "ctrl.2.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_2_depth_label",
+   "rect": [
+    173,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_2_depth",
    "rect": [
-    874,
-    126,
+    249,
+    124,
     56,
     18
    ],
@@ -1785,12 +1370,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_2_part_1_label",
+   "rect": [
+    181,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_2_part_2_label",
+   "rect": [
+    215,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_2_part_3_label",
+   "rect": [
+    249,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_2_part_4_label",
+   "rect": [
+    283,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_2_part_1",
    "rect": [
-    940,
-    126,
-    40,
+    173,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1820,9 +1501,9 @@
    "type": "button",
    "name": "vc_2_part_2",
    "rect": [
-    984,
-    126,
-    40,
+    207,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1852,9 +1533,9 @@
    "type": "button",
    "name": "vc_2_part_3",
    "rect": [
-    1028,
-    126,
-    40,
+    241,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1884,9 +1565,9 @@
    "type": "button",
    "name": "vc_2_part_4",
    "rect": [
-    1072,
-    126,
-    40,
+    275,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -1913,314 +1594,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_2_kn1",
+   "rect": [
+    173,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.kn1",
+   "tip": "VC2 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_kn2",
+   "rect": [
+    173,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.kn2",
+   "tip": "VC2 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_kn3",
+   "rect": [
+    173,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.kn3",
+   "tip": "VC2 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_kn4",
+   "rect": [
+    173,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.kn4",
+   "tip": "VC2 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_mc1",
+   "rect": [
+    173,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.mc1",
+   "tip": "VC2 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_mc2",
+   "rect": [
+    173,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.mc2",
+   "tip": "VC2 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_mc3",
+   "rect": [
+    173,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.mc3",
+   "tip": "VC2 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_mc4",
+   "rect": [
+    173,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.mc4",
+   "tip": "VC2 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_fc",
+   "rect": [
+    173,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.fc",
+   "tip": "VC2 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_bc",
+   "rect": [
+    173,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.bc",
+   "tip": "VC2 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_mw",
+   "rect": [
+    173,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.mw",
+   "tip": "VC2 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_cat",
+   "rect": [
+    173,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.cat",
+   "tip": "VC2 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_pat",
+   "rect": [
+    173,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.pat",
+   "tip": "VC2 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_2_pb",
+   "rect": [
+    173,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.2.src.pb",
+   "tip": "VC2 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_3_frame",
+   "rect": [
+    318,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_3",
    "rect": [
-    35,
-    153,
-    52,
-    21
+    318,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC3",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_3_dest_label",
+   "rect": [
+    325,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_3_kn1",
-   "rect": [
-    76,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.kn1",
-   "tip": "VC3 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_kn2",
-   "rect": [
-    118,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.kn2",
-   "tip": "VC3 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_kn3",
-   "rect": [
-    160,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.kn3",
-   "tip": "VC3 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_kn4",
-   "rect": [
-    202,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.kn4",
-   "tip": "VC3 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_mc1",
-   "rect": [
-    244,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.mc1",
-   "tip": "VC3 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_mc2",
-   "rect": [
-    286,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.mc2",
-   "tip": "VC3 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_mc3",
-   "rect": [
-    328,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.mc3",
-   "tip": "VC3 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_mc4",
-   "rect": [
-    370,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.mc4",
-   "tip": "VC3 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_fc",
-   "rect": [
-    412,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.fc",
-   "tip": "VC3 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_bc",
-   "rect": [
-    454,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.bc",
-   "tip": "VC3 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_mw",
-   "rect": [
-    496,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.mw",
-   "tip": "VC3 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_cat",
-   "rect": [
-    538,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.cat",
-   "tip": "VC3 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_pat",
-   "rect": [
-    580,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.pat",
-   "tip": "VC3 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_3_pb",
-   "rect": [
-    622,
-    152,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.3.src.pb",
-   "tip": "VC3 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_3_dest",
    "rect": [
-    672,
-    152,
-    196,
+    325,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -2361,11 +2237,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -2441,11 +2319,35 @@
    "param": "ctrl.3.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_3_depth_label",
+   "rect": [
+    325,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_3_depth",
    "rect": [
-    874,
-    152,
+    401,
+    124,
     56,
     18
    ],
@@ -2474,12 +2376,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_3_part_1_label",
+   "rect": [
+    333,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_3_part_2_label",
+   "rect": [
+    367,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_3_part_3_label",
+   "rect": [
+    401,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_3_part_4_label",
+   "rect": [
+    435,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_3_part_1",
    "rect": [
-    940,
-    152,
-    40,
+    325,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -2509,9 +2507,9 @@
    "type": "button",
    "name": "vc_3_part_2",
    "rect": [
-    984,
-    152,
-    40,
+    359,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -2541,9 +2539,9 @@
    "type": "button",
    "name": "vc_3_part_3",
    "rect": [
-    1028,
-    152,
-    40,
+    393,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -2573,9 +2571,9 @@
    "type": "button",
    "name": "vc_3_part_4",
    "rect": [
-    1072,
-    152,
-    40,
+    427,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -2602,314 +2600,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_3_kn1",
+   "rect": [
+    325,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.kn1",
+   "tip": "VC3 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_kn2",
+   "rect": [
+    325,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.kn2",
+   "tip": "VC3 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_kn3",
+   "rect": [
+    325,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.kn3",
+   "tip": "VC3 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_kn4",
+   "rect": [
+    325,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.kn4",
+   "tip": "VC3 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_mc1",
+   "rect": [
+    325,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.mc1",
+   "tip": "VC3 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_mc2",
+   "rect": [
+    325,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.mc2",
+   "tip": "VC3 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_mc3",
+   "rect": [
+    325,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.mc3",
+   "tip": "VC3 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_mc4",
+   "rect": [
+    325,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.mc4",
+   "tip": "VC3 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_fc",
+   "rect": [
+    325,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.fc",
+   "tip": "VC3 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_bc",
+   "rect": [
+    325,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.bc",
+   "tip": "VC3 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_mw",
+   "rect": [
+    325,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.mw",
+   "tip": "VC3 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_cat",
+   "rect": [
+    325,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.cat",
+   "tip": "VC3 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_pat",
+   "rect": [
+    325,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.pat",
+   "tip": "VC3 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_3_pb",
+   "rect": [
+    325,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.3.src.pb",
+   "tip": "VC3 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_4_frame",
+   "rect": [
+    470,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_4",
    "rect": [
-    35,
-    179,
-    52,
-    21
+    470,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC4",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_4_dest_label",
+   "rect": [
+    477,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_4_kn1",
-   "rect": [
-    76,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.kn1",
-   "tip": "VC4 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_kn2",
-   "rect": [
-    118,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.kn2",
-   "tip": "VC4 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_kn3",
-   "rect": [
-    160,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.kn3",
-   "tip": "VC4 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_kn4",
-   "rect": [
-    202,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.kn4",
-   "tip": "VC4 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_mc1",
-   "rect": [
-    244,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.mc1",
-   "tip": "VC4 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_mc2",
-   "rect": [
-    286,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.mc2",
-   "tip": "VC4 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_mc3",
-   "rect": [
-    328,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.mc3",
-   "tip": "VC4 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_mc4",
-   "rect": [
-    370,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.mc4",
-   "tip": "VC4 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_fc",
-   "rect": [
-    412,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.fc",
-   "tip": "VC4 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_bc",
-   "rect": [
-    454,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.bc",
-   "tip": "VC4 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_mw",
-   "rect": [
-    496,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.mw",
-   "tip": "VC4 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_cat",
-   "rect": [
-    538,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.cat",
-   "tip": "VC4 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_pat",
-   "rect": [
-    580,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.pat",
-   "tip": "VC4 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_4_pb",
-   "rect": [
-    622,
-    178,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.4.src.pb",
-   "tip": "VC4 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_4_dest",
    "rect": [
-    672,
-    178,
-    196,
+    477,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -3050,11 +3243,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -3130,11 +3325,35 @@
    "param": "ctrl.4.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_4_depth_label",
+   "rect": [
+    477,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_4_depth",
    "rect": [
-    874,
-    178,
+    553,
+    124,
     56,
     18
    ],
@@ -3163,12 +3382,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_4_part_1_label",
+   "rect": [
+    485,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_4_part_2_label",
+   "rect": [
+    519,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_4_part_3_label",
+   "rect": [
+    553,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_4_part_4_label",
+   "rect": [
+    587,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_4_part_1",
    "rect": [
-    940,
-    178,
-    40,
+    477,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3198,9 +3513,9 @@
    "type": "button",
    "name": "vc_4_part_2",
    "rect": [
-    984,
-    178,
-    40,
+    511,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3230,9 +3545,9 @@
    "type": "button",
    "name": "vc_4_part_3",
    "rect": [
-    1028,
-    178,
-    40,
+    545,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3262,9 +3577,9 @@
    "type": "button",
    "name": "vc_4_part_4",
    "rect": [
-    1072,
-    178,
-    40,
+    579,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3291,314 +3606,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_4_kn1",
+   "rect": [
+    477,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.kn1",
+   "tip": "VC4 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_kn2",
+   "rect": [
+    477,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.kn2",
+   "tip": "VC4 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_kn3",
+   "rect": [
+    477,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.kn3",
+   "tip": "VC4 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_kn4",
+   "rect": [
+    477,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.kn4",
+   "tip": "VC4 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_mc1",
+   "rect": [
+    477,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.mc1",
+   "tip": "VC4 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_mc2",
+   "rect": [
+    477,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.mc2",
+   "tip": "VC4 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_mc3",
+   "rect": [
+    477,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.mc3",
+   "tip": "VC4 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_mc4",
+   "rect": [
+    477,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.mc4",
+   "tip": "VC4 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_fc",
+   "rect": [
+    477,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.fc",
+   "tip": "VC4 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_bc",
+   "rect": [
+    477,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.bc",
+   "tip": "VC4 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_mw",
+   "rect": [
+    477,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.mw",
+   "tip": "VC4 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_cat",
+   "rect": [
+    477,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.cat",
+   "tip": "VC4 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_pat",
+   "rect": [
+    477,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.pat",
+   "tip": "VC4 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_4_pb",
+   "rect": [
+    477,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.4.src.pb",
+   "tip": "VC4 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_5_frame",
+   "rect": [
+    622,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_5",
    "rect": [
-    35,
-    205,
-    52,
-    21
+    622,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC5",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_5_dest_label",
+   "rect": [
+    629,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_5_kn1",
-   "rect": [
-    76,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.kn1",
-   "tip": "VC5 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_kn2",
-   "rect": [
-    118,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.kn2",
-   "tip": "VC5 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_kn3",
-   "rect": [
-    160,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.kn3",
-   "tip": "VC5 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_kn4",
-   "rect": [
-    202,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.kn4",
-   "tip": "VC5 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_mc1",
-   "rect": [
-    244,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.mc1",
-   "tip": "VC5 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_mc2",
-   "rect": [
-    286,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.mc2",
-   "tip": "VC5 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_mc3",
-   "rect": [
-    328,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.mc3",
-   "tip": "VC5 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_mc4",
-   "rect": [
-    370,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.mc4",
-   "tip": "VC5 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_fc",
-   "rect": [
-    412,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.fc",
-   "tip": "VC5 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_bc",
-   "rect": [
-    454,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.bc",
-   "tip": "VC5 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_mw",
-   "rect": [
-    496,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.mw",
-   "tip": "VC5 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_cat",
-   "rect": [
-    538,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.cat",
-   "tip": "VC5 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_pat",
-   "rect": [
-    580,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.pat",
-   "tip": "VC5 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_5_pb",
-   "rect": [
-    622,
-    204,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.5.src.pb",
-   "tip": "VC5 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_5_dest",
    "rect": [
-    672,
-    204,
-    196,
+    629,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -3739,11 +4249,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -3819,11 +4331,35 @@
    "param": "ctrl.5.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_5_depth_label",
+   "rect": [
+    629,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_5_depth",
    "rect": [
-    874,
-    204,
+    705,
+    124,
     56,
     18
    ],
@@ -3852,12 +4388,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_5_part_1_label",
+   "rect": [
+    637,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_5_part_2_label",
+   "rect": [
+    671,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_5_part_3_label",
+   "rect": [
+    705,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_5_part_4_label",
+   "rect": [
+    739,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_5_part_1",
    "rect": [
-    940,
-    204,
-    40,
+    629,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3887,9 +4519,9 @@
    "type": "button",
    "name": "vc_5_part_2",
    "rect": [
-    984,
-    204,
-    40,
+    663,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3919,9 +4551,9 @@
    "type": "button",
    "name": "vc_5_part_3",
    "rect": [
-    1028,
-    204,
-    40,
+    697,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3951,9 +4583,9 @@
    "type": "button",
    "name": "vc_5_part_4",
    "rect": [
-    1072,
-    204,
-    40,
+    731,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -3980,314 +4612,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_5_kn1",
+   "rect": [
+    629,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.kn1",
+   "tip": "VC5 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_kn2",
+   "rect": [
+    629,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.kn2",
+   "tip": "VC5 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_kn3",
+   "rect": [
+    629,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.kn3",
+   "tip": "VC5 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_kn4",
+   "rect": [
+    629,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.kn4",
+   "tip": "VC5 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_mc1",
+   "rect": [
+    629,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.mc1",
+   "tip": "VC5 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_mc2",
+   "rect": [
+    629,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.mc2",
+   "tip": "VC5 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_mc3",
+   "rect": [
+    629,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.mc3",
+   "tip": "VC5 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_mc4",
+   "rect": [
+    629,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.mc4",
+   "tip": "VC5 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_fc",
+   "rect": [
+    629,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.fc",
+   "tip": "VC5 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_bc",
+   "rect": [
+    629,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.bc",
+   "tip": "VC5 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_mw",
+   "rect": [
+    629,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.mw",
+   "tip": "VC5 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_cat",
+   "rect": [
+    629,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.cat",
+   "tip": "VC5 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_pat",
+   "rect": [
+    629,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.pat",
+   "tip": "VC5 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_5_pb",
+   "rect": [
+    629,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.5.src.pb",
+   "tip": "VC5 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_6_frame",
+   "rect": [
+    774,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_6",
    "rect": [
-    35,
-    231,
-    52,
-    21
+    774,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC6",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_6_dest_label",
+   "rect": [
+    781,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_6_kn1",
-   "rect": [
-    76,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.kn1",
-   "tip": "VC6 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_kn2",
-   "rect": [
-    118,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.kn2",
-   "tip": "VC6 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_kn3",
-   "rect": [
-    160,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.kn3",
-   "tip": "VC6 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_kn4",
-   "rect": [
-    202,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.kn4",
-   "tip": "VC6 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_mc1",
-   "rect": [
-    244,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.mc1",
-   "tip": "VC6 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_mc2",
-   "rect": [
-    286,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.mc2",
-   "tip": "VC6 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_mc3",
-   "rect": [
-    328,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.mc3",
-   "tip": "VC6 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_mc4",
-   "rect": [
-    370,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.mc4",
-   "tip": "VC6 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_fc",
-   "rect": [
-    412,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.fc",
-   "tip": "VC6 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_bc",
-   "rect": [
-    454,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.bc",
-   "tip": "VC6 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_mw",
-   "rect": [
-    496,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.mw",
-   "tip": "VC6 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_cat",
-   "rect": [
-    538,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.cat",
-   "tip": "VC6 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_pat",
-   "rect": [
-    580,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.pat",
-   "tip": "VC6 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_6_pb",
-   "rect": [
-    622,
-    230,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.6.src.pb",
-   "tip": "VC6 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_6_dest",
    "rect": [
-    672,
-    230,
-    196,
+    781,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -4428,11 +5255,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -4508,11 +5337,35 @@
    "param": "ctrl.6.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_6_depth_label",
+   "rect": [
+    781,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_6_depth",
    "rect": [
-    874,
-    230,
+    857,
+    124,
     56,
     18
    ],
@@ -4541,12 +5394,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_6_part_1_label",
+   "rect": [
+    789,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_6_part_2_label",
+   "rect": [
+    823,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_6_part_3_label",
+   "rect": [
+    857,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_6_part_4_label",
+   "rect": [
+    891,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_6_part_1",
    "rect": [
-    940,
-    230,
-    40,
+    781,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -4576,9 +5525,9 @@
    "type": "button",
    "name": "vc_6_part_2",
    "rect": [
-    984,
-    230,
-    40,
+    815,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -4608,9 +5557,9 @@
    "type": "button",
    "name": "vc_6_part_3",
    "rect": [
-    1028,
-    230,
-    40,
+    849,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -4640,9 +5589,9 @@
    "type": "button",
    "name": "vc_6_part_4",
    "rect": [
-    1072,
-    230,
-    40,
+    883,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -4669,314 +5618,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_6_kn1",
+   "rect": [
+    781,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.kn1",
+   "tip": "VC6 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_kn2",
+   "rect": [
+    781,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.kn2",
+   "tip": "VC6 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_kn3",
+   "rect": [
+    781,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.kn3",
+   "tip": "VC6 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_kn4",
+   "rect": [
+    781,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.kn4",
+   "tip": "VC6 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_mc1",
+   "rect": [
+    781,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.mc1",
+   "tip": "VC6 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_mc2",
+   "rect": [
+    781,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.mc2",
+   "tip": "VC6 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_mc3",
+   "rect": [
+    781,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.mc3",
+   "tip": "VC6 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_mc4",
+   "rect": [
+    781,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.mc4",
+   "tip": "VC6 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_fc",
+   "rect": [
+    781,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.fc",
+   "tip": "VC6 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_bc",
+   "rect": [
+    781,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.bc",
+   "tip": "VC6 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_mw",
+   "rect": [
+    781,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.mw",
+   "tip": "VC6 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_cat",
+   "rect": [
+    781,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.cat",
+   "tip": "VC6 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_pat",
+   "rect": [
+    781,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.pat",
+   "tip": "VC6 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_6_pb",
+   "rect": [
+    781,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.6.src.pb",
+   "tip": "VC6 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_7_frame",
+   "rect": [
+    926,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_7",
    "rect": [
-    35,
-    257,
-    52,
-    21
+    926,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC7",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_7_dest_label",
+   "rect": [
+    933,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_7_kn1",
-   "rect": [
-    76,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.kn1",
-   "tip": "VC7 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_kn2",
-   "rect": [
-    118,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.kn2",
-   "tip": "VC7 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_kn3",
-   "rect": [
-    160,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.kn3",
-   "tip": "VC7 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_kn4",
-   "rect": [
-    202,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.kn4",
-   "tip": "VC7 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_mc1",
-   "rect": [
-    244,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.mc1",
-   "tip": "VC7 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_mc2",
-   "rect": [
-    286,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.mc2",
-   "tip": "VC7 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_mc3",
-   "rect": [
-    328,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.mc3",
-   "tip": "VC7 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_mc4",
-   "rect": [
-    370,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.mc4",
-   "tip": "VC7 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_fc",
-   "rect": [
-    412,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.fc",
-   "tip": "VC7 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_bc",
-   "rect": [
-    454,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.bc",
-   "tip": "VC7 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_mw",
-   "rect": [
-    496,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.mw",
-   "tip": "VC7 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_cat",
-   "rect": [
-    538,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.cat",
-   "tip": "VC7 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_pat",
-   "rect": [
-    580,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.pat",
-   "tip": "VC7 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_7_pb",
-   "rect": [
-    622,
-    256,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.7.src.pb",
-   "tip": "VC7 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_7_dest",
    "rect": [
-    672,
-    256,
-    196,
+    933,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -5117,11 +6261,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -5197,11 +6343,35 @@
    "param": "ctrl.7.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_7_depth_label",
+   "rect": [
+    933,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_7_depth",
    "rect": [
-    874,
-    256,
+    1009,
+    124,
     56,
     18
    ],
@@ -5230,12 +6400,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_7_part_1_label",
+   "rect": [
+    941,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_7_part_2_label",
+   "rect": [
+    975,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_7_part_3_label",
+   "rect": [
+    1009,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_7_part_4_label",
+   "rect": [
+    1043,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_7_part_1",
    "rect": [
-    940,
-    256,
-    40,
+    933,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5265,9 +6531,9 @@
    "type": "button",
    "name": "vc_7_part_2",
    "rect": [
-    984,
-    256,
-    40,
+    967,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5297,9 +6563,9 @@
    "type": "button",
    "name": "vc_7_part_3",
    "rect": [
-    1028,
-    256,
-    40,
+    1001,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5329,9 +6595,9 @@
    "type": "button",
    "name": "vc_7_part_4",
    "rect": [
-    1072,
-    256,
-    40,
+    1035,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5358,314 +6624,509 @@
    }
   },
   {
+   "type": "button",
+   "name": "vc_7_kn1",
+   "rect": [
+    933,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.kn1",
+   "tip": "VC7 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_kn2",
+   "rect": [
+    933,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.kn2",
+   "tip": "VC7 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_kn3",
+   "rect": [
+    933,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.kn3",
+   "tip": "VC7 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_kn4",
+   "rect": [
+    933,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.kn4",
+   "tip": "VC7 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_mc1",
+   "rect": [
+    933,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.mc1",
+   "tip": "VC7 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_mc2",
+   "rect": [
+    933,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.mc2",
+   "tip": "VC7 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_mc3",
+   "rect": [
+    933,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.mc3",
+   "tip": "VC7 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_mc4",
+   "rect": [
+    933,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.mc4",
+   "tip": "VC7 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_fc",
+   "rect": [
+    933,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.fc",
+   "tip": "VC7 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_bc",
+   "rect": [
+    933,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.bc",
+   "tip": "VC7 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_mw",
+   "rect": [
+    933,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.mw",
+   "tip": "VC7 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_cat",
+   "rect": [
+    933,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.cat",
+   "tip": "VC7 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_pat",
+   "rect": [
+    933,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.pat",
+   "tip": "VC7 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_7_pb",
+   "rect": [
+    933,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.7.src.pb",
+   "tip": "VC7 by PB"
+  },
+  {
+   "type": "plate",
+   "name": "vc_8_frame",
+   "rect": [
+    1078,
+    66,
+    146,
+    474
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "panels/group_box_light_tab"
+   }
+  },
+  {
    "type": "plate",
    "name": "vc_8",
    "rect": [
-    35,
-    283,
-    52,
-    21
+    1078,
+    46,
+    70,
+    20
    ],
-   "layer": 1,
+   "layer": 0,
    "text": {
     "text": "VC8",
     "font": "caption_grey_12",
     "align": "left"
    },
    "pad": [
+    22,
+    4,
+    22,
+    0
+   ],
+   "fill": {
+    "image": "panels/group_tab_light"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "vc_8_dest_label",
+   "rect": [
+    1085,
+    76,
+    132,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Destination",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
     2,
-    2,
-    2,
+    1,
     2
    ]
-  },
-  {
-   "type": "button",
-   "name": "vc_8_kn1",
-   "rect": [
-    76,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.kn1",
-   "tip": "VC8 by KN1"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_kn2",
-   "rect": [
-    118,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.kn2",
-   "tip": "VC8 by KN2"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_kn3",
-   "rect": [
-    160,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.kn3",
-   "tip": "VC8 by KN3"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_kn4",
-   "rect": [
-    202,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.kn4",
-   "tip": "VC8 by KN4"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_mc1",
-   "rect": [
-    244,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.mc1",
-   "tip": "VC8 by MC1"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_mc2",
-   "rect": [
-    286,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.mc2",
-   "tip": "VC8 by MC2"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_mc3",
-   "rect": [
-    328,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.mc3",
-   "tip": "VC8 by MC3"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_mc4",
-   "rect": [
-    370,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.mc4",
-   "tip": "VC8 by MC4"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_fc",
-   "rect": [
-    412,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.fc",
-   "tip": "VC8 by FC"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_bc",
-   "rect": [
-    454,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.bc",
-   "tip": "VC8 by BC"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_mw",
-   "rect": [
-    496,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.mw",
-   "tip": "VC8 by MW"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_cat",
-   "rect": [
-    538,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.cat",
-   "tip": "VC8 by CAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_pat",
-   "rect": [
-    580,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.pat",
-   "tip": "VC8 by PAT"
-  },
-  {
-   "type": "button",
-   "name": "vc_8_pb",
-   "rect": [
-    622,
-    282,
-    38,
-    18
-   ],
-   "fill": {
-    "image": "buttons/toggle_row"
-   },
-   "toggle": true,
-   "pressOffset": [
-    1,
-    1
-   ],
-   "param": "ctrl.8.src.pb",
-   "tip": "VC8 by PB"
   },
   {
    "type": "dropdown",
    "name": "vc_8_dest",
    "rect": [
-    672,
-    282,
-    196,
+    1085,
+    96,
+    132,
     18
    ],
    "fill": {
@@ -5806,11 +7267,13 @@
     },
     {
      "label": "PEG Release Level",
-     "value": 29
+     "value": 29,
+     "short": "PEG Rel Level"
     },
     {
      "label": "PEG Release Time",
-     "value": 30
+     "value": 30,
+     "short": "PEG Rel Time"
     },
     {
      "label": "V/N Balance",
@@ -5886,11 +7349,35 @@
    "param": "ctrl.8.dest"
   },
   {
+   "type": "plate",
+   "name": "vc_8_depth_label",
+   "rect": [
+    1085,
+    124,
+    72,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "Depth",
+    "font": "caption_grey_12",
+    "align": "left"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "number",
    "name": "vc_8_depth",
    "rect": [
-    874,
-    282,
+    1161,
+    124,
     56,
     18
    ],
@@ -5919,12 +7406,108 @@
    }
   },
   {
+   "type": "plate",
+   "name": "vc_8_part_1_label",
+   "rect": [
+    1093,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P1",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_8_part_2_label",
+   "rect": [
+    1127,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P2",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_8_part_3_label",
+   "rect": [
+    1161,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P3",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "vc_8_part_4_label",
+   "rect": [
+    1195,
+    152,
+    22,
+    18
+   ],
+   "fill": {
+    "colour": "@caption"
+   },
+   "text": {
+    "text": "P4",
+    "font": "caption_grey_12",
+    "align": "center"
+   },
+   "pad": [
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
    "type": "button",
    "name": "vc_8_part_1",
    "rect": [
-    940,
-    282,
-    40,
+    1085,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5954,9 +7537,9 @@
    "type": "button",
    "name": "vc_8_part_2",
    "rect": [
-    984,
-    282,
-    40,
+    1119,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -5986,9 +7569,9 @@
    "type": "button",
    "name": "vc_8_part_3",
    "rect": [
-    1028,
-    282,
-    40,
+    1153,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -6018,9 +7601,9 @@
    "type": "button",
    "name": "vc_8_part_4",
    "rect": [
-    1072,
-    282,
-    40,
+    1187,
+    172,
+    30,
     18
    ],
    "fill": {
@@ -6045,6 +7628,440 @@
      }
     ]
    }
+  },
+  {
+   "type": "button",
+   "name": "vc_8_kn1",
+   "rect": [
+    1085,
+    204,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.kn1",
+   "tip": "VC8 by KN1"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_kn2",
+   "rect": [
+    1085,
+    227,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.kn2",
+   "tip": "VC8 by KN2"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_kn3",
+   "rect": [
+    1085,
+    250,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.kn3",
+   "tip": "VC8 by KN3"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_kn4",
+   "rect": [
+    1085,
+    273,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "KN4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.kn4",
+   "tip": "VC8 by KN4"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_mc1",
+   "rect": [
+    1085,
+    300,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC1",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.mc1",
+   "tip": "VC8 by MC1"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_mc2",
+   "rect": [
+    1085,
+    323,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC2",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.mc2",
+   "tip": "VC8 by MC2"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_mc3",
+   "rect": [
+    1085,
+    346,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC3",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.mc3",
+   "tip": "VC8 by MC3"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_mc4",
+   "rect": [
+    1085,
+    369,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MC4",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.mc4",
+   "tip": "VC8 by MC4"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_fc",
+   "rect": [
+    1085,
+    396,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "FC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.fc",
+   "tip": "VC8 by FC"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_bc",
+   "rect": [
+    1085,
+    419,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "BC",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.bc",
+   "tip": "VC8 by BC"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_mw",
+   "rect": [
+    1085,
+    442,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "MW",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.mw",
+   "tip": "VC8 by MW"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_cat",
+   "rect": [
+    1085,
+    465,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "CAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.cat",
+   "tip": "VC8 by CAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_pat",
+   "rect": [
+    1085,
+    488,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PAT",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.pat",
+   "tip": "VC8 by PAT"
+  },
+  {
+   "type": "button",
+   "name": "vc_8_pb",
+   "rect": [
+    1085,
+    511,
+    132,
+    18
+   ],
+   "fill": {
+    "image": "buttons/toggle_row"
+   },
+   "text": {
+    "text": "PB",
+    "font": "caption_grey_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    2,
+    2
+   ],
+   "toggle": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "param": "ctrl.8.src.pb",
+   "tip": "VC8 by PB"
   }
  ]
 }
