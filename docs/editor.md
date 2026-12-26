@@ -298,7 +298,7 @@ Hollow's `tools/overflow.py` measures text against its widget with the skin's ow
 - **Filter page.** Key and Velocity fields are 70 px, so "Key Depth" fits; the Part row's fields are 64 px for "EG Depth".
 - **Key Scaling page.** The curve dropdowns are 70 px, so "+Exp" and "-Exp" fit, with the row's fields spread evenly.
 - **Fseq page.** The length column is wider for "512 frames", and the Loop box is one column of four rows, since two columns couldn't fit both the labels and "One Way".
-- **Parts page.** Rebuilt; see The Parts page below. Its V/N Balance tags have the label plates' 1 px pad, so the caption's 75 px fit the 78 px tag.
+- **Parts page.** Rebuilt; see The Performance page below. Its V/N Balance tags have the label plates' 1 px pad, so the caption's 75 px fit the 78 px tag.
 - **Operators (all eight).** The Waveform dropdown is 84 px, so "Formant" fits beside the arrow.
 
 ### Elements that didn't make sense
