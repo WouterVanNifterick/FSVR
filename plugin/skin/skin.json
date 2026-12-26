@@ -272,6 +272,18 @@
    "caret": "#ffffffff",
    "selection": "#ffffffff"
   },
+  "library_swatch_white_11": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 11.0,
+   "colour": "#ffffffff",
+   "tracking": 0.3
+  },
+  "library_swatch_black_11": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 11.0,
+   "colour": "#000000ff",
+   "tracking": 0.3
+  },
   "library_text_grey_10": {
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,

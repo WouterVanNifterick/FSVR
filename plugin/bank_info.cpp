@@ -1,7 +1,7 @@
 #include "bank_info.h"
 #include "library.h"
+#include "library_search.h"
 #include "synp/synp.h"
-#include "synp/zip.h"
 #include <algorithm>
 #include <filesystem>
 
@@ -10,6 +10,11 @@ using synp::json::Value;
 
 namespace fsvr {
 
+static bool isPng(const std::vector<uint8_t>& bytes) {
+    const std::string head = "\x89PNG";
+    return bytes.size() >= head.size() && std::equal(head.begin(), head.end(), (const char*)bytes.data());
+}
+
 std::string joined(const Value* list) {
     std::string out;
     if (list)
@@ -17,45 +22,57 @@ std::string joined(const Value* list) {
     return out;
 }
 
-BankInfo bankInfo(const Bank& b) {
-    const fs::path at = fs::u8path(b.path);
-    std::error_code ec;
-    const bool folder = fs::is_directory(at, ec);
-    std::vector<uint8_t> bytes;
-    std::vector<synp::zip::Entry> files;   // a sound pack's, in the folder that holds its pack.json
-    std::string root;
-    if (!folder && at.extension() == ".synpack" && readFile(b.path, bytes) && synp::zip::read(bytes, files))
-        for (auto& f : files)
-            if (fs::u8path(f.name).filename() == "pack.json") root = f.name.substr(0, f.name.size() - 9);
-    auto read = [&](const std::string& name) {
-        if (folder) return readFile((at / fs::u8path(name)).u8string(), bytes);
-        const auto f = std::find_if(files.begin(), files.end(), [&](const synp::zip::Entry& e) { return e.name == root + name; });
-        if (f != files.end()) bytes = f->data;
-        return f != files.end();
-    };
-    Value pack;
-    if (!read("pack.json") || !synp::json::parse(bytes, pack)) pack = Value::object();
-    auto text = [&](const char* key) { return pack.get(key) ? pack.get(key)->str() : std::string(); };
-
-    BankInfo info{text("title"), "", ""};
-    if (info.title.empty()) info.title = b.name;
-    if (const std::string by = joined(pack.get("creators")); !by.empty()) info.text = "by " + by + "\n";
+std::string countsOf(const Bank& b) {
+    std::string out;
     auto count = [&](size_t n, const char* what) {
-        if (n) info.text += std::to_string(n) + " " + what + (n == 1 ? "\n" : "s\n");
+        if (n) out += std::to_string(n) + " " + what + (n == 1 ? "\n" : "s\n");
     };
     count((size_t)std::count_if(b.perfs.begin(), b.perfs.end(), [](const Item& it) { return !it.ofVoice; }), "performance");
     count(b.voices.size(), "voice");
     count(b.fseqs.size(), "Fseq");
-    for (const char* key : {"description", "licence"})
-        if (!text(key).empty()) info.text += "\n" + text(key) + "\n";
+    return out;
+}
 
-    const std::string image = fs::u8path(text("image")).filename().u8string();   // beside pack.json, wherever it says
-    if (fs::u8path(image).extension() == ".png" && read(image)) {
-        if (folder) return info.cover = (at / fs::u8path(image)).u8string(), info;
-        info.cover = (fs::temp_directory_path(ec) / ("fsvr-" + synp::hashKey(bytes).substr(2) + ".png")).u8string();
-        if (!fs::exists(fs::u8path(info.cover), ec)) writeFile(info.cover, bytes);
+BankInfo bankInfo(const Value& answer) {
+    const Value *pack = answer.get("pack"), *cover = answer.get("cover");
+    if (!pack) return {};
+    auto text = [&](const char* key) { return pack->get(key) ? pack->get(key)->str() : std::string(); };
+    return {text("slug"), text("title"), joined(pack->get("creators")), text("description"), text("licence"),
+            cover ? cover->get("file")->str() : "", text("reason") == "owner"};
+}
+
+std::string coverPath(const Value& answer) {
+    const Value* cover = answer.get("cover");
+    if (!cover || !isPng(cover->get("bytes")->bytes)) return "";
+    const std::vector<uint8_t>& png = cover->get("bytes")->bytes;
+    std::error_code ec;
+    const fs::path file = fs::temp_directory_path(ec) / ("fsvr-" + synp::hashKey(png).substr(2) + ".png");
+    if (!fs::exists(file, ec)) writeFile(file.u8string(), png);
+    return file.u8string();
+}
+
+Value editBank(const BankInfo& d) {
+    Value set = Value::object(), remove = Value::array(), creators = Value::array();
+    for (size_t a = 0; a < d.author.size();) {
+        const size_t e = std::min(d.author.find(',', a), d.author.size()), from = d.author.find_first_not_of(' ', a);
+        if (from < e) creators.items.push_back(Value::string(d.author.substr(from, e - from)));
+        a = e + 1;
     }
-    return info;
+    auto put = [&](const char* key, bool empty, Value v) {
+        if (empty) remove.items.push_back(Value::string(key));
+        else set.set(key, std::move(v));
+    };
+    put("title", d.title.empty(), Value::string(d.title));
+    put("creators", creators.items.empty(), creators);
+    put("description", d.description.empty(), Value::string(d.description));
+    put("licence", d.licence.empty(), Value::string(d.licence));
+    Value request = valueOf({{"op", Value::string("editPack")}, {"pack", Value::string(d.slug)}, {"set", set}, {"remove", remove}});
+    if (fs::u8path(d.cover).is_absolute()) {
+        std::vector<uint8_t> png;
+        if (!readFile(d.cover, png) || !isPng(png)) return Value();
+        request.set("cover", valueOf({{"file", Value::string("cover.png")}, {"bytes", Value::binary(std::move(png))}}));
+    }
+    return request;
 }
 
 } // namespace fsvr

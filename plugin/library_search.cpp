@@ -5,6 +5,7 @@
 #include "synp/library.h"
 #include "synp/synp.h"
 #include <algorithm>
+#include <filesystem>
 #include <mutex>
 #include <utility>
 
@@ -71,6 +72,11 @@ struct LibrarySearch::Inbox {
     std::vector<std::function<void()>> answers;
 };
 
+std::string failure(const Value& answer) {
+    const Value* error = answer.get("error");
+    return error ? error->get("message")->str() : answer.get("ok") ? "" : "The library is not open";
+}
+
 LibrarySearch::~LibrarySearch() {
     if (!lib_) return;
     lib_->onEvent(nullptr);
@@ -113,16 +119,29 @@ bool LibrarySearch::open(const std::string& userData, const std::string& folder,
     return true;
 }
 
-void LibrarySearch::call(Value request, std::function<void(const Value&)> done) {
+void LibrarySearch::call(Value request, std::function<void(const Value&)> done, bool keep) {
     if (!lib_) {
         if (done) done(Value());
         return;
     }
-    wrote_ |= !done;
+    wrote_ |= keep || !done;
     lib_->call(std::move(request), [box = inbox_, done = std::move(done)](Value answer) {
         if (!done) return;
         std::lock_guard<std::mutex> g(box->m);
         box->answers.push_back([done, answer = std::move(answer)] { done(answer); });
+    });
+}
+
+void LibrarySearch::pack(const std::string& path, std::function<void(const Value&)> done) {
+    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(path), done](const Value& answer) {
+        if (const Value* ok = answer.get("ok"))
+            for (auto& p : ok->get("packs")->items) {
+                const Value* where = p.get("dir") ? p.get("dir") : p.get("file");
+                if (!where || std::filesystem::u8path(where->str()) != at) continue;
+                return call(valueOf({{"op", Value::string("pack")}, {"pack", *p.get("slug")}, {"cover", Value::boolean(true)}}),
+                            [done](const Value& answer) { done(answer.get("ok") ? *answer.get("ok") : Value()); });
+            }
+        done(Value());
     });
 }
 

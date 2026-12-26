@@ -1,4 +1,4 @@
-// What the browser's right column says of a bank, from the pack.json of a folder or a sound pack (synp/spec/format.md, 7.1).
+// What the browser shows and edits of a bank: its pack as synp's library has it (LibrarySearch::pack).
 #pragma once
 #include "patchfiles/patchfiles.h"
 #include "synp/json.h"
@@ -6,10 +6,17 @@
 namespace fsvr {
 
 struct BankInfo {
-    std::string title, text;
-    std::string cover;   // a PNG's path, "" for none
+    std::string slug;                                  // the pack's name in the library, "" when it lists none
+    std::string title, author, description, licence;   // author: the names, commas between them
+    std::string cover;                                 // the picture's file name
+    bool theirs = false;                               // another's pack, which an edit takes over
 };
-BankInfo bankInfo(const Bank& b);
+BankInfo bankInfo(const synp::json::Value& pack);
+std::string coverPath(const synp::json::Value& pack);   // its cover as a file to show, "" when it has no PNG
+// The library's request that writes these details, a cover that is a path being a PNG to copy; Null when it is not one.
+synp::json::Value editBank(const BankInfo& d);
+
+std::string countsOf(const Bank& b);                  // "2 performances\n1 voice\n"
 std::string joined(const synp::json::Value* list);   // its texts, a comma between them
 
 } // namespace fsvr

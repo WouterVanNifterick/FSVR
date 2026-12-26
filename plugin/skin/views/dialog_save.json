@@ -216,7 +216,7 @@
     ],
     "first": 1
    },
-   "tip": "The built-in banks are read only, so they are not listed",
+   "tip": "Your folder banks: built-in banks, sound packs and .syx files are read only",
    "rowHeight": 23,
    "rowGap": 2,
    "rowFill": "@row_fill",

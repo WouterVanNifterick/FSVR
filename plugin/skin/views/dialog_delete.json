@@ -192,7 +192,7 @@
    ],
    "layer": 3,
    "text": {
-    "text": "It is removed from its bank's file.",
+    "text": "It is removed from its bank.",
     "font": "library_text_grey_10",
     "align": "left",
     "valign": "middle"
@@ -215,14 +215,14 @@
     28,
     52,
     404,
-    20
+    40
    ],
    "layer": 3,
    "text": {
-    "text": "The {data:item.bank|} presets are read only.",
+    "text": "{data:item.why|}.",
     "font": "library_row_white_12",
     "align": "left",
-    "valign": "middle"
+    "wrap": true
    },
    "pad": [
     0,
