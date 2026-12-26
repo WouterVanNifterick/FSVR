@@ -99,14 +99,14 @@ foreach(t vop3host)
   endif()
 endforeach()
 
-# The patch file format, synp's C++ library (synp/cpp): its format target, synp, which needs the standard library
-# alone. Its catalog (SQLite) and its own tests stay off: synp's repository runs those.
+# The patch file format, synp's C++ library (synp/cpp): synp, the format, and synp_library, which keeps its catalog in
+# SQLite (in the submodule). Its own tests stay off: synp's repository runs those.
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/synp/cpp/CMakeLists.txt")
   message(FATAL_ERROR "synp/ is a git submodule and is not checked out: git submodule update --init")
 endif()
-set(SYNP_CATALOG OFF)
+set(SYNP_CATALOG ON)
 set(SYNP_TESTS OFF)
-add_subdirectory(synp/cpp)
+add_subdirectory(synp/cpp EXCLUDE_FROM_ALL)   # what nothing links is not built
 
 add_library(fsvrLib STATIC
     src/tonegen/operator.cpp

@@ -510,7 +510,9 @@ Gui::ListGeom Gui::listGeom(const Node& n, int i) const {
     ListGeom g;
     g.x = r.x;
     g.y = r.y;
-    if (w.gridW > 0) {
+    const int on = w.gridParam.empty() ? -1 : state_.indexOf(subst(n, w.gridParam));
+    g.grid = w.gridW > 0 && (on < 0 || state_.get((size_t)on) > 0);
+    if (g.grid) {
         g.cellW = w.gridW;
         g.cellH = w.gridH;
         g.pitchX = w.gridW + w.gridGap;
@@ -1596,14 +1598,15 @@ int Gui::placeOf(const std::vector<ListRow>& rows, int src) {
     return at != rows.end() && at->src == src ? (int)(at - rows.begin()) : -1;
 }
 
-// Where a list's column col goes in a row's rect: where its "at" puts it, else at x (from the row's left, past the
+// Where a list's column col goes in a row's rect: in a grid where its "at" puts it, if it has one, else at x (from the row's left, past the
 // columns before it) its width, or the rest of the row past the columns, x then moving past it and the gap. False for
 // a column with no width, a cell kept for its text (a rowFont's): not shown, it takes no room.
-static bool columnRect(const Widget& w, const Rect& row, size_t col, int& x, Rect& out) {
+static bool columnRect(const Widget& w, bool grid, const Rect& row, size_t col, int& x, Rect& out) {
     const Column* cd = col < w.columns.size() ? &w.columns[col] : nullptr;
-    if (cd && cd->hasAt) {
+    if (grid) {
+        if (!cd || !cd->hasAt) return false;
         out = {row.x + cd->at.x, row.y + cd->at.y, cd->at.w, cd->at.h};
-        return out.w > 0;
+        return true;
     }
     out = {x, row.y, cd ? cd->width : row.x + row.w - x, row.h};
     if (cd && out.w <= 0) return false;
@@ -1628,7 +1631,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     const ListModel keep = listModel(n, i, &total);
     const auto& model = *keep;
     const ListGeom g = listGeom(n, i);
-    const int pitch = g.pitchY, rows = (int)model.size(), height = g.lines(rows) * pitch, cellW = w.gridW > 0 ? g.cellW : content.w;
+    const int pitch = g.pitchY, rows = (int)model.size(), height = g.lines(rows) * pitch, cellW = g.grid ? g.cellW : content.w;
     const int sel = s.context >= 0 ? s.context : listSelected(n, i, total);
     const auto picks = pickedOf(n, i);
     n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, height - r.h));   // fewer rows than it was scrolled for
@@ -1652,7 +1655,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
         const bool picked = k < rows && picks && !model[(size_t)k].cells.empty() && picks->count(model[(size_t)k].cells[0]);
         if (lit && w.hasSelectFill) fillRect(c, row, w.selectFill);
         else if (picked && w.hasPickFill) fillRect(c, row, w.pickFill);
-        else if (w.hasRowFill && (k < rows || w.gridW == 0)) fillRect(c, row, w.rowFill);   // a grid's empty cells are not drawn
+        else if (w.hasRowFill && (k < rows || !g.grid)) fillRect(c, row, w.rowFill);   // a grid's empty cells are not drawn
         if (k >= rows || w.row.font < 0) continue;
         const auto& cells = model[(size_t)k].cells;
         const bool selectFont = lit && w.selectRow.font >= 0;   // the selected row reads in its own font, every cell
@@ -1663,7 +1666,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
         for (size_t col = 0; col < cells.size(); ++col) {
             const Column* cd = col < w.columns.size() ? &w.columns[col] : nullptr;
             Rect cr;
-            if (!columnRect(w, row, col, x, cr)) continue;
+            if (!columnRect(w, g.grid, row, col, x, cr)) continue;
             if (cd && cd->image >= 0) {   // an icon: tile 1 on the selected row when there is one
                 const Image& img = skin_->images[cd->image];
                 Rect t = img.tile(0);
@@ -1713,9 +1716,10 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
     if (at < 0 || at >= (int)model.size()) return;
     const ListRow& m = model[(size_t)at];
     const int row = m.src;
+    const bool grid = listGeom(*h.node, h.i).grid;
     if (w.treeCell >= 0 && m.parent) {   // a tree: a press on a fold's tile opens or folds its row, choosing nothing; so does a double-click on the row
         Rect tree;
-        for (int cx = cell.x, col = 0; col <= w.treeCell; ++col) columnRect(w, cell, (size_t)col, cx, tree);
+        for (int cx = cell.x, col = 0; col <= w.treeCell; ++col) columnRect(w, grid, cell, (size_t)col, cx, tree);
         const int tx = tree.x + m.depth * w.treeIndent, tw = w.treeImage >= 0 ? skin_->images[w.treeImage].tile(0).w : 0;
         if (dbl || (tw > 0 && x >= tx && x < tx + tw)) {
             toggleTree(h, m.treeKey);
@@ -1727,7 +1731,7 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
     for (int cx = cell.x, col = 0; col < (int)w.columns.size(); ++col) {
         const Column& cdef = w.columns[(size_t)col];
         Rect cr;
-        if (!columnRect(w, cell, (size_t)col, cx, cr) || cdef.click.empty() || cdef.image < 0 || !cr.contains(x, y)) continue;
+        if (!columnRect(w, grid, cell, (size_t)col, cx, cr) || cdef.click.empty() || cdef.image < 0 || !cr.contains(x, y)) continue;
         const Rect t = skin_->images[cdef.image].tile(0);
         const int ix = cr.x + (cr.w - t.w) / 2;
         if (x < ix || x >= ix + t.w || m.cells.empty()) return;
@@ -2955,7 +2959,7 @@ bool Gui::focusKey(Key k, bool shift, bool fromHost) {
     case Kind::Number: uses = uses || upDown || side || page || ends || reset || (k == KeyEnter && w.editable); break;
     case Kind::Dial: uses = uses || upDown || side || page || ends || reset; break;
     case Kind::Dropdown: uses = uses || upDown || ends || reset || k == KeyEnter; break;
-    case Kind::List: uses = uses || upDown || page || ends || (side && (w.gridW > 0 || w.treeCell >= 0)) || (k == KeyDelete && w.source == Widget::MidiMap); break;
+    case Kind::List: uses = uses || upDown || page || ends || (side && (listGeom(*h.node, h.i).grid || w.treeCell >= 0)) || (k == KeyDelete && w.source == Widget::MidiMap); break;
     case Kind::Textbox: uses = uses || side || ends || reset || (k == KeyEnter && !defaultButton()); break;
     default: break;
     }
@@ -4206,6 +4210,11 @@ void Gui::checkValues(Node& n, bool frame) {
                 }
                 if (const int mp = c.min.empty() ? -1 : state_.indexOf(subst(n, c.min)); mp >= 0) least += std::to_string(state_.get((size_t)mp)) + ' ';
             }
+            if (const std::string view = w.json["view"].str(); !view.empty()) least += state_.data(view);   // and the text naming what it lists
+            if (listGeom(n, (int)i).grid) least += "grid";   // and the param that makes it a grid
+            for (const Json* set : {&w.json["set"], &w.json["dataRows"]["set"]})   // and the params that light its rows
+                for (auto& m : set->members)
+                    if (const int p = paramOf(Hit{&n, (int)i, gen_}, m.first); p >= 0) looked += std::to_string(state_.get((size_t)p)) + ' ';
             if (!w.picked.empty()) {   // and the rows picked
                 const std::string ref = subst(n, w.picked);
                 looked += ref + '#' + std::to_string(state_.dataRevision(ref)) + '\x1f';

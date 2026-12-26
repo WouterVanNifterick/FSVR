@@ -1,6 +1,7 @@
-// The bank manager's data: .syx files read as banks of performances, voices and Fseqs. The factory set is
-// one bank, built into the plug-in; the user's library is a folder of .syx files, one bank each, shared by
-// every instance. Nothing here knows how the engine stores a patch: an item is the sysex that loads it.
+// The bank manager's data: .syx files and folders of .synp files, read as banks of performances, voices and
+// Fseqs, and sound packs, read the same way. The factory set is one bank, built into the plug-in; the user's library
+// is a folder of banks, shared by every instance. Nothing here knows how the engine stores a patch: an item is the
+// sysex that loads it.
 #pragma once
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
 #include <cstdint>
@@ -18,11 +19,17 @@ std::vector<uint8_t> recategorized(const Item& it, int category);
 int nameLength(const Item& it);   // 12 a performance, 10 a voice, 8 an Fseq
 // One FS1R native bulk: F0 43 00 5E bc bc ah am al <data> cs F7.
 std::vector<uint8_t> bulk(int ah, int am, int al, const uint8_t* data, size_t size);
+// A bank's internal memory item by its number: the bulk dumped from that number, else the n-th; null for none.
+const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n);
+// Gives each part that plays an Int voice the bank's own, where none came with the performance.
+void tieInternals(Bank& b);
 
 extern const char* const kCategories[23];   // the Data List's names, "--" first
 
 // The user library: <Documents>/FSVR/Library (FSVR_LIBRARY overrides it), its .syx files by name (and .fs1,
-// which other editors write: one performance and its four voices, sysex as a .syx is).
+// which other editors write: one performance and its four voices, sysex as a .syx is), and its folders: one bank
+// each, of the .synp files in it. A sound pack (a .synpack: such a folder zipped, synp's format.md 7.2) is a
+// read-only bank.
 class Library {
 public:
     Library();
@@ -31,8 +38,9 @@ public:
     // folder's, and their items are numbered after the user's, so a U number already saved keeps its preset.
     std::vector<Bank> builtin;
     std::vector<Bank> banks;
+    int own = 0;                  // the first of the user's: the built-in banks and then the packs come before them
     struct Ref { int bank, index; };
-    std::vector<Ref> perfs, voices, fseqs;   // every item, the folder's banks first: U1, U2 ...
+    std::vector<Ref> perfs, voices, fseqs;   // every item, the user's banks first: U1, U2 ...
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
     // Why the last look could not read the folder or one of its files, for the status line; empty when it could.
@@ -51,23 +59,31 @@ public:
     // <file> (<reason>)", or in how many files).
     std::vector<int> importAll(const std::vector<std::string>& paths, std::string& err, Report* report = nullptr, const std::string& name = "");
     // Writes bytes as a new bank called name (made unique the same way); its index, or -1.
-    int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err);
+    int add(const std::string& name, const std::vector<uint8_t>& bytes, std::string& err, const std::string& ext = ".syx");
     int bankOf(const std::string& path) const;
+    // add() as a folder: each preset's file name and sysex, a .synp in it.
+    int addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err);
     // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
-    // nothing in it goes the way remove() sends it. False (err says why) when it cannot be written.
+    // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
+    // nothing (len 0) become a new one. False (err says why) when it cannot be written. Without look the caller rescans, after its last.
     struct Splice { size_t at, len; std::vector<uint8_t> bytes; };
-    bool splice(int bank, std::vector<Splice> edits, std::string& err);
-    // A bank's file moves into the library's Deleted folder, out of the library but not lost.
+    bool splice(int bank, std::vector<Splice> edits, std::string& err, bool look = true);
+    // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
-    bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file, so its name
+    // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
+    bool unpack(int bank, std::string& err, std::string& path);
+    bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file or folder, so its name
     const Item* perf(int n) const { return n >= 1 && n <= (int)perfs.size() ? &banks[perfs[n - 1].bank].perfs[perfs[n - 1].index] : nullptr; }
     const Item* voice(int n) const { return n >= 1 && n <= (int)voices.size() ? &banks[voices[n - 1].bank].voices[voices[n - 1].index] : nullptr; }
     const Item* fseq(int n) const { return n >= 1 && n <= (int)fseqs.size() ? &banks[fseqs[n - 1].bank].fseqs[fseqs[n - 1].index] : nullptr; }
     int number(const std::vector<Ref>& list, int bank, int index) const;   // U number of a bank's item, 0 if none
 private:
     std::string stamp_;
-    std::string uniqueName(std::string stem) const;
 };
+
+// A bank's line in bank.list: its name, then "Pack", "Bank" (a folder) or "SysEx" in a cell of its own, so an optional
+// menu item with that cell in its label shows on that kind alone.
+std::string bankRow(const Bank& b);
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden
 // ones passed over. False when the folders hold more than kImportFiles (err says so), so a whole disk is refused.

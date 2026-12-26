@@ -17,23 +17,27 @@ struct Item {
     int category = 0;              // the FS1R's category byte (performances and FS1R voices; DX voices have none)
     int address = 0;               // the bulk's address high: 0x10/0x11, 0x40..0x43/0x51, 0x60/0x61/0x70; 0 for a DX voice
     int number = -1;               // address low of an internal memory bulk (0x11, 0x51, 0x61), -1 otherwise
+    int program = 0;               // in a bank of the library: the program number that picks it, from 1; less for none
     int frames = 0;                // an Fseq's length in frames, as its header's end step gives it
     std::vector<uint8_t> syx;      // the message stream that loads it (a DX voice: its ACED, if any, then its VCED)
     int partVoice[4] = {-1, -1, -1, -1};   // a performance: voices (0x40..0x43 bulks) that came right after it
     int fseq = -1;                         // and the Fseq that came with them
     bool fromDx = false;           // a performance built from a DX one: at and len are the whole DX bank's, and its part voices whole VMEMs
     bool ofVoice = false;          // and one made for a voice of a file with no performance, playing it alone on part 1
+    std::shared_ptr<const std::vector<uint8_t>> riff;   // the MIDI file its patch file is played by, if it holds one
     size_t at = 0, len = 0;        // its bytes in the bank's file (a DX voice: from its ACED; a VMEM voice: the whole VMEM)
     int slot = -1;                 // a VMEM voice: its place in the bank, 0..31
     std::shared_ptr<const std::vector<uint8_t>> vmem;   // and the VMEM message it is in, as read
     std::shared_ptr<const std::vector<uint8_t>> amem;   // and the AMEM message before it in the same file, if any
     size_t amemAt = 0;                                  // where that AMEM is in the file
-    mutable uint64_t hash = 0;     // its sysex's FNV-1a once something asked (the plug-in's ratings), 0 before
+    mutable std::string key;       // synp's key for it, once something asked (the plug-in's stars): its file's uid, else a hash of its sysex
     const uint8_t* data() const { return syx.data() + 9; }   // a native bulk's data, after its address
 };
 
 struct Bank {
-    std::string name, path;        // path: the file, empty for a bank built into the plug-in
+    std::string name, path;        // path: the file or folder, empty for a bank built into the plug-in
+    struct File { std::string path, kind; size_t end; };
+    std::vector<File> files;       // a folder's patch files, what each one is and where its sysex ends: the items' at and len count over all of it
     std::vector<Item> perfs, voices, fseqs;
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
@@ -45,8 +49,9 @@ struct Bank {
     // The library's preset banks its performances played, as messages to keep before the file so it plays
     // them again when read alone. Empty when it took none from the library.
     std::vector<uint8_t> libraryPresets;
+    bool packed = false;           // a sound pack's
     bool empty() const { return perfs.empty() && voices.empty() && fseqs.empty(); }
-    bool readonly() const { return path.empty(); }
+    bool readonly() const { return path.empty() || packed; }
 };
 
 struct Report {

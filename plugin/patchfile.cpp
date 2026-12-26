@@ -34,6 +34,15 @@ bool readPatchFile(const std::vector<uint8_t>& file, PatchFile& out) {
     return true;
 }
 
+std::shared_ptr<const std::vector<uint8_t>> riffOf(const synp::Patch& file) {
+    const Value* riffs = file.meta.get("riffs");
+    if (!riffs) return nullptr;
+    for (auto& riff : riffs->items)
+        if (const Value* name = riff.get("file"))
+            if (const synp::zip::Entry* e = file.entry(name->str())) return std::make_shared<const std::vector<uint8_t>>(e->data);
+    return nullptr;
+}
+
 static std::string trimmedName(const std::string& s) {
     const size_t a = s.find_first_not_of(' '), e = s.find_last_not_of(' ');
     return a == std::string::npos ? std::string() : s.substr(a, e - a + 1);
@@ -175,7 +184,8 @@ static synp::Patch patchOf(const PatchFile& p) {
     // The sysex: split as data/*.syx (splitSysex), or else patch.syx, holding what the patch is when that is one
     // voice or one Fseq. What the file kept as sysex before (patch.syx, data/*.syx, what its payload list names as
     // sysex) goes. The payload list is always written: the payloads it named, or the ones a reader found without
-    // it, with these files in the first sysex one's place.
+    // it, with these files in the first sysex one's place. System settings stay as they were: synp::sysex leaves them out.
+    static constexpr const char* kSystem = "data/system.syx";
     std::vector<Value> before;
     if (const Value* listed = m.get("payload"); listed && listed->type == Value::Array) {
         before = listed->items;
@@ -187,12 +197,15 @@ static synp::Patch patchOf(const PatchFile& p) {
             before.push_back(std::move(one));
         }
     }
-    auto isSysex = [](const Value& item) { const Value* type = item.get("type"); return type && type->type == Value::String && type->s == "sysex"; };
+    auto isSysex = [](const Value& item) {
+        const Value *type = item.get("type"), *file = item.get("file");
+        return type && type->type == Value::String && type->s == "sysex" && !(file && file->type == Value::String && file->s == kSystem);
+    };
     std::vector<std::string> gone = {synp::kSysex};
     for (auto& item : before)
         if (const Value* file = item.get("file"); isSysex(item) && file && file->type == Value::String) gone.push_back(file->s);
     out.entries.erase(std::remove_if(out.entries.begin(), out.entries.end(),
-                                     [&](const synp::zip::Entry& e) { return synp::isSplitSysex(e.name) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
+                                     [&](const synp::zip::Entry& e) { return (synp::isSplitSysex(e.name) && e.name != kSystem) || std::find(gone.begin(), gone.end(), e.name) != gone.end(); }),
                       out.entries.end());
     std::vector<Value> mine;
     auto payload = [&](const std::string& file, const std::string& holds) {
@@ -221,6 +234,25 @@ static synp::Patch patchOf(const PatchFile& p) {
     if (!placed) payloads.items.insert(payloads.items.end(), mine.begin(), mine.end());
     m.set("payload", std::move(payloads));
     return out;
+}
+
+// The first performance, voice or Fseq, whichever kind comes first, and that kind.
+static const char* mainItem(const std::vector<uint8_t>& syx, Item& it) {
+    const Bank b = readPatches(syx, "");
+    const std::vector<const Item*> perfs = ownPerfs(b);
+    if (!perfs.empty()) { it = *perfs[0]; return "performance"; }
+    if (!b.voices.empty()) { it = b.voices[0]; return "voice"; }
+    if (!b.fseqs.empty()) it = b.fseqs[0];
+    return "fseq";
+}
+
+void setSysex(PatchFile& p, const std::vector<uint8_t>& syx) {
+    Item was, now;
+    mainItem(p.syx, was);
+    p.kind = mainItem(syx, now);
+    if (now.name != was.name) p.name = trimmedName(now.name);
+    if (now.category != was.category) p.category = now.category;
+    p.syx = syx;
 }
 
 std::vector<uint8_t> writePatchFile(const PatchFile& p, const std::vector<uint8_t>& over) {

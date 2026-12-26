@@ -16,13 +16,13 @@ on:
 
 jobs:
   # The engine and its self checks build anywhere. No EPROM image is needed: the checks that want one
-  # skip themselves.
+  # skip themselves. macOS runs them at the end of the plug-in's leg.
   engine:
     if: ${{ !inputs.standalone }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -145,6 +145,14 @@ jobs:
           name: FSVR-plugin-${{ matrix.name }}
           path: FSVR-plugin-${{ matrix.name }}.zip
           if-no-files-found: error
+      # The engine job's build and checks for macOS. GitHub is short of Mac runners and every job waits for one of
+      # its own, so a build asks for one. They run whatever became of the plug-in's steps.
+      - name: Engine
+        if: ${{ !cancelled() && runner.os == 'macOS' && !inputs.standalone }}
+        run: |
+          cmake -B build/cmake -S . -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/cmake --config Release
+          ctest --test-dir build/cmake -C Release --output-on-failure
 
   # The installers, from musicastudio/Installer (the engine) with the plug-in artifacts above as their
   # payloads, all three built on Linux: Windows and macOS cross-compile, Linux needs cgo and X11. The
