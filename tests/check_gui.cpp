@@ -430,7 +430,7 @@ int main() {
             u.clickAt(r.x + 5, r.y + 11);
             u.row("pages/library/banks", 2);
             CHECK(u.until([&] { return u.data("live.browse.view") == "-1.1 -2 0" && u.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", u.lines("live.browse.perf.list"));
-            CHECK(u.until([&] { return u.data("live.info.bank") == "Yamaha FS1R"; }, 500), "the right column shows \"%s\"", u.data("live.info.bank").c_str());
+            CHECK(u.until([&] { return u.data("live.info.bank") == "Yamaha FS1R"; }), "the right column shows \"%s\"", u.data("live.info.bank").c_str());
             u.until([&] { return u.data("live.info.bank_text").rfind("by Yamaha\n", 0) == 0; });
             u.shot("library_sections");
             u.click("pages/library/tab_voice");
