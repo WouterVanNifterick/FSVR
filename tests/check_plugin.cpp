@@ -868,6 +868,9 @@ int main() {
             request("bank.request", "convert");
             CHECK(a.until([&] { return a.data("live.message") == "\"DX7II\" holds DX performances, which only a .syx keeps"; }) && bytesOf(tmp / "Library" / "DX7II.syx") == dump,
                   "converting a DX7II bank said \"%s\"", a.data("live.message").c_str());
+            a.st->setData("item.context", "1\tU" + std::to_string(rowOf(a, "perf.user.list", "DX7II Dual")) + "\tDX7II Dual");
+            CHECK(a.until([&] { return a.data("item.why") == "The DX7II bank is read only. Its DX performances only fit a .syx: save one to another bank to change it"; }),
+                  "a DX performance is read only for \"%s\"", a.data("item.why").c_str());
 
             // A folder of DX files, the supplements, the bank and the performances apart, is kept as the files
             // were, one after the other, so the bank keeps its own bytes and each voice is there once.

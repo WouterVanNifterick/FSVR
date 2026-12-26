@@ -2727,7 +2727,9 @@ private:
         const Bank& b = bank < 0 ? factory : lib.banks[(size_t)bank];
         if (!b.readonly()) return "";
         const bool sysex = bankRow(b).find("\tSysEx") != std::string::npos;
-        return "The " + (bank < 0 ? "Yamaha FS1R" : b.name) + " bank is read only" + (sysex ? ". Convert SysEx to Folder, in the bank's menu, makes it one you can change" : "");
+        return "The " + (bank < 0 ? "Yamaha FS1R" : b.name) + " bank is read only" +
+               (!sysex ? "" : holdsDx(b) ? ". Its DX performances only fit a .syx: save one to another bank to change it"
+                                         : ". Convert SysEx to Folder, in the bank's menu, makes it one you can change");
     }
 
     void describeItem(const std::string& ctx) {   // under ctl
@@ -3001,12 +3003,15 @@ private:
         return out;
     }
 
+    static bool holdsDx(const Bank& b) {   // DX performances, which only a .syx keeps
+        return std::any_of(b.perfs.begin(), b.perfs.end(), [](const Item& it) { return it.fromDx && !it.ofVoice; });
+    }
+
     // A .syx bank as a folder: a .synp a preset, numbered as they stand, and the file to Deleted. The new bank, or -1.
     int convertBank(int k, std::string& err) {
         const Bank b = lib.banks[(size_t)k];
+        if (holdsDx(b)) { err = "\"" + b.name + "\" holds DX performances, which only a .syx keeps"; return -1; }
         const auto was = presetsOf(b);
-        for (const Item* perf : was[0])
-            if (perf->fromDx) { err = "\"" + b.name + "\" holds DX performances, which only a .syx keeps"; return -1; }
         std::vector<std::pair<std::string, std::vector<uint8_t>>> files;
         for (auto& items : was)
             for (size_t i = 0; i < items.size(); ++i)
