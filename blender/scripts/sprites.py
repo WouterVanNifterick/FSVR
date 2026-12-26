@@ -655,7 +655,7 @@ DISPLAYS = {
     'displays/amount_tag': (40, 29, tag(40, 29), {}),
 }
 if kit.DARK:
-    DISPLAYS['displays/lcd_monitor'] = (286, 66, screen(286, 66, dots=(20, 3, 9, 7), right=38, dark=True), {})
+    DISPLAYS['displays/lcd_monitor'] = (286, 66, screen(286, 66, dots=(20, 3, 5, 7), right=38, dark=True), {})
 GLYPHS = {
     'icons/lock': (10, 12, flat_glyph(10, 12, 'lock', ['glyph_dim', 'ink'], 12), {}),
     'icons/link': (18, 18, flat_glyph(18, 18, 'link', ['ink'], 18), {}),
