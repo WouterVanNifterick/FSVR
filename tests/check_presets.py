@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Check the bundled preset banks against the indexes that name them.
+"""Check the bundled presets.
 
     python tests/check_presets.py
 
-plugin/generated/fs1r_presets.syx is the 1408 factory voices as one sysex stream, and the plugin picks the n-th
-dump out of it by the same flat voice number the engine uses. Nothing in the build ties the blob to
-plugin/generated/fs1r_presets.csv, so this reads both back: the dump count, every checksum, that the n-th dump is
-a voice the loader will actually find, and that the names in the n-th dump match the n-th index row.
+The .synpack files the plugin embeds must hold what tools/make_packs.py puts in them now.
 
-plugin/generated/fs1r_performances.syx and plugin/generated/fs1r_fseqs.syx carry their own names, so those are checked for
-count, checksum and shape, plus the three performance bank boundaries against the Data List's own
-lists, and that every Fseq's frame count agrees with its length. An Fseq bulk's byte count cannot
+The FS1R's own must be the 1408 voices, 384 performances and 90 Fseqs, each a dump the loader will find with its
+checksum right. A voice's name must be the one presets/index.csv has for its place, a performance's at the three banks'
+bounds the Data List's own, and an Fseq's frame count must agree with its length: an Fseq bulk's byte count cannot
 express a 512 frame dump, which is exactly why the header is what says how long it is.
 
 plugin/generated/fs1r_fx_presets.json, the effect preset menus, must be what tools/make_fx_presets.py
@@ -28,10 +25,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SYX = ROOT / "plugin" / "generated" / "fs1r_presets.syx"
-CSV = ROOT / "plugin" / "generated" / "fs1r_presets.csv"
-PERF = ROOT / "plugin" / "generated" / "fs1r_performances.syx"
-FSEQ = ROOT / "plugin" / "generated" / "fs1r_fseqs.syx"
 FX = ROOT / "plugin" / "generated" / "fs1r_fx_presets.json"
 NATIVE = 256           # voices 0..255 are native dumps, the rest DX7 VCED
 # The first name of each preset performance bank, from the Data List's own performance lists, and the
@@ -56,8 +49,7 @@ def name_of(d, n):
     return (d[9:19] if n < NATIVE else d[6 + 145:6 + 155]).decode("latin1").rstrip()
 
 
-def check_performances(fails):
-    d = list(dumps(PERF.read_bytes()))
+def check_performances(fails, d):
     if len(d) != 384:
         fails.append(f"{len(d)} performances, expected 384")
         return
@@ -87,8 +79,7 @@ def check_performances(fails):
             break
 
 
-def check_fseqs(fails):
-    d = list(dumps(FSEQ.read_bytes()))
+def check_fseqs(fails, d):
     if len(d) != 90:
         fails.append(f"{len(d)} Fseqs, expected 90")
         return
@@ -108,9 +99,49 @@ def check_fseqs(fails):
             break
 
 
+def tool(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / (name + ".py"))
+    return spec, importlib.util.module_from_spec(spec)
+
+
+def check_packs(fails):
+    """The FS1R's own dumps as its pack has them, by the name of the file they are in."""
+    spec, gen = tool("make_packs")
+    spec.loader.exec_module(gen)
+    for name, files in gen.build().items():
+        if gen.read(name) != files:
+            fails.append(f"{name}.synpack is not what tools/make_packs.py writes now; run it")
+    out = {"Performances.syx": [], "Voices.syx": [], "Fseqs.syx": []}
+    for path, data in sorted(gen.read("Yamaha FS1R").items()):
+        if path.endswith(".syx"):
+            out[path.split("/")[-1]] += dumps(data)
+    return out.values()
+
+
+def check_voices(fails, d):
+    names = {}
+    for r in csv.DictReader((ROOT / "presets" / "index.csv").open(encoding="utf-8")):
+        if r["bank"] in ("native", "dx7"):
+            names[int(r["index"]) + (0 if r["bank"] == "native" else NATIVE)] = r["name"].strip()
+    if len(d) != 1408 or sorted(names) != list(range(1408)):
+        fails.append(f"{len(d)} voices and {len(names)} index rows, expected 1408")
+        return
+    for n, m in enumerate(d):
+        # The loader in src/presets/rom.cpp matches these two shapes and nothing else.
+        native = m[3] == 0x5E and (m[4] << 7 | m[5]) == 608 and m[6] == 0x51
+        dx7 = m[3:6] == b"\x00\x01\x1b" and len(m) == 163
+        if not (native if n < NATIVE else dx7):
+            fails.append(f"voice {n} is not a dump the loader will pick: {m[:8].hex(' ')}")
+        if -sum(m[4:-2] if native else m[6:-2]) & 0x7F != m[-2]:
+            fails.append(f"voice {n} has a bad checksum")
+        if name_of(m, n) != names[n]:
+            fails.append(f"voice {n} is named {name_of(m, n)!r}, the index says {names[n]!r}")
+        if len(fails) > 5:
+            break
+
+
 def check_fx_presets(fails):
-    spec = importlib.util.spec_from_file_location("make_fx_presets", ROOT / "tools" / "make_fx_presets.py")
-    gen = importlib.util.module_from_spec(spec)
+    spec, gen = tool("make_fx_presets")
     try:
         spec.loader.exec_module(gen)
         fresh = gen.dump(gen.build())
@@ -157,43 +188,11 @@ def check_fx_presets(fails):
 
 
 def main():
-    for f in (SYX, CSV, PERF, FSEQ):
-        if not f.exists():
-            print(f"check_presets: missing {f}; run tools/make_presets_blob.py", file=sys.stderr)
-            return 1
-    rows = [l.split(",") for l in CSV.read_text(encoding="utf-8").splitlines()[1:] if l]
-    files = {}
-    for r in csv.DictReader((ROOT / "presets" / "index.csv").open(encoding="utf-8")):
-        if r["bank"] in ("native", "dx7"):
-            files[int(r["index"]) + (0 if r["bank"] == "native" else NATIVE)] = (ROOT / r["file"].replace("\\", "/")).read_bytes()
-    all_dumps = list(dumps(SYX.read_bytes()))
     fails = []
-
-    if len(all_dumps) != len(rows):
-        fails.append(f"{len(all_dumps)} dumps against {len(rows)} index rows")
-    for n, (d, row) in enumerate(zip(all_dumps, rows)):
-        if int(row[0]) != n:
-            fails.append(f"index row {n} says voice {row[0]}")
-            break
-        # The loader in src/presets/rom.cpp matches these two shapes and nothing else.
-        native = d[3] == 0x5E and (d[4] << 7 | d[5]) == 608 and d[6] == 0x51
-        dx7 = d[3:6] == b"\x00\x01\x1b" and len(d) == 163
-        if not (native if n < NATIVE else dx7):
-            fails.append(f"voice {n} is not a dump the loader will pick: {d[:8].hex(' ')}")
-        body = d[4:-2] if native else d[6:-2]
-        if (-sum(body)) & 0x7F != d[-2]:
-            fails.append(f"voice {n} has a bad checksum")
-        if name_of(d, n) != row[1].strip():
-            fails.append(f"voice {n} is named {name_of(d, n)!r}, the index says {row[1].strip()!r}")
-        # The blob's bytes, not just its names: a stale blob kept every DX7 name over the next voice's data.
-        f = files.get(n)
-        if f is None or (d[9:-2] if native else d) != (f[9:-2] if native else f):
-            fails.append(f"voice {n} differs from its presets/ file; run tools/make_presets_blob.py")
-        if len(fails) > 5:
-            break
-
-    check_performances(fails)
-    check_fseqs(fails)
+    performances, voices, fseqs = check_packs(fails)
+    check_voices(fails, voices)
+    check_performances(fails, performances)
+    check_fseqs(fails, fseqs)
     fx, clamped = check_fx_presets(fails)
 
     for f in fails:
@@ -201,7 +200,7 @@ def main():
     if fails:
         print("check_presets: the bundled bank and its index have drifted")
         return 1
-    print(f"check_presets: {len(all_dumps)} voices, 384 performances and 90 Fseqs; names, checksums, "
+    print(f"check_presets: {len(voices)} voices, {len(performances)} performances and {len(fseqs)} Fseqs; names, checksums, "
           f"bank boundaries and dump shapes all match; {fx} effect presets "
           f"fit, {clamped} of the performances' settings with a byte the firmware clamps")
     return 0

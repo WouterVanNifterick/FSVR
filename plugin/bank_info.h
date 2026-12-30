@@ -12,7 +12,7 @@ struct BankInfo {
     bool theirs = false;                               // another's pack, which an edit takes over
 };
 BankInfo bankInfo(const synp::json::Value& pack);
-std::string coverPath(const synp::json::Value& pack);   // its cover as a file to show, "" when it has no PNG
+std::string coverPath(const std::vector<uint8_t>& png);   // a cover as a file to show, "" when it is not a PNG
 // The library's request that writes these details, a cover that is a path being a PNG to copy; Null when it is not one.
 synp::json::Value editBank(const BankInfo& d);
 

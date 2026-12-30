@@ -450,12 +450,16 @@ int main() {
         u.row("pages/library/banks", 0);   // back to the factory bank
         CHECK(u.until([&] { return u.data("live.browse.view") == "-1 -2 0" && u.lines("live.browse.perf.list") == 384; }),
               "the factory bank did not come back (bank %g, category %g)", u.get("browse.bank"), u.get("browse.category"));
+        std::string whole;
+        CHECK(u.until([&] { return !(whole = u.data("live.info.cover")).empty(); }), "the factory bank shows no cover");
         {   // its mark unfolds its sections: three of performances, eleven of voices
             Rect r;
             CHECK(u.rect("pages/library/banks", r), "the Bank column is not on the page");
             u.clickAt(r.x + 5, r.y + 11);
             u.row("pages/library/banks", 2);
             CHECK(u.until([&] { return u.data("live.browse.view") == "-1.1 -2 0" && u.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", u.lines("live.browse.perf.list"));
+            CHECK(u.until([&] { return u.data("live.info.bank") == "Yamaha FS1R"; }), "the right column shows \"%s\"", u.data("live.info.bank").c_str());
+            CHECK(u.until([&] { return u.data("live.info.cover") != whole; }), "Preset B shows the bank's cover");
             u.shot("library_sections");
             u.click("pages/library/tab_voice");
             CHECK(u.until([&] { return u.lineOf("bank.list", "  Preset K") == 11; }) && u.data("live.browse.view") == "-1.1 -2 0", "the Voices tab has not the voices' sections");

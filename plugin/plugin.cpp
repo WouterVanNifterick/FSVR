@@ -454,13 +454,8 @@ class Fsvr final : public hollow::Processor {
 public:
     explicit Fsvr(State& s) : st(s), base(s.size(), 0), sel(s.size(), 0), fields(s.size()) {
         buildFields();
-        factory = readPatches(factoryBytes("fs1r_performances.syx"), "Yamaha FS1R");
-        factory.voices = readPatches(factoryBytes("fs1r_presets.syx"), "").voices;
-        dxCategories();
-        factory.fseqs = readPatches(factoryBytes("fs1r_fseqs.syx"), "").fseqs;
-        for (char c = 'A'; c <= 'K'; ++c) factory.sections.push_back(std::string("Preset ") + c);
-        numberByPlace(factory);
-        lib.builtin = builtinBanks();
+        factory = packs()[0].bank;
+        for (size_t k = 1; k < packs().size(); ++k) lib.builtin.push_back(packs()[k].bank);
         dev.setSampleRate(fsvr::ENGINE_RATE);
         // A fresh instance is what its params say (FSVR's init performance and voice): the engine takes
         // them as whole bulks, over its own init images for the bytes no param names.
@@ -1370,6 +1365,7 @@ private:
         if (std::string ui = st.ui(); ui != uiSeen) {   // another tab may have come up, with sections of its own
             uiSeen = std::move(ui);
             writeBanks(chosenBank());
+            infoDue = true;   // a section's cover can be its performances' alone
         }
         if (bank | (chosenBank().section != section) | moved(browseCategory) | moved(browseAll)) writeRows();
         if (const std::string t = st.data("browse.tag"); t != ownTag) {
@@ -1422,34 +1418,20 @@ private:
         writeRows();
     }
 
-    // The factory's DX voices carry no category byte: theirs, one for each voice from C001 on.
-    void dxCategories() {
-        Json c;
-        if (!hollow::parseJson(skinFile("data/dx_categories.json"), c)) return;
-        for (size_t i = 0; i < c.size() && 256 + i < factory.voices.size(); ++i) factory.voices[256 + i].category = (int)c[i].integer();
-    }
-
-    // The read-only banks the library lists first, under the factory's: Yamaha's Bonus Tool Pack (tools/extract_bonus.py),
-    // four internal-memory sets, each a section of one bank, and the Templates (tools/make_templates.py). A set's
-    // performances play its own Int voices, so each part is tied to its voice here: the four sets' voice numbers overlap.
-    static std::vector<Bank> builtinBanks() {
-        Bank bonus;
-        bonus.name = "FS1R Bonus";
-        bonus.sections = {"Best of DX", "Popular", "Cyber", "WX5"};
-        for (const char* f : {"1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx"}) {
-            Bank b = readPatches(factoryBytes(f), "");
-            tieInternals(b);
-            for (Item& perf : b.perfs) {
-                for (int& v : perf.partVoice)
-                    if (v >= 0) v += (int)bonus.voices.size();
-                bonus.perfs.push_back(perf);
-            }
-            bonus.voices.insert(bonus.voices.end(), b.voices.begin(), b.voices.end());
-        }
-        Bank templates = readPatches(factoryBytes("templates.syx"), "Templates");
-        numberByPlace(bonus);
-        numberByPlace(templates);
-        return {bonus, templates};
+    // The sound packs built into the plug-in (tools/make_packs.py), read once for every instance: the factory's presets,
+    // then the banks the library lists first, Yamaha's Bonus Tool Pack and the Templates.
+    struct BuiltinPack {
+        Bank bank;
+        fsvr::Files files;
+    };
+    static const std::array<BuiltinPack, 3>& packs() {
+        static const std::array<BuiltinPack, 3> all = [] {
+            std::array<BuiltinPack, 3> out;
+            const char* const names[] = {"Yamaha FS1R", "FS1R Bonus", "Templates"};
+            for (size_t k = 0; k < out.size(); ++k) out[k].bank = fsvr::readPack(factoryBytes((names[k] + std::string(".synpack")).c_str()), names[k], out[k].files);
+            return out;
+        }();
+        return all;
     }
 
     // ---- Play --------------------------------------------------------------------------------------
@@ -1664,7 +1646,7 @@ private:
         const Library::Ref* ref = refOf(t);
         const Bank& bank = ref ? lib.banks[(size_t)ref->bank] : factory;
         const int program = itemOf(t)->program, page = (program - 1) / 128;
-        const bool named = t.kind < 2 && program > 0 && page < (int)bank.sections.size();   // a bank of its own on MIDI, as on the unit
+        const bool named = bank.path.empty() && t.kind < 2 && program > 0 && page < (int)bank.sections.size();   // a bank of its own on MIDI, as on the unit
         int msb = synp::bankNumber(bank.name), lsb = page;
         if (named) msb = 0x3F, lsb += ref ? (t.kind ? 0x0C : 0x44) : t.kind ? 1 : 0x41;
         else if (!msb) msb = page ? -1 : 0x3F, lsb = t.kind ? 0 : 0x40;   // Internal
@@ -1850,19 +1832,29 @@ private:
         const Library::Ref* ref = it ? refOf(shown) : nullptr;
         const int k = get(browseAll) == 0 ? chosenBank().bank : ref ? ref->bank : -1;
         const Bank& b = k < 0 || k >= (int)lib.banks.size() ? factory : lib.banks[(size_t)k];
+        const int page = get(browseAll) == 0 ? chosenBank().section : it ? (it->program - 1) / 128 : -1;
+        const auto& covers = b.covers[get(browseAll) == 0 ? browseKind() : std::max(shown.kind, 0)];
+        const std::shared_ptr<const std::vector<uint8_t>> own = page >= 0 && page < (int)covers.size() ? covers[(size_t)page] : nullptr;   // a section's cover
 
-        const std::string bank = b.name + "\t" + b.path + "\t" + std::to_string(search.changes()) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
+        const std::string at = b.name + "\t" + b.path + "\t", bank = at + (own ? std::to_string(page) : "") + "\t" + std::to_string(search.changes()) + "\t" + std::to_string(b.perfs.size() + b.voices.size());
         if (bank != infoBank) {
+            if (infoBank.rfind(at, 0) != 0) {   // another bank: what is known at once, for the library may be busy
+                st.setData("live.info.bank", b.name);
+                st.setData("live.info.bank_text", countsOf(b));
+                st.setData("live.info.cover", "");
+            }
             infoBank = bank;
-            search.pack(b.path, [this, bank, name = b.name, counts = countsOf(b)](const Value& pack) {
+            search.pack(b, [this, bank, own, name = b.name, counts = countsOf(b)](const Value& pack) {
                 if (bank != infoBank) return;
                 const BankInfo info = bankInfo(pack);
                 std::string text = (info.author.empty() ? "" : "by " + info.author + "\n") + counts;
                 for (auto& more : {info.description, info.licence})
                     if (!more.empty()) text += "\n" + more + "\n";
+                while (!text.empty() && text.back() == '\n') text.pop_back();   // an empty last line would bring the scroll bar
                 st.setData("live.info.bank", info.title.empty() ? name : info.title);
                 st.setData("live.info.bank_text", text);
-                st.setData("live.info.cover", coverPath(pack));
+                const Value* cover = pack.get("cover");
+                st.setData("live.info.cover", coverPath(own ? *own : cover ? cover->get("bytes")->bytes : std::vector<uint8_t>()));
             });
         }
 
@@ -2248,11 +2240,17 @@ private:
 
     void openSearch() {
         std::vector<std::string> files;
-        for (const char* f : {"fs1r_performances.syx", "fs1r_presets.syx", "fs1r_fseqs.syx", "1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx", "templates.syx"})
-            files.push_back("Yamaha FS1R/" + std::string(f));
-        auto read = [](const std::string& file, std::vector<uint8_t>& out) {
-            out = factoryBytes(file.c_str() + file.find('/') + 1);
-            return !out.empty();
+        for (auto& p : packs())
+            for (auto& f : p.files)
+                if (fsvr::isRaw(f.first)) files.push_back(p.bank.name + "/" + f.first);
+        auto read = [](const std::string& file, std::vector<uint8_t>& out) {   // "Templates/pack.json", and the presets' own
+            const size_t slash = file.find('/');
+            for (auto& p : packs())
+                if (const auto f = p.files.find(file.substr(slash + 1)); p.bank.name == file.substr(0, slash) && f != p.files.end()) {
+                    out = f->second;
+                    return true;
+                }
+            return false;
         };
         std::error_code ec;
         const bool first = !std::filesystem::exists(std::filesystem::u8path(optionsFile("library-state.json")), ec);
@@ -2959,7 +2957,7 @@ private:
         bankTarget = row - 1;
         showDetails({});
         if (row > 0 && row <= (int)lib.banks.size())
-            search.pack(lib.banks[(size_t)row - 1].path, [this, ctx](const Value& pack) {
+            search.pack(lib.banks[(size_t)row - 1], [this, ctx](const Value& pack) {
                 if (ctx == bankSeen) showDetails(bankInfo(pack));
             });
         st.setData("bank.name", name);

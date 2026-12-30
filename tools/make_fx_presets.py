@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ROM = ROOT / "src" / "fs1r" / "rom_tables.cpp"
-FACTORY = ROOT / "plugin" / "generated" / "fs1r_performances.syx"
+FACTORY = sorted((ROOT / "presets" / "performances").glob("*.syx"))
 BONUS = [ROOT / "presets" / "bonus" / f for f in ("1_Best_of_DX.syx", "2_Popular.syx", "3_Cyber.syx", "4_WX5.syx")]
 PARAMS = ROOT / "plugin" / "skin" / "params.json"
 SYSEX = ROOT / "plugin" / "skin" / "data" / "fs1r_sysex.json"
@@ -126,7 +126,7 @@ def bulks(blob):
         i = j + 1
 
 
-PERFS = [d for f in [FACTORY, *BONUS] for d in bulks(f.read_bytes())]
+PERFS = [d for f in FACTORY + BONUS for d in bulks(f.read_bytes())]
 
 
 # ---- building ------------------------------------------------------------------------------------

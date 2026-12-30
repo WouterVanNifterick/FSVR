@@ -38,8 +38,8 @@ public:
     // Any other request of synp's library (spec/library.md, sections 7 and 8); done gets the answer in a later poll. Closing
     // waits for a change to keep, and for a request without a done.
     void call(synp::json::Value request, std::function<void(const synp::json::Value&)> done, bool keep = false);
-    // The request pack's answer, with its cover, for the bank at a path; Null when the library lists none there.
-    void pack(const std::string& path, std::function<void(const synp::json::Value&)> done);
+    // The request pack's answer, with its cover, for a bank; Null when the library does not list it.
+    void pack(const Bank& bank, std::function<void(const synp::json::Value&)> done);
     // Takes in what the library answered since the last poll: true when something else is found, or the library changed.
     bool poll();
     int changes() const { return changes_; }   // how often the library changed
