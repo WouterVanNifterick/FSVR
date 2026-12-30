@@ -3106,7 +3106,7 @@ int main() {
                 u.run(3);
                 CHECK(u.shownRows(bank) == 2, "\"bass\" shows %d of the bank's rows, not 2", u.shownRows(bank));
                 u.row(bank, 1, true);
-                CHECK(u.data("item.context").rfind("2\tU3\tCharlie", 0) == 0, "the right-click on the second row left shown named \"%s\"", u.data("item.context").c_str());
+                CHECK(u.data("item.context").rfind("2\tU3\t3\tCharlie", 0) == 0, "the right-click on the second row left shown named \"%s\"", u.data("item.context").c_str());
                 u.presetMenuIs("Performance: Charlie", "a filtered user preset's");
                 u.gui.keyDown(KeyEscape, false, false);
                 u.run(2);
@@ -3428,7 +3428,7 @@ int main() {
             loads("Zap !");
 
             // Shift+F10 opens the selected row's menu, the row given to it as a right-click gives it
-            CHECK(reaches(KeyDown, 1) && key(KeyF10, true) && u.data("item.context").rfind("1\tA002\tShaman", 0) == 0, "Shift+F10 on Shaman's row named \"%s\"",
+            CHECK(reaches(KeyDown, 1) && key(KeyF10, true) && u.data("item.context").rfind("1\tA002\t002\tShaman", 0) == 0, "Shift+F10 on Shaman's row named \"%s\"",
                   u.data("item.context").c_str());
             CHECK(u.gui.menuLabels().size() > 2 && u.gui.menuLabels()[0] == "Performance: Shaman", "Shift+F10 on Shaman's row opened no menu of its own");
             {   // the menu names the keys that choose its items without it

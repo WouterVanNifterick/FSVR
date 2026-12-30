@@ -267,6 +267,21 @@
    "caret": "#ffffffff",
    "selection": "#ffffffff"
   },
+  "library_row_dim_12": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 14.0,
+   "colour": "#98a5a6ff",
+   "tracking": 1.31,
+   "shadow": {
+    "colour": "#5f666752",
+    "offset": [
+     1,
+     2
+    ]
+   },
+   "caret": "#ffffffff",
+   "selection": "#ffffffff"
+  },
   "library_row_active_12": {
    "file": "SairaSemiCondensed-Medium.ttf",
    "size": 14.0,

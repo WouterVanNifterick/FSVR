@@ -149,16 +149,16 @@
   },
   {
    "type": "plate",
-   "name": "part_1",
+   "name": "part_1_number",
    "rect": [
     18,
     348,
-    108,
+    14,
     20
    ],
    "layer": 3,
    "text": {
-    "text": "1 {data:part.voice.p1|}",
+    "text": "1",
     "font": "library_row_white_12",
     "align": "left",
     "valign": "middle"
@@ -167,16 +167,60 @@
   },
   {
    "type": "plate",
-   "name": "part_2",
+   "name": "part_1",
    "rect": [
-    130,
+    32,
     348,
-    108,
+    94,
     20
    ],
    "layer": 3,
    "text": {
-    "text": "2 {data:part.voice.p2|}",
+    "text": "{data:part.voice.p1|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 1 plays",
+   "showIf": {
+    "param": "part.bank.p1",
+    "notEquals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_1_off",
+   "rect": [
+    32,
+    348,
+    94,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "off",
+    "font": "library_row_dim_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 1 plays",
+   "showIf": {
+    "param": "part.bank.p1",
+    "equals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_2_number",
+   "rect": [
+    130,
+    348,
+    14,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "2",
     "font": "library_row_white_12",
     "align": "left",
     "valign": "middle"
@@ -185,16 +229,60 @@
   },
   {
    "type": "plate",
-   "name": "part_3",
+   "name": "part_2",
    "rect": [
-    18,
-    368,
-    108,
+    144,
+    348,
+    94,
     20
    ],
    "layer": 3,
    "text": {
-    "text": "3 {data:part.voice.p3|}",
+    "text": "{data:part.voice.p2|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 2 plays",
+   "showIf": {
+    "param": "part.bank.p2",
+    "notEquals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_2_off",
+   "rect": [
+    144,
+    348,
+    94,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "off",
+    "font": "library_row_dim_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 2 plays",
+   "showIf": {
+    "param": "part.bank.p2",
+    "equals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_3_number",
+   "rect": [
+    18,
+    368,
+    14,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "3",
     "font": "library_row_white_12",
     "align": "left",
     "valign": "middle"
@@ -203,21 +291,109 @@
   },
   {
    "type": "plate",
-   "name": "part_4",
+   "name": "part_3",
    "rect": [
-    130,
+    32,
     368,
-    108,
+    94,
     20
    ],
    "layer": 3,
    "text": {
-    "text": "4 {data:part.voice.p4|}",
+    "text": "{data:part.voice.p3|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 3 plays",
+   "showIf": {
+    "param": "part.bank.p3",
+    "notEquals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_3_off",
+   "rect": [
+    32,
+    368,
+    94,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "off",
+    "font": "library_row_dim_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 3 plays",
+   "showIf": {
+    "param": "part.bank.p3",
+    "equals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_4_number",
+   "rect": [
+    130,
+    368,
+    14,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "4",
     "font": "library_row_white_12",
     "align": "left",
     "valign": "middle"
    },
    "tip": "The voice part 4 plays"
+  },
+  {
+   "type": "plate",
+   "name": "part_4",
+   "rect": [
+    144,
+    368,
+    94,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "{data:part.voice.p4|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 4 plays",
+   "showIf": {
+    "param": "part.bank.p4",
+    "notEquals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "part_4_off",
+   "rect": [
+    144,
+    368,
+    94,
+    20
+   ],
+   "layer": 3,
+   "text": {
+    "text": "off",
+    "font": "library_row_dim_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "tip": "The voice part 4 plays",
+   "showIf": {
+    "param": "part.bank.p4",
+    "equals": 0
+   }
   },
   {
    "type": "textbox",

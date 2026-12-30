@@ -108,7 +108,7 @@ Your library is a folder of banks: `Documents/FSVR/Library` (set `FSVR_LIBRARY` 
 - **Any Feature**, under the banks, narrows a list to the presets that use an Fseq, formant or unvoiced operators, or a mono or poly part.
 - **Any Character**, beside it, narrows a list to the bright, dark, fast or slow sounds. Click **Measure Sounds** first: it plays a note of every preset listed, in the background and unheard.
 - **Clear Filters** appears above the list while anything narrows it, and lets go of the search, category, star, colour, menus and Similar at once.
-- **Each row** shows the preset's number in its bank and, for a performance, the voices it plays, which **Search** finds too; the Bank column fills in when the list holds more than one bank or section. Point at a row to see the MIDI bank select and program change that load it.
+- **Each row** starts with the preset's number in its bank and, for a performance, shows the voices it plays, which **Search** finds too; the Bank column fills in when the list holds more than one bank or section. Point at a row to see the MIDI bank select and program change that load it.
 - **Messages** from the browser, such as an import's result, show for a few seconds in a box at the browser's bottom left.
 - **List** and **Grid**, above the list at the right, choose between a preset to a line and five: the grid has 85 at once, by number and name, with their colours and stars, and says how many there are. Point at one for its category, voices, bank and MIDI program. With the presets of every bank shown, the numbers are left out.
 - **Right-click a preset** to delete or rename it, or for its details.

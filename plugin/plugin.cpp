@@ -1709,7 +1709,8 @@ private:
     std::string numberOf(const Target& t) const {   // in its bank, or in its section where the bank has them
         const Library::Ref* ref = refOf(t);
         const int program = itemOf(t)->program;
-        const bool named = t.kind < 2 && program > 0 && (program - 1) / 128 < (int)(ref ? lib.banks[(size_t)ref->bank] : factory).sections.size();
+        const Bank& bank = ref ? lib.banks[(size_t)ref->bank] : factory;
+        const bool named = bank.path.empty() && t.kind < 2 && program > 0 && (program - 1) / 128 < (int)bank.sections.size();   // the built-in ones only
         char number[16] = "";
         if (program > 0) std::snprintf(number, sizeof number, "%03d", named ? (program - 1) % 128 + 1 : program);
         return number;

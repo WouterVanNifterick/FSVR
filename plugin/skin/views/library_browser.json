@@ -972,9 +972,9 @@
     "equals": 0
    },
    "rect": [
-    517,
+    387,
     42,
-    38,
+    34,
     25
    ],
    "layer": 5,
@@ -1096,7 +1096,7 @@
     "equals": 0
    },
    "rect": [
-    387,
+    421,
     42,
     100,
     25
@@ -1269,9 +1269,9 @@
    "type": "plate",
    "name": "head_bank_perf",
    "rect": [
-    981,
+    963,
     42,
-    34,
+    52,
     25
    ],
    "layer": 5,
@@ -1400,7 +1400,7 @@
   {
    "type": "list",
    "name": "perfs",
-   "drag": "{picked:# performances|{cell:2}}",
+   "drag": "{picked:# performances|{cell:3}}",
    "picked": "live.browse.perf.picked",
    "pickFill": "@pick_fill",
    "rect": [
@@ -1417,26 +1417,28 @@
     ],
     "gap": 3,
     "param": "browse.grid",
-    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:3}\n{cell:9}"
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 130
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 40
+     "width": 136
     },
     {
      "width": 112
     },
     {
-     "width": 312
+     "width": 294
     },
     {
-     "width": 160
+     "width": 178
     },
     {
      "width": 20,
@@ -1545,34 +1547,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.perf.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "{5}",
-     "{3}",
-     "{4}",
-     "{6}",
-     "",
-     "",
-     "{7}",
-     "{8}",
-     "{9}",
-     "{10}",
-     "{11}",
-     "",
-     ""
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# performances|Performance: {cell:2}}",
+     "label": "{picked:# performances|Performance: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -1759,12 +1740,33 @@
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
    "rowTip": "{cell:9}",
-   "empty": "{data:live.browse.empty}"
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.perf.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "{4}",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
   },
   {
    "type": "list",
    "name": "voices",
-   "drag": "{picked:# voices|{cell:2}}",
+   "drag": "{picked:# voices|{cell:3}}",
    "picked": "live.browse.voice.picked",
    "pickFill": "@pick_fill",
    "rect": [
@@ -1781,17 +1783,19 @@
     ],
     "gap": 3,
     "param": "browse.grid",
-    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:3}\n{cell:9}"
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 130
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 40
+     "width": 136
     },
     {
      "width": 112
@@ -1909,34 +1913,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.voice.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "{5}",
-     "{3}",
-     "",
-     "{6}",
-     "",
-     "",
-     "{7}",
-     "{8}",
-     "{9}",
-     "{10}",
-     "{11}",
-     "",
-     ""
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# voices|Voice: {cell:2}}",
+     "label": "{picked:# voices|Voice: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -2123,12 +2106,33 @@
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
    "rowTip": "{cell:9}",
-   "empty": "{data:live.browse.empty}"
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.voice.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
   },
   {
    "type": "list",
    "name": "fseqs",
-   "drag": "{picked:# Fseqs|{cell:2}}",
+   "drag": "{picked:# Fseqs|{cell:3}}",
    "picked": "live.browse.fseq.picked",
    "pickFill": "@pick_fill",
    "rect": [
@@ -2145,17 +2149,19 @@
     ],
     "gap": 3,
     "param": "browse.grid",
-    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:3}\n{cell:9}"
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 130
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 40
+     "width": 136
     },
     {
      "width": 112
@@ -2273,34 +2279,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.fseq.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "{5}",
-     "{3}",
-     "",
-     "{6}",
-     "",
-     "",
-     "{7}",
-     "{8}",
-     "{9}",
-     "{10}",
-     "{11}",
-     "",
-     ""
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# Fseqs|Fseq: {cell:2}}",
+     "label": "{picked:# Fseqs|Fseq: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -2487,7 +2472,28 @@
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
    "rowTip": "{cell:9}",
-   "empty": "{data:live.browse.empty}"
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.fseq.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
   },
   {
    "type": "plate",
