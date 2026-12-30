@@ -458,14 +458,12 @@ bool Library::rescan(bool force) {
         numberByPlace(b);
         banks.push_back(std::move(b));
     }
-    perfs.clear();
-    voices.clear();
-    fseqs.clear();
-    for (int j = 0; j < (int)banks.size(); ++j) {
-        const int k = (j + own) % (int)banks.size();   // the user's, then the built-in ones and the packs
-        for (int i = 0; i < (int)banks[(size_t)k].perfs.size(); ++i) perfs.push_back({k, i});
-        for (int i = 0; i < (int)banks[(size_t)k].voices.size(); ++i) voices.push_back({k, i});
-        for (int i = 0; i < (int)banks[(size_t)k].fseqs.size(); ++i) fseqs.push_back({k, i});
+    for (int kind = 0; kind < 3; ++kind) {
+        presets[kind].clear();
+        for (int j = 0; j < (int)banks.size(); ++j) {
+            const int k = (j + own) % (int)banks.size();   // the user's, then the built-in ones and the packs
+            for (int i = 0; i < (int)(banks[(size_t)k].*kLists[kind]).size(); ++i) presets[kind].push_back({k, i});
+        }
     }
     return true;
 }
@@ -904,10 +902,14 @@ std::string bankRow(const Bank& b, const std::string& section) {
     return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + (b.readonly() ? "\t(read only)\t!" + b.name + " is read only" : "\t\t" + b.name) + "\n";
 }
 
-int Library::number(const std::vector<Ref>& list, int bank, int index) const {
-    for (size_t k = 0; k < list.size(); ++k)
-        if (list[k].bank == bank && list[k].index == index) return (int)k + 1;
-    return 0;
+int Library::number(int kind, int bank, int index) const {
+    int n = index + 1;
+    for (int j = 0; j < (int)banks.size(); ++j) {   // in the order rescan counts them
+        const int k = (j + own) % (int)banks.size();
+        if (k == bank) break;
+        n += (int)(banks[(size_t)k].*kLists[kind]).size();
+    }
+    return n;
 }
 
 } // namespace fsvr

@@ -50,7 +50,7 @@ public:
     std::vector<Bank> banks;
     int own = 0;                  // the first of the user's: the built-in banks and then the packs come before them
     struct Ref { int bank, index; };
-    std::vector<Ref> perfs, voices, fseqs;   // every item, the user's banks first: U1, U2 ...
+    std::vector<Ref> presets[3];   // every item of a kind, the user's banks first: U1, U2 ...
     // Reads the folder again when a file came, went or changed since the last look; true if it did.
     bool rescan(bool force = false);
     // Why the last look could not read the folder or one of its files, for the status line; empty when it could.
@@ -90,10 +90,7 @@ public:
     // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
     bool unpack(int bank, std::string& err, std::string& path);
     bool rename(int bank, const std::string& name, std::string& err, std::string* path = nullptr);   // its file or folder, so its name
-    const Item* perf(int n) const { return n >= 1 && n <= (int)perfs.size() ? &banks[perfs[n - 1].bank].perfs[perfs[n - 1].index] : nullptr; }
-    const Item* voice(int n) const { return n >= 1 && n <= (int)voices.size() ? &banks[voices[n - 1].bank].voices[voices[n - 1].index] : nullptr; }
-    const Item* fseq(int n) const { return n >= 1 && n <= (int)fseqs.size() ? &banks[fseqs[n - 1].bank].fseqs[fseqs[n - 1].index] : nullptr; }
-    int number(const std::vector<Ref>& list, int bank, int index) const;   // U number of a bank's item, 0 if none
+    int number(int kind, int bank, int index) const;   // the U number of a bank's item
 private:
     std::string stamp_;
 };
