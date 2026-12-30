@@ -1545,7 +1545,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "FC",
+    "text": "Foot",
     "font": "caption_grey_12",
     "align": "center"
    },
@@ -1599,7 +1599,7 @@
     "colour": "@caption"
    },
    "text": {
-    "text": "BC",
+    "text": "Breath",
     "font": "caption_grey_12",
     "align": "center"
    },
