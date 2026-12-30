@@ -2653,17 +2653,28 @@ int main() {
                 stars("", "Star in the row's menu");
                 CHECK(u.get("perf.program") == program, "a star loaded a preset");
 
-                // Grid: the same rows as cells of 158 x 22, five to a line, and a click on one still chooses it. A star takes a
+                // Grid: the same rows as cells of 158 x 22 in five columns of 77, and a click on one still chooses it. A star takes a
                 // press only where there is one, the tooltip has what the cell leaves out, and the count is of what is shown
                 star(1);
                 stars("A002\t1\n", "a star for the grid");
                 u.click("pages/library/grid");
                 u.run(2);
                 const double was = u.get("browse.perf");
-                u.clickAt(L.x + 161 + 148, L.y + 25 + 11);   // where a starred one has its star
-                CHECK(u.until([&] { return u.get("browse.perf") == 7; }), "the second cell of the grid's second line chose row %g, not 7", u.get("browse.perf"));
+                u.clickAt(L.x + 161 + 148, L.y + 25 + 11);   // where a starred one has its star, on the second column's second
+                CHECK(u.until([&] { return u.get("browse.perf") == 79; }), "the second cell of the grid's second column chose row %g, not 79", u.get("browse.perf"));
+                auto key = [&](Key k, double to, const char* what) {
+                    u.gui.keyDown(k, false, false);
+                    u.run(2);
+                    CHECK(u.get("browse.perf") == to, "%s in the grid went to row %g, not %g", what, u.get("browse.perf"), to);
+                };
+                key(KeyDown, 80, "Down");
+                key(KeyRight, 157, "Right");
+                key(KeyLeft, 80, "Left");
+                key(KeyUp, 79, "Up");
+                key(KeyLeft, 2, "Left");
+                key(KeyLeft, 2, "Left in the first column");
                 stars("A002\t1\n", "a press where a cell shows no star");
-                u.gui.mouseMove(L.x + 161 + 60, L.y + 11, false);
+                u.gui.mouseMove(L.x + 60, L.y + 25 + 11, false);
                 CHECK(u.gui.tipOf("pages/library/perfs").rfind("Vocal\n", 0) == 0 && u.gui.tipOf("pages/library/perfs").find("002\nMIDI: ") != std::string::npos, "the second cell's tooltip is \"%s\"",
                       u.gui.tipOf("pages/library/perfs").c_str());
                 CHECK(u.until([&] { return u.data("live.browse.perf.count") == "384 performances"; }) && u.shows("pages/library/count_perf") && !u.shows("pages/library/head_name"), "over the grid it says \"%s\"",
@@ -2678,6 +2689,8 @@ int main() {
                 CHECK(u.until([&] { return u.data("live.browse.perf.count") == "1 performance"; }) && u.shownRows("pages/library/perfs") == 1, "with the starred ones it says \"%s\"", u.data("live.browse.perf.count").c_str());
                 u.set("browse.starred", 0);
                 u.st->setData("live.browse.filter", "vocoder");
+                u.run(2);
+                u.shot("library_grid_few");
                 u.set("browse.grid", 0);   // a row to a line, to count them by
                 CHECK(u.until([&] { return u.data("live.browse.perf.count") == std::to_string(u.shownRows("pages/library/perfs")) + " performances"; }), "a search says \"%s\" of %d rows",
                       u.data("live.browse.perf.count").c_str(), u.shownRows("pages/library/perfs"));
@@ -2686,7 +2699,7 @@ int main() {
                 u.settle();
                 u.gui.wheel(L.x + 200, L.y + 100, 40, false);
                 u.run(2);
-                u.clickAt(L.x + 161 + 148, L.y + 11);
+                u.clickAt(L.x + 148, L.y + 25 + 11);
                 stars("", "a press on a cell's star");
                 u.click("pages/library/list");
                 u.run(2);
