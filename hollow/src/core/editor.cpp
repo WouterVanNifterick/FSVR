@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <random>
+#include <sstream>
 
 namespace hollow {
 
@@ -1013,7 +1014,8 @@ std::string Gui::shownText(Node& n, int i) {
     s.stored = !s.key.empty() && state_.hasData(s.key);
     s.data = s.stored ? state_.data(s.key) : std::string();
     if (w.status && !status_.empty()) return status_;
-    return s.stored ? s.data : s.text;
+    const std::string& text = s.stored ? s.data : s.text;
+    return text.empty() && !w.empty.empty() ? withData(n, w.empty) : text;
 }
 
 // "valueText": the table's cell [row][col], each index fixed, a param's value, or else v (the widget's
@@ -1671,13 +1673,14 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 const Image& img = skin_->images[cd->image];
                 Rect t = img.tile(0);
                 int tile = cd->tileCell ? std::atoi(cells[col].c_str()) : lit && img.tiles > 1 ? 1 : 0;
-                if (!cells[col].empty()) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
+                if (!cells[col].empty() && !(cd->hideZero && !std::atoi(cells[col].c_str()))) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 continue;
             }
             Text style = selectFont ? w.selectRow : w.row;
             if (cd) {
                 style.align = cd->align;
                 if (cd->font >= 0 && !selectFont) style.font = cd->font;
+                if (cd->selectFont >= 0 && selectFont) style.font = cd->selectFont;
             }
             if (rowFont >= 0) style.font = rowFont;
             if ((int)col == w.treeCell) {   // a tree's cell: in by its level, the fold's tile on a row that holds others, its text after
@@ -1694,6 +1697,11 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
             }
             drawCaption(c, style, cells[col], cr, w.pad, 0, 0, false);
         }
+    }
+    if (!rows && !w.empty.empty() && w.row.font >= 0) {   // on the third row, in the middle
+        Text style = w.row;
+        style.align = 1;
+        drawCaption(c, style, withData(n, w.empty), {content.x, content.y + 2 * (w.rowHeight + w.rowGap), content.w, w.rowHeight}, w.pad, 0, 0, false);
     }
     c.clip = saved;
     if (editing(n, i)) paintEdit(c);
@@ -1732,6 +1740,7 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
         const Column& cdef = w.columns[(size_t)col];
         Rect cr;
         if (!columnRect(w, grid, cell, (size_t)col, cx, cr) || cdef.click.empty() || cdef.image < 0 || !cr.contains(x, y)) continue;
+        if (cdef.hideZero && (col >= (int)m.cells.size() || !std::atoi(m.cells[(size_t)col].c_str()))) continue;   // nothing shown to press
         const Rect t = skin_->images[cdef.image].tile(0);
         const int ix = cr.x + (cr.w - t.w) / 2;
         if (x < ix || x >= ix + t.w || m.cells.empty()) return;
@@ -1930,6 +1939,7 @@ std::string Gui::rowLabel(const std::string& tpl, const std::vector<std::vector<
             const bool first = tag[1] == 'p' ? picks > 0 : shift;
             if (tag[1] == 'p')
                 for (size_t q; (q = one.find('#')) != std::string::npos;) one.replace(q, 1, std::to_string(picks));
+            if (tag[1] == 'p' && (first ? one : other).empty() && emptied) *emptied = true;
             s.replace(p, e - p + 1, first ? one : other);
         }
     }
@@ -3235,11 +3245,17 @@ std::string Gui::tipText(const Hit& h) const {
     if (!live(h)) return {};
     const Widget& w = wid(h);
     std::string tip = w.tip.empty() ? w.tip : withData(*h.node, subst(*h.node, w.tip));
-    if (!w.rowTip.empty()) {   // over a row, the row's own
+    const std::string& rowTip = !w.gridTip.empty() && listGeom(*h.node, h.i).grid ? w.gridTip : w.rowTip;
+    if (!rowTip.empty()) {   // over a row, the row's own, less the lines its cells leave empty
         const int place = listPlaceAt(h, mouseX_, mouseY_);
         const ListModel model = place >= 0 ? listModel(*h.node, h.i) : ListModel();
         if (model && place < (int)model->size()) {
-            const std::string row = withData(*h.node, rowLabel(subst(*h.node, w.rowTip), {(*model)[(size_t)place].cells}, 0, false));
+            std::istringstream lines(withData(*h.node, rowLabel(subst(*h.node, rowTip), {(*model)[(size_t)place].cells}, 0, false)));
+            std::string row;
+            for (std::string line; std::getline(lines, line);) {
+                const size_t from = line.find_first_not_of(' ');
+                if (from != std::string::npos) row += (row.empty() ? "" : "\n") + line.substr(from, line.find_last_not_of(' ') + 1 - from);
+            }
             if (!row.empty()) tip = row;
         }
     }
@@ -4219,6 +4235,7 @@ void Gui::checkValues(Node& n, bool frame) {
                 const std::string ref = subst(n, w.picked);
                 looked += ref + '#' + std::to_string(state_.dataRevision(ref)) + '\x1f';
             }
+            if (!w.empty.empty()) looked += withData(n, w.empty);   // and what it says when empty
             if (looked != s.looked) { s.looked = looked; changed = true; }
             if (least != s.least) { s.least = least; s.scroll = 0; s.revealed = -2; changed = true; }
         }
