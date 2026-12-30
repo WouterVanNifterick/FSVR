@@ -422,13 +422,13 @@ int main() {
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
     CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\n" && a.data("bank.list").find("Test Bank\t\t\tSysEx\t") != std::string::npos; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
-    CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
+    CHECK(a.until([&] { return a.lines("voice.user.list") == bonusVoices + 32; }), "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
     CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
-    CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
+    CHECK(a.until([&] { return a.lines("voice.user.list") == bonusVoices + 64; }), "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
 
@@ -1643,7 +1643,7 @@ int main() {
         request("item.request", "star");
         CHECK(a.until([&] { return a.data("live.star.perf").empty(); }), "starred again, the stars are \"%s\"", a.data("live.star.perf").c_str());
         request("item.request", "delete");
-        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 3; }) && a.data("live.message") == "Deleted 2 presets", "deleting two picked left %d performances (%s)",
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 3 && a.data("live.message") == "Deleted 2 presets"; }), "deleting two picked left %d performances (%s)",
               a.lines("live.browse.perf.list"), a.data("live.message").c_str());
         CHECK(a.data("live.browse.perf.picked").empty(), "the picks stayed when the numbers moved");
         drop("A001", 0);
@@ -1716,8 +1716,8 @@ int main() {
         writeBytes(folder / "One.synp", fsvr::writePatchFile(p));
         CHECK(s.until([&] { return rowOf(s, "bank.list", "Shown") > 0; }), "the folder is no bank");
         s.set("browse.bank", rowOf(s, "bank.list", "Shown"));
-        CHECK(s.until([&] { return s.data("live.info.bank") == "Shown Here"; }) && s.data("live.info.bank_text").rfind("by Cleo\n1 performance\n", 0) == 0 &&
-                  bytesOf(fs::u8path(s.data("live.info.cover"))) == bytesOf(folder / "cover.png"),
+        CHECK(s.until([&] { return s.data("live.info.bank") == "Shown Here" && s.data("live.info.bank_text").rfind("by Cleo\n1 performance\n", 0) == 0 &&
+                                   bytesOf(fs::u8path(s.data("live.info.cover"))) == bytesOf(folder / "cover.png"); }),
               "the bank's column says \"%s\", its cover \"%s\"", s.data("live.info.bank_text").c_str(), s.data("live.info.cover").c_str());
         s.set("browse.perf", 1);
         CHECK(s.until([&] { return s.data("live.info.preset_text").find("\nby Ada, Bob\n\nwarm\n\nPlay it low.") != std::string::npos; }, 5000), "the preset's column says \"%s\"",
