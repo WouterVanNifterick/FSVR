@@ -22,6 +22,44 @@ std::string joined(const Value* list) {
     return out;
 }
 
+std::vector<std::string> splitAtCommas(const std::string& line) {
+    std::vector<std::string> out;
+    for (size_t a = 0; a < line.size();) {
+        const size_t e = std::min(line.find(',', a), line.size()), from = line.find_first_not_of(' ', a);
+        if (from < e) {
+            const std::string one = line.substr(from, line.find_last_not_of(' ', e - 1) + 1 - from);
+            if (std::find(out.begin(), out.end(), one) == out.end()) out.push_back(one);
+        }
+        a = e + 1;
+    }
+    return out;
+}
+
+PresetInfo presetInfo(const std::vector<const Value*>& metas) {
+    PresetInfo d;
+    for (size_t i = 0; i < metas.size(); ++i) {
+        auto member = [&](const char* name) { return metas[i] ? metas[i]->get(name) : nullptr; };
+        for (int f = 0; f < 3; ++f) {
+            const Value* v = member(PresetInfo::kMembers[f]);
+            const std::string text = !v ? "" : v->type == Value::Array ? joined(v) : v->str();
+            if (!i) d.text[f] = text;
+            else if (text != d.text[f]) d.various[f] = true;
+        }
+        const std::vector<std::string> tags = member("tags") ? member("tags")->stringList() : std::vector<std::string>();
+        if (!i) d.tags = tags;
+        std::vector<std::string> both;
+        for (auto& t : d.tags)
+            if (std::find(tags.begin(), tags.end(), t) != tags.end()) both.push_back(t);
+        d.variousTags |= both.size() != d.tags.size() || both.size() != tags.size();
+        d.tags = both;
+    }
+    for (int f = 0; f < 3; ++f)
+        if (d.various[f]) d.text[f].clear();
+    return d;
+}
+
+Value memberOf(int field, const std::string& text) { return field ? Value::string(text) : Value::strings(splitAtCommas(text)); }
+
 std::string countsOf(const Bank& b) {
     std::string out;
     auto count = [&](size_t n, const char* what) {
@@ -52,12 +90,8 @@ std::string coverPath(const Value& answer) {
 }
 
 Value editBank(const BankInfo& d) {
-    Value set = Value::object(), remove = Value::array(), creators = Value::array();
-    for (size_t a = 0; a < d.author.size();) {
-        const size_t e = std::min(d.author.find(',', a), d.author.size()), from = d.author.find_first_not_of(' ', a);
-        if (from < e) creators.items.push_back(Value::string(d.author.substr(from, e - from)));
-        a = e + 1;
-    }
+    Value set = Value::object(), remove = Value::array();
+    const Value creators = Value::strings(splitAtCommas(d.author));
     auto put = [&](const char* key, bool empty, Value v) {
         if (empty) remove.items.push_back(Value::string(key));
         else set.set(key, std::move(v));

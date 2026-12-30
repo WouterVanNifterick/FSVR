@@ -23,7 +23,7 @@
     "colour": "@dialog_title_fill"
    },
    "text": {
-    "text": "Tags",
+    "text": "My Tags",
     "font": "caption_white_12",
     "align": "left",
     "valign": "middle"

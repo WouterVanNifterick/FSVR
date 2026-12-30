@@ -60,7 +60,6 @@
   "row_fill": "#434f50ff",
   "pick_fill": "#5c7766ff",
   "select_fill": "#82ca9cff",
-  "filter_caption_fill": "#8f9ea6ff",
   "message_fill": "#1e2728ff",
   "message_edge": "#96a6aeff",
   "dialog_rim": "#1b2425ff",
@@ -130,8 +129,7 @@
    "panels/group_box",
    "panels/group_box_tab",
    "panels/group_box_light",
-   "panels/group_box_light_tab",
-   "library/group_box"
+   "panels/group_box_light_tab"
   ]
  },
  "fonts": {
@@ -241,6 +239,18 @@
      2
     ]
    }
+  },
+  "library_index_grey_11": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 11.5,
+   "colour": "#98a5a6ff",
+   "tracking": 0.4
+  },
+  "library_index_black_11": {
+   "file": "SairaSemiCondensed-Medium.ttf",
+   "size": 11.5,
+   "colour": "#030303f5",
+   "tracking": 0.4
   },
   "library_row_white_12": {
    "file": "SairaSemiCondensed-Medium.ttf",
@@ -841,21 +851,16 @@
    ],
    "surface": false
   },
-  "library/group_box": {
-   "slice": [
-    3,
-    3,
-    3,
-    3
-   ],
-   "surface": false
-  },
   "library/star_filter": {
    "tiles": 2,
    "surface": false
   },
   "library/star": {
    "tiles": 2,
+   "surface": false
+  },
+  "library/mark_bar": {
+   "tiles": 9,
    "surface": false
   },
   "library/mark_dots": {

@@ -322,7 +322,8 @@
    },
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
-   "rowTip": "{cell:6}"
+   "rowTip": "{cell:6}",
+   "empty": "{data:live.browse.empty}"
   },
   {
    "type": "button",

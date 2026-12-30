@@ -37354,9 +37354,9 @@
   "id": "item.category",
   "name": "Item Category",
   "min": 0,
-  "max": 22,
+  "max": 23,
   "default": 0,
-  "steps": 22,
+  "steps": 23,
   "labels": [
    "--",
    "Piano",
@@ -37380,7 +37380,8 @@
    "Vocal",
    "Combination",
    "Material Wave",
-   "Sequence"
+   "Sequence",
+   "(various)"
   ],
   "host": false
  },
@@ -37388,13 +37389,22 @@
   "id": "item.readonly",
   "name": "Item Read Only",
   "min": 0,
-  "max": 1,
-  "steps": 1,
+  "max": 2,
+  "steps": 2,
   "labels": [
    "Off",
-   "On"
+   "On",
+   "Can Be Made Editable"
   ],
   "default": 0,
+  "host": false
+ },
+ {
+  "id": "item.several",
+  "name": "Item Several",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
   "host": false
  },
  {
@@ -37829,6 +37839,14 @@
  {
   "id": "browse.starred",
   "name": "Browse Starred",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.filtered",
+  "name": "Browse Filtered",
   "min": 0,
   "max": 1,
   "steps": 1,

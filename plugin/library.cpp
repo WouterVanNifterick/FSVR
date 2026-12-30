@@ -647,7 +647,21 @@ static std::string numberedName(const std::vector<Bank::File>& files, const Patc
     return numbers && n < 1000 ? std::to_string(1000 + n).substr(1) + " " + p.name : p.name;
 }
 
-static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edits, const fs::path& deleted, std::string& err) {
+static void putDetails(synp::Patch& file, const Library::Details& d) {
+    for (auto& [name, value] : d.set.members) {
+        if (value.type == synp::json::Value::Array ? value.items.empty() : value.str().empty()) file.meta.erase(name);
+        else file.meta.set(name, value);
+    }
+    if (d.gone.empty() && d.added.empty()) return;
+    std::vector<std::string> tags = file.list("tags");
+    for (auto& t : d.gone) tags.erase(std::remove(tags.begin(), tags.end(), t), tags.end());
+    for (auto& t : d.added)
+        if (std::find(tags.begin(), tags.end(), t) == tags.end()) tags.push_back(t);
+    if (tags.empty()) file.meta.erase("tags");
+    else file.meta.set("tags", synp::json::Value::strings(tags));
+}
+
+static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edits, const std::vector<Library::Note>& notes, const fs::path& deleted, std::string& err) {
     auto write = [&](const std::string& path, const PatchFile& p) {
         if (writeFile(path, writePatchFile(p))) return true;
         err = "Cannot write " + path;
@@ -658,8 +672,11 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
         std::vector<Library::Splice> own;
         for (auto e : edits)
             if (e.len && e.at >= start && e.at < f.end) { e.at -= start; own.push_back(e); }
+        std::vector<const Library::Details*> said;
+        for (auto& n : notes)
+            if (n.at >= start && n.at < f.end) said.push_back(&n.details);
         start = f.end;
-        if (own.empty()) continue;
+        if (own.empty() && said.empty()) continue;
         std::vector<uint8_t> raw;
         PatchFile p;
         if (!readFile(f.path, raw) || !readPatchFile(raw, p)) { err = "Cannot read " + f.path; return false; }
@@ -670,6 +687,7 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
             continue;
         }
         setSysex(p, syx);
+        for (auto* d : said) putDetails(p.file, *d);
         if (!write(f.path, p)) return false;
     }
     std::vector<Bank::File> files = b.files;
@@ -684,10 +702,21 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
     return true;
 }
 
-bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look) {
+synp::json::Value Library::meta(int bank, size_t at) const {
+    if (bank < 0 || bank >= (int)banks.size()) return {};
+    for (auto& f : banks[(size_t)bank].files) {
+        if (at >= f.end) continue;
+        std::vector<uint8_t> raw;
+        PatchFile p;
+        return readFile(f.path, raw) && readPatchFile(raw, p) ? p.file.meta : synp::json::Value();
+    }
+    return {};
+}
+
+bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look, const std::vector<Note>& notes) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
-    const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
+    const bool ok = spliceFolder(banks[(size_t)bank], edits, notes, fs::u8path(dir) / "Deleted", err);
     if (look) rescan(true);
     return ok;
 }
@@ -750,7 +779,7 @@ std::string bankRow(const Bank& b, const std::string& section) {
     std::error_code ec;
     const fs::path at = fs::u8path(b.path);
     const char* kind = b.path.empty() ? "\t\t\t" : lower(at.extension().u8string()) == ".synpack" ? "\tPack\t\t" : fs::is_directory(at, ec) ? "\t\tBank\t" : "\t\t\tSysEx";
-    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + "\n";
+    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + (b.readonly() ? "\t(read only)\t!" + b.name + " is read only" : "\t\t" + b.name) + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {
