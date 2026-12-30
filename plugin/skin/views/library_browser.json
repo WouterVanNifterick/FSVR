@@ -395,7 +395,9 @@
     "image": "library/fold",
     "tiles": [
      0,
-     1
+     1,
+     2,
+     3
     ]
    },
    "rowHeight": 23,

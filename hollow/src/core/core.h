@@ -314,11 +314,12 @@ struct Widget {
     int dropCell = -1;
     Action dropAction;           // run after the drop, on a row whose drop cell starts with "+"
     int rowFontCell = -1;        // list "rowFont": the cell (from 0) whose text names the row's font in rowFonts
-    // list "tree": {"cell", "spaces", "indent", "image", "tiles": [folded, open]}: rows nest by the spaces that lead their
-    // cell (from 0 here, {1} in the skin), "spaces" of them a level; a row with deeper rows after it holds them, folded
-    // until it is opened. The cell draws "indent" px a level in, the image's tile for a row that holds others, then its
-    // text without the spaces. A press on the tile, a double-click on the row, Right and Left open and fold it.
-    int treeCell = -1, treeSpaces = 2, treeIndent = 0, treeImage = -1, treeFolded = 0, treeOpen = 1;
+    // list "tree": {"cell", "spaces", "indent", "image", "tiles": [folded, open, and both on the selected row]}: rows
+    // nest by the spaces that lead their cell (from 0 here, {1} in the skin), "spaces" of them a level; a row with
+    // deeper rows after it holds them, folded until it is opened. The cell draws "indent" px a level in, the image's
+    // tile for a row that holds others, then its text without the spaces. A press on the tile, a double-click on the
+    // row, Right and Left open and fold it.
+    int treeCell = -1, treeSpaces = 2, treeIndent = 0, treeImage = -1, treeFolded[2] = {0, 0}, treeOpen[2] = {1, 1};   // [1] on the selected row
     std::map<std::string, int> rowFonts;
     std::vector<Column> columns;
     std::vector<std::vector<std::string>> rows;
