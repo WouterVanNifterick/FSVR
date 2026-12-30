@@ -255,16 +255,18 @@
      "width": 0
     },
     {
-     "width": 176
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 116
+     "width": 170
     },
     {
-     "width": 156
+     "width": 124
     },
     {
-     "width": 40
+     "width": 160
     },
     {
      "width": 0
@@ -277,6 +279,9 @@
      "click": "live.star.click.perf",
      "steps": 1,
      "min": "browse.starred"
+    },
+    {
+     "width": 0
     }
    ],
    "param": "browse.perf",
@@ -311,10 +316,10 @@
     "first": 1,
     "row": [
      "{1}",
+     "{5}",
      "{2}",
      "{3}",
      "{6}",
-     "{5}",
      "{4}",
      "",
      "{8}"
@@ -322,7 +327,8 @@
    },
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
-   "rowTip": "{cell:6}"
+   "rowTip": "{cell:6}",
+   "empty": "{data:live.browse.empty}"
   },
   {
    "type": "button",
