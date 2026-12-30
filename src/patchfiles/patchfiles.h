@@ -39,6 +39,7 @@ struct Bank {
     struct File { std::string path, kind; size_t end; };
     std::vector<File> files;       // a folder's patch files, what each one is and where its sysex ends: the items' at and len count over all of it
     std::vector<Item> perfs, voices, fseqs;
+    std::vector<std::string> sections;   // names for its pages of 128 programs, in a bank built into the plug-in
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
     std::vector<uint8_t> rewrapped;

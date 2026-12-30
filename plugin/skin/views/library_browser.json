@@ -333,7 +333,7 @@
    "name": "banks",
    "drop": {
     "key": "bank.drop",
-    "cell": 1
+    "cell": 5
    },
    "rect": [
     17,
@@ -345,6 +345,10 @@
    "param": "browse.bank",
    "rows": [
     [
+     "Yamaha FS1R",
+     "",
+     "",
+     "",
      "Yamaha FS1R"
     ]
    ],
@@ -359,7 +363,8 @@
      "{1}",
      "{2}",
      "{3}",
-     "{4}"
+     "{4}",
+     "{5}"
     ],
     "first": 1,
     "set": {
@@ -378,8 +383,21 @@
     },
     {
      "width": 0
+    },
+    {
+     "width": 0
     }
    ],
+   "tree": {
+    "cell": 1,
+    "spaces": 2,
+    "indent": 10,
+    "image": "library/fold",
+    "tiles": [
+     0,
+     1
+    ]
+   },
    "rowHeight": 23,
    "rowGap": 2,
    "rowFill": "@row_fill",
@@ -402,7 +420,7 @@
    "contextRow": "bank.context",
    "context": [
     {
-     "label": "Bank: {cell:1}",
+     "label": "Bank: {cell:5}",
      "value": 0,
      "disabled": true
     },
