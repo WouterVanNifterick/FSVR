@@ -455,8 +455,13 @@ int main() {
         {   // its mark unfolds its sections: three of performances, eleven of voices
             Rect r;
             CHECK(u.rect("pages/library/banks", r), "the Bank column is not on the page");
+            auto dark = [&] { return (u.gui.pixels()[(size_t)(r.y + 11) * u.gui.width() + r.x + 5] & 0xff00) < 0x6000; };   // the mark's middle, by its green
+            CHECK(dark(), "the chosen bank's mark is light on its light row");
             u.clickAt(r.x + 5, r.y + 11);
+            CHECK(dark(), "opened, the chosen bank's mark is light on its light row");
+            u.shot("library_open");
             u.row("pages/library/banks", 2);
+            CHECK(!dark(), "the mark of a bank not chosen is dark on its dark row");
             CHECK(u.until([&] { return u.data("live.browse.view") == "-1.1 -2 0" && u.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", u.lines("live.browse.perf.list"));
             CHECK(u.until([&] { return u.data("live.info.bank") == "Yamaha FS1R"; }), "the right column shows \"%s\"", u.data("live.info.bank").c_str());
             CHECK(u.until([&] { return u.data("live.info.cover") != whole; }), "Preset B shows the bank's cover");

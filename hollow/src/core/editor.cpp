@@ -1688,7 +1688,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 if (m.parent && w.treeImage >= 0) {
                     const Image& img = skin_->images[w.treeImage];
                     const Rect t = img.tile(0);
-                    drawImage(c, img, m.open ? w.treeOpen : w.treeFolded, {cr.x + in, cr.y + (cr.h - t.h) / 2, t.w, t.h});
+                    drawImage(c, img, (m.open ? w.treeOpen : w.treeFolded)[lit], {cr.x + in, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 }
                 const std::string& text = cells[col];
                 drawCaption(c, style, text.substr(std::min(text.find_first_not_of(' '), text.size())), {cr.x + in + tw, cr.y, std::max(0, cr.w - in - tw), cr.h}, w.pad, 0, 0, false);
