@@ -106,7 +106,10 @@ void Synth::note_on(int part, int note, int vel) {
     C = Chan(); keep_unvoiced(C, was, now);
     C.active = true; C.part = part; C.owner = part; C.note = note; C.vel = vel; C.held = true; C.age = ++clock; C.chn = noteChn;
     C.damp = damp; C.filtered = filtered;
-    C.lfoPhase = sync ? 0 : keepPhase;
+    // Key sync starts LFO1 half a turn in, as a real FS1R does: the triangle and saw down at their top, saw up at its bottom, square and sine on their negative half.
+    C.lfoPhase = sync ? 0x8000 : keepPhase;
+    // Delay 0 is no delay and no fade-in: the unit is at full depth from the note's start, where delay 1 already waits about 40 ms and fades in over as long.
+    if (clampi(V.lfo1delay + pt.p[0x17] - 64, 0, 99) == 0) C.lfoDelay = C.lfoFade = 0xFFFF;
     C.panBase = pt.p[0x0E] ? pt.p[0x0E] : (int)(draw() % 128);       // part pan 0 = random per note; the rest is the table index
     compute_pitch(C, pt, note);
     // portamento start

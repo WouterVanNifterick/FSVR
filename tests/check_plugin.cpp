@@ -21,6 +21,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -274,6 +275,14 @@ static int rowOf(const Rig& a, const char* key, const std::string& text, int fie
     return 0;
 }
 
+// The Bank column's names, a line each: a bank's, then its sections', two spaces in.
+static std::string bankNames(const Rig& a) {
+    std::string names;
+    std::istringstream rows(a.data("bank.list"));
+    for (std::string row; std::getline(rows, row);) names += row.substr(0, row.find('\t')) + "\n";
+    return names;
+}
+
 // The fundamental of a held C4 in Hz: the left channel's last 4096 samples after a third of a second,
 // from silence, by autocorrelation over 40 Hz to 1.2 kHz.
 static double pitchOf(Rig& a) {
@@ -518,30 +527,42 @@ int main() {
     }
 
     // The built-in banks lead the list, read only, under the factory's: the Bonus Tool Pack's four sets and the Templates.
-    const std::string builtins = "Yamaha FS1R (Bonus)\nTemplates\n";
-    CHECK(a.data("bank.list") == builtins && a.data("save.bank.list").empty(), "an empty library lists \"%s\", and Save offers \"%s\"",
+    const std::string builtins = "  Preset A\n  Preset B\n  Preset C\nFS1R Bonus\n  Best of DX\n  Popular\n  Cyber\n  WX5\nTemplates\n";
+    CHECK(bankNames(a) == builtins && a.data("save.bank.list").empty(), "an empty library lists \"%s\", and Save offers \"%s\"",
           a.data("bank.list").c_str(), a.data("save.bank.list").c_str());
-    const int nb = 2, bonusVoices = a.lines("voice.user.list");
+    const int nb = 9, bonusVoices = a.lines("voice.user.list");
     CHECK(a.lines("perf.user.list") == 4 * 128 + 7 && bonusVoices == 4 * 128 + 7, "the built-in banks hold %d performances and %d voices",
           a.lines("perf.user.list"), bonusVoices);
-    a.set("browse.bank", 1);
+    // A row holds its voices, its number in its bank, the bank and what a host sends for it
+    auto shows = [](Rig& r, const char* list, const std::string& row) {
+        CHECK(r.until([&] { return ("\n" + r.data(list)).find("\n" + row + "\t") != std::string::npos; }), "%s has no row \"%s\"", list, row.c_str());
+    };
+    shows(a, "live.browse.perf.list", "A001\tZap !\tSound FX\tReso SE\t001\tFS1R Preset A\tMIDI: bank select MSB 63, LSB 65, program 1");
+    CHECK(a.data("live.browse.voice.list").find("\t\t128\tFS1R Preset K\tMIDI: bank select MSB 63, LSB 11, program 128\t") != std::string::npos, "the last factory voice has not its place");
+    a.set("browse.bank", 2);
+    shows(a, "live.browse.perf.list", "B001\tSweepy Voice");
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 128; }), "Preset B lists %d performances", a.lines("live.browse.perf.list"));
+    a.set("browse.bank", 4);
+    shows(a, "live.browse.perf.list", "U8\tOld Jazz\tPiano\tOLD JAZZ\t008\tFS1R Best of DX\tMIDI: bank select MSB 63, LSB 68, program 8");   // the parts that do not receive are left out
     CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 512; }), "the Bonus bank lists %d performances", a.lines("live.browse.perf.list"));
     {   // a WX5 performance plays its own set's Int voices, not Best of DX's voice of the same number
         const int wx = rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1);
         a.set("browse.perf", wx);
         CHECK(wx && a.until([&] { return a.data("perf.user.name") == "Wx BadMoog" && a.data("morph.p1.bl") == "Syn Bass"; }),
               "Wx BadMoog loaded \"%s\" on part 1", a.data("morph.p1.bl").c_str());
-        a.st->setData("bank.context", "1\tYamaha FS1R (Bonus)");
+        a.st->setData("bank.context", "6\t  Popular");   // a section's menu is its bank's
         a.run(4);   // the worker describes the row before the request names it
         a.st->setData("live.message", "");
         a.st->setData("bank.request", "delete");
-        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }) && a.data("bank.list") == builtins,
+        CHECK(a.until([&] { return a.data("live.message").find("read only") != std::string::npos; }) && a.data("bank.name") == "FS1R Bonus" && bankNames(a) == builtins,
               "deleting the Bonus bank said \"%s\"", a.data("live.message").c_str());
         a.st->setData("item.context", "0\tU" + std::to_string(rowOf(a, "perf.user.list", "Wx BadMoog")) + "\tWx BadMoog");
-        CHECK(a.until([&] { return a.data("item.name") == "Wx BadMoog" && a.is("item.readonly", 1) && a.data("item.bank") == "Yamaha FS1R (Bonus)"; }),
+        CHECK(a.until([&] { return a.data("item.name") == "Wx BadMoog" && a.is("item.readonly", 1); }),
               "a Bonus preset did not describe itself read only");
     }
-    a.set("browse.bank", 2);
+    a.set("browse.bank", 8);
+    CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 128 && rowOf(a, "live.browse.perf.list", "Wx BadMoog", 1); }), "WX5 lists %d performances", a.lines("live.browse.perf.list"));
+    a.set("browse.bank", 9);
     CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", a.lines("live.browse.perf.list"));
     a.set("browse.perf", 1);
     CHECK(a.until([&] { return a.data("perf.user.name") == "Init Patch"; }), "the Init Patch template did not load");
@@ -584,13 +605,13 @@ int main() {
     const fs::path syx = tmp / "Test Bank.syx";
     writeBytes(syx, dx7Bank());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\n"; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
+    CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\n" && a.data("bank.list").find("Test Bank\t\t\tSysEx\t") != std::string::npos; }), "the bank list is \"%s\"", a.data("bank.list").c_str());
     CHECK(a.lines("voice.user.list") == bonusVoices + 32, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 32);
     CHECK(a.is("browse.bank", nb + 1), "the browser is not on the new bank");
     CHECK(a.until([&] { return a.is("part.bank.p1", 1) && a.is("part.user.p1", 1) && a.data("morph.p1.bl") == "TEST01"; }),
           "the first voice did not load (bank %g, user %g, \"%s\")", a.get("part.bank.p1"), a.get("part.user.p1"), a.data("morph.p1.bl").c_str());
     a.st->setData("patch.import", syx.u8string());
-    CHECK(a.until([&] { return a.data("bank.list") == builtins + "Test Bank\t\t\tSysEx\nTest Bank 2\t\t\tSysEx\n"; }), "a second import did not make \"Test Bank 2\"");
+    CHECK(a.until([&] { return bankNames(a) == builtins + "Test Bank\nTest Bank 2\n"; }), "a second import did not make \"Test Bank 2\"");
     CHECK(a.lines("voice.user.list") == bonusVoices + 64, "%d user voices, not %d", a.lines("voice.user.list"), bonusVoices + 64);
     CHECK(a.data("live.message").rfind("Imported", 0) == 0, "no import message (\"%s\")", a.data("live.message").c_str());
     CHECK(a.until([&] { return a.data("live.message").empty(); }), "the import message stayed up");
@@ -608,31 +629,21 @@ int main() {
     CHECK(a.until([&] { return a.data("morph.p2.bl") == "TEST04"; }), "the pick did not load TEST04");
     CHECK(a.st->modified(), "a pick from the browser left the instance unmodified");
 
-    // Rename and Delete on a voice of a 32-voice bank work on its slot: the file keeps its 4104 bytes, the name
-    // goes into the slot with the checksum redone, and Delete leaves INIT VOICE there.
+    // A .syx is read only: what would change a preset in it says so, and how to make a bank of it that can change.
     {
         const std::string ui = a.st->ui();
         a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
-        auto onDisk = [&](int slot, const char* name) {
-            std::ifstream f(tmp / "Library" / "Test Bank.syx", std::ios::binary);
-            const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
-            if (b.size() != 4104) return false;
-            int sum = 0;
-            for (size_t i = 6; i < 6 + 4096; ++i) sum += b[i];
-            return b[6 + 4096] == (uint8_t)(-sum & 0x7F) && std::memcmp(b.data() + 6 + 128 * slot + 118, name, 10) == 0;
-        };
         a.st->setData("item.context", "1\tU" + std::to_string(rowOf(a, "voice.user.list", "TEST03")) + "\tTEST03");
-        CHECK(a.until([&] { return a.data("item.name") == "TEST03"; }), "the VMEM voice row did not describe itself (\"%s\")", a.data("item.name").c_str());
-        a.st->setData("item.new_name", "Revoiced");
-        a.st->setData("live.message", "");
-        a.st->setData("item.request", "rename");
-        CHECK(a.until([&] { return onDisk(2, "Revoiced  "); }), "Rename did not write the name into slot 3 of the VMEM (%s)", a.data("live.message").c_str());
-        CHECK(a.until([&] { return rowOf(a, "voice.user.list", "Revoiced") == 3 && rowOf(a, "voice.user.list", "TEST01") == 1; }), "the renamed voice moved in the list");
-        a.st->setData("item.context", "1\tU4\tTEST04");
-        CHECK(a.until([&] { return a.data("item.name") == "TEST04"; }), "the fourth VMEM voice did not describe itself");
-        a.st->setData("item.request", "delete");
-        CHECK(a.until([&] { return onDisk(3, "INIT VOICE"); }), "Delete did not leave INIT VOICE in slot 4 of the VMEM (%s)", a.data("live.message").c_str());
-        CHECK(a.until([&] { return rowOf(a, "voice.user.list", "INIT VOICE") == 4 && rowOf(a, "voice.user.list", "TEST05") == 5; }), "the bank lost its numbering");
+        CHECK(a.until([&] { return a.data("item.name") == "TEST03" && a.is("item.readonly", 1); }), "a .syx bank's voice did not describe itself read only (\"%s\")", a.data("item.name").c_str());
+        for (const char* r : {"rename", "delete"}) {
+            a.st->setData("item.new_name", "Revoiced");
+            a.st->setData("live.message", "");
+            a.st->setData("item.request", r);
+            CHECK(a.until([&] { return a.data("live.message") == "The Test Bank bank is read only. Convert SysEx to Folder, in the bank's menu, makes it one you can change"; }),
+                  "%s on a voice of a .syx said \"%s\"", r, a.data("live.message").c_str());
+        }
+        std::ifstream f(tmp / "Library" / "Test Bank.syx", std::ios::binary);
+        CHECK(std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}) == dx7Bank() && a.data("save.bank.list").empty(), "the .syx changed, or Save offers it");
         a.st->setUi(ui);
     }
 
@@ -806,6 +817,17 @@ int main() {
         request("save.request", "1");
         CHECK(a.until([&] { return a.data("perf.user.name") == name && a.is("gui.edited", 0); }), "\"%s\" did not save (%s)", name.c_str(), a.data("live.message").c_str());
     };
+    auto convert = [&](const std::string& name) {   // a .syx bank to a folder; how many files that has
+        const std::string row = std::to_string(lineOf("bank.list", name));
+        a.set("browse.bank", std::atoi(row.c_str()));
+        a.st->setData("bank.context", row + "\t" + name + "\t\t\tSysEx");
+        settle();
+        request("bank.request", "convert");
+        CHECK(a.until([&] { return a.data("live.message").rfind("\"" + name + "\" is a folder now", 0) == 0; }), "\"%s\" was not converted (\"%s\")", name.c_str(), a.data("live.message").c_str());
+        CHECK(fs::exists(tmp / "Library" / "Deleted" / (name + ".syx")) && a.is("browse.bank", lineOf("bank.list", name)), "\"%s\" is not in Deleted, or not browsed", name.c_str());
+        CHECK(a.until([&] { return rowOf(a, "save.bank.list", name) > 0; }), "Save does not list the folder \"%s\"", name.c_str());
+        return std::distance(fs::directory_iterator(tmp / "Library" / name, ec), fs::directory_iterator());
+    };
     auto sound = [&] {   // a note's RMS in dB over three seconds, long enough to average out the free-running effect LFOs
         a.set("gui.panic", 1);
         a.run(8);
@@ -912,6 +934,7 @@ int main() {
         a.run(4);
         const double intEdited = sound();
         const auto intBytes = engine();
+        convert("Unit");
         saveAs(rowOf(a, "save.bank.list", "Unit"), "Int Perf");
         a.set("browse.bank", lineOf("bank.list", "Unit"));
         CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 1; }), "saving over \"Int Perf\" left %d performances in its bank", a.lines("live.browse.perf.list"));
@@ -1044,54 +1067,15 @@ int main() {
                   "a DX7II PMEM did not load its first performance (%d performances, \"%s\", parts \"%s\" \"%s\", %s)", a.lines("live.browse.perf.list"),
                   a.data("perf.user.name").c_str(), a.data("morph.p1.bl").c_str(), a.data("morph.p2.bl").c_str(), a.data("live.message").c_str());
 
-            const fs::path kept = tmp / "Library" / "DX7II.syx";
-            auto onDisk = [&] { std::ifstream f(kept, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); };
-            auto uOf = [&](const char* list, const std::string& name) {   // the U number of a browsed row
-                const int row = rowOf(a, list, name, 1);
-                std::string d = a.data(list);
-                size_t p = 0;
-                for (int k = 1; k < row && p < d.size(); ++k) p = d.find('\n', p) + 1;
-                return row ? d.substr(p, d.find('\t', p) - p) : std::string();
-            };
-            const std::vector<uint8_t> amem = dx7iiAmem();
-            const size_t vmemAt = amem.size();
-
-            // Delete on a voice of a bank with supplements takes its AMEM slot back to the default as well, so
-            // the slot loads as a plain INIT VOICE.
-            const std::string ui = a.st->ui();
-            a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
-            a.st->setData("item.context", "1\t" + uOf("live.browse.voice.list", "TEST02") + "\tTEST02");
-            CHECK(a.until([&] { return a.data("item.name") == "TEST02"; }), "the DX7II bank's voice row did not describe itself");
-            request("item.request", "delete");
-            CHECK(a.until([&] {
-                      const std::vector<uint8_t> b = onDisk();
-                      int sum = 0;
-                      for (size_t i = 6; i < 6 + 1120 && i < b.size(); ++i) sum += b[i];
-                      return b.size() == dump.size() && b[6 + 35 + 1] == 0 && b[6 + 35 + 5] == 8 && b[6 + 1120] == (uint8_t)(-sum & 0x7F) &&
-                             std::memcmp(b.data() + vmemAt + 6 + 128 + 118, "INIT VOICE", 10) == 0;
-                  }),
-                  "deleting a voice left its AMEM slot (%s)", a.data("live.message").c_str());
-            a.st->setUi(ui);
-
-            // A performance built from the DX7II's PMEM is not a bulk of its own in the file: Delete, Rename and
-            // Edit Attributes leave the file as it is and say so, and Save over it adds an FS1R performance.
-            const std::vector<uint8_t> pmemKept = onDisk();
-            a.st->setData("item.context", "0\t" + uOf("live.browse.perf.list", "DX7II Single") + "\tDX7II Single");
-            CHECK(a.until([&] { return a.data("item.name") == "DX7II Single"; }), "the DX7II performance row did not describe itself");
-            for (const char* r : {"delete", "rename", "attributes"}) {
-                a.st->setData("item.new_name", "Other");
-                a.set("item.category", 5);
-                request("item.request", r);
-                CHECK(a.until([&] { return a.data("live.message").find("a DX performance") != std::string::npos; }), "%s on a DX7II performance said \"%s\"", r,
-                      a.data("live.message").c_str());
-                CHECK(onDisk() == pmemKept, "%s on a DX7II performance changed its file", r);
-            }
-            saveAs(rowOf(a, "save.bank.list", "DX7II"), "DX7II Dual");
-            CHECK(a.until([&] { return onDisk().size() > pmemKept.size(); }), "saving over a DX7II performance added nothing (%s)", a.data("live.message").c_str());
-            const std::vector<uint8_t> saved = onDisk();
-            CHECK(std::equal(pmemKept.begin(), pmemKept.end(), saved.begin()) && a.until([&] { return a.lines("live.browse.perf.list") == 33; }),
-                  "saving over a DX7II performance did not leave the PMEM and add one (%zu bytes, were %zu; %d performances)", saved.size(), pmemKept.size(),
-                  a.lines("live.browse.perf.list"));
+            // Its performances are no FS1R bulks, so it stays a .syx.
+            a.st->setData("bank.context", std::to_string(lineOf("bank.list", "DX7II")) + "\tDX7II\t\t\tSysEx");
+            settle();
+            request("bank.request", "convert");
+            CHECK(a.until([&] { return a.data("live.message") == "\"DX7II\" holds DX performances, which only a .syx keeps"; }) && bytesOf(tmp / "Library" / "DX7II.syx") == dump,
+                  "converting a DX7II bank said \"%s\"", a.data("live.message").c_str());
+            a.st->setData("item.context", "1\tU" + std::to_string(rowOf(a, "perf.user.list", "DX7II Dual")) + "\tDX7II Dual");
+            CHECK(a.until([&] { return a.data("item.why") == "The DX7II bank is read only. Its DX performances only fit a .syx: save one to another bank to change it"; }),
+                  "a DX performance is read only for \"%s\"", a.data("item.why").c_str());
 
             // A folder of DX files, the supplements, the bank and the performances apart, is kept as the files
             // were, one after the other, so the bank keeps its own bytes and each voice is there once.
@@ -1241,13 +1225,12 @@ int main() {
         const std::vector<uint8_t> art = {0x89, 'P', 'N', 'G', 1, 2, 3};
         fs::create_directories(folder, ec);
         writeBytes(folder / "One.synp", fsvr::writePatchFile(exported));
-        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\"}";
+        const std::string was = "{\"title\": \"Old\", \"vendor\": \"Me\", \"owner\": \"third-party\"}";
         writeBytes(folder / "pack.json", {was.begin(), was.end()});
         writeBytes(png, art);
         CHECK(a.until([&] { return lineOf("bank.list", "Shared") > 0; }), "the folder is no bank");
         a.st->setData("bank.context", std::to_string(lineOf("bank.list", "Shared")) + "\tShared\t\tBank");
-        settle();
-        CHECK(a.data("bank.title") == "Old", "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
+        CHECK(a.until([&] { return a.data("bank.title") == "Old"; }), "Bank Details opened on \"%s\"", a.data("bank.title").c_str());
         for (auto& [key, text] : std::map<std::string, std::string>{{"title", "Shared Sounds"}, {"author", "Ann, Bo"}, {"licence", "CC0"}, {"cover", png.u8string()}}) a.st->setData("bank." + key, text);
         request("bank.request", "details");
         CHECK(a.until([&] { return a.data("bank.cover") == "cover.png"; }) && bytesOf(folder / "cover.png") == art, "the cover was not copied (\"%s\")", a.data("live.message").c_str());
@@ -1363,7 +1346,7 @@ int main() {
         request("patch.import", (tmp / "my-pack.synpack").u8string());
         CHECK(a.until([&] { return a.data("perf.name") == "Pack 2"; }) && fs::exists(lib / "Mine.synpack"), "importing a pack loaded \"%s\" (\"%s\")",
               a.data("perf.name").c_str(), a.data("live.message").c_str());
-        CHECK(lineOf("bank.list", "Mine") == 3 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in two", lineOf("bank.list", "Mine"));
+        CHECK(lineOf("bank.list", "Mine") == nb + 1 && !rowOf(a, "save.bank.list", "Mine"), "the pack is bank %d, not the first after the built-in ones", lineOf("bank.list", "Mine"));
         const int n = lineOf("perf.user.list", "Pack 2");
         CHECK(n && lineOf("perf.user.list", "Pack 10") == n + 1, "the pack's presets are U%d and U%d", n, lineOf("perf.user.list", "Pack 10"));
         a.st->setData("item.context", "0\tU" + std::to_string(n) + "\tPack 2");
@@ -1374,7 +1357,7 @@ int main() {
         context("Mine");
         a.st->setData("bank.new_name", "Ours");
         request("bank.request", "rename");
-        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == 3; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
+        CHECK(a.until([&] { return lineOf("bank.list", "Ours") == nb + 1; }) && fs::exists(lib / "Ours.synpack"), "the pack was not renamed (\"%s\")", a.data("live.message").c_str());
         context("Ours");
         request("bank.request", "unpack");
         CHECK(a.until([&] { return rowOf(a, "save.bank.list", "Ours") > 0; }), "Edit Pack made no bank to save in (\"%s\")", a.data("live.message").c_str());
@@ -1416,6 +1399,7 @@ int main() {
         CHECK(hz > 200 && hz < 330, "Tines Int plays C4 at %.1f Hz", hz);
         a.set("part.attack.p1", 63);
         a.run(4);
+        convert("Unit Two");
         saveAs(rowOf(a, "save.bank.list", "Unit Two"), "Tines Copy");
         a.proc->saving();
         const std::string session = a.st->save();
@@ -1678,8 +1662,24 @@ int main() {
         CHECK(loads("Live 2"), "MSB 5 program 2 loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 5, 1, 0);
         CHECK(loads("Live 129"), "MSB 5 LSB 1 program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        const int wx = rowOf(m, "perf.user.list", "Wx BadMoog") - rowOf(m, "perf.user.list", "HARDPNO PF") - 3 * 128;   // in the Bonus bank's last set
+        play(0, 63, 71, (uint8_t)wx);
+        CHECK(loads("Wx BadMoog"), "WX5 program %d loaded \"%s\"", wx + 1, m.data("perf.name").c_str());
+        m.midi({0xC0, 0});   // the set stays selected
+        CHECK(m.until([&] { return rowOf(m, "perf.user.list", "HARDPNO PF") + 3 * 128 == (int)m.get("perf.user"); }), "program 1 after it loaded \"%s\"", m.data("perf.name").c_str());
+        play(0, 63, 65, 1);
+        CHECK(loads("Shaman"), "Preset A program 2 after a Bonus set loaded \"%s\"", m.data("perf.name").c_str());
         play(0, 63, 64, 0);
         CHECK(loads("Int 1"), "Int program 1 loaded \"%s\"", m.data("perf.name").c_str());
+        for (const auto& [bank, midi] : {std::pair<const char*, const char*>{"5 Live", "\t129\t5 Live\tMIDI: bank select MSB 5, LSB 1, program 1\t"},
+                                         {"Internal", "\t001\tInternal\tMIDI: bank select MSB 63, LSB 64, program 1\t"}}) {
+            m.set("browse.bank", rowOf(m, "bank.list", bank));
+            CHECK(m.until([&] { return m.data("live.browse.perf.list").find(midi) != std::string::npos; }), "%s has no row with \"%s\"", bank, midi);
+        }
+        const int live = rowOf(m, "bank.list", "5 Live");   // and its sections, 128 programs each
+        CHECK(rowOf(m, "bank.list", "  1-128") == live + 1 && rowOf(m, "bank.list", "  129") == live + 2, "5 Live has not its two sections");
+        m.set("browse.bank", live + 2);
+        CHECK(m.until([&] { return m.lines("live.browse.perf.list") == 1 && rowOf(m, "live.browse.perf.list", "Live 129", 1); }), "its second lists %d performances", m.lines("live.browse.perf.list"));
         play(0, 5, 1, 1);   // past its 129
         play(0, 6, 0, 0);   // no such bank
         m.until([] { return false; }, 200);
@@ -1691,6 +1691,8 @@ int main() {
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Live 2"; }), "MSB 5 program 2 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         play(1, 63, 0, 0);
         CHECK(m.until([&] { return m.data("part.voice.p1") == "Int 1"; }), "Int voice 1 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
+        play(1, 63, 12, 7);
+        CHECK(m.until([&] { return m.data("part.voice.p1") == "OLD JAZZ"; }), "Best of DX voice 8 on part 1's channel loaded \"%s\"", m.data("part.voice.p1").c_str());
         CHECK(m.data("perf.name") == "Int 1", "a part's channel loaded a performance");
 
         // In a folder a program is the number that starts its file's name, performances and voices each on their own.
@@ -1750,15 +1752,6 @@ int main() {
         writeBytes(tmp / "Library" / "Old.syx", dump);
         writeBytes(tmp / "Library" / "Old DX.syx", dx);
         CHECK(a.until([&] { return lineOf("bank.list", "Old") > 0 && lineOf("bank.list", "Old DX") > 0; }), "the .syx files are no banks");
-        auto convert = [&](const std::string& name) {
-            a.set("browse.bank", lineOf("bank.list", name.c_str()));
-            a.st->setData("bank.context", std::to_string(lineOf("bank.list", name.c_str())) + "\t" + name + "\t\t\tSysEx");
-            settle();
-            request("bank.request", "convert");
-            CHECK(a.until([&] { return a.data("live.message").rfind("\"" + name + "\" is a folder now", 0) == 0; }), "\"%s\" was not converted (\"%s\")", name.c_str(), a.data("live.message").c_str());
-            CHECK(fs::exists(tmp / "Library" / "Deleted" / (name + ".syx")) && a.is("browse.bank", lineOf("bank.list", name.c_str())), "\"%s\" is not in Deleted, or not browsed", name.c_str());
-            return std::distance(fs::directory_iterator(tmp / "Library" / name), fs::directory_iterator());
-        };
         CHECK(convert("Old") == 2, "the folder has not a file for each performance");
         fsvr::PatchFile p;
         CHECK(fsvr::readPatchFile(bytesOf(tmp / "Library" / "Old" / "001 Int Perf.synp"), p) && bulks(p.syx).size() == bulks(exported.syx).size(), "the first performance lost its voices");
@@ -1791,7 +1784,10 @@ int main() {
             }
         }
         writeBytes(tmp / "Library" / "Drag From.syx", unit);
-        writeBytes(tmp / "Library" / "Drag To.syx", set);
+        fsvr::PatchFile to1;
+        fsvr::setSysex(to1, set);
+        fs::create_directories(tmp / "Library" / "Drag To", ec);
+        writeBytes(tmp / "Library" / "Drag To" / "Set Perf.synp", fsvr::writePatchFile(to1));
         CHECK(a.until([&] { return lineOf("bank.list", "Drag From") && lineOf("bank.list", "Drag To"); }), "the two banks were not read");
         a.set("browse.bank", lineOf("bank.list", "Drag To"));
         auto drop = [&](const std::string& code, int row) {
@@ -1808,16 +1804,36 @@ int main() {
               a.lines("live.browse.perf.list"), a.lines("live.browse.voice.list"), a.lines("live.browse.fseq.list"), voices, fseqs, a.data("live.message").c_str());
         const std::string ui = a.st->ui();
         a.st->setUi("{\"vars\":{\"browse\":\"voice\"}}");
-        drop("A001", to);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag To") == to + 8; }), "the Voices tab has not the factory's eleven sections");
+        drop("A001", to + 8);
         a.st->setUi(ui);
+        CHECK(a.until([&] { return lineOf("bank.list", "Drag To") == to; }), "the Performances tab has not its three sections back");
         CHECK(a.lines("live.browse.voice.list") == voices + 1, "the bank holds %d voices, not %d", a.lines("live.browse.voice.list"), voices + 1);
         for (const char* perf : {"Set Perf", "Unit Perf"}) {
             a.set("browse.perf", rowOf(a, "live.browse.perf.list", perf, 1));
             const std::string vox = perf[0] == 'S' ? "SETVOX" : "UNITVOX";
             CHECK(a.until([&] { return a.data("perf.name") == perf && a.data("part.voice.p1") == vox; }), "\"%s\" plays \"%s\"", perf, a.data("part.voice.p1").c_str());
         }
+        // several at once: dropped, then starred and deleted, as picked
+        drop("A003,A004", to);
+        CHECK(a.lines("live.browse.perf.list") == 5 && a.data("live.message") == "Copied 2 presets to Drag To", "two dropped left %d performances (%s)", a.lines("live.browse.perf.list"), a.data("live.message").c_str());
+        std::string codes[2];
+        for (int k = 0; k < 2; ++k) codes[k] = "U" + std::to_string(lineOf("perf.user.list", k ? "Nightmare" : "Acid King"));
+        a.st->setData("live.browse.perf.picked", codes[0] + "\n" + codes[1]);
+        a.st->setData("item.context", "4\t" + codes[1] + "\tNightmare");
+        CHECK(a.until([&] { return a.data("item.what") == "2 performances"; }), "two picked are \"%s\"", a.data("item.what").c_str());
+        request("item.request", "star");
+        CHECK(a.until([&] { return a.data("live.star.perf") == codes[0] + "\t1\n" + codes[1] + "\t1\n"; }), "the stars of two picked are \"%s\"", a.data("live.star.perf").c_str());
+        request("item.request", "star");
+        CHECK(a.until([&] { return a.data("live.star.perf").empty(); }), "starred again, the stars are \"%s\"", a.data("live.star.perf").c_str());
+        request("item.request", "delete");
+        CHECK(a.until([&] { return a.lines("live.browse.perf.list") == 3; }) && a.data("live.message") == "Deleted 2 presets", "deleting two picked left %d performances (%s)",
+              a.lines("live.browse.perf.list"), a.data("live.message").c_str());
+        CHECK(a.data("live.browse.perf.picked").empty(), "the picks stayed when the numbers moved");
         drop("A001", 0);
         CHECK(a.data("live.message") == "The Yamaha FS1R bank is read only", "a drop on the factory bank said \"%s\"", a.data("live.message").c_str());
+        drop("A001", lineOf("bank.list", "Drag From"));
+        CHECK(a.data("live.message").rfind("The Drag From bank is read only. Convert", 0) == 0, "a drop on a .syx said \"%s\"", a.data("live.message").c_str());
     }
 
     // A bank past 16,384 voices: every row loads. A merged DX7 .syx can hold 40,000, and the browser's row
@@ -1849,6 +1865,33 @@ int main() {
     }
 
     a.proc.reset();
+    // The Browser page's right column: what a folder's pack.json says and its cover, and what the preset loaded says of itself.
+    {
+        Rig s;
+        CHECK(s.until([&] { return s.data("live.info.bank") == "Yamaha FS1R" && s.data("live.info.preset") == "Zap !" && s.data("live.info.preset_text") == "Sound FX\nA001 in Yamaha FS1R"; }),
+              "the column shows \"%s\" and \"%s\"", s.data("live.info.bank").c_str(), s.data("live.info.preset_text").c_str());
+        const fs::path folder = tmp / "Library" / "Shown";
+        fsvr::PatchFile p = exported;
+        p.file.meta.set("uid", synp::json::Value::string(synp::newUid()));   // another bank may hold the same sysex
+        p.file.meta.set("creators", synp::json::Value::strings({"Ada", "Bob"}));
+        p.file.meta.set("tags", synp::json::Value::strings({"warm"}));
+        p.file.meta.set("description", synp::json::Value::string("Play it low."));
+        const std::string pack = "{\"title\": \"Shown Here\", \"creators\": [\"Cleo\"], \"description\": \"For the column.\", \"image\": \"cover.png\"}";
+        fs::create_directories(folder, ec);
+        writeBytes(folder / "pack.json", std::vector<uint8_t>(pack.begin(), pack.end()));
+        writeBytes(folder / "cover.png", {0x89, 'P', 'N', 'G'});
+        writeBytes(folder / "One.synp", fsvr::writePatchFile(p));
+        CHECK(s.until([&] { return rowOf(s, "bank.list", "Shown") > 0; }), "the folder is no bank");
+        s.set("browse.bank", rowOf(s, "bank.list", "Shown"));
+        CHECK(s.until([&] { return s.data("live.info.bank") == "Shown Here"; }) && s.data("live.info.bank_text").rfind("by Cleo\n1 performance\n", 0) == 0 &&
+                  bytesOf(fs::u8path(s.data("live.info.cover"))) == bytesOf(folder / "cover.png"),
+              "the bank's column says \"%s\", its cover \"%s\"", s.data("live.info.bank_text").c_str(), s.data("live.info.cover").c_str());
+        s.set("browse.perf", 1);
+        CHECK(s.until([&] { return s.data("live.info.preset_text").find("\nby Ada, Bob\n\nwarm\n\nPlay it low.") != std::string::npos; }, 5000), "the preset's column says \"%s\"",
+              s.data("live.info.preset_text").c_str());
+        fs::remove_all(folder, ec);
+    }
+
     // Options: a new instance plays the Init Patch. The standalone's app brings back the state it closed with, as a
     // session, as it starts: Load Last Patch keeps it, and otherwise the Init Patch plays over it. A host's session stays.
     {
@@ -1942,6 +1985,46 @@ int main() {
         }
     }
 
+    // Play: a riff on the preset loaded last, once: its patch file's own, else its category's. Another press stops it, and
+    // so does another preset; either way its notes are let go.
+    {
+        using synp::json::Value;
+        fsvr::PatchFile p = exported;
+        const std::string name = "Riff Own    ";
+        std::copy(name.begin(), name.end(), p.syx.begin() + 9);
+        p.file.put("riff.mid", {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 'M', 'T', 'r', 'k', 0, 0, 0, 12, 0, 0x90, 72, 100, 96, 0x80, 72, 0, 0, 0xFF, 0x2F, 0});
+        Value riff = Value::object(), riffs = Value::array();
+        riff.set("file", Value::string("riff.mid"));
+        riffs.items.push_back(riff);
+        p.file.meta.set("riffs", riffs);
+        fs::create_directories(tmp / "Library" / "Riffs", ec);
+        writeBytes(tmp / "Library" / "Riffs" / "Own.synp", fsvr::writePatchFile(p));
+        Rig s;
+        auto press = [&] { s.st->setData("live.riff.play", "1"); };
+        auto playing = [&](bool on, int note) {   // and holds its note: the sound follows the button a block later
+            return s.until([&] { return (s.data("live.riff") == "Stop") == on && s.st->noteHeld(note) == on; });
+        };
+        s.set("perf.program", 2);
+        CHECK(s.until([&] { return s.data("perf.name") == "Nightmare"; }), "A003 did not load for Play");
+        s.peak = 0;
+        press();
+        CHECK(playing(true, 48) && s.until([&] { return s.peak > 0; }), "Nightmare, an Fx, did not play its category's riff");
+        press();
+        CHECK(playing(false, 48), "a second press left the riff playing");
+        press();
+        CHECK(playing(true, 48), "a third press did not play it again");
+        s.set("perf.program", 3);
+        CHECK(playing(false, 48), "another preset left the riff playing");
+        s.set("perf.bank", 1);
+        s.set("perf.user", rowOf(s, "perf.user.list", "Riff Own"));
+        CHECK(s.until([&] { return s.data("perf.name") == "Riff Own"; }), "the preset with a riff loaded as \"%s\"", s.data("perf.name").c_str());
+        press();
+        CHECK(playing(true, 72), "a preset did not play its own riff");
+        s.run(60);
+        CHECK(playing(false, 72), "the riff did not end");
+        fs::remove_all(tmp / "Library" / "Riffs", ec);
+    }
+
     // Master Volume is a level on the output: 64 unity, 24 dB down at 0 and up at 128 (#67). The same note on three
     // fresh instances, so each renders the same samples before its level.
     {
@@ -1990,6 +2073,60 @@ int main() {
         }
     }
 
+    // Own tags: added, listed in the menu, shown alone, and taken off again
+    {
+        Rig s;
+        auto tag = [&](const char* code, const std::string& was, const std::string& now) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("item.tags", "?");
+            s.st->setData("tags.request", "open");
+            CHECK(s.until([&] { return s.data("item.tags") == was; }), "%s has the tags \"%s\", not \"%s\"", code, s.data("item.tags").c_str(), was.c_str());
+            s.st->setData("item.tags", now);
+            s.st->setData("tags.request", "ok");
+            s.until([&] { return s.data("tags.request").empty(); });
+        };
+        tag("A002", "", "warm,  for the gig ,warm");
+        tag("A004", "", "warm");
+        CHECK(s.until([&] { return s.data("live.tag.menu") == "Any Tag\tbrowse.tag=\nfor the gig\tbrowse.tag=for the gig\nwarm\tbrowse.tag=warm\n"; }), "the menu is \"%s\"", s.data("live.tag.menu").c_str());
+        s.st->setData("browse.tag", "warm");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 2; }), "\"warm\" lists %d performances", s.lines("live.browse.perf.list"));
+        tag("A002", "warm, for the gig", "");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 1 && s.data("live.tag.menu") == "Any Tag\tbrowse.tag=\nwarm\tbrowse.tag=warm\n"; }), "with A002's tags off \"warm\" lists %d",
+              s.lines("live.browse.perf.list"));
+        tag("A004", "warm", "");
+        s.st->setData("browse.tag", "");
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no tag the list holds %d performances", s.lines("live.browse.perf.list"));
+        // a preset of a .syx keeps them, its star and its colour when the bank becomes a folder, and then under another name
+        std::vector<uint8_t> named = exported.syx;
+        const std::string one = "Tagged One  ";
+        std::copy(one.begin(), one.end(), named.begin() + 9);
+        writeBytes(tmp / "Library" / "Tagged.syx", named);
+        auto code = [&](const char* name) { return "U" + std::to_string(rowOf(s, "perf.user.list", name)); };
+        CHECK(s.until([&] { return rowOf(s, "bank.list", "Tagged") > 0; }), "Tagged.syx is not in the list");
+        const std::string row = std::to_string(rowOf(s, "bank.list", "Tagged"));
+        s.set("browse.bank", std::atoi(row.c_str()));
+        tag(code("Tagged One").c_str(), "", "mine");
+        s.st->setData("item.request", "star");
+        s.st->setData("mark.request", "3");
+        auto marked = [&](const char* name) {
+            return s.until([&] { return s.data("live.star.perf") == code(name) + "\t1\n" && s.data("live.mark.perf") == code(name) + "\t3\n" && s.data("live.tag.menu").find("mine") != std::string::npos; });
+        };
+        CHECK(marked("Tagged One"), "the star is \"%s\", the colour \"%s\"", s.data("live.star.perf").c_str(), s.data("live.mark.perf").c_str());
+        s.st->setData("bank.context", row + "\tTagged\t\t\tSysEx");
+        s.until([] { return false; }, 200);
+        s.st->setData("bank.request", "convert");
+        CHECK(s.until([&] { return fs::exists(tmp / "Library" / "Tagged" / "001 Tagged One.synp"); }) && marked("Tagged One"), "in the folder the star is \"%s\", the colour \"%s\"",
+              s.data("live.star.perf").c_str(), s.data("live.mark.perf").c_str());
+        s.st->setData("item.context", "0\t" + code("Tagged One") + "\tTagged One");
+        CHECK(s.until([&] { return s.data("item.name") == "Tagged One" && s.is("item.readonly", 0); }), "the folder's preset is read only");
+        s.st->setData("item.new_name", "Tagged Two");
+        s.st->setData("item.request", "rename");
+        CHECK(s.until([&] { return rowOf(s, "perf.user.list", "Tagged Two") > 0; }) && marked("Tagged Two"), "Rename said \"%s\"", s.data("live.message").c_str());
+        s.st->setData("item.tags", "?");
+        CHECK(s.until([&] { s.st->setData("tags.request", "open"); return s.data("item.tags") == "mine"; }), "renamed, its tags are \"%s\"", s.data("item.tags").c_str());
+        fs::remove_all(tmp / "Library" / "Tagged", ec);
+    }
+
     // The feature filter, on the factory's performances
     {
         Rig s;
@@ -1999,7 +2136,92 @@ int main() {
             CHECK(s.until([&] { return s.lines("live.browse.perf.list") == f.second; }), "feature %d shows %d performances, not %d", f.first, s.lines("live.browse.perf.list"), f.second);
         }
         s.set("browse.find.feature", 0);
+
+        // Similar: other presets of every bank, and its list again when it is off
         CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
+        s.set("browse.perf", 2);
+        CHECK(s.until([&] { return s.data("live.lcd.perf") == "A002 Shaman"; }), "the second row loaded \"%s\"", s.data("live.lcd.perf").c_str());
+        s.set("browse.similar.perf", 1);
+        CHECK(s.until([&] { return s.data("live.message").find(" presets like \"Shaman\"") != std::string::npos; }), "Similar said \"%s\"", s.data("live.message").c_str());
+        const int alike = std::atoi(s.data("live.message").c_str());   // of synp's 200, a sysex that two banks hold counts once
+        CHECK(alike > 100 && s.until([&] { return s.lines("live.browse.perf.list") == alike; }) && s.data("live.browse.perf.list").find("\tShaman\t") == std::string::npos, "Similar lists %d performances, not %d", s.lines("live.browse.perf.list"), alike);
+        s.set("browse.similar.perf", 0);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 384; }), "with no feature the list holds %d performances", s.lines("live.browse.perf.list"));
+    }
+
+    // Colours and junk: a dot in the list, one colour alone, and junk only where it is asked for
+    {
+        Rig s;
+        auto mark = [&](const char* code, const char* m, const std::string& now, int rows) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("mark.request", m);
+            CHECK(s.until([&] { return s.data("live.mark.perf") == now && s.lines("live.browse.perf.list") == rows; }), "mark %s on %s: \"%s\", %d performances", m, code,
+                  s.data("live.mark.perf").c_str(), s.lines("live.browse.perf.list"));
+        };
+        mark("A002", "3", "A002\t3\n", 384);
+        mark("A002", "5", "A002\t5\n", 384);
+        mark("A004", "1", "A002\t5\nA004\t1\n", 384);
+        mark("A003", "8", "A002\t5\nA004\t1\n", 383);
+        auto shows = [&](int choice, const char* name) {
+            s.set("browse.mark", choice);
+            CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 1 && rowOf(s, "live.browse.perf.list", name, 1) == 1; }), "colour %d lists %d performances", choice, s.lines("live.browse.perf.list"));
+        };
+        shows(5, "Shaman");
+        shows(8, "Nightmare");
+        mark("A003", "8", "", 0);
+        s.set("browse.mark", 0);
+        mark("A002", "0", "A004\t1\n", 384);
+        mark("A004", "0", "", 384);
+        // several picked take it together, and so do those dropped on a colour; All takes it off
+        s.st->setData("live.browse.perf.picked", "A005\nA006\nA007");
+        mark("A006", "2", "A005\t2\nA006\t2\nA007\t2\n", 384);
+        auto drop = [&](const char* key, const char* what) { s.st->setData(key, what); };
+        drop("mark.drop", "4\tcopy\t1\tA005,A008\t4");
+        CHECK(s.until([&] { return s.data("live.mark.perf") == "A005\t4\nA006\t2\nA007\t2\nA008\t4\n"; }), "two dropped on green: \"%s\"", s.data("live.mark.perf").c_str());
+        drop("mark.drop", "\tcopy\t2\tA005,A006,A007,A008\t0");
+        CHECK(s.until([&] { return s.data("live.mark.perf").empty(); }), "four dropped on All: \"%s\"", s.data("live.mark.perf").c_str());
+        // their tags: those added in the dialog go to each, which keeps its own
+        s.st->setData("live.browse.perf.picked", "");
+        auto tags = [&](const char* code, const char* was, const char* now) {
+            s.st->setData("item.context", std::string("0\t") + code + "\t");
+            s.st->setData("item.tags", "?");
+            s.st->setData("tags.request", "open");
+            CHECK(s.until([&] { return s.data("item.tags") == was; }), "%s has the tags \"%s\", not \"%s\"", code, s.data("item.tags").c_str(), was);
+            s.st->setData("item.tags", now);
+            s.st->setData("tags.request", "ok");
+            s.until([&] { return s.data("tags.request").empty(); });
+        };
+        tags("A005", "", "one");
+        s.st->setData("live.browse.perf.picked", "A005\nA006");
+        tags("A006", "", "both");
+        s.st->setData("live.browse.perf.picked", "");
+        tags("A005", "one, both", "");
+        tags("A006", "both", "");
+        // dropped on a category: a folder's presets take it, a read-only bank's say why not
+        fsvr::PatchFile p;
+        fsvr::setSysex(p, exported.syx);
+        fs::create_directories(tmp / "Library" / "Cats", ec);
+        for (const char* name : {"One.synp", "Two.synp"}) writeBytes(tmp / "Library" / "Cats" / name, fsvr::writePatchFile(p));
+        CHECK(s.until([&] { return rowOf(s, "bank.list", "Cats") > 0; }), "the folder is not in the list");
+        s.set("browse.bank", rowOf(s, "bank.list", "Cats"));
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 2; }), "the folder lists %d performances", s.lines("live.browse.perf.list"));
+        const std::string rows = s.data("live.browse.perf.list");
+        const std::string first = rows.substr(0, rows.find('\t')), second = rows.substr(rows.find('\n') + 1, rows.find('\t', rows.find('\n')) - rows.find('\n') - 1);
+        drop("category.drop", ("Category Drums\tcopy\t3\t" + first + "," + second + "\t18").c_str());
+        CHECK(s.until([&] { return s.data("live.message") == "2 presets are now Drums"; }) && rowOf(s, "live.browse.perf.list", "Drums", 2) == 1, "a drop on Drums said \"%s\"", s.data("live.message").c_str());
+        s.set("browse.bank", 0);
+        drop("category.drop", "Category Drums\tcopy\t4\tA002\t18");
+        CHECK(s.until([&] { return s.data("live.message").find("read only") != std::string::npos; }), "a factory preset dropped on Drums said \"%s\"", s.data("live.message").c_str());
+        fs::remove_all(tmp / "Library" / "Cats", ec);
+        // a colour's name reaches another instance, and one too long is refused
+        s.st->setData("live.mark.name.3", " For the gig ");
+        CHECK(s.until([&] { return s.data("live.mark.name.3") == "For the gig"; }), "the third colour is \"%s\"", s.data("live.mark.name.3").c_str());
+        s.st->setData("live.mark.name.3", std::string(33, 'x'));
+        CHECK(s.until([&] { return s.data("live.mark.name.3") == "For the gig"; }), "a long name left \"%s\"", s.data("live.mark.name.3").c_str());
+        Rig other;
+        CHECK(other.until([&] { return other.data("live.mark.name.3") == "For the gig"; }), "another instance names it \"%s\"", other.data("live.mark.name.3").c_str());
+        s.st->setData("live.mark.name.3", "");
+        s.until([] { return false; }, 200);
     }
 
     // The link to a real FS1R, the FS1R being FSVR's own engine at the far end of the Studio's wires: Detect finds
@@ -2452,6 +2674,18 @@ int main() {
         CHECK(s.until([&] { return line(s.data("live.message"), "Cannot read"); }), "a save over a broken FxPresets.json says \"%s\"", s.data("live.message").c_str());
         CHECK(bytes(file) == broken, "a save wrote over a broken FxPresets.json");
         writeBytes(file, std::vector<uint8_t>(good.begin(), good.end()));
+    }
+
+    // Measure Sounds gives the presets listed their character, for the filter to find
+    {
+        Rig s;
+        s.set("browse.bank", rowOf(s, "bank.list", "Templates"));
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") == 7; }), "the Templates bank lists %d performances", s.lines("live.browse.perf.list"));
+        s.st->setData("live.measure.request", "1");
+        CHECK(s.until([&] { return s.data("live.message") == "Measured 7 sounds, 0 to go"; }, 30000), "measuring said \"%s\"", s.data("live.message").c_str());
+        s.set("browse.find.character", 2);
+        CHECK(s.until([&] { return s.lines("live.browse.perf.list") > 0 && s.lines("live.browse.perf.list") < 7; }, 10000), "%d of the Templates are dark", s.lines("live.browse.perf.list"));
+        s.set("browse.find.character", 0);
     }
 
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:

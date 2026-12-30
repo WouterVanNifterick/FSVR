@@ -5,5 +5,6 @@
 *.bin binary
 *.wav binary
 *.png binary
+*.mid binary
 # The editor's skin is written by Hollow's web editor (docs/editor.md): collapse it in diffs.
 plugin/skin/** linguist-generated=true

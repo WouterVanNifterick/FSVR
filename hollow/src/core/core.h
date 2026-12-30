@@ -300,6 +300,7 @@ struct Widget {
     // list "grid": {"cell": [w, h], "gap": g}: the rows as cells of w x h, g apart, left to right and then down,
     // as many to a line as fit beside the scroll bar's width; 0 for one row to a line
     int gridW = 0, gridH = 0, gridGap = 0;
+    std::string gridParam;       // "param": a grid only while this param is on, else a list
     std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
     std::string picked;          // list "picked": the rows Ctrl, Shift and Ctrl+A pick, their first cells a line each, there
     std::string chosen;          // list "chosen": a row the user chooses (a press, a key) writes "<the value it sets>\t<count>" there
@@ -979,6 +980,7 @@ private:
     // corner); one to a line, the widget's width, for a list that is no grid.
     struct ListGeom {
         int x = 0, y = 0, cellW = 0, cellH = 0, pitchX = 1, pitchY = 1, across = 1;
+        bool grid = false;
         int lines(int rows) const { return (rows + across - 1) / across; }
     };
     ListGeom listGeom(const Node& n, int i) const;

@@ -14,6 +14,44 @@
     550
    ],
    "view": "library_browser"
+  },
+  {
+   "type": "button",
+   "name": "play",
+   "rect": [
+    1115,
+    530,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "{data:live.riff|Play}",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "live.riff.play": "1"
+    }
+   },
+   "tip": "Plays a short riff on the preset loaded"
   }
  ]
 }

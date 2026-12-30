@@ -1,7 +1,11 @@
 #include "library_search.h"
+#include "library.h"
 #include "preset_features.h"
+#include "sounds.h"
 #include "synp/library.h"
 #include "synp/synp.h"
+#include <algorithm>
+#include <filesystem>
 #include <mutex>
 #include <utility>
 
@@ -15,12 +19,12 @@ constexpr size_t kPage = 10000;   // the most synp answers at once
 
 // Tells synp what a .syx holds, item by item, as readPatches reads it.
 class Adapter final : public synp::Adapter {
-    std::vector<fsvr::Item> presets;   // the voices a performance plays from PrA to PrK
+    const std::shared_ptr<const Bank> factory;   // its voices are what a performance plays from PrA to PrK
 
 public:
-    explicit Adapter(std::vector<fsvr::Item> p) : presets(std::move(p)) {}
+    explicit Adapter(std::shared_ptr<const Bank> f) : factory(std::move(f)) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "2"; }
+    std::string version() const override { return "3"; }
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -33,7 +37,8 @@ public:
     }
 
     bool contents(const std::vector<uint8_t>& bytes, std::vector<Item>& out) const override {
-        const Bank b = readPatches(bytes, "");
+        Bank b = readPatches(bytes, "");
+        tieInternals(b);
         auto add = [&](const std::vector<fsvr::Item>& items, const char* kind) {
             for (auto& it : items) {
                 if (it.ofVoice) continue;   // made for a voice, not in the file
@@ -45,8 +50,9 @@ public:
                     one.category = {synp::midiCategory(it.category)};
                     one.categoryNative = synp::kFs1rCodes[it.category];
                 }
-                one.generated = featuresOf(it, b.voices, presets);
+                one.generated = featuresOf(it, b.voices, factory->voices);
                 one.bytes = it.syx;
+                one.loads = loadsOf(it, b);
                 out.push_back(std::move(one));
             }
         };
@@ -66,6 +72,11 @@ struct LibrarySearch::Inbox {
     std::vector<std::function<void()>> answers;
 };
 
+std::string failure(const Value& answer) {
+    const Value* error = answer.get("error");
+    return error ? error->get("message")->str() : answer.get("ok") ? "" : "The library is not open";
+}
+
 LibrarySearch::~LibrarySearch() {
     if (!lib_) return;
     lib_->onEvent(nullptr);
@@ -73,13 +84,18 @@ LibrarySearch::~LibrarySearch() {
 }
 
 bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
-                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, std::vector<Item> presets, std::string& err) {
+                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, const Bank& factoryBank, std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
     c.watch = 0;   // FSVR looks for changes itself, and asks for a refresh
-    c.adapters = {std::make_shared<Adapter>(std::move(presets))};
+    const auto presets = std::make_shared<const Bank>(factoryBank);
+    c.adapters = {std::make_shared<Adapter>(presets)};
+    const auto play = [presets](const synp::AnalyserItem& it, int key, int velocity, double seconds, synp::Sound& out) {
+        return playNote(*presets, it, key, velocity, seconds, out);
+    };
+    c.analysers = {synp::characterAnalyser(play, "1")};   // another when the engine sounds different
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";
@@ -103,13 +119,29 @@ bool LibrarySearch::open(const std::string& userData, const std::string& folder,
     return true;
 }
 
-void LibrarySearch::call(Value request, std::function<void(const Value&)> done) {
-    if (!lib_) return;
-    wrote_ |= !done;
+void LibrarySearch::call(Value request, std::function<void(const Value&)> done, bool keep) {
+    if (!lib_) {
+        if (done) done(Value());
+        return;
+    }
+    wrote_ |= keep || !done;
     lib_->call(std::move(request), [box = inbox_, done = std::move(done)](Value answer) {
         if (!done) return;
         std::lock_guard<std::mutex> g(box->m);
         box->answers.push_back([done, answer = std::move(answer)] { done(answer); });
+    });
+}
+
+void LibrarySearch::pack(const std::string& path, std::function<void(const Value&)> done) {
+    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(path), done](const Value& answer) {
+        if (const Value* ok = answer.get("ok"))
+            for (auto& p : ok->get("packs")->items) {
+                const Value* where = p.get("dir") ? p.get("dir") : p.get("file");
+                if (!where || std::filesystem::u8path(where->str()) != at) continue;
+                return call(valueOf({{"op", Value::string("pack")}, {"pack", *p.get("slug")}, {"cover", Value::boolean(true)}}),
+                            [done](const Value& answer) { done(answer.get("ok") ? *answer.get("ok") : Value()); });
+            }
+        done(Value());
     });
 }
 
@@ -127,7 +159,7 @@ void LibrarySearch::ask(const std::string& name, size_t offset) {
         const Value* ok = answer.get("ok");
         const Value* rows = ok ? ok->get("rows") : nullptr;
         if (!rows || asked != q.asked) return;
-        for (auto& row : rows->items) q.coming.insert(row.get("key")->str());
+        for (auto& row : rows->items) q.coming[row.get("key")->str()] = std::max(1, (int)row.get("mark")->n);
         if (rows->items.size() == kPage) return ask(name, offset + kPage);
         news_ |= q.fresh || q.coming != q.keys;
         q.fresh = false;
@@ -147,14 +179,16 @@ void LibrarySearch::find(const std::string& name, Value query) {
     ask(name);
 }
 
-bool LibrarySearch::found(const std::string& name, const std::string& key) const {
+int LibrarySearch::found(const std::string& name, const std::string& key) const {
     const auto q = queries_.find(name);
-    return q != queries_.end() && q->second.keys.count(key);
+    if (q == queries_.end()) return 0;
+    const auto k = q->second.keys.find(key);
+    return k == q->second.keys.end() ? 0 : k->second;
 }
 
-void LibrarySearch::change(Value request, const std::string& name, bool in) {
+void LibrarySearch::change(Value request, const std::string& name, int as) {
     for (auto& key : request.get("keys")->stringList()) {
-        if (in) queries_[name].keys.insert(key);
+        if (as) queries_[name].keys[key] = as;
         else queries_[name].keys.erase(key);
     }
     news_ = true;
@@ -174,6 +208,7 @@ bool LibrarySearch::poll() {
     for (auto& a : answers) a();
     if (changed) {
         news_ = true;
+        ++changes_;
         for (auto& q : queries_) ask(q.first);
     }
     return std::exchange(news_, false);

@@ -392,16 +392,16 @@
    "name": "read_only",
    "rect": [
     28,
-    122,
+    114,
     432,
-    32
+    60
    ],
    "layer": 3,
    "text": {
-    "text": "A {data:item.bank|} preset: read only.\\nCopy Attributes still copies them to paste onto your own.",
+    "text": "{data:item.why|}.\\nCopy Attributes still copies them to paste onto your own.",
     "font": "library_text_grey_10",
     "align": "left",
-    "valign": "middle"
+    "wrap": true
    },
    "pad": [
     0,

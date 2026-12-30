@@ -40,6 +40,28 @@ std::vector<uint8_t> readdress(const std::vector<uint8_t>& syx, int ah, int am, 
     return bulk(ah, am, al, syx.data() + 9, syx.size() - 11);
 }
 
+const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
+    if (!b) return nullptr;
+    const std::vector<Item>& items = b->*list;
+    for (auto& it : items)
+        if (it.number == n) return &it;
+    return n >= 0 && n < (int)items.size() ? &items[(size_t)n] : nullptr;
+}
+
+void numberByPlace(Bank& b) {
+    for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+        for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
+}
+
+void tieInternals(Bank& b) {
+    for (Item& perf : b.perfs)
+        for (int p = 0; p < 4; ++p) {
+            const uint8_t* q = perf.data() + 192 + 52 * p;
+            const Item* v = q[1] == 1 && perf.partVoice[p] < 0 ? internal(&b, &Bank::voices, q[2]) : nullptr;
+            if (v) perf.partVoice[p] = (int)(v - b.voices.data());
+        }
+}
+
 int nameLength(const Item& it) { return it.address >= 0x60 ? 8 : it.address >= 0x40 || !it.address ? 10 : 12; }
 
 // The checksum of the last message in syx: a native bulk's over its byte count, address and data, a DX
@@ -216,6 +238,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
     Bank all;
     all.name = folder.filename().u8string();
     all.path = folder.u8string();
+    all.folder = !isPack(folder);
     size_t start = 0;
     std::vector<std::pair<std::string, std::string>> patches;   // each file's name and kind
     for (auto& f : patchFiles(folder)) {
@@ -224,6 +247,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
             if (error.empty()) error = "Cannot read " + f.path().u8string();
             continue;
         }
+        const auto riff = riffOf(p);
         const std::vector<uint8_t> syx = synp::sysex(p);
         Bank b = readPatches(syx, "");   // empty for another synth's patch
         // The patch itself: its performance, or else its voice or Fseq, and the performance made for that voice.
@@ -238,6 +262,7 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
             for (Item& it : b.*kind) {
                 it.at += start;
                 it.amemAt += start;
+                it.riff = riff;
                 for (int& v : it.partVoice) if (v >= 0) v += voices;
                 if (it.fseq >= 0) it.fseq += fseqs;
                 if (!uid.empty() && !it.ofVoice) it.key = synp::uidKey(uid, entry ? entry : -1), ++entry;
@@ -267,7 +292,6 @@ static Bank packBank(const fs::path& file, const std::string& stamp, std::string
         was = stamp;
         bank = readFolder(file, error);
         bank.name = file.stem().u8string();
-        bank.packed = true;
     }
     return bank;
 }
@@ -313,8 +337,7 @@ bool Library::rescan(bool force) {
         Bank b = readPatches(bytes, f.stem().u8string());
         if (b.empty()) continue;
         b.path = f.u8string();
-        for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
-            for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
+        numberByPlace(b);
         banks.push_back(std::move(b));
     }
     perfs.clear();
@@ -661,23 +684,12 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
     return true;
 }
 
-bool Library::splice(int bank, std::vector<Splice> edits, std::string& err) {
+bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
-    const std::string path = banks[(size_t)bank].path;
-    std::error_code ec;
-    if (fs::is_directory(fs::u8path(path), ec)) {
-        const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
-        rescan(true);
-        return ok;
-    }
-    std::vector<uint8_t> b;
-    if (!readFile(path, b)) { err = "Cannot read " + path; return false; }
-    if (!putIn(edits, b, path, err)) return false;
-    if (readPatches(b, "").empty()) return remove(bank, err);
-    if (!writeFile(path, b)) { err = "Cannot write " + path; return false; }
-    rescan(true);
-    return true;
+    const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
+    if (look) rescan(true);
+    return ok;
 }
 
 bool Library::remove(int bank, std::string& err) {
@@ -689,7 +701,7 @@ bool Library::remove(int bank, std::string& err) {
 }
 
 bool Library::unpack(int bank, std::string& err, std::string& path) {
-    if (bank < 0 || bank >= (int)banks.size() || !banks[(size_t)bank].packed) return false;
+    if (bank < 0 || bank >= (int)banks.size() || !isPack(fs::u8path(banks[(size_t)bank].path))) return false;
     const fs::path file = fs::u8path(banks[(size_t)bank].path), folder = newPath(fs::u8path(dir), file.stem().u8string(), "");
     std::vector<uint8_t> zip;
     Pack pack;
@@ -723,11 +735,22 @@ bool Library::rename(int bank, const std::string& name, std::string& err, std::s
     return true;
 }
 
-std::string bankRow(const Bank& b) {
+std::vector<std::string> sections(const Bank& b, std::vector<Item> Bank::*list) {
+    int last = 0;
+    for (const Item& it : b.*list) last = std::max(last, it.program);
+    std::vector<std::string> out;
+    for (int from = 1; last > 128 && from <= last; from += 128) {
+        const int to = std::min(from + 127, last);
+        out.push_back(out.size() < b.sections.size() ? b.sections[out.size()] : std::to_string(from) + (to > from ? "-" + std::to_string(to) : ""));
+    }
+    return out;
+}
+
+std::string bankRow(const Bank& b, const std::string& section) {
     std::error_code ec;
     const fs::path at = fs::u8path(b.path);
-    const char* kind = b.path.empty() ? "" : lower(at.extension().u8string()) == ".synpack" ? "\tPack" : fs::is_directory(at, ec) ? "\t\tBank" : "\t\t\tSysEx";
-    return b.name + kind + "\n";
+    const char* kind = b.path.empty() ? "\t\t\t" : lower(at.extension().u8string()) == ".synpack" ? "\tPack\t\t" : fs::is_directory(at, ec) ? "\t\tBank\t" : "\t\t\tSysEx";
+    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {

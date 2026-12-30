@@ -36894,6 +36894,14 @@
   "host": false
  },
  {
+  "id": "browse.grid",
+  "name": "Browse Grid",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "browse.perf",
   "name": "Browse Performance",
   "min": 0,
@@ -36907,6 +36915,21 @@
   "min": 0,
   "max": 1048576,
   "steps": 1048576,
+  "host": false
+ },
+ {
+  "id": "browse.find.character",
+  "name": "Browse Character",
+  "min": 0,
+  "max": 4,
+  "steps": 4,
+  "labels": [
+   "Any Character",
+   "Bright",
+   "Dark",
+   "Fast",
+   "Slow"
+  ],
   "host": false
  },
  {
@@ -36942,6 +36965,22 @@
   "host": false
  },
  {
+  "id": "browse.similar.perf",
+  "name": "Browse Similar Performances",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
+  "id": "browse.similar.voice",
+  "name": "Browse Similar Voices",
+  "min": 0,
+  "max": 1,
+  "steps": 1,
+  "host": false
+ },
+ {
   "id": "fseq.position",
   "name": "Fseq Position",
   "min": 0,
@@ -36967,6 +37006,25 @@
   "min": 0,
   "max": 24,
   "steps": 24,
+  "host": false
+ },
+ {
+  "id": "browse.mark",
+  "name": "Browse Colour",
+  "min": 0,
+  "max": 8,
+  "steps": 8,
+  "labels": [
+   "Any Colour",
+   "Red",
+   "Orange",
+   "Yellow",
+   "Green",
+   "Cyan",
+   "Blue",
+   "Purple",
+   "Junk"
+  ],
   "host": false
  },
  {

@@ -19,6 +19,12 @@ std::vector<uint8_t> recategorized(const Item& it, int category);
 int nameLength(const Item& it);   // 12 a performance, 10 a voice, 8 an Fseq
 // One FS1R native bulk: F0 43 00 5E bc bc ah am al <data> cs F7.
 std::vector<uint8_t> bulk(int ah, int am, int al, const uint8_t* data, size_t size);
+// A bank's internal memory item by its number: the bulk dumped from that number, else the n-th; null for none.
+const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n);
+// Gives each item its place in the bank as its program number, each kind from 1.
+void numberByPlace(Bank& b);
+// Gives each part that plays an Int voice the bank's own, where none came with the performance.
+void tieInternals(Bank& b);
 
 extern const char* const kCategories[23];   // the Data List's names, "--" first
 
@@ -59,11 +65,11 @@ public:
     int bankOf(const std::string& path) const;
     // add() as a folder: each preset's file name and sysex, a .synp in it.
     int addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err);
-    // Edits a bank's file in place (a built-in bank refuses, as remove() and rename() do): each (at, len) range of it becomes the bytes given. A bank left with
-    // nothing in it goes the way remove() sends it. A folder's edits go into the patch files they fall in, and bytes that replace
-    // nothing (len 0) become a new one. False (err says why) when it cannot be written.
+    // Edits a folder's bank (the others refuse): each (at, len) range of it becomes the bytes given, in the patch file it falls
+    // in, and bytes that replace nothing (len 0) become a new one. False (err says why) when it cannot be written. Without look
+    // the caller rescans, after its last.
     struct Splice { size_t at, len; std::vector<uint8_t> bytes; };
-    bool splice(int bank, std::vector<Splice> edits, std::string& err);
+    bool splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look = true);
     // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
     // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
@@ -77,9 +83,11 @@ private:
     std::string stamp_;
 };
 
-// A bank's line in bank.list: its name, then "Pack", "Bank" (a folder) or "SysEx" in a cell of its own, so an optional
-// menu item with that cell in its label shows on that kind alone.
-std::string bankRow(const Bank& b);
+// The names of a bank's sections: its pages of 128 programs, as bank select LSB counts them. None when one page holds them all.
+std::vector<std::string> sections(const Bank& b, std::vector<Item> Bank::*list);
+// A bank's line in bank.list: its name, or a section's, two spaces in; then "Pack", "Bank" (a folder) or "SysEx" in a cell
+// of its own, so an optional menu item with that cell in its label shows on that kind alone; then the bank's name.
+std::string bankRow(const Bank& b, const std::string& section = "");
 
 // The files an import is given: each path, a folder's files walked through its subfolders in name order, hidden
 // ones passed over. False when the folders hold more than kImportFiles (err says so), so a whole disk is refused.

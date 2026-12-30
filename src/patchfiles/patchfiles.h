@@ -24,6 +24,7 @@ struct Item {
     int fseq = -1;                         // and the Fseq that came with them
     bool fromDx = false;           // a performance built from a DX one: at and len are the whole DX bank's, and its part voices whole VMEMs
     bool ofVoice = false;          // and one made for a voice of a file with no performance, playing it alone on part 1
+    std::shared_ptr<const std::vector<uint8_t>> riff;   // the MIDI file its patch file is played by, if it holds one
     size_t at = 0, len = 0;        // its bytes in the bank's file (a DX voice: from its ACED; a VMEM voice: the whole VMEM)
     int slot = -1;                 // a VMEM voice: its place in the bank, 0..31
     std::shared_ptr<const std::vector<uint8_t>> vmem;   // and the VMEM message it is in, as read
@@ -38,6 +39,7 @@ struct Bank {
     struct File { std::string path, kind; size_t end; };
     std::vector<File> files;       // a folder's patch files, what each one is and where its sysex ends: the items' at and len count over all of it
     std::vector<Item> perfs, voices, fseqs;
+    std::vector<std::string> sections;   // names for its pages of 128 programs, in a bank built into the plug-in
     // The file as sysex when it was not (a .mid, a headerless bank): what the library keeps in its place,
     // and what the items' at and len count in. Empty when the file was sysex already.
     std::vector<uint8_t> rewrapped;
@@ -48,9 +50,9 @@ struct Bank {
     // The library's preset banks its performances played, as messages to keep before the file so it plays
     // them again when read alone. Empty when it took none from the library.
     std::vector<uint8_t> libraryPresets;
-    bool packed = false;           // a sound pack's
+    bool folder = false;           // of .synp files: the only bank whose presets can change
     bool empty() const { return perfs.empty() && voices.empty() && fseqs.empty(); }
-    bool readonly() const { return path.empty() || packed; }
+    bool readonly() const { return !folder; }
 };
 
 struct Report {
