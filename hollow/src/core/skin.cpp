@@ -974,8 +974,10 @@ struct Loader {
             w.treeSpaces = std::max(1, (int)t["spaces"].integer(2));
             w.treeIndent = px(t["indent"].num());
             w.treeImage = image(t["image"].str());
-            w.treeFolded = (int)t["tiles"][0].integer(0);
-            w.treeOpen = (int)t["tiles"][1].integer(1);
+            w.treeFolded[0] = (int)t["tiles"][0].integer(0);
+            w.treeOpen[0] = (int)t["tiles"][1].integer(1);
+            w.treeFolded[1] = (int)t["tiles"][2].integer(w.treeFolded[0]);
+            w.treeOpen[1] = (int)t["tiles"][3].integer(w.treeOpen[0]);
         }
         for (auto& c : j["columns"].items) {
             std::string a = c["align"].str();
