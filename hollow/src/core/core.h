@@ -3,6 +3,7 @@
 #pragma once
 #include "hollow/hollow.h"
 #include <algorithm>
+#include <climits>
 #include <chrono>
 #include <cmath>
 #include <functional>
@@ -198,6 +199,8 @@ struct Column {                  // list columns
     int steps = 0;
     std::string min;             // "min": a param; rows whose cell is under its value are left out
     int font = -1;               // "font": its cells' font, unless the row's "rowFont" names one; a width of 0 draws nothing
+    int selectFont = -1;         // "selectFont": their font on the selected row, in place of the "selectRow" one
+    bool hideZero = false;       // "hideZero": a cell of 0 draws no image and takes no press
     bool hasAt = false;          // "at": [x, y, w, h], where its cell goes in a grid's cell (its width then unused)
     Rect at;
 };
@@ -297,13 +300,15 @@ struct Widget {
     int drawMode = 0;            // plot: 0 trace, 1 bars, 2 bars and trace, 3 centre bars and trace
     int rowHeight = 0, rowGap = 0, colGap = 0;
     int wheelRows = 1;           // list: rows a wheel notch scrolls (lines of cells in a grid)
-    // list "grid": {"cell": [w, h], "gap": g}: the rows as cells of w x h, g apart, left to right and then down,
-    // as many to a line as fit beside the scroll bar's width; 0 for one row to a line
+    // list "grid": {"cell": [w, h], "gap": g}: the rows as cells of w x h, g apart, down each column and then
+    // the next, as many columns as fit beside the scroll bar's width; 0 for one row to a line
     int gridW = 0, gridH = 0, gridGap = 0;
     std::string gridParam;       // "param": a grid only while this param is on, else a list
+    std::string gridTip;         // "rowTip": the tooltip over a cell, in place of the list's
     std::string listClick;       // list "click": a press on a row writes "first<TAB>1<TAB>count" there and chooses nothing
     std::string picked;          // list "picked": the rows Ctrl, Shift and Ctrl+A pick, their first cells a line each, there
     std::string chosen;          // list "chosen": a row the user chooses (a press, a key) writes "<the value it sets>\t<count>" there
+    std::string empty;           // list, textbox "empty": what it says while it has no rows or no text; {data:key} fills in
     bool hasPickFill = false;    // list "pickFill": a picked row's fill
     uint32_t pickFill = 0;
     std::string dragLabel;       // list "drag": its rows drag (the picks, pressed on one), the ghost captioned so
@@ -976,12 +981,13 @@ private:
     bool readDevices();
     bool settingsShown(const Node& n) const;
     void syncDevices();
-    // Where a list's rows go: each cellW x cellH, pitchX and pitchY apart, across to a line, from x, y (the widget's
-    // corner); one to a line, the widget's width, for a list that is no grid.
+    // Where a list's rows go: each cellW x cellH, pitchX and pitchY apart, from x, y (the widget's corner). A grid's run
+    // down its columns, across of them, each `lines` long: as many as fit in sight, or more when that leaves rows over.
+    // A list that is no grid is one column without an end.
     struct ListGeom {
-        int x = 0, y = 0, cellW = 0, cellH = 0, pitchX = 1, pitchY = 1, across = 1;
+        int x = 0, y = 0, cellW = 0, cellH = 0, pitchX = 1, pitchY = 1, across = 1, lines = INT_MAX;
         bool grid = false;
-        int lines(int rows) const { return (rows + across - 1) / across; }
+        int height(int rows) const { return std::min(rows, lines) * pitchY - (grid ? pitchY - cellH : 0); }   // a grid's without the gap under it
     };
     ListGeom listGeom(const Node& n, int i) const;
     int listPlaceAt(const Hit& h, int x, int y, Rect* cell = nullptr) const;   // the place in the model under x, y; -1 none

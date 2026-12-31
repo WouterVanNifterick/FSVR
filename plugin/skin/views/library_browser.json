@@ -145,20 +145,6 @@
   },
   {
    "type": "plate",
-   "name": "filter_box",
-   "rect": [
-    403,
-    5,
-    807,
-    33
-   ],
-   "layer": 2,
-   "fill": {
-    "image": "library/group_box"
-   }
-  },
-  {
-   "type": "plate",
    "name": "filter_caption",
    "rect": [
     374,
@@ -178,10 +164,7 @@
     0,
     0,
     0
-   ],
-   "fill": {
-    "colour": "@filter_caption_fill"
-   }
+   ]
   },
   {
    "type": "textbox",
@@ -255,47 +238,30 @@
   },
   {
    "type": "plate",
-   "name": "banks_frame",
+   "name": "head_banks",
    "rect": [
-    15,
-    44,
-    180,
-    439
+    23,
+    42,
+    110,
+    25
    ],
-   "layer": 2,
-   "fill": {
-    "image": "library/column_frame"
-   },
+   "layer": 5,
    "text": {
     "text": "Bank",
     "font": "library_header_white_11"
    },
    "pad": [
-    5,
     0,
+    2,
     0,
-    2
+    0
    ]
-  },
-  {
-   "type": "plate",
-   "name": "banks_bed",
-   "rect": [
-    17,
-    65,
-    176,
-    416
-   ],
-   "layer": 2,
-   "fill": {
-    "colour": "@gap_fill"
-   }
   },
   {
    "type": "button",
    "name": "all_banks",
    "rect": [
-    137,
+    185,
     46,
     56,
     18
@@ -333,13 +299,13 @@
    "name": "banks",
    "drop": {
     "key": "bank.drop",
-    "cell": 5
+    "cell": 7
    },
    "rect": [
     17,
     65,
-    176,
-    416
+    224,
+    423
    ],
    "layer": 4,
    "param": "browse.bank",
@@ -349,7 +315,9 @@
      "",
      "",
      "",
-     "Yamaha FS1R"
+     "Yamaha FS1R",
+     "(read only)",
+     "!Yamaha FS1R is read only"
     ]
    ],
    "scroll": {
@@ -364,7 +332,9 @@
      "{2}",
      "{3}",
      "{4}",
-     "{5}"
+     "{5}",
+     "{6}",
+     "{7}"
     ],
     "first": 1,
     "set": {
@@ -373,7 +343,7 @@
    },
    "columns": [
     {
-     "width": 160
+     "width": 192
     },
     {
      "width": 0
@@ -383,6 +353,13 @@
     },
     {
      "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 18,
+     "image": "icons/lock"
     },
     {
      "width": 0
@@ -458,12 +435,22 @@
      }
     },
     {
-     "label": "Edit {cell:2}",
+     "label": "Make {cell:2} Editable",
      "value": 3,
      "optional": true,
      "action": {
       "data": {
-       "bank.request": "unpack"
+       "bank.request": "editable"
+      }
+     }
+    },
+    {
+     "label": "Make {cell:4} Editable",
+     "value": 6,
+     "optional": true,
+     "action": {
+      "data": {
+       "bank.request": "editable"
       }
      }
     },
@@ -477,21 +464,12 @@
      "action": {
       "modal": "dialog_bank_delete"
      }
-    },
-    {
-     "label": "Convert {cell:4} to Folder",
-     "value": 6,
-     "optional": true,
-     "action": {
-      "data": {
-       "bank.request": "convert"
-      }
-     }
     }
    ],
    "set": {
     "browse.all": 0
-   }
+   },
+   "rowTip": "{cell:5} {cell:6}"
   },
   {
    "type": "dropdown",
@@ -551,9 +529,9 @@
    "type": "button",
    "name": "measure",
    "rect": [
-    979,
+    974,
     513,
-    112,
+    109,
     24
    ],
    "layer": 4,
@@ -599,53 +577,24 @@
   },
   {
    "type": "plate",
-   "name": "categories_frame",
+   "name": "head_categories",
    "rect": [
-    200,
-    44,
-    174,
-    439
+    255,
+    42,
+    110,
+    25
    ],
-   "layer": 2,
-   "fill": {
-    "image": "library/column_frame"
-   },
+   "layer": 5,
    "text": {
     "text": "Category",
     "font": "library_header_white_11"
    },
    "pad": [
-    5,
     0,
+    2,
     0,
-    2
+    0
    ],
-   "showIf": {
-    "any": [
-     {
-      "var": "browse",
-      "equals": "perf"
-     },
-     {
-      "var": "browse",
-      "equals": "voice"
-     }
-    ]
-   }
-  },
-  {
-   "type": "plate",
-   "name": "categories_bed",
-   "rect": [
-    202,
-    65,
-    170,
-    416
-   ],
-   "layer": 2,
-   "fill": {
-    "colour": "@gap_fill"
-   },
    "showIf": {
     "any": [
      {
@@ -663,10 +612,10 @@
    "type": "list",
    "name": "category_list",
    "rect": [
-    202,
+    249,
     65,
-    170,
-    416
+    124,
+    423
    ],
    "layer": 4,
    "param": "browse.category",
@@ -769,7 +718,7 @@
    ],
    "columns": [
     {
-     "width": 150
+     "width": 110
     },
     {
      "width": 0
@@ -901,40 +850,6 @@
    "tip": "Shows only the presets that use this: a Formant Sequence, a formant or unvoiced operator, or a mono or poly part"
   },
   {
-   "type": "plate",
-   "name": "programs_frame",
-   "rect": [
-    379,
-    44,
-    821,
-    439
-   ],
-   "layer": 2,
-   "fill": {
-    "image": "library/column_frame"
-   },
-   "pad": [
-    5,
-    0,
-    2,
-    2
-   ]
-  },
-  {
-   "type": "plate",
-   "name": "programs_bed",
-   "rect": [
-    381,
-    65,
-    817,
-    416
-   ],
-   "layer": 2,
-   "fill": {
-    "colour": "@gap_fill"
-   }
-  },
-  {
    "type": "list",
    "name": "colours",
    "rect": [
@@ -1057,14 +972,113 @@
     "equals": 0
    },
    "rect": [
-    833,
+    387,
     42,
-    100,
+    34,
     25
    ],
    "layer": 5,
    "text": {
     "text": "No.",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "count_perf",
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 1
+     },
+     {
+      "var": "browse",
+      "equals": "perf"
+     }
+    ]
+   },
+   "rect": [
+    387,
+    42,
+    400,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "{data:live.browse.perf.count|}",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "count_voice",
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 1
+     },
+     {
+      "var": "browse",
+      "equals": "voice"
+     }
+    ]
+   },
+   "rect": [
+    387,
+    42,
+    400,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "{data:live.browse.voice.count|}",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "count_fseq",
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 1
+     },
+     {
+      "var": "browse",
+      "equals": "fseq"
+     }
+    ]
+   },
+   "rect": [
+    387,
+    42,
+    400,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "{data:live.browse.fseq.count|}",
     "font": "library_header_white_11"
    },
    "pad": [
@@ -1082,7 +1096,7 @@
     "equals": 0
    },
    "rect": [
-    387,
+    421,
     42,
     100,
     25
@@ -1175,7 +1189,7 @@
    "type": "plate",
    "name": "head_voices",
    "rect": [
-    873,
+    669,
     42,
     100,
     25
@@ -1208,9 +1222,9 @@
    "type": "button",
    "name": "similar",
    "rect": [
-    855,
+    859,
     513,
-    112,
+    109,
     24
    ],
    "layer": 4,
@@ -1253,20 +1267,16 @@
   },
   {
    "type": "plate",
-   "name": "head_bank",
-   "showIf": {
-    "param": "browse.grid",
-    "equals": 0
-   },
+   "name": "head_bank_perf",
    "rect": [
-    673,
+    963,
     42,
-    100,
+    52,
     25
    ],
    "layer": 5,
    "text": {
-    "text": "Bank",
+    "text": "{data:live.browse.perf.bank|}",
     "font": "library_header_white_11"
    },
    "pad": [
@@ -1274,65 +1284,161 @@
     2,
     0,
     0
-   ]
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 0
+     },
+     {
+      "var": "browse",
+      "equals": "perf"
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "head_bank_voice",
+   "rect": [
+    669,
+    42,
+    70,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "{data:live.browse.voice.bank|}",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 0
+     },
+     {
+      "var": "browse",
+      "equals": "voice"
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "head_bank_fseq",
+   "rect": [
+    669,
+    42,
+    70,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "{data:live.browse.fseq.bank|}",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 0
+     },
+     {
+      "var": "browse",
+      "equals": "fseq"
+     }
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "head_length",
+   "rect": [
+    557,
+    42,
+    100,
+    25
+   ],
+   "layer": 5,
+   "text": {
+    "text": "Length",
+    "font": "library_header_white_11"
+   },
+   "pad": [
+    0,
+    2,
+    0,
+    0
+   ],
+   "showIf": {
+    "all": [
+     {
+      "param": "browse.grid",
+      "equals": 0
+     },
+     {
+      "var": "browse",
+      "equals": "fseq"
+     }
+    ]
+   }
   },
   {
    "type": "list",
    "name": "perfs",
-   "drag": "{picked:# performances|{cell:2}}",
+   "drag": "{picked:# performances|{cell:3}}",
    "picked": "live.browse.perf.picked",
    "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
     817,
-    416
+    423
    ],
    "layer": 4,
    "grid": {
     "cell": [
      158,
-     44
+     22
     ],
     "gap": 3,
-    "param": "browse.grid"
+    "param": "browse.grid",
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 170,
-     "at": [
-      6,
-      2,
-      126,
-      20
-     ]
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 116,
-     "at": [
-      6,
-      23,
-      104,
-      19
-     ]
+     "width": 136
     },
     {
-     "width": 160
+     "width": 112
     },
     {
-     "width": 40,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 294
     },
     {
-     "width": 268
+     "width": 178
     },
     {
      "width": 20,
@@ -1347,13 +1453,70 @@
      "lookup": "live.star.perf",
      "click": "live.star.click.perf",
      "steps": 1,
-     "min": "browse.starred",
+     "min": "browse.starred"
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0,
      "at": [
-      132,
+      2,
       1,
-      24,
+      32,
+      21
+     ],
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
+    },
+    {
+     "width": 0,
+     "at": [
+      31,
+      0,
+      127,
       22
      ]
+    },
+    {
+     "width": 0,
+     "at": [
+      6,
+      0,
+      134,
+      22
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      4,
+      22
+     ],
+     "image": "library/mark_bar",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.mark.perf"
+    },
+    {
+     "width": 0,
+     "at": [
+      138,
+      0,
+      20,
+      22
+     ],
+     "image": "library/star",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.star.perf",
+     "click": "live.star.click.perf",
+     "steps": 1
     }
    ],
    "param": "browse.perf",
@@ -1384,29 +1547,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.perf.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "{3}",
-     "{6}",
-     "{5}",
-     "{4}",
-     "",
-     "",
-     "{7}",
-     "{8}"
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# performances|Performance: {cell:2}}",
+     "label": "{picked:# performances|Performance: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -1414,12 +1561,13 @@
      "separator": true
     },
     {
-     "label": "Rename",
+     "label": "{picked:|Rename}",
      "value": 1,
      "key": "f2",
      "action": {
       "modal": "dialog_rename"
-     }
+     },
+     "optional": true
     },
     {
      "label": "Delete",
@@ -1436,15 +1584,18 @@
      "separator": true
     },
     {
-     "label": "Edit Attributes",
+     "label": "Preset Details",
      "value": 3,
      "key": "enter",
      "action": {
-      "modal": "dialog_attributes"
+      "modal": "dialog_preset_details",
+      "data": {
+       "item.request": "open"
+      }
      }
     },
     {
-     "label": "Copy Attributes",
+     "label": "Copy Details",
      "value": 4,
      "key": "ctrl+c",
      "action": {
@@ -1454,7 +1605,7 @@
      }
     },
     {
-     "label": "Paste Attributes",
+     "label": "Paste Details",
      "value": 5,
      "key": "ctrl+v",
      "action": {
@@ -1464,7 +1615,7 @@
      }
     },
     {
-     "label": "Tags",
+     "label": "My Tags",
      "value": 9,
      "action": {
       "modal": "dialog_tags",
@@ -1588,65 +1739,72 @@
    ],
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
-   "rowTip": "{cell:9}"
+   "rowTip": "{cell:9}",
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.perf.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "{4}",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
   },
   {
    "type": "list",
    "name": "voices",
-   "drag": "{picked:# voices|{cell:2}}",
+   "drag": "{picked:# voices|{cell:3}}",
    "picked": "live.browse.voice.picked",
    "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
     817,
-    416
+    423
    ],
    "layer": 4,
    "grid": {
     "cell": [
      158,
-     44
+     22
     ],
     "gap": 3,
-    "param": "browse.grid"
+    "param": "browse.grid",
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 170,
-     "at": [
-      6,
-      2,
-      126,
-      20
-     ]
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 116,
-     "at": [
-      6,
-      23,
-      104,
-      19
-     ]
+     "width": 136
     },
     {
-     "width": 160
+     "width": 112
     },
     {
-     "width": 40,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 0
     },
     {
-     "width": 268
+     "width": 472
     },
     {
      "width": 20,
@@ -1661,13 +1819,70 @@
      "lookup": "live.star.voice",
      "click": "live.star.click.voice",
      "steps": 1,
-     "min": "browse.starred",
+     "min": "browse.starred"
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0,
      "at": [
-      132,
+      2,
       1,
-      24,
+      32,
+      21
+     ],
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
+    },
+    {
+     "width": 0,
+     "at": [
+      31,
+      0,
+      127,
       22
      ]
+    },
+    {
+     "width": 0,
+     "at": [
+      6,
+      0,
+      134,
+      22
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      4,
+      22
+     ],
+     "image": "library/mark_bar",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.mark.voice"
+    },
+    {
+     "width": 0,
+     "at": [
+      138,
+      0,
+      20,
+      22
+     ],
+     "image": "library/star",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.star.voice",
+     "click": "live.star.click.voice",
+     "steps": 1
     }
    ],
    "param": "browse.voice.{part}",
@@ -1698,29 +1913,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.voice.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "{3}",
-     "{6}",
-     "{5}",
-     "",
-     "",
-     "",
-     "{7}",
-     "{8}"
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# voices|Voice: {cell:2}}",
+     "label": "{picked:# voices|Voice: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -1728,12 +1927,13 @@
      "separator": true
     },
     {
-     "label": "Rename",
+     "label": "{picked:|Rename}",
      "value": 1,
      "key": "f2",
      "action": {
       "modal": "dialog_rename"
-     }
+     },
+     "optional": true
     },
     {
      "label": "Delete",
@@ -1750,15 +1950,18 @@
      "separator": true
     },
     {
-     "label": "Edit Attributes",
+     "label": "Preset Details",
      "value": 3,
      "key": "enter",
      "action": {
-      "modal": "dialog_attributes"
+      "modal": "dialog_preset_details",
+      "data": {
+       "item.request": "open"
+      }
      }
     },
     {
-     "label": "Copy Attributes",
+     "label": "Copy Details",
      "value": 4,
      "key": "ctrl+c",
      "action": {
@@ -1768,7 +1971,7 @@
      }
     },
     {
-     "label": "Paste Attributes",
+     "label": "Paste Details",
      "value": 5,
      "key": "ctrl+v",
      "action": {
@@ -1778,7 +1981,7 @@
      }
     },
     {
-     "label": "Tags",
+     "label": "My Tags",
      "value": 9,
      "action": {
       "modal": "dialog_tags",
@@ -1902,65 +2105,72 @@
    ],
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
-   "rowTip": "{cell:9}"
+   "rowTip": "{cell:9}",
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.voice.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
   },
   {
    "type": "list",
    "name": "fseqs",
-   "drag": "{picked:# Fseqs|{cell:2}}",
+   "drag": "{picked:# Fseqs|{cell:3}}",
    "picked": "live.browse.fseq.picked",
    "pickFill": "@pick_fill",
    "rect": [
     381,
     65,
     817,
-    416
+    423
    ],
    "layer": 4,
    "grid": {
     "cell": [
      158,
-     44
+     22
     ],
     "gap": 3,
-    "param": "browse.grid"
+    "param": "browse.grid",
+    "rowTip": "{cell:4}\n{cell:5}\n{cell:6} {cell:2}\n{cell:9}"
    },
    "columns": [
     {
      "width": 0
     },
     {
-     "width": 170,
-     "at": [
-      6,
-      2,
-      126,
-      20
-     ]
+     "width": 34,
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
     },
     {
-     "width": 116,
-     "at": [
-      6,
-      23,
-      104,
-      19
-     ]
+     "width": 136
     },
     {
-     "width": 160
+     "width": 112
     },
     {
-     "width": 40,
-     "at": [
-      112,
-      23,
-      42,
-      19
-     ]
+     "width": 0
     },
     {
-     "width": 268
+     "width": 472
     },
     {
      "width": 20,
@@ -1975,13 +2185,70 @@
      "lookup": "live.star.fseq",
      "click": "live.star.click.fseq",
      "steps": 1,
-     "min": "browse.starred",
+     "min": "browse.starred"
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0
+    },
+    {
+     "width": 0,
      "at": [
-      132,
+      2,
       1,
-      24,
+      32,
+      21
+     ],
+     "font": "library_index_grey_11",
+     "selectFont": "library_index_black_11"
+    },
+    {
+     "width": 0,
+     "at": [
+      31,
+      0,
+      127,
       22
      ]
+    },
+    {
+     "width": 0,
+     "at": [
+      6,
+      0,
+      134,
+      22
+     ]
+    },
+    {
+     "width": 0,
+     "at": [
+      0,
+      0,
+      4,
+      22
+     ],
+     "image": "library/mark_bar",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.mark.fseq"
+    },
+    {
+     "width": 0,
+     "at": [
+      138,
+      0,
+      20,
+      22
+     ],
+     "image": "library/star",
+     "tileCell": true,
+     "hideZero": true,
+     "lookup": "live.star.fseq",
+     "click": "live.star.click.fseq",
+     "steps": 1
     }
    ],
    "param": "browse.fseq",
@@ -2012,29 +2279,13 @@
    "pad": [
     6,
     0,
-    0,
+    6,
     0
    ],
-   "dataRows": {
-    "key": "live.browse.fseq.list",
-    "first": 1,
-    "row": [
-     "{1}",
-     "{2}",
-     "",
-     "{6}",
-     "{5}",
-     "{3}",
-     "",
-     "",
-     "{7}",
-     "{8}"
-    ]
-   },
    "contextRow": "item.context",
    "context": [
     {
-     "label": "{picked:# Fseqs|Fseq: {cell:2}}",
+     "label": "{picked:# Fseqs|Fseq: {cell:3}}",
      "value": 0,
      "disabled": true
     },
@@ -2042,12 +2293,13 @@
      "separator": true
     },
     {
-     "label": "Rename",
+     "label": "{picked:|Rename}",
      "value": 1,
      "key": "f2",
      "action": {
       "modal": "dialog_rename"
-     }
+     },
+     "optional": true
     },
     {
      "label": "Delete",
@@ -2064,15 +2316,18 @@
      "separator": true
     },
     {
-     "label": "Edit Attributes",
+     "label": "Preset Details",
      "value": 3,
      "key": "enter",
      "action": {
-      "modal": "dialog_attributes"
+      "modal": "dialog_preset_details",
+      "data": {
+       "item.request": "open"
+      }
      }
     },
     {
-     "label": "Copy Attributes",
+     "label": "Copy Details",
      "value": 4,
      "key": "ctrl+c",
      "action": {
@@ -2082,7 +2337,7 @@
      }
     },
     {
-     "label": "Paste Attributes",
+     "label": "Paste Details",
      "value": 5,
      "key": "ctrl+v",
      "action": {
@@ -2092,7 +2347,7 @@
      }
     },
     {
-     "label": "Tags",
+     "label": "My Tags",
      "value": 9,
      "action": {
       "modal": "dialog_tags",
@@ -2216,7 +2471,130 @@
    ],
    "filter": "{data:live.browse.filter}",
    "view": "live.browse.view",
-   "rowTip": "{cell:9}"
+   "rowTip": "{cell:9}",
+   "empty": "{data:live.browse.empty}",
+   "dataRows": {
+    "key": "live.browse.fseq.list",
+    "first": 1,
+    "row": [
+     "{1}",
+     "{5}",
+     "{2}",
+     "{3}",
+     "",
+     "{6}",
+     "",
+     "",
+     "{7}",
+     "{8}",
+     "{9}",
+     "{10}",
+     "{11}",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "type": "plate",
+   "name": "list_on",
+   "rect": [
+    1117,
+    46,
+    39,
+    18
+   ],
+   "layer": 5,
+   "fill": {
+    "colour": "@select_fill"
+   },
+   "text": {
+    "text": "List",
+    "font": "library_row_black_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "browse.grid",
+    "equals": 0
+   }
+  },
+  {
+   "type": "button",
+   "name": "list",
+   "rect": [
+    1117,
+    46,
+    39,
+    18
+   ],
+   "layer": 5,
+   "param": "browse.grid",
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "List",
+    "font": "library_row_white_12",
+    "onFont": "library_row_active_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "tip": "Shows a preset to a line, with its category, voices and bank",
+   "press": "up",
+   "action": {
+    "value": 0
+   },
+   "showIf": {
+    "param": "browse.grid",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "grid_on",
+   "rect": [
+    1159,
+    46,
+    39,
+    18
+   ],
+   "layer": 5,
+   "fill": {
+    "colour": "@select_fill"
+   },
+   "text": {
+    "text": "Grid",
+    "font": "library_row_black_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "showIf": {
+    "param": "browse.grid",
+    "equals": 1
+   }
   },
   {
    "type": "button",
@@ -2229,7 +2607,6 @@
    ],
    "layer": 5,
    "param": "browse.grid",
-   "toggle": true,
    "fill": {
     "image": "buttons/library_blank_narrow"
    },
@@ -2250,7 +2627,56 @@
     2,
     0
    ],
-   "tip": "Shows the presets as cells, more of them at once"
+   "tip": "Shows the presets by number and name, five to a line",
+   "press": "up",
+   "action": {
+    "value": 1
+   },
+   "showIf": {
+    "param": "browse.grid",
+    "equals": 0
+   }
+  },
+  {
+   "type": "button",
+   "name": "clear",
+   "rect": [
+    1016,
+    46,
+    98,
+    18
+   ],
+   "layer": 5,
+   "fill": {
+    "image": "buttons/library_blank_narrow"
+   },
+   "press": "up",
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Clear Filters",
+    "font": "library_row_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    0,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "browse.clear": "1"
+    }
+   },
+   "showIf": {
+    "param": "browse.filtered",
+    "equals": 1
+   },
+   "tip": "Shows every preset of the bank again: empties the search, and lets go of the category, star, colour, menus and Similar"
   }
  ]
 }

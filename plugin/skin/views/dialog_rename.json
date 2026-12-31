@@ -267,7 +267,7 @@
     28,
     52,
     404,
-    40
+    88
    ],
    "layer": 3,
    "text": {
@@ -284,7 +284,7 @@
    ],
    "showIf": {
     "param": "item.readonly",
-    "equals": 1
+    "atLeast": 1
    }
   },
   {
@@ -328,6 +328,48 @@
     "param": "item.readonly",
     "equals": 0
    }
+  },
+  {
+   "type": "button",
+   "name": "editable",
+   "rect": [
+    216,
+    158,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Make Editable",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "item.request": "editable"
+    }
+   },
+   "showIf": {
+    "param": "item.readonly",
+    "equals": 2
+   },
+   "tip": "The bank becomes a folder of its presets, which you can change"
   },
   {
    "type": "button",

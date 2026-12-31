@@ -4,6 +4,7 @@
 // sysex that loads it.
 #pragma once
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
+#include "synp/json.h"
 #include <cstdint>
 #include <map>
 #include <string>
@@ -73,10 +74,17 @@ public:
     // add() as a folder: each preset's file name and sysex, a .synp in it.
     int addFolder(const std::string& name, const std::vector<std::pair<std::string, std::vector<uint8_t>>>& presets, std::string& err);
     // Edits a folder's bank (the others refuse): each (at, len) range of it becomes the bytes given, in the patch file it falls
-    // in, and bytes that replace nothing (len 0) become a new one. False (err says why) when it cannot be written. Without look
-    // the caller rescans, after its last.
+    // in, and bytes that replace nothing (len 0) become a new one. The details go in the file each at falls in. False (err says
+    // why) when it cannot be written. Without look the caller rescans, after its last.
     struct Splice { size_t at, len; std::vector<uint8_t> bytes; };
-    bool splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look = true);
+    struct Details {   // of a patch file's meta.json: members to set, an empty one taken out, and tags to take out and add
+        synp::json::Value set = synp::json::Value::object();
+        std::vector<std::string> gone, added;
+        bool empty() const { return set.members.empty() && gone.empty() && added.empty(); }
+    };
+    struct Note { size_t at; Details details; };
+    synp::json::Value meta(int bank, size_t at) const;   // the meta.json of the file at falls in, in a folder's bank; else Null
+    bool splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look = true, const std::vector<Note>& notes = {});
     // A bank's file or folder moves into the library's Deleted folder, out of the library but not lost.
     bool remove(int bank, std::string& err);
     // A pack's files become a folder, a bank to edit, and the pack goes the way remove() sends a bank.
