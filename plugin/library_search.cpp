@@ -132,12 +132,12 @@ void LibrarySearch::call(Value request, std::function<void(const Value&)> done, 
     });
 }
 
-void LibrarySearch::pack(const std::string& path, std::function<void(const Value&)> done) {
-    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(path), done](const Value& answer) {
+void LibrarySearch::pack(const Bank& bank, std::function<void(const Value&)> done) {
+    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(bank.path), name = bank.name, done](const Value& answer) {
         if (const Value* ok = answer.get("ok"))
             for (auto& p : ok->get("packs")->items) {
                 const Value* where = p.get("dir") ? p.get("dir") : p.get("file");
-                if (!where || std::filesystem::u8path(where->str()) != at) continue;
+                if (where ? std::filesystem::u8path(where->str()) != at : !at.empty() || p.get("title")->str() != name) continue;   // one built in has no place on disk
                 return call(valueOf({{"op", Value::string("pack")}, {"pack", *p.get("slug")}, {"cover", Value::boolean(true)}}),
                             [done](const Value& answer) { done(answer.get("ok") ? *answer.get("ok") : Value()); });
             }

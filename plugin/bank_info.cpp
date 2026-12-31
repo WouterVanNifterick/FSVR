@@ -41,10 +41,8 @@ BankInfo bankInfo(const Value& answer) {
             cover ? cover->get("file")->str() : "", text("reason") == "owner"};
 }
 
-std::string coverPath(const Value& answer) {
-    const Value* cover = answer.get("cover");
-    if (!cover || !isPng(cover->get("bytes")->bytes)) return "";
-    const std::vector<uint8_t>& png = cover->get("bytes")->bytes;
+std::string coverPath(const std::vector<uint8_t>& png) {
+    if (!isPng(png)) return "";
     std::error_code ec;
     const fs::path file = fs::temp_directory_path(ec) / ("fsvr-" + synp::hashKey(png).substr(2) + ".png");
     if (!fs::exists(file, ec)) writeFile(file.u8string(), png);

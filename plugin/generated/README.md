@@ -2,14 +2,12 @@
 
 Every file in this folder but one is written by a tool. **Do not hand-edit them.** An edit here survives until the next time someone runs the generator, then disappears without warning, and the diff that removes it will look like the generator is broken.
 
-They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three factory banks, the effect presets and the contributors in the binary (`hollow_embed_files`); the parameter descriptions and the voice index are what the editor's params, their sysex table and the browser's lists in `plugin/skin` were made from.
+They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three sound packs, the effect presets and the contributors in the binary (`hollow_embed_files`); the parameter descriptions are what the editor's params and their sysex table in `plugin/skin` were made from.
 
 | File | Generator | Source |
 |---|---|---|
 | `parameterDescriptions_fs1r.json` | none, written once | the Data List MIDI tables: 893 parameters with sysex addresses and bit layouts. The skin's params were made from it, and it is no longer regenerated |
-| `fs1r_presets.syx` and `fs1r_presets.csv` | `tools/make_presets_blob.py` | `presets/`, the 1408 factory voices |
-| `fs1r_performances.syx` | `tools/make_presets_blob.py` | `presets/performances`, the 384 factory performances |
-| `fs1r_fseqs.syx` | `tools/make_presets_blob.py` | `presets/fseq`, the 90 preset formant sequences |
+| `Yamaha FS1R.synpack`, `FS1R Bonus.synpack` and `Templates.synpack` | `tools/make_packs.py` | the plug-in's built-in banks as sound packs (synp's `format.md`, 7.2): the FS1R's 1408 voices, 384 performances and 90 Fseqs in `presets/` by preset bank, `presets/bonus` by set, `presets/templates.syx`, and the details and covers in `plugin/packs`. The renderers and `tests/check_presets.py` read them too |
 | `fs1r_fx_presets.json` | `tools/make_fx_presets.py` | the Effects page's Preset menus: the firmware's type defaults from `src/fs1r/rom_tables.cpp`, the presets in `presets/fx/effect_presets.json`, and every distinct effect section of the factory and bonus performances |
 | `contributors.txt` | `tools/contributors.py` | GitHub's contributor list for the repository, less jameshansen, rgwan, WouterVanNifterick, mkruselj (credited by name above it) and bots: the About box's credit line. The build workflow runs it before every build |
 

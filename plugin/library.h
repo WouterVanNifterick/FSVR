@@ -5,6 +5,7 @@
 #pragma once
 #include "patchfiles/patchfiles.h"   // Item, Bank and readPatches, which reads every file the library takes
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,11 +28,17 @@ void numberByPlace(Bank& b);
 void tieInternals(Bank& b);
 
 extern const char* const kCategories[23];   // the Data List's names, "--" first
+constexpr std::vector<Item> Bank::*kLists[3] = {&Bank::perfs, &Bank::voices, &Bank::fseqs};   // by a preset's kind
+
+using Files = std::map<std::string, std::vector<uint8_t>>;   // by path
+// The bank of a sound pack given as its bytes, and the files in it that are not patches. No preset when it cannot be read.
+Bank readPack(const std::vector<uint8_t>& zip, const std::string& name, Files& files);
+bool isRaw(const std::string& file);   // sysex: a .syx, or the .fs1 other editors write
 
 // The user library: <Documents>/FSVR/Library (FSVR_LIBRARY overrides it), its .syx files by name (and .fs1,
 // which other editors write: one performance and its four voices, sysex as a .syx is), and its folders: one bank
 // each, of the .synp files in it. A sound pack (a .synpack: such a folder zipped, synp's format.md 7.2) is a
-// read-only bank.
+// read-only bank, and may hold raw files too, whose folders are its sections.
 class Library {
 public:
     Library();
