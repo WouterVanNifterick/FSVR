@@ -225,6 +225,14 @@ static std::string bytes(const fs::path& f) {
     return std::string((std::istreambuf_iterator<char>(i)), std::istreambuf_iterator<char>());
 }
 
+static void packsIn(const std::string& folder) {   // for the instances made from now on; "" for none named
+#ifdef _WIN32
+    _putenv_s("FSVR_PACKS", folder.c_str());
+#else
+    setenv("FSVR_PACKS", folder.c_str(), 1);
+#endif
+}
+
 int main() {
     const fs::path tmp = fs::temp_directory_path() / ("fsvr_check_plugin_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));   // runs side by side
     std::error_code ec;
@@ -235,6 +243,7 @@ int main() {
 #else
     setenv("FSVR_LIBRARY", (tmp / "Library").u8string().c_str(), 1);
 #endif
+    packsIn(FSVR_PACKS_SOURCE);
 
     Rig a;
     CHECK(a.st->size() > 3000, "the skin's params did not load (%zu)", a.st->size());
@@ -2343,23 +2352,100 @@ int main() {
         s.set("browse.find.character", 0);
     }
 
+    auto library = [](const fs::path& p) {
+#ifdef _WIN32
+        _putenv_s("FSVR_LIBRARY", p.u8string().c_str());
+#else
+        setenv("FSVR_LIBRARY", p.u8string().c_str(), 1);
+#endif
+    };
+
     // A library the instance cannot read says so on the status line, rather than every bank just vanishing:
     // macOS refuses ~/Documents to an app it has no grant for, and the import then wrote a file nobody saw.
     {
         const fs::path notFolder = tmp / "Not a folder";
         writeBytes(notFolder, {0});
-        auto library = [](const fs::path& p) {
-#ifdef _WIN32
-            _putenv_s("FSVR_LIBRARY", p.u8string().c_str());
-#else
-            setenv("FSVR_LIBRARY", p.u8string().c_str(), 1);
-#endif
-        };
         library(notFolder);
         {
             Rig s;
             CHECK(s.data("live.message").rfind("Cannot read", 0) == 0, "an unreadable library said \"%s\"", s.data("live.message").c_str());
         }
+        library(tmp / "Library");
+    }
+
+    // Without Yamaha's packs FSVR starts on the Templates' Init Patch, says what is missing, and still plays what a
+    // session holds. Importing the packs installs them for the next instance.
+    {
+        const fs::path home = tmp / "Bare", none = home / "No packs", presets = fs::u8path(FSVR_PACKS_SOURCE);
+        fs::create_directories(none);
+        fs::create_directories(home / "Library");
+        library(home / "Library");   // no Init Patch of an earlier check
+        std::string session;
+        {
+            Rig s;
+            s.set("perf.program", 4);
+            CHECK(s.until([&] { return s.data("perf.name") == "Snow Decay"; }), "A005 did not load for the session");
+            s.proc->saving();
+            session = s.st->save();
+        }
+        packsIn(none.u8string());
+        {
+            Rig s;
+            CHECK(s.until([&] { return s.data("perf.name") == "Init Patch" && s.data("live.lcd.perf") == "Init Patch"; }),
+                  "without the packs it starts on \"%s\"", s.data("perf.name").c_str());
+            const double hz = pitchOf(s);
+            CHECK(hz > 255 && hz < 270, "without the packs the Init Patch plays C4 at %.1f Hz", hz);
+            CHECK(s.data("opt.init_name") == "Init Patch (Templates)", "the Init Patch reads \"%s\" without the packs", s.data("opt.init_name").c_str());
+            CHECK(bankNames(s).rfind("Templates\n", 0) == 0, "without the packs the banks are \"%s\"", bankNames(s).c_str());
+            s.set("browse.bank", 0);
+            CHECK(s.until([&] { return s.data("live.browse.empty").rfind("Not installed", 0) == 0; }) && s.lines("live.browse.perf.list") == 0,
+                  "the factory bank lists %d performances and says \"%s\"", s.lines("live.browse.perf.list"), s.data("live.browse.empty").c_str());
+            // a host's number for a factory or a Bonus preset changes nothing, and is not taken for a Template's
+            s.set("perf.program", 141);
+            s.set("fseq.bank", 1);
+            s.set("fseq.number", 7);
+            s.set("part.bank.p1", 3);
+            s.midi({0xB0, 0, 63});
+            s.midi({0xB0, 32, 68});
+            s.midi({0xC0, 3});
+            s.until([] { return false; }, 300);
+            CHECK(s.data("perf.name") == "Init Patch", "a number of a bank that is not there loaded \"%s\"", s.data("perf.name").c_str());
+            s.st->setData("patch.import", (presets / ".." / ".." / "presets" / "performances").u8string());
+            CHECK(s.until([&] { return s.data("live.message").find("which is not installed") != std::string::npos; }, 20000),
+                  "performances that play factory voices said \"%s\"", s.data("live.message").c_str());
+            s.st->setData("opt.request", "init_patch");
+            CHECK(s.until([&] { return s.data("perf.name") == "Init Patch"; }), "Init left \"%s\"", s.data("perf.name").c_str());
+            s.st->load(session);
+            CHECK(s.until([&] { return s.data("perf.name") == "Snow Decay"; }), "a session came back as \"%s\" without the packs", s.data("perf.name").c_str());
+            s.proc->saving();
+            State saved(skinParams(*s.skin));
+            saved.load(session);
+            CHECK(!saved.data("fsvr.engine").empty() && s.data("fsvr.engine") == saved.data("fsvr.engine"), "the session's engine state changed without the packs");
+            // a pack that only has the title is an ordinary one
+            synp::zip::Entry about{"pack.json", {}};
+            const std::string title = R"({"schema": 2, "title": "FS1R Bonus"})";
+            about.data.assign(title.begin(), title.end());
+            const std::string init = bytes(presets / ".." / ".." / "presets" / "templates.syx");
+            writeBytes(tmp / "mine.synpack", synp::zip::write({about, {"Mine.syx", std::vector<uint8_t>(init.begin(), init.end())}}));
+            s.st->setData("patch.import", (tmp / "mine.synpack").u8string());
+            CHECK(s.until([&] { return fs::exists(home / "Library" / "FS1R Bonus.synpack"); }) && !fs::exists(none / "FS1R Bonus.synpack"), "a pack called FS1R Bonus went in as Yamaha's");
+            s.st->setData("patch.import", (presets / "Yamaha FS1R.synpack").u8string() + "\n" + (presets / "FS1R Bonus.synpack").u8string());
+            CHECK(s.until([&] { return s.data("live.message").find("Installed FS1R Bonus") != std::string::npos; }, 20000), "importing the packs said \"%s\"", s.data("live.message").c_str());
+            CHECK(bytes(none / "Yamaha FS1R.synpack") == bytes(presets / "Yamaha FS1R.synpack") && bytes(none / "FS1R Bonus.synpack") == bytes(presets / "FS1R Bonus.synpack") &&
+                      !fs::exists(home / "Library" / "Yamaha FS1R.synpack"), "the packs are not in the Packs folder");
+        }
+        {
+            Rig s;   // the next instance has them
+            CHECK(s.until([&] { return s.data("live.lcd.perf") == "A001 Zap !"; }), "with the packs installed it starts on \"%s\"", s.data("live.lcd.perf").c_str());
+            CHECK(bankNames(s).rfind(builtins, 0) == 0, "with the packs installed the banks are \"%s\"", bankNames(s).c_str());
+        }
+        packsIn("");
+        {
+            Rig s;   // and with no folder, those the plug-in was built with
+            const char* first = FSVR_EMBED_PACKS ? "Zap !" : "Init Patch";
+            CHECK(s.until([&] { return s.data("perf.name") == first; }), "with no Packs folder it starts on \"%s\", not \"%s\"", s.data("perf.name").c_str(), first);
+        }
+        packsIn(FSVR_PACKS_SOURCE);
         library(tmp / "Library");
     }
 

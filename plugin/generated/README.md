@@ -2,7 +2,7 @@
 
 Every file in this folder but one is written by a tool. **Do not hand-edit them.** An edit here survives until the next time someone runs the generator, then disappears without warning, and the diff that removes it will look like the generator is broken.
 
-They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three sound packs, the effect presets and the contributors in the binary (`hollow_embed_files`); the parameter descriptions are what the editor's params and their sysex table in `plugin/skin` were made from.
+They are committed rather than built, so the plugin needs no Python at build time. `plugin/CMakeLists.txt` embeds the three sound packs (Yamaha's two unless `FSVR_EMBED_PACKS` is off), the effect presets and the contributors in the binary (`hollow_embed_files`); the parameter descriptions are what the editor's params and their sysex table in `plugin/skin` were made from.
 
 | File | Generator | Source |
 |---|---|---|

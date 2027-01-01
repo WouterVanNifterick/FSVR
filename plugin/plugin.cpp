@@ -454,8 +454,9 @@ class Fsvr final : public hollow::Processor {
 public:
     explicit Fsvr(State& s) : st(s), base(s.size(), 0), sel(s.size(), 0), fields(s.size()) {
         buildFields();
-        factory = packs()[0].bank;
-        for (size_t k = 1; k < packs().size(); ++k) lib.builtin.push_back(packs()[k].bank);
+        factory = (*packs)[0].bank;
+        for (size_t k = 1; k < packs->size(); ++k)
+            if (!(*packs)[k].bank.empty()) lib.builtin.push_back((*packs)[k].bank);
         dev.setSampleRate(fsvr::ENGINE_RATE);
         // A fresh instance is what its params say (FSVR's init performance and voice): the engine takes
         // them as whole bulks, over its own init images for the bytes no param names.
@@ -475,10 +476,13 @@ public:
         readOptions();
         fxLoad();
         // What the LCD and the browser name is what plays: the worker's first look loads the Init Patch (Options), else
-        // that factory performance (A001), unless a session arrives first. The standalone's app brings back the state
+        // the factory's (chooseStart), unless a session arrives first. The standalone's app brings back the state
         // it closed with as a session: Load Last Patch keeps it, and otherwise the Init Patch plays over it (restore).
         if (const std::string init = initFile(); !init.empty()) startup = init;
-        else sel[(size_t)perfProgram] = std::nan("");
+        else {
+            if (factory.empty() && get(perfBank) != 1) chooseStart();
+            sel[(size_t)perfProgram] = std::nan("");
+        }
         st.setData("library.dir", (std::filesystem::u8path(lib.dir) / "").u8string());
         st.setData("fsvr.version", FSVR_VERSION);   // the About box's header
         st.setData("fsvr.contributors", contributors());
@@ -612,8 +616,14 @@ private:
     Model model;
     std::array<std::array<uint8_t, 608>, 4> corners[4];
     int lastCorner[4] = {0, 0, 0, 0};  // the corner the pages show with Edit All
-    Bank factory;
     Library lib;
+    struct BuiltinPack {
+        Bank bank;
+        fsvr::Files files;
+    };
+    using Packs = std::array<BuiltinPack, 3>;
+    const std::shared_ptr<const Packs> packs = readPacks();   // from beside lib's folder
+    Bank factory;   // empty while its pack is not installed
     std::mutex ctl;
     unsigned loadsSeen = 0;
     double hostRate = fsvr::ENGINE_RATE;
@@ -657,7 +667,7 @@ private:
     int speedSent = -1, filter32Sent = -1, polySent = -1, fxBypassSent = 0, panicSent = 0;   // the audio thread's: the speed, filter voices, polyphony, bypass and panic the engine has
     double gainSent = -1;                                    // and the Master Volume it has
     bool standalone = st.data("live.standalone") == "1";   // the format layer says so before we start
-    std::string startup;               // the patch file a fresh instance plays first, if not A001
+    std::string startup;               // the patch file a fresh instance plays first, if not chooseStart's
     bool restoredOnce = false;         // a session has come back since we started
     const std::chrono::steady_clock::time_point created = std::chrono::steady_clock::now();
 
@@ -1397,7 +1407,8 @@ private:
                         (tabShown < 2 && (get(browseCategory) != 0 || get(browseSimilar[tabShown]) != 0));
         if ((get(browseFiltered) != 0) != on) put(browseFiltered, on);
         const char* kinds[3] = {"performances", "voices", "Fseqs"};
-        const std::string says = on ? "Nothing matches. Clear Filters shows every preset again" : std::string("No ") + kinds[tabShown] + " in this bank";
+        const std::string says = factory.empty() && chosenBank().bank < 0 && get(browseAll) == 0 ? "Not installed. Import Yamaha FS1R.synpack, then reopen FSVR"
+                               : on ? "Nothing matches. Clear Filters shows every preset again" : std::string("No ") + kinds[tabShown] + " in this bank";
         if (st.data("live.browse.empty") != says) st.setData("live.browse.empty", says);
         if (const std::string shown = "by " + std::to_string(get(browseStarred) != 0) + searched; shown != counted) counted = shown, countRows();
     }
@@ -1465,20 +1476,75 @@ private:
         writeRows();
     }
 
-    // The sound packs built into the plug-in (tools/make_packs.py), read once for every instance: the factory's presets,
-    // then the banks the library lists first, Yamaha's Bonus Tool Pack and the Templates.
-    struct BuiltinPack {
-        Bank bank;
-        fsvr::Files files;
-    };
-    static const std::array<BuiltinPack, 3>& packs() {
-        static const std::array<BuiltinPack, 3> all = [] {
-            std::array<BuiltinPack, 3> out;
-            const char* const names[] = {"Yamaha FS1R", "FS1R Bonus", "Templates"};
-            for (size_t k = 0; k < out.size(); ++k) out[k].bank = fsvr::readPack(factoryBytes((names[k] + std::string(".synpack")).c_str()), names[k], out[k].files);
-            return out;
-        }();
-        return all;
+    // The sound packs of the built-in banks (tools/make_packs.py): the factory's presets, then the banks the library
+    // lists first, Yamaha's Bonus Tool Pack and the Templates. Yamaha's two are files in the Packs folder, else the
+    // plug-in's own when it was built with them; one in neither place is an empty bank.
+    static constexpr const char* kPacks[] = {"Yamaha FS1R", "FS1R Bonus", "Templates"};
+    static constexpr size_t kYamahas = 2;   // the first two
+
+    // Another pack of the same title is not Yamaha's: a preset's number is its place, so they all have to be there.
+    static bool complete(size_t k, const Bank& b) {
+        return k == 0 ? b.perfs.size() == 384 && b.voices.size() == 1408 && b.fseqs.size() == 90 : k == 1 ? b.perfs.size() == 512 : !b.empty();
+    }
+
+    // FSVR_PACKS, "" when it is not set. With it only its folder counts, not what the plug-in was built with.
+    static std::string packsOverride() {
+#if defined(_MSC_VER)
+#pragma warning(suppress : 4996)
+#endif
+        const char* env = std::getenv("FSVR_PACKS");
+        return env ? env : "";
+    }
+    std::filesystem::path packFile(size_t k) const {   // <Documents>/FSVR/Packs/Yamaha FS1R.synpack
+        const std::string dir = packsOverride();
+        return std::filesystem::u8path(dir.empty() ? optionsFile("Packs") : dir) / (kPacks[k] + std::string(".synpack"));
+    }
+
+    // Read once for every instance, and again for a new one when a file came, went or changed.
+    std::shared_ptr<const Packs> readPacks() const {
+        static std::mutex m;
+        static std::string was;
+        static std::shared_ptr<const Packs> read;
+        const bool embedded = packsOverride().empty();
+        std::string stamp = embedded ? "embedded\n" : "";
+        for (size_t k = 0; k < kYamahas; ++k) {
+            std::error_code ec;
+            const std::filesystem::path file = packFile(k);
+            const auto size = std::filesystem::file_size(file, ec);
+            if (!ec) stamp += file.u8string() + "|" + std::to_string(size) + "|" + std::to_string((long long)std::filesystem::last_write_time(file, ec).time_since_epoch().count());
+            stamp += "\n";
+        }
+        std::lock_guard<std::mutex> g(m);
+        if (read && stamp == was) return read;
+        auto all = std::make_shared<Packs>();
+        for (size_t k = 0; k < all->size(); ++k) {
+            BuiltinPack& p = (*all)[k];
+            std::vector<uint8_t> zip;
+            if (k < kYamahas && readFile(packFile(k).u8string(), zip)) p.bank = fsvr::readPack(zip, kPacks[k], p.files);
+            if (!complete(k, p.bank) && (embedded || k >= kYamahas)) p.bank = fsvr::readPack(factoryBytes((kPacks[k] + std::string(".synpack")).c_str()), kPacks[k], p.files);
+            if (!complete(k, p.bank)) p = {}, p.bank.name = kPacks[k];
+        }
+        was = stamp;
+        return read = all;
+    }
+
+    // Takes Yamaha's packs out of the files of an import and puts them in the Packs folder, for the next instance to
+    // read: its banks are numbered as it starts. What it did, for the status line.
+    std::string installPacks(std::vector<std::string>& files) {
+        std::string says;
+        for (size_t i = 0; i < files.size();) {
+            std::vector<uint8_t> zip;
+            fsvr::Files rest;
+            size_t k = kYamahas;
+            if (std::filesystem::u8path(files[i]).extension() == ".synpack" && readFile(files[i], zip))
+                k = (size_t)(std::find(kPacks, kPacks + kYamahas, fsvr::packTitle(zip)) - kPacks);
+            if (k == kYamahas || !complete(k, fsvr::readPack(zip, kPacks[k], rest))) { ++i; continue; }
+            std::error_code ec;
+            std::filesystem::create_directories(packFile(k).parent_path(), ec);
+            says += (says.empty() ? "" : "; ") + (writeFile(packFile(k).u8string(), zip) ? std::string("Installed ") + kPacks[k] + ". Reopen FSVR to use it" : "Cannot write " + packFile(k).u8string());
+            files.erase(files.begin() + (std::ptrdiff_t)i);
+        }
+        return says;
     }
 
     // ---- Play --------------------------------------------------------------------------------------
@@ -1546,6 +1612,7 @@ private:
         cue(perf);
         const uint8_t* d = perf.data();
         const int k = bank && bank >= lib.banks.data() && bank < lib.banks.data() + lib.banks.size() ? (int)(bank - lib.banks.data()) : -1;
+        bool missing = false;   // it plays something of the factory's, which is not installed
         for (int p = 0; p < 4; ++p) {
             st.setData("part.bank_was.p" + std::to_string(p + 1), "");   // the lamp's record is of the voice this load replaces
             const int vb = d[192 + 52 * p + 1], prog = d[192 + 52 * p + 2];
@@ -1556,6 +1623,7 @@ private:
             const int fv = factoryVoice(vb, prog);   // -1 for bank bytes past PrK, which a hand-made performance may carry
             if (bank && perf.partVoice[p] >= 0) from(&bank->voices[(size_t)perf.partVoice[p]]);
             else if (fv >= 0 && fv < (int)factory.voices.size()) loadVoiceItem(factory.voices[(size_t)fv], p);
+            else if (fv >= 0) missing = true;
             else if (vb == 1) {
                 if (const Item* v = internal(bank, &Bank::voices, prog)) from(v);
                 else if (const int n = numbered(1, prog)) { loadVoiceItem(*lib.voice(n), p); putUser(partUser[p], userVoice[p], n); }
@@ -1568,6 +1636,7 @@ private:
             const int num = d[0x17];
             if (d[0x16] & 1) {
                 if (num < (int)factory.fseqs.size()) dev.loadSyx(factory.fseqs[(size_t)num].syx.data(), factory.fseqs[(size_t)num].syx.size(), 0, 0);
+                else missing |= (d[0x15] & 7) != 0;
             } else if (const Item* f = internal(bank, &Bank::fseqs, num)) {
                 dev.loadSyx(f->syx.data(), f->syx.size(), 0, 0);
             } else if (const int n = numbered(2, num)) {
@@ -1577,12 +1646,12 @@ private:
         }
         // The engine's Fseq loader hands a performance with no Fseq part the first part, as a load from the Fseq page wants (chooseFseq). So the performance's own part byte goes in again over it: with the part off, the Fseq's frame pitch was shifting every note on part 1.
         if (fseqPart >= 0) send(fields[(size_t)fseqPart], d);
+        if (missing && factory.empty()) message("\"" + trimmed(perf.name) + "\" plays sounds of the Yamaha FS1R bank, which is not installed");
     }
 
     void loadPartVoice(int p) {
-        const int vb = (int)get(partBank[p]);
-        const Item* it = vb == 1 ? lib.voice(userVoice[p])
-                       : factoryVoice(vb, (int)get(partProgram[p]) - 1) >= 0 ? &factory.voices[(size_t)factoryVoice(vb, (int)get(partProgram[p]) - 1)] : nullptr;
+        const int vb = (int)get(partBank[p]), fv = factoryVoice(vb, (int)get(partProgram[p]) - 1);
+        const Item* it = vb == 1 ? lib.voice(userVoice[p]) : fv >= 0 && fv < (int)factory.voices.size() ? &factory.voices[(size_t)fv] : nullptr;
         if (!it) return;
         cue(*it);
         dev.allNotesOff();
@@ -1625,11 +1694,11 @@ private:
     }
 
     // The U number of a program, bank << 14 | its number less 1, in list 0 performances, 1 voices, 2 Fseqs; 0 if there is none.
-    // Bank 63, the unit's own MSB, is the Bonus bank, the library's first.
+    // Bank 63, the unit's own MSB, is the Bonus bank, the one built in with sections.
     int numbered(int list, int program) const {
         for (int k = 0; program >= 0 && k < (int)lib.banks.size(); ++k) {
             const Bank& b = lib.banks[(size_t)k];
-            if ((k ? synp::bankNumber(b.name) : 0x3F) != program >> 14) continue;
+            if ((b.path.empty() && !b.sections.empty() ? 0x3F : synp::bankNumber(b.name)) != program >> 14) continue;
             const std::vector<Item>& items = list == 0 ? b.perfs : list == 1 ? b.voices : b.fseqs;
             const auto it = std::find_if(items.begin(), items.end(), [&](const Item& i) { return i.program == (program & 0x3FFF) + 1; });
             return lib.number(list == 0 ? lib.perfs : list == 1 ? lib.voices : lib.fseqs, k, (int)(it - items.begin()));
@@ -2038,6 +2107,8 @@ private:
         if (folder && paths.size() == 1) name = std::filesystem::u8path(paths[0]).filename().u8string();
         if (!importPaths(paths, files, err)) { message(err); return; }
         if (files.empty()) { message("Nothing FSVR can read in " + name + ": no files in it"); return; }
+        const std::string installed = installPacks(files);
+        if (files.empty()) { message(installed); return; }
         if (files.size() == 1 && !folder && !fseqFirst && isPreset(files[0])) return importPreset(files[0]);
         Report report;
         std::lock_guard<std::mutex> g(ctl);
@@ -2056,6 +2127,7 @@ private:
         if (made.size() > 1) more = ", and " + std::to_string(made.size() - 1) + " more as banks of their own";   // FS1R dumps
         if (!err.empty()) more += "; " + err;
         if (!notes.empty()) more += "; " + notes;
+        if (!installed.empty()) more += "; " + installed;
         message("Imported \"" + b.name + "\": " + std::to_string(b.perfs.size()) + " performances, " + std::to_string(b.voices.size()) +
                 " voices, " + std::to_string(b.fseqs.size()) + " Fseqs" + more);
         if (!b.fseqs.empty() && (fseqFirst || (b.perfs.empty() && b.voices.empty()))) {
@@ -2306,12 +2378,12 @@ private:
 
     void openSearch() {
         std::vector<std::string> files;
-        for (auto& p : packs())
+        for (auto& p : *packs)
             for (auto& f : p.files)
                 if (fsvr::isRaw(f.first)) files.push_back(p.bank.name + "/" + f.first);
-        auto read = [](const std::string& file, std::vector<uint8_t>& out) {   // "Templates/pack.json", and the presets' own
+        auto read = [packs = packs](const std::string& file, std::vector<uint8_t>& out) {   // "Templates/pack.json", and the presets' own
             const size_t slash = file.find('/');
-            for (auto& p : packs())
+            for (auto& p : *packs)
                 if (const auto f = p.files.find(file.substr(slash + 1)); p.bank.name == file.substr(0, slash) && f != p.files.end()) {
                     out = f->second;
                     return true;
@@ -2493,7 +2565,7 @@ private:
     std::string initName() {
         std::vector<uint8_t> raw;
         const std::string init = initFile();
-        if (init.empty() || !readFile(init, raw)) return "A001 Zap ! (factory)";
+        if (init.empty() || !readFile(init, raw)) return factory.empty() ? "Init Patch (Templates)" : "A001 Zap ! (factory)";
         PatchFile f;
         const std::string name = readPatchFile(raw, f) ? trimmed(f.name) : std::string();
         return name.empty() ? "Untitled" : name;
@@ -2510,12 +2582,20 @@ private:
         syncBrowse();
     }
 
-    // The Init Patch, or the factory's A001 when none is set: under ctl.
+    // What plays when no Init Patch is set: the factory's A001, or the first of the Templates, the last bank built in,
+    // while the factory's are not installed.
+    void chooseStart() {
+        if (factory.empty()) putUser(perfUser, userPerf, lib.number(lib.perfs, (int)lib.builtin.size() - 1, 0));
+        else put(perfProgram, 0);
+        put(perfBank, factory.empty() ? 1 : 0);
+    }
+
+    // The Init Patch, or what plays without one: under ctl.
     void playInitPatch() {
         if (const std::string init = initFile(); !init.empty()) return playInit(init);
-        put(perfProgram, 0);
-        put(perfBank, 0);
-        loadFactoryPerf(0);
+        chooseStart();
+        if (factory.empty()) loadUserPerf(userPerf);
+        else loadFactoryPerf(0);
     }
 
     // ---- effect presets ------------------------------------------------------------------------------
@@ -2694,7 +2774,7 @@ private:
             std::error_code ec;
             for (const char* name : {kInit, kInitOld}) std::filesystem::remove(std::filesystem::u8path(optionsFile(name)), ec);
             st.setData("opt.init_name", initName());
-            message("The Init Patch is the factory's A001 Zap ! again");
+            message("The Init Patch is " + initName() + " again");
         } else if (r == "init_patch") {   // the Init Patch, the system settings left alone
             playInitPatch();
             message("The Init Patch loaded");

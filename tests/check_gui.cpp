@@ -303,8 +303,10 @@ int main() {
     fs::create_directories(tmp / "Library");
 #ifdef _WIN32
     _putenv_s("FSVR_LIBRARY", (tmp / "Library").u8string().c_str());
+    _putenv_s("FSVR_PACKS", FSVR_PACKS_SOURCE);
 #else
     setenv("FSVR_LIBRARY", (tmp / "Library").u8string().c_str(), 1);
+    setenv("FSVR_PACKS", FSVR_PACKS_SOURCE, 1);
 #endif
     {
         Ui u;
@@ -3547,6 +3549,24 @@ int main() {
         }
         CHECK(dials > 100 && drops > 30 && toggles > 10, "the sweep found only %d dials, %d dropdowns, %d toggles", dials, drops, toggles);
         std::printf("check_gui: swept %d dials and faders, %d dropdowns and %d toggles on %zu pages\n", dials, drops, toggles, sizeof pages / sizeof pages[0]);
+        u.proc.reset();
+    }
+    {   // the browser without Yamaha's packs: it says what to import, and Init and the arrows stay in the Templates
+#ifdef _WIN32
+        _putenv_s("FSVR_LIBRARY", (tmp / "Bare" / "Library").u8string().c_str());
+        _putenv_s("FSVR_PACKS", (tmp / "Bare" / "Packs").u8string().c_str());
+#else
+        setenv("FSVR_LIBRARY", (tmp / "Bare" / "Library").u8string().c_str(), 1);
+        setenv("FSVR_PACKS", (tmp / "Bare" / "Packs").u8string().c_str(), 1);
+#endif
+        Ui u;
+        CHECK(u.until([&] { return u.data("live.lcd.perf") == "Init Patch"; }), "without the packs the LCD reads \"%s\"", u.data("live.lcd.perf").c_str());
+        u.click("tab_browser");
+        u.row("pages/library/banks", 0);
+        CHECK(u.until([&] { return u.data("live.browse.empty").find("Import Yamaha FS1R.synpack") != std::string::npos; }), "the empty factory bank says \"%s\"", u.data("live.browse.empty").c_str());
+        u.shot("library_no_packs");
+        u.row("pages/library/banks", 1);
+        CHECK(u.until([&] { return u.lines("live.browse.perf.list") == 7; }), "the Templates list %d performances", u.lines("live.browse.perf.list"));
         u.proc.reset();
     }
     fs::remove_all(tmp, ec);
