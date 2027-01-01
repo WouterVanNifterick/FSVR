@@ -397,6 +397,11 @@ Bank readPack(const std::vector<uint8_t>& zip, const std::string& name, Files& f
     return b;
 }
 
+std::string packTitle(const std::vector<uint8_t>& zip) {
+    Pack pack;
+    return readPack(zip, pack) ? pack.title() : "";
+}
+
 // A pack's bank, read once for every instance until its file, as stamp tells it, changes.
 static Bank packBank(const fs::path& file, const std::string& stamp, std::string& error) {
     static std::mutex m;

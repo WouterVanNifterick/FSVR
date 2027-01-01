@@ -24,7 +24,7 @@ class Adapter final : public synp::Adapter {
 public:
     explicit Adapter(std::shared_ptr<const Bank> f) : factory(std::move(f)) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "3"; }
+    std::string version() const override { return factory->empty() ? "3 no factory" : "3"; }   // what it says of a performance takes the factory's voices
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -95,7 +95,7 @@ bool LibrarySearch::open(const std::string& userData, const std::string& folder,
     const auto play = [presets](const synp::AnalyserItem& it, int key, int velocity, double seconds, synp::Sound& out) {
         return playNote(*presets, it, key, velocity, seconds, out);
     };
-    c.analysers = {synp::characterAnalyser(play, "1")};   // another when the engine sounds different
+    c.analysers = {synp::characterAnalyser(play, presets->empty() ? "1 no factory" : "1")};   // another when the engine sounds different
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";
