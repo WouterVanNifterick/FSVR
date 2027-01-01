@@ -37956,11 +37956,11 @@
   "host": false
  },
  {
-  "id": "midi.local",
-  "name": "FS1R Link Local",
+  "id": "midi.mute",
+  "name": "FS1R Link Mute",
   "min": 0,
   "max": 1,
-  "default": 1,
+  "default": 0,
   "steps": 1,
   "labels": [
    "Off",

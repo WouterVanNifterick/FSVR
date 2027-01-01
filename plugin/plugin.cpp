@@ -587,7 +587,7 @@ public:
         used = 0;
         if (at < frames) dev.process(out[0] + at, out[1] + at, frames - at);
         lk = {};
-        if (link.sends() && get(midiLocal) == 0)   // Local off: the FS1R is what sounds
+        if (link.sends() && get(midiMute) != 0)   // the FS1R is what sounds
             for (int c = 0; c < 2; ++c) std::fill(out[c], out[c] + frames, 0.0f);
         const size_t r = ringAt;
         for (int i = 0; i < frames; ++i) ring[(r + (size_t)i) % ring.size()] = 0.5f * (out[0][i] + out[1][i]);
@@ -729,7 +729,7 @@ private:
     Model unit;                        // what that FS1R holds, as far as the link has told it
     std::atomic<bool> apart{false};    // the engine took a message the FS1R did not, and the worker has yet to read it back
     std::atomic<bool> linkStale{true}; // the switch or a port choice changed: the worker looks at the ports again
-    int midiLink = -1, midiOut = -1, midiIn = -1, midiDevice = -1, midiThru = -1, midiSync = -1, midiLocal = -1;
+    int midiLink = -1, midiOut = -1, midiIn = -1, midiDevice = -1, midiThru = -1, midiSync = -1, midiMute = -1;
     int fxAt[3] = {-1, -1, -1};        // the three effect types' bytes in the performance
     bool widePerf[400] = {};           // the performance's bytes that start a two-byte parameter
     std::vector<std::string> outPorts, inPorts;   // the two port menus' rows after Off
@@ -803,7 +803,7 @@ private:
         }
         for (int c = 0; c < 16; ++c) bankMsb[c] = bankLsb[c] = -1;
         midiLink = P("midi.link"); midiOut = P("midi.out"); midiIn = P("midi.in"); midiDevice = P("midi.device");
-        midiThru = P("midi.thru"); midiSync = P("midi.sync"); midiLocal = P("midi.local");
+        midiThru = P("midi.thru"); midiSync = P("midi.sync"); midiMute = P("midi.mute");
         for (int k = 0; k < 3; ++k)
             if (fxType[k] >= 0) fxAt[k] = fields[(size_t)fxType[k]].off;
     }

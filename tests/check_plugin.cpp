@@ -2447,16 +2447,16 @@ int main() {
         x.st->setData("midi.request", "get.system");
         CHECK(sameSystem(), "Receive System left FSVR with other system settings, or the FS1R's device number");
 
-        // Local off: FSVR plays the FS1R and is silent itself
-        x.set("midi.local", 0);
+        // muted, FSVR plays the FS1R and is silent itself
+        x.set("midi.mute", 1);
         x.run(4);
         x.peak = 0;
         x.midi({0x90, 60, 100});
         x.run(20);
-        CHECK(x.peak == 0, "Local off left FSVR sounding (%g)", x.peak);
-        x.set("midi.local", 1);
+        CHECK(x.peak == 0, "Mute left FSVR sounding (%g)", x.peak);
+        x.set("midi.mute", 0);
         x.run(20);
-        CHECK(x.peak > 0, "Local on, FSVR is silent");
+        CHECK(x.peak > 0, "FSVR stayed silent with Mute off");
         x.midi({0x80, 60, 0});
         x.run(4);
 

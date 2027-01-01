@@ -56,7 +56,7 @@
     "image": "buttons/toggle_row"
    },
    "text": {
-    "text": "Connect to a real FS1R",
+    "text": "Connect to FS1R",
     "font": "caption_grey_12",
     "valign": "middle"
    },
@@ -388,7 +388,7 @@
     "image": "buttons/toggle_row"
    },
    "text": {
-    "text": "Pass MIDI input on to the FS1R",
+    "text": "MIDI input pass-through",
     "font": "caption_grey_12",
     "valign": "middle"
    },
@@ -419,7 +419,7 @@
     "image": "buttons/toggle_row"
    },
    "text": {
-    "text": "Send edits and loads to the FS1R",
+    "text": "Transmit edits from FSVR",
     "font": "caption_grey_12",
     "valign": "middle"
    },
@@ -439,7 +439,7 @@
   },
   {
    "type": "button",
-   "name": "local",
+   "name": "mute",
    "rect": [
     16,
     248,
@@ -450,7 +450,7 @@
     "image": "buttons/toggle_row"
    },
    "text": {
-    "text": "FSVR sounds too",
+    "text": "Mute FSVR output",
     "font": "caption_grey_12",
     "valign": "middle"
    },
@@ -465,8 +465,8 @@
     2,
     2
    ],
-   "param": "midi.local",
-   "tip": "Off, FSVR is silent while the port to the FS1R is open: the FS1R is what plays"
+   "param": "midi.mute",
+   "tip": "FSVR is silent while the port to the FS1R is open: the FS1R is what plays"
   },
   {
    "type": "plate",
