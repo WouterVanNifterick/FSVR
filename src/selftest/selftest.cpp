@@ -1817,6 +1817,31 @@ int selftest(Synth& S) {
       for (int k = 0; k < SR / 8; k++) { T->render(&l, &r, 1); still = still && c->op[0].walk == w; lo = std::min(lo, c->last); hi = std::max(hi, c->last); }
       ck("walk: at bandwidth register 0 the walk stands still and the operator is a sine", still && w != 0 && hi > 0 && fabs(hi + lo) < 1e-3 * hi); }
 
+    // An unvoiced frequency EG sweeping past the top of the range stays there, as a voiced one does. It used to run on
+    // and fold back as a beep (4 Op Clav, op 6). One note is the scalar loop, sixteen the lane kernel.
+    { bool top = true, back = true;
+      for (int notes : {1, 16}) {
+          auto T = std::make_unique<Synth>(); init_perf(T->perf); Part& pt = T->perf.part[0]; Voice& V = pt.voice;
+          pt.p[1] = 2; pt.p[4] = 0x10;
+          init_blank_voice(V.raw);
+          uint8_t* q = V.raw + 112 + 35;
+          q[1] = 20; q[2] = 45; q[4] = 10; q[7] = 90; q[8] = 50; q[9] = 20; q[11] = 99; q[13] = q[14] = q[15] = 99;   // 9 kHz, Freq EG Init +40
+          decode_voice(V);
+          for (int k = 0; k < notes; k++) T->midi_in(0x90, 48 + k, 127);
+          float l, r; std::vector<double> was;
+          auto steps = [&](double want) {
+              was.clear(); for (auto& c : T->ch) was.push_back(c.op[0].nphase);
+              T->render(&l, &r, 1);
+              int n = 0; bool ok = true; size_t i = 0;
+              for (auto& c : T->ch) { const double d = c.op[0].nphase - was[i++]; if (c.active) { n++; ok = ok && fabs(d - floor(d) - want) < 1e-9; } }
+              return ok && n == notes; };
+          for (int k = 0; k < 8; k++) T->render(&l, &r, 1);
+          top = top && steps(op_hz(op_increment(32767)) / SR);
+          for (int k = 0; k < SR; k++) T->render(&l, &r, 1);
+          back = back && steps(op_hz(op_increment((20 * 256 + 45 * 2) * 4 + 0x28ED)) / SR); }
+      ck("unvoiced: a frequency EG past the top of the range stays at the top", top);
+      ck("unvoiced: and comes back down to the centre", back); }
+
     // The unvoiced carriers and their walks run free per channel (keep_unvoiced). MEASURED on the FS1R, a mono part's notes land on one channel whose carrier never stopped, and at bandwidth 0 the level the frozen walk stood at repeats over its notes.
     // One unvoiced operator at 1 kHz, mono.
     { auto make = [](int bw, int level) {

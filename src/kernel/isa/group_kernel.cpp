@@ -182,7 +182,7 @@ void decode_op(Group& G, int l, int o) {
 void load_ctl(Group& G, int l, int o) {
     Op& P = G.op[o]; const OpState& s = G.chan[l]->op[o];
     P.inc[l] = (int32_t)s.inc; P.word[l] = s.word; P.fop[l] = s.fop; P.fw[l] = s.fw; P.wl7[l] = s.wl7; P.ratio[l] = s.ratio;
-    P.att[l] = s.att; P.uatt[l] = s.uatt; P.ninc[l] = s.ninc; P.ucoef[l] = s.ucoef; P.udrift[l] = s.udrift; P.uwidth[l] = s.uwidth;
+    P.att[l] = s.att; P.uatt[l] = s.uatt; P.ustep[l] = s.ustep; P.ninc[l] = s.ninc; P.ucoef[l] = s.ucoef; P.udrift[l] = s.udrift; P.uwidth[l] = s.uwidth;
     P.formB[l] = (G.voice[l]->v[o].form == 5 || G.voice[l]->v[o].form == 6) ? (double)(s.ratio + 1) : 1.0;
 }
 
@@ -228,7 +228,7 @@ void gather(Group& G) {
             P.sine[l] = ~0ull; P.all[l] = P.odd[l] = P.res[l] = P.frmt[l] = 0; P.winAt[l] = 0; P.skirt[l] = 0; P.dc[l] = 0.f; P.formA[l] = P.formB[l] = 1;
             P.uegStage[l] = 5; P.uegCur[l] = P.uegTarget[l] = -200; P.uegRate[l] = P.uegHold[l] = 0; P.uegRising[l] = 0;
             P.ufegStage[l] = 2; P.ufegHold[l] = 0; P.ufegCur[l] = P.ufegTarget[l] = P.ufegKatt[l] = P.ufegKdec[l] = 0;
-            P.uatt[l] = P.ninc[l] = P.ucoef[l] = P.udrift[l] = P.uwidth[l] = 0; P.rng[l] = 1; P.lp0[l] = P.lp1[l] = P.walk[l] = P.nphase[l] = 0;
+            P.uatt[l] = P.ustep[l] = P.ninc[l] = P.ucoef[l] = P.udrift[l] = P.uwidth[l] = 0; P.rng[l] = 1; P.lp0[l] = P.lp1[l] = P.walk[l] = P.nphase[l] = 0;
             P.inFb[l] = P.inCb[l] = P.inH[l] = P.inS[l] = P.toH[l] = P.sClr[l] = P.sAdd[l] = P.toFb[l] = P.carrier[l] = 0;
             P.out[l] = 0;
         }
@@ -392,7 +392,7 @@ void render_group(Group& G, int n) {
                 if (P.ufegOn) {
                     const int m = movemask(um) & P.ufegOn;
                     for (int l = 0; l < W; l++) if (m >> l & 1) {
-                        ninc = setlane(ninc, l, P.ninc[l] * fm::exp2(feg_tick(P.ufegStage, P.ufegHold, P.ufegCur, P.ufegTarget, P.ufegKatt, P.ufegKdec, l) / 12.0));
+                        ninc = setlane(ninc, l, cap_step(P.ustep[l] * fm::exp2(feg_tick(P.ufegStage, P.ufegHold, P.ufegCur, P.ufegTarget, P.ufegKatt, P.ufegKdec, l) / 12.0)));
                         if (P.ufegStage[l] >= 2) P.ufegOn &= ~(1 << l);
                     }
                 }
