@@ -70,7 +70,8 @@ void refresh_op(Chan& C, const Voice& V, bool fs, int o, uint64_t serial) {
         // link-ff on a voiced partner that is not a formant operator reaches register 0x300 as link-fo, not as itself.
         else if (u.mode) nf = C.f0;
         else nf = op_hz(op_increment(C.ufreqWord[o] + C.ufbW[o] + ufmw + C.vcFreq[o][1]));
-        s.ninc = nf * fm::exp2(u.transpose / 12.0) / SR;   // the carrier's step, in turns a sample
+        s.ustep = nf * fm::exp2(u.transpose / 12.0) / SR;   // the carrier's step, in turns a sample
+        s.ninc = cap_step(s.ustep);
         // The walk (cal.h): its width the bandwidth register over 64, 0 freezing it; the drive's one-pole by the
         // skirt; the drift by the resonance, whatever the register.
         const int ureg = clampi(C.ubwReg[o] + C.vcBw[o][1], 0, 127);
@@ -167,7 +168,7 @@ double render_chan(Chan& C, const Voice& V, bool fseq, double gateDb, int ctlDec
         }
         if (ugain != 0.0) {
             double ninc = s.ninc;
-            if (s.ufeg.stage < 2) ninc *= fm::exp2(s.ufeg.tick() / 12.0);
+            if (s.ufeg.stage < 2) ninc = cap_step(s.ustep * fm::exp2(s.ufeg.tick() / 12.0));
             s.rng ^= s.rng << 13; s.rng ^= s.rng >> 17; s.rng ^= s.rng << 5;
             // The walk (cal.h): white noise on [-1, 1) through the skirt's one-pole, read two samples back and
             // lifted by the resonance's drift, places the walk's next value between the walk less its width and

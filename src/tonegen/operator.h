@@ -34,6 +34,8 @@ static inline uint32_t op_increment(double w) {
 // Ours: the phase is held at 2^32 to a cycle so that it wraps by itself; an increment in those units, and in hertz.
 static inline uint32_t op_inc32(uint32_t inc) { return inc << (32 - cal::OP_PHASE_BITS); }
 static inline double op_hz(uint32_t inc) { return inc * (double)SR / (double)(1u << cal::OP_PHASE_BITS); }
+// A noise centre's step, in turns a sample, stopped at the top of that range: past it the centre folds back down and is heard.
+static inline double cap_step(double step) { const double top = op_hz(op_increment(32767)) / SR; return step < top ? step : top; }
 // The sine and the level path go through math/fastmath.h, which is where the backend is chosen.
 static inline double fsin(double ph) { return fm::sin_turns(ph); }
 static inline float fwin(int fam, int s, double x) { double y = x * 1024.0; int i = (int)y; if (i >= 1024) return 0.f; float f = (float)(y - i); const float* w = g_win[fam][s]; return w[i] + (w[i + 1] - w[i]) * f; }
@@ -48,7 +50,7 @@ struct OpState {
     double word = 0; uint32_t inc = 0;   // the operator's frequency word and its increment (refresh_ctl)
     EG eg; FreqEG feg;
     EG ueg; FreqEG ufeg; double nphase = 0, lp[2] = {}, walk = 0; uint32_t rng = 0x12345678;   // the unvoiced carrier, in turns, and its walk
-    double att = 0, attS = 0, fop = 0, fw = 0, wl7 = 1, uatt = 0, uattS = 0, ninc = 0, ucoef = 0, udrift = 0, uwidth = 0; int bw = 0, ratio = 0;   // refresh_ctl
+    double att = 0, attS = 0, fop = 0, fw = 0, wl7 = 1, uatt = 0, uattS = 0, ustep = 0, ninc = 0, ucoef = 0, udrift = 0, uwidth = 0; int bw = 0, ratio = 0;   // refresh_ctl
     double gain = 0, gto = 0, dg = 0, ugain = 0, ugto = 0, dug = 0;   // the Fast steps' gain ramps, voiced and unvoiced (render_chan)
     double out = 0;                                                   // this sample's voiced output, for tools/wavetrace
 };
