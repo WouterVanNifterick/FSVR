@@ -1,0 +1,948 @@
+{
+ "size": [
+  480,
+  404
+ ],
+ "enter": "ok",
+ "focus": "name",
+ "fill": {
+  "image": "backgrounds/page"
+ },
+ "widgets": [
+  {
+   "type": "plate",
+   "name": "title_bar",
+   "rect": [
+    0,
+    0,
+    480,
+    30
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_fill"
+   },
+   "text": {
+    "text": "Preset Details",
+    "font": "caption_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    12,
+    1,
+    40,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "title_line",
+   "rect": [
+    0,
+    30,
+    480,
+    1
+   ],
+   "layer": 1,
+   "fill": {
+    "colour": "@dialog_title_line"
+   }
+  },
+  {
+   "type": "button",
+   "name": "close_x",
+   "rect": [
+    450,
+    2,
+    26,
+    26
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_part"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "X",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "action": {
+    "modal": ""
+   },
+   "tip": "Close"
+  },
+  {
+   "type": "plate",
+   "name": "body",
+   "rect": [
+    12,
+    40,
+    456,
+    314
+   ],
+   "layer": 0,
+   "fill": {
+    "image": "backgrounds/library_stripes"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_top",
+   "rect": [
+    0,
+    0,
+    480,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_bottom",
+   "rect": [
+    0,
+    403,
+    480,
+    1
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_left",
+   "rect": [
+    0,
+    0,
+    1,
+    404
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "rim_right",
+   "rect": [
+    479,
+    0,
+    1,
+    404
+   ],
+   "layer": 7,
+   "fill": {
+    "colour": "@dialog_rim"
+   }
+  },
+  {
+   "type": "plate",
+   "name": "name_label",
+   "rect": [
+    20,
+    52,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Name",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "name_rim",
+   "rect": [
+    121,
+    51,
+    332,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   },
+   "showIf": {
+    "param": "item.several",
+    "equals": 0
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "name",
+   "rect": [
+    122,
+    52,
+    330,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "item.new_name",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   },
+   "tip": "{data:item.max|}",
+   "showIf": {
+    "param": "item.several",
+    "equals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "several",
+   "rect": [
+    129,
+    52,
+    323,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "{data:item.title|}",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "param": "item.several",
+    "equals": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "category_label",
+   "rect": [
+    20,
+    86,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Category",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "dropdown",
+   "name": "category",
+   "rect": [
+    122,
+    90,
+    190,
+    18
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dropdown_small"
+   },
+   "text": {
+    "text": "(various)",
+    "font": "value_dark_12",
+    "valign": "middle"
+   },
+   "pad": [
+    11,
+    2,
+    21,
+    2
+   ],
+   "pressOffset": [
+    2,
+    2
+   ],
+   "captionFromItem": true,
+   "param": "item.category",
+   "items": [
+    {
+     "label": "--",
+     "value": 0
+    },
+    {
+     "label": "Piano",
+     "value": 1
+    },
+    {
+     "label": "Chromatic",
+     "value": 2
+    },
+    {
+     "label": "Organ",
+     "value": 3
+    },
+    {
+     "label": "Guitar",
+     "value": 4
+    },
+    {
+     "label": "Bass",
+     "value": 5
+    },
+    {
+     "label": "Strings",
+     "value": 6
+    },
+    {
+     "label": "Ensemble",
+     "value": 7
+    },
+    {
+     "label": "Brass",
+     "value": 8
+    },
+    {
+     "label": "Reed",
+     "value": 9
+    },
+    {
+     "label": "Pipe",
+     "value": 10
+    },
+    {
+     "label": "Synth Lead",
+     "value": 11
+    },
+    {
+     "label": "Synth Pad",
+     "value": 12
+    },
+    {
+     "label": "Synth FX",
+     "value": 13
+    },
+    {
+     "label": "Ethnic",
+     "value": 14
+    },
+    {
+     "label": "Percussive",
+     "value": 15
+    },
+    {
+     "label": "Sound FX",
+     "value": 16
+    },
+    {
+     "label": "Drums",
+     "value": 17
+    },
+    {
+     "label": "Synth Comp",
+     "value": 18
+    },
+    {
+     "label": "Vocal",
+     "value": 19
+    },
+    {
+     "label": "Combination",
+     "value": 20
+    },
+    {
+     "label": "Material Wave",
+     "value": 21
+    },
+    {
+     "label": "Sequence",
+     "value": 22
+    }
+   ],
+   "showIf": {
+    "param": "item.kind",
+    "atMost": 1
+   },
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   }
+  },
+  {
+   "type": "plate",
+   "name": "no_category",
+   "rect": [
+    129,
+    86,
+    323,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "An Fseq or a DX voice has none",
+    "font": "library_row_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "param": "item.kind",
+    "equals": 2
+   }
+  },
+  {
+   "type": "plate",
+   "name": "author_label",
+   "rect": [
+    20,
+    120,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Author",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "author_rim",
+   "rect": [
+    121,
+    119,
+    332,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "author",
+   "rect": [
+    122,
+    120,
+    330,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "item.author",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   },
+   "tip": "With several, commas between them",
+   "empty": "{data:item.author.hint|}"
+  },
+  {
+   "type": "plate",
+   "name": "tags_label",
+   "rect": [
+    20,
+    154,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Tags",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "tags_rim",
+   "rect": [
+    121,
+    153,
+    332,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "tags",
+   "rect": [
+    122,
+    154,
+    330,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "item.file_tags",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   },
+   "tip": "Commas between them. They are in the preset's file and go where it goes; My Tags stay on this computer",
+   "empty": "{data:item.file_tags.hint|}"
+  },
+  {
+   "type": "plate",
+   "name": "description_label",
+   "rect": [
+    20,
+    188,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "Description",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "description_rim",
+   "rect": [
+    121,
+    187,
+    332,
+    76
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "description",
+   "rect": [
+    122,
+    188,
+    330,
+    74
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "item.description",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "top",
+    "wrap": true
+   },
+   "pad": [
+    7,
+    5,
+    7,
+    3
+   ],
+   "multiline": true,
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   },
+   "empty": "{data:item.description.hint|}"
+  },
+  {
+   "type": "plate",
+   "name": "licence_label",
+   "rect": [
+    20,
+    270,
+    98,
+    26
+   ],
+   "layer": 3,
+   "text": {
+    "text": "License",
+    "font": "library_header_white_11",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "plate",
+   "name": "licence_rim",
+   "rect": [
+    121,
+    269,
+    332,
+    28
+   ],
+   "layer": 2,
+   "fill": {
+    "colour": "@field_rim"
+   }
+  },
+  {
+   "type": "textbox",
+   "name": "licence",
+   "rect": [
+    122,
+    270,
+    330,
+    26
+   ],
+   "layer": 3,
+   "fill": {
+    "colour": "@field_fill"
+   },
+   "key": "item.licence",
+   "editable": true,
+   "editOn": "click",
+   "text": {
+    "text": "",
+    "font": "library_field_white_12",
+    "align": "left",
+    "valign": "middle"
+   },
+   "pad": [
+    7,
+    2,
+    7,
+    0
+   ],
+   "enableIf": {
+    "param": "item.readonly",
+    "equals": 0
+   },
+   "tip": "CC BY 4.0, for example",
+   "empty": "{data:item.licence.hint|}"
+  },
+  {
+   "type": "plate",
+   "name": "read_only",
+   "rect": [
+    20,
+    302,
+    440,
+    50
+   ],
+   "layer": 3,
+   "text": {
+    "text": "{data:item.why|}.",
+    "font": "library_text_grey_10",
+    "align": "left",
+    "wrap": true
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "param": "item.readonly",
+    "atLeast": 1
+   }
+  },
+  {
+   "type": "plate",
+   "name": "note",
+   "rect": [
+    20,
+    302,
+    440,
+    50
+   ],
+   "layer": 3,
+   "text": {
+    "text": "{data:item.note|}",
+    "font": "library_text_grey_10",
+    "align": "left",
+    "wrap": true
+   },
+   "pad": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "showIf": {
+    "param": "item.readonly",
+    "equals": 0
+   }
+  },
+  {
+   "type": "button",
+   "name": "copy",
+   "rect": [
+    116,
+    366,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Copy Details",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "item.request": "copy"
+    }
+   },
+   "tip": "Copies the category, author, tags and license, to paste onto others"
+  },
+  {
+   "type": "button",
+   "name": "ok",
+   "rect": [
+    236,
+    366,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "OK",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": "",
+    "data": {
+     "item.request": "details"
+    }
+   },
+   "showIf": {
+    "param": "item.readonly",
+    "equals": 0
+   }
+  },
+  {
+   "type": "button",
+   "name": "editable",
+   "rect": [
+    236,
+    366,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Make Editable",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "data": {
+     "item.request": "editable"
+    }
+   },
+   "showIf": {
+    "param": "item.readonly",
+    "equals": 2
+   },
+   "tip": "The bank becomes a folder of its presets, which you can change"
+  },
+  {
+   "type": "button",
+   "name": "cancel",
+   "rect": [
+    356,
+    366,
+    112,
+    24
+   ],
+   "layer": 4,
+   "fill": {
+    "image": "buttons/dark_wide"
+   },
+   "press": "up",
+   "pressedTiles": true,
+   "pressOffset": [
+    1,
+    1
+   ],
+   "text": {
+    "text": "Cancel",
+    "font": "caption_white_12",
+    "align": "center",
+    "valign": "middle"
+   },
+   "pad": [
+    2,
+    1,
+    2,
+    0
+   ],
+   "action": {
+    "modal": ""
+   }
+  }
+ ]
+}

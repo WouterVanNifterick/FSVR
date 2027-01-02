@@ -960,6 +960,7 @@ struct Loader {
             w.gridH = std::max(1, px(g["cell"].items[1].num()));
             w.gridGap = px(g["gap"].num());
             w.gridParam = g["param"].str();
+            w.gridTip = g["rowTip"].str();
         }
         w.listClick = j["click"].str();
         w.picked = j["picked"].str();
@@ -973,14 +974,18 @@ struct Loader {
             w.treeSpaces = std::max(1, (int)t["spaces"].integer(2));
             w.treeIndent = px(t["indent"].num());
             w.treeImage = image(t["image"].str());
-            w.treeFolded = (int)t["tiles"][0].integer(0);
-            w.treeOpen = (int)t["tiles"][1].integer(1);
+            w.treeFolded[0] = (int)t["tiles"][0].integer(0);
+            w.treeOpen[0] = (int)t["tiles"][1].integer(1);
+            w.treeFolded[1] = (int)t["tiles"][2].integer(w.treeFolded[0]);
+            w.treeOpen[1] = (int)t["tiles"][3].integer(w.treeOpen[0]);
         }
         for (auto& c : j["columns"].items) {
             std::string a = c["align"].str();
             w.columns.push_back({px(c["width"].num()), a == "center" ? 1 : a == "right" ? 2 : 0, c["edit"].str() == "int", image(c["image"].str()), c["tileCell"].flag(),
                                  c["lookup"].str(), c["click"].str(), (int)c["steps"].integer(1), c["min"].str()});
             w.columns.back().font = font(c["font"].str());
+            w.columns.back().selectFont = font(c["selectFont"].str());
+            w.columns.back().hideZero = c["hideZero"].flag();
             if (const Json& at = c["at"]; at.items.size() == 4) {
                 w.columns.back().hasAt = true;
                 w.columns.back().at = {px(at.items[0].num()), px(at.items[1].num()), px(at.items[2].num()), px(at.items[3].num())};
@@ -999,6 +1004,7 @@ struct Loader {
         optColour("rowFill", w.hasRowFill, w.rowFill);
         optColour("selectFill", w.hasSelectFill, w.selectFill);
         optColour("pickFill", w.hasPickFill, w.pickFill);
+        w.empty = j["empty"].str();
         if (w.row.valign == 0 && j["valign"].str() == "middle") w.row.valign = 1;
         w.view = j["view"].str();
         w.vars = vars(j["vars"]);

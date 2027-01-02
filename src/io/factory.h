@@ -1,19 +1,21 @@
-// io/factory.h - the factory banks without the EPROM: the performances, voices and Fseqs the plug-in
-// embeds (plugin/generated), reached by the engine's own index numbers. A performance loaded this way
+// io/factory.h - the factory banks without the EPROM: the performances, voices and Fseqs of the sound pack
+// the plug-in embeds (plugin/generated), reached by the engine's own index numbers. A performance loaded this way
 // renders what the EPROM path renders (perfbench --check-factory proves it), so the bench and the
 // render checks run on a machine that has no image.
 #pragma once
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 #include "fsvr.h"
+#include "synp/zip.h"
 
 namespace fsvr_factory {
 
 struct Blobs {
-    std::vector<uint8_t> perfs, voices, fseqs;   // fs1r_performances.syx, fs1r_presets.syx, fs1r_fseqs.syx
+    std::vector<uint8_t> perfs, voices, fseqs;   // every dump of a kind, bank after bank
     std::string root;                            // the repository, where plugin/generated was found
 
     // The repository root is FSVR_ROOT, else the first folder holding plugin/generated among the
@@ -27,10 +29,18 @@ struct Blobs {
         for (int up = 0; up < 3; up++) { tries.push_back(dir); dir += "/.."; }
         tries.push_back("."); tries.push_back("..");
         for (auto& t : tries)
-            if (read(t + "/plugin/generated/fs1r_performances.syx", perfs) &&
-                read(t + "/plugin/generated/fs1r_presets.syx", voices) &&
-                read(t + "/plugin/generated/fs1r_fseqs.syx", fseqs)) { root = t; return true; }
+            if (std::vector<uint8_t> pack; read(t + "/plugin/generated/Yamaha FS1R.synpack", pack) && unpack(pack)) { root = t; return true; }
         return false;
+    }
+    bool unpack(const std::vector<uint8_t>& pack) {
+        std::vector<synp::zip::Entry> files;
+        if (!synp::zip::read(pack, files)) return false;
+        for (auto& f : files) {   // in the banks' order
+            const auto is = [&](const char* name) { return f.name.size() >= strlen(name) && f.name.compare(f.name.size() - strlen(name), std::string::npos, name) == 0; };
+            if (auto* to = is("/Performances.syx") ? &perfs : is("/Voices.syx") ? &voices : is("Fseqs.syx") ? &fseqs : nullptr)
+                to->insert(to->end(), f.data.begin(), f.data.end());
+        }
+        return !perfs.empty() && !voices.empty() && !fseqs.empty();
     }
     static bool read(const std::string& path, std::vector<uint8_t>& out) {
         FILE* f = fopen(path.c_str(), "rb"); if (!f) return false;

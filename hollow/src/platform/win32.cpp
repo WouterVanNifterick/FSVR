@@ -486,6 +486,7 @@ PlatformWindow* platformOpen(void* parent, Gui* gui) {
     w->tip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP, CW_USEDEFAULT,
                              CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, w->hwnd, nullptr, mod, nullptr);
     if (w->tip) tool(w, TTM_ADDTOOLW, "");
+    if (w->tip) SendMessageW(w->tip, TTM_SETMAXTIPWIDTH, 0, SHRT_MAX);   // with any width it breaks lines at "\n"
     if (!gui->skin().drops.empty()) {   // a thread the host put in the multithreaded apartment takes no drops
         w->ole = SUCCEEDED(OleInitialize(nullptr));
         w->drop = new DropTarget(w);

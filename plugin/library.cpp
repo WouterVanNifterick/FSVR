@@ -49,7 +49,7 @@ const Item* internal(const Bank* b, std::vector<Item> Bank::*list, int n) {
 }
 
 void numberByPlace(Bank& b) {
-    for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+    for (auto kind : kLists)
         for (size_t i = 0; i < (b.*kind).size(); ++i) (b.*kind)[i].program = (int)i + 1;
 }
 
@@ -173,11 +173,16 @@ static bool before(const std::string& a, const std::string& b) {
 
 static bool isPack(const fs::path& file) { return lower(file.extension().u8string()) == ".synpack"; }
 
+bool isRaw(const std::string& file) {
+    const std::string ext = lower(fs::u8path(file).extension().u8string());
+    return ext == ".syx" || ext == ".fs1";
+}
+
 // A sound pack's files, named from the folder its pack.json is in: its patches, each a folder of the zip or a .synp in
 // it, and the rest.
 struct Pack {
     std::map<std::string, synp::Patch> patches;
-    std::map<std::string, std::vector<uint8_t>> files;
+    Files files;
     std::string title() const {
         synp::json::Value v;
         const synp::json::Value* title = synp::json::parse(files.at("pack.json"), v) ? v.get("title") : nullptr;
@@ -193,18 +198,19 @@ static bool readPack(const std::vector<uint8_t>& zip, Pack& out) {
         if (fs::u8path(e.name).filename() == "pack.json") root = std::min(root, e.name.size() - 9);
     if (root == std::string::npos) return false;
     std::map<std::string, std::vector<synp::zip::Entry>> folders;
+    bool raw = false;
     std::string why;
     synp::Patch p;
     for (auto& e : entries) {
         const std::string name = e.name.substr(std::min(root, e.name.size()));
         const size_t patch = lower(name).find(".synp/");
         if (patch != std::string::npos) folders[name.substr(0, patch + 5)].push_back({name.substr(patch + 6), std::move(e.data)});
-        else if (lower(fs::u8path(name).extension().u8string()) != ".synp") out.files[name] = std::move(e.data);
+        else if (lower(fs::u8path(name).extension().u8string()) != ".synp") raw |= isRaw(name), out.files[name] = std::move(e.data);
         else if (synp::read(e.data, p, why)) out.patches[name] = std::move(p);
     }
     for (auto& [name, files] : folders)
         if (synp::fromEntries(std::move(files), p, why)) out.patches[name] = std::move(p);
-    return !out.patches.empty();
+    return raw || !out.patches.empty();
 }
 
 // A bank's patch file: in its folder, or out of its pack.
@@ -220,28 +226,42 @@ struct PatchEntry {
     }
 };
 
-// A folder's or a pack's patch files, by name.
+// A folder's patch files.
 static std::vector<PatchEntry> patchFiles(const fs::path& folder) {
     std::vector<PatchEntry> out;
     std::error_code ec;
-    std::vector<uint8_t> zip;
-    if (Pack pack; isPack(folder) && readFile(folder.u8string(), zip) && readPack(zip, pack))
-        for (auto& [name, p] : pack.patches) out.push_back({fs::directory_entry(folder / fs::u8path(name), ec), std::make_shared<const synp::Patch>(std::move(p))});
     for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec))
         if (lower(it->path().extension().u8string()) == ".synp") out.push_back({*it, nullptr});
-    std::sort(out.begin(), out.end(), [](const PatchEntry& a, const PatchEntry& b) { return before(a.path().stem().u8string(), b.path().stem().u8string()); });
     return out;
 }
 
-// A folder's bank, or a pack's.
-static Bank readFolder(const fs::path& folder, std::string& error) {
+// Puts a file's items after a bank's, as if their sysex were one, which is as long as size says.
+static void join(Bank& all, Bank b, const std::string& path, const std::string& kind, size_t size) {
+    const size_t start = all.files.empty() ? 0 : all.files.back().end;
+    const int voices = (int)all.voices.size(), fseqs = (int)all.fseqs.size();
+    for (auto list : kLists)
+        for (Item& it : b.*list) {
+            it.at += start;
+            it.amemAt += start;
+            for (int& v : it.partVoice) if (v >= 0) v += voices;
+            if (it.fseq >= 0) it.fseq += fseqs;
+            (all.*list).push_back(std::move(it));
+        }
+    all.files.push_back({path, kind, start + size});
+}
+
+// As in a .syx, a voice has a performance of its own only in a bank without any.
+static void dropMade(Bank& b) {
+    auto made = [](const Item& it) { return it.ofVoice; };
+    if (!std::all_of(b.perfs.begin(), b.perfs.end(), made)) b.perfs.erase(std::remove_if(b.perfs.begin(), b.perfs.end(), made), b.perfs.end());
+}
+
+// The bank of some patch files, by name.
+static Bank bankOfPatches(std::vector<PatchEntry> entries, std::string& error) {
+    std::sort(entries.begin(), entries.end(), [](const PatchEntry& a, const PatchEntry& b) { return before(a.path().stem().u8string(), b.path().stem().u8string()); });
     Bank all;
-    all.name = folder.filename().u8string();
-    all.path = folder.u8string();
-    all.folder = !isPack(folder);
-    size_t start = 0;
     std::vector<std::pair<std::string, std::string>> patches;   // each file's name and kind
-    for (auto& f : patchFiles(folder)) {
+    for (auto& f : entries) {
         synp::Patch p;
         if (!f.read(p)) {
             if (error.empty()) error = "Cannot read " + f.path().u8string();
@@ -255,31 +275,131 @@ static Bank readFolder(const fs::path& folder, std::string& error) {
         if (b.perfs.empty() || b.perfs[0].ofVoice)
             if (auto& items = b.voices.empty() ? b.fseqs : b.voices; !items.empty()) items[0].program = file;
         if (!b.perfs.empty()) b.perfs[0].program = file;
-        const int voices = (int)all.voices.size(), fseqs = (int)all.fseqs.size();
         const std::string uid = p.text("uid");
         int entry = 0;   // of what the file holds: the first stands for the file
-        for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+        for (auto kind : kLists)
             for (Item& it : b.*kind) {
-                it.at += start;
-                it.amemAt += start;
                 it.riff = riff;
-                for (int& v : it.partVoice) if (v >= 0) v += voices;
-                if (it.fseq >= 0) it.fseq += fseqs;
                 if (!uid.empty() && !it.ofVoice) it.key = synp::uidKey(uid, entry ? entry : -1), ++entry;
-                (all.*kind).push_back(std::move(it));
             }
-        start += syx.size();
-        all.files.push_back({f.path().u8string(), p.text("kind"), start});
+        join(all, std::move(b), f.path().u8string(), p.text("kind"), syx.size());
         patches.push_back({f.path().filename().u8string(), all.files.back().kind});
     }
     const std::vector<int> programs = synp::programNumbers(patches);
-    for (auto kind : {&Bank::perfs, &Bank::voices, &Bank::fseqs})
+    for (auto kind : kLists)
         for (Item& it : all.*kind)
             if (it.program) it.program = programs[(size_t)it.program - 1];
-    // As in a .syx, a voice has a performance of its own only in a bank without any.
-    auto made = [](const Item& it) { return it.ofVoice; };
-    if (!std::all_of(all.perfs.begin(), all.perfs.end(), made)) all.perfs.erase(std::remove_if(all.perfs.begin(), all.perfs.end(), made), all.perfs.end());
+    dropMade(all);
     return all;
+}
+
+static Bank readFolder(const fs::path& folder, std::string& error) {
+    Bank b = bankOfPatches(patchFiles(folder), error);
+    b.name = folder.filename().u8string();
+    b.path = folder.u8string();
+    b.folder = true;
+    return b;
+}
+
+// The categories in a pack's items.json, by <file>#<n>: a DX voice's sysex has no room for one.
+static std::map<std::string, int> categoriesOf(const Files& files) {
+    std::map<std::string, int> out;
+    if (synp::json::Value about; files.count("items.json") && synp::json::parse(files.at("items.json"), about))
+        for (auto& [entry, says] : about.members)
+            if (const synp::json::Value* c = says.get("categoryNative")) out[entry] = std::max(0, synp::fs1rCategory(c->str()));
+    return out;
+}
+
+// The bank of a pack's raw files, each read alone, so none plays another's internal voices. Every folder of them is a
+// section, its presets a page of programs of their own, unless one holds more than a page or a kind also lies in none.
+static Bank bankOfRaw(const Files& files) {
+    std::vector<std::string> names, folders = {""};
+    std::map<std::pair<size_t, int>, std::string> pictures;   // by section and kind
+    for (auto& f : files)
+        if (isRaw(f.first)) names.push_back(f.first);
+    std::sort(names.begin(), names.end(), before);
+    const auto categories = categoriesOf(files);
+    Bank all;
+    for (auto& name : names) {
+        Bank b = readPatches(files.at(name), "");
+        tieInternals(b);
+        const auto first = std::count_if(b.perfs.begin(), b.perfs.end(), [](const Item& it) { return !it.ofVoice; });   // a file's performances are counted first
+        for (size_t n = 0; n < b.voices.size() && !categories.empty(); ++n)
+            if (const auto c = categories.find(name + "#" + std::to_string((size_t)first + n)); c != categories.end() && !b.voices[n].address) b.voices[n].category = c->second;
+        const std::string folder = fs::u8path(name).parent_path().generic_u8string();
+        const size_t section = (size_t)(std::find(folders.begin(), folders.end(), folder) - folders.begin());
+        if (section == folders.size()) folders.push_back(folder);
+        for (auto kind : kLists)
+            for (Item& it : b.*kind) it.program = (int)section;
+        const std::string picture = fs::u8path(name).replace_extension(".png").generic_u8string();   // a file's own, for its presets alone
+        for (int kind = 0; kind < 3; ++kind)
+            if (!(b.*kLists[kind]).empty() && files.count(picture)) pictures[{section, kind}] = picture;
+        const size_t size = (b.rewrapped.empty() ? files.at(name) : b.rewrapped).size();
+        join(all, std::move(b), name, "", size);
+    }
+    dropMade(all);
+    bool paged = folders.size() > 1;
+    for (auto kind : kLists) {
+        std::vector<size_t> held(folders.size());
+        for (Item& it : all.*kind) ++held[(size_t)it.program];
+        paged = paged && (!held[0] || held[0] == (all.*kind).size()) && *std::max_element(held.begin(), held.end()) <= 128;
+    }
+    if (!paged) {
+        numberByPlace(all);
+        return all;
+    }
+    for (auto kind : kLists) {
+        std::vector<int> held(folders.size());
+        for (Item& it : all.*kind) {
+            const int section = it.program;
+            it.program = std::max(section - 1, 0) * 128 + ++held[(size_t)section];
+        }
+    }
+    for (size_t k = 1; k < folders.size(); ++k) {
+        const std::string place = std::to_string(k) + " ";   // a number there to sort it: "2 Popular"
+        all.sections.push_back(folders[k].rfind(place, 0) == 0 ? folders[k].substr(place.size()) : folders[k]);
+        for (int kind = 0; kind < 3; ++kind) {
+            const auto own = pictures.find({k, kind});
+            const auto cover = files.find(own == pictures.end() ? folders[k] + "/cover.png" : own->second);
+            all.covers[kind].push_back(cover == files.end() ? nullptr : std::make_shared<const std::vector<uint8_t>>(cover->second));
+        }
+    }
+    return all;
+}
+
+// A pack's bank: its patches, and after them its raw files.
+static Bank bankOfPack(Pack& pack, const fs::path& at, std::string& error) {
+    std::vector<PatchEntry> patches;
+    std::error_code ec;
+    for (auto& [name, p] : pack.patches) patches.push_back({fs::directory_entry(at / fs::u8path(name), ec), std::make_shared<const synp::Patch>(std::move(p))});
+    Bank raw = bankOfRaw(pack.files);
+    if (patches.empty()) return raw;
+    Bank all = bankOfPatches(std::move(patches), error);
+    if (raw.empty()) return all;
+    for (auto kind : kLists) {
+        int last = 0;
+        for (Item& it : all.*kind) last = std::max(last, it.program);
+        for (Item& it : raw.*kind) it.program = ++last;
+    }
+    const size_t size = raw.files.back().end;
+    join(all, std::move(raw), at.u8string(), "", size);
+    dropMade(all);
+    return all;
+}
+
+Bank readPack(const std::vector<uint8_t>& zip, const std::string& name, Files& files) {
+    Pack pack;
+    Bank b;
+    std::string error;
+    if (readPack(zip, pack)) b = bankOfPack(pack, fs::path(), error);
+    b.name = name;
+    files = std::move(pack.files);
+    return b;
+}
+
+std::string packTitle(const std::vector<uint8_t>& zip) {
+    Pack pack;
+    return readPack(zip, pack) ? pack.title() : "";
 }
 
 // A pack's bank, read once for every instance until its file, as stamp tells it, changes.
@@ -290,8 +410,11 @@ static Bank packBank(const fs::path& file, const std::string& stamp, std::string
     auto& [was, bank] = read[file.u8string()];
     if (was != stamp) {
         was = stamp;
-        bank = readFolder(file, error);
+        bank = {};
+        std::vector<uint8_t> zip;
+        if (Pack pack; readFile(file.u8string(), zip) && readPack(zip, pack)) bank = bankOfPack(pack, file, error);
         bank.name = file.stem().u8string();
+        bank.path = file.u8string();
     }
     return bank;
 }
@@ -647,7 +770,21 @@ static std::string numberedName(const std::vector<Bank::File>& files, const Patc
     return numbers && n < 1000 ? std::to_string(1000 + n).substr(1) + " " + p.name : p.name;
 }
 
-static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edits, const fs::path& deleted, std::string& err) {
+static void putDetails(synp::Patch& file, const Library::Details& d) {
+    for (auto& [name, value] : d.set.members) {
+        if (value.type == synp::json::Value::Array ? value.items.empty() : value.str().empty()) file.meta.erase(name);
+        else file.meta.set(name, value);
+    }
+    if (d.gone.empty() && d.added.empty()) return;
+    std::vector<std::string> tags = file.list("tags");
+    for (auto& t : d.gone) tags.erase(std::remove(tags.begin(), tags.end(), t), tags.end());
+    for (auto& t : d.added)
+        if (std::find(tags.begin(), tags.end(), t) == tags.end()) tags.push_back(t);
+    if (tags.empty()) file.meta.erase("tags");
+    else file.meta.set("tags", synp::json::Value::strings(tags));
+}
+
+static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edits, const std::vector<Library::Note>& notes, const fs::path& deleted, std::string& err) {
     auto write = [&](const std::string& path, const PatchFile& p) {
         if (writeFile(path, writePatchFile(p))) return true;
         err = "Cannot write " + path;
@@ -658,8 +795,11 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
         std::vector<Library::Splice> own;
         for (auto e : edits)
             if (e.len && e.at >= start && e.at < f.end) { e.at -= start; own.push_back(e); }
+        std::vector<const Library::Details*> said;
+        for (auto& n : notes)
+            if (n.at >= start && n.at < f.end) said.push_back(&n.details);
         start = f.end;
-        if (own.empty()) continue;
+        if (own.empty() && said.empty()) continue;
         std::vector<uint8_t> raw;
         PatchFile p;
         if (!readFile(f.path, raw) || !readPatchFile(raw, p)) { err = "Cannot read " + f.path; return false; }
@@ -670,6 +810,7 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
             continue;
         }
         setSysex(p, syx);
+        for (auto* d : said) putDetails(p.file, *d);
         if (!write(f.path, p)) return false;
     }
     std::vector<Bank::File> files = b.files;
@@ -684,10 +825,21 @@ static bool spliceFolder(const Bank& b, const std::vector<Library::Splice>& edit
     return true;
 }
 
-bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look) {
+synp::json::Value Library::meta(int bank, size_t at) const {
+    if (bank < 0 || bank >= (int)banks.size()) return {};
+    for (auto& f : banks[(size_t)bank].files) {
+        if (at >= f.end) continue;
+        std::vector<uint8_t> raw;
+        PatchFile p;
+        return readFile(f.path, raw) && readPatchFile(raw, p) ? p.file.meta : synp::json::Value();
+    }
+    return {};
+}
+
+bool Library::splice(int bank, const std::vector<Splice>& edits, std::string& err, bool look, const std::vector<Note>& notes) {
     if (bank < 0 || bank >= (int)banks.size()) return false;
     if (banks[(size_t)bank].readonly()) { err = "\"" + banks[(size_t)bank].name + "\" is read only"; return false; }
-    const bool ok = spliceFolder(banks[(size_t)bank], edits, fs::u8path(dir) / "Deleted", err);
+    const bool ok = spliceFolder(banks[(size_t)bank], edits, notes, fs::u8path(dir) / "Deleted", err);
     if (look) rescan(true);
     return ok;
 }
@@ -707,6 +859,10 @@ bool Library::unpack(int bank, std::string& err, std::string& path) {
     Pack pack;
     std::error_code ec;
     if (!readFile(file.u8string(), zip) || !readPack(zip, pack)) { err = "Cannot read " + file.u8string(); return false; }
+    if (std::any_of(pack.files.begin(), pack.files.end(), [](auto& f) { return isRaw(f.first); })) {
+        err = "\"" + banks[(size_t)bank].name + "\" holds SysEx files, so it stays a pack";
+        return false;
+    }
     bool ok = true;
     for (auto& [name, p] : pack.patches) ok = ok && writeFile(newPath(folder, fs::u8path(name).stem().u8string(), ".synp").u8string(), synp::write(p));
     for (auto& [name, bytes] : pack.files)
@@ -750,7 +906,7 @@ std::string bankRow(const Bank& b, const std::string& section) {
     std::error_code ec;
     const fs::path at = fs::u8path(b.path);
     const char* kind = b.path.empty() ? "\t\t\t" : lower(at.extension().u8string()) == ".synpack" ? "\tPack\t\t" : fs::is_directory(at, ec) ? "\t\tBank\t" : "\t\t\tSysEx";
-    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + "\n";
+    return (section.empty() ? b.name : "  " + section) + kind + "\t" + b.name + (b.readonly() ? "\t(read only)\t!" + b.name + " is read only" : "\t\t" + b.name) + "\n";
 }
 
 int Library::number(const std::vector<Ref>& list, int bank, int index) const {

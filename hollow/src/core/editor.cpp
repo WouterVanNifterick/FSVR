@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <random>
+#include <sstream>
 
 namespace hollow {
 
@@ -480,10 +481,7 @@ void Gui::placeChild(Node& n, int i) {
 int Gui::contentHeight(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
     if (n.w[i].child) return n.w[i].child->h;
-    if (w.kind == Kind::List) {
-        const ListGeom g = listGeom(n, i);
-        return g.lines(listRows(n, i)) * g.pitchY;
-    }
+    if (w.kind == Kind::List) return listGeom(n, i).height(listRows(n, i));
     if (w.kind == Kind::Textbox && w.scroll.width > 0 && w.text.font >= 0) {   // its lines, wrapped beside its bar (shown or not)
         const Inst& s = n.w[i];
         const Rect r = rectOf(n, i);
@@ -502,7 +500,7 @@ int Gui::contentHeight(const Node& n, int i) const {
     return 0;
 }
 
-// A grid's line holds as many cells as fit in its width less the scroll bar's, shown or not, so that how many fit
+// A grid has as many columns as fit in its width less the scroll bar's, shown or not, so that how many fit
 // never turns on whether the bar shows (which turns on the height, which turns on how many fit).
 Gui::ListGeom Gui::listGeom(const Node& n, int i) const {
     const Widget& w = n.view->widgets[i];
@@ -519,6 +517,7 @@ Gui::ListGeom Gui::listGeom(const Node& n, int i) const {
         g.pitchY = w.gridH + w.gridGap;
         const int room = r.w - (w.scroll.width > 0 ? std::min(w.scroll.width, r.w) : 0);
         g.across = std::max(1, (room + w.gridGap) / g.pitchX);
+        g.lines = std::max({1, (r.h + w.gridGap) / g.pitchY, (listRows(n, i) + g.across - 1) / g.across});
     } else {
         g.cellW = g.pitchX = std::max(1, r.w);
         g.cellH = w.rowHeight;
@@ -1013,7 +1012,8 @@ std::string Gui::shownText(Node& n, int i) {
     s.stored = !s.key.empty() && state_.hasData(s.key);
     s.data = s.stored ? state_.data(s.key) : std::string();
     if (w.status && !status_.empty()) return status_;
-    return s.stored ? s.data : s.text;
+    const std::string& text = s.stored ? s.data : s.text;
+    return text.empty() && !w.empty.empty() ? withData(n, w.empty) : text;
 }
 
 // "valueText": the table's cell [row][col], each index fixed, a param's value, or else v (the widget's
@@ -1616,7 +1616,7 @@ static bool columnRect(const Widget& w, bool grid, const Rect& row, size_t col, 
 
 // Rows from the top, each rowHeight tall and rowGap apart over gapFill, down to the bottom even
 // past the data; cells from the left, colGap apart, in the row text style inset by the widget's pad.
-// A grid's rows are its cells, a line of them at a time (listGeom); a column with "at" goes where it says in one.
+// A grid's rows are its cells, a column of them after another (listGeom); a column with "at" goes where it says in one.
 // The rows are those the filter keeps, but the selected row is still the one it was, shown or not.
 void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     const Widget& w = n.view->widgets[i];
@@ -1631,7 +1631,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     const ListModel keep = listModel(n, i, &total);
     const auto& model = *keep;
     const ListGeom g = listGeom(n, i);
-    const int pitch = g.pitchY, rows = (int)model.size(), height = g.lines(rows) * pitch, cellW = g.grid ? g.cellW : content.w;
+    const int pitch = g.pitchY, rows = (int)model.size(), height = g.height(rows), cellW = g.grid ? g.cellW : content.w;
     const int sel = s.context >= 0 ? s.context : listSelected(n, i, total);
     const auto picks = pickedOf(n, i);
     n.w[i].scroll = std::clamp(s.scroll, 0, std::max(0, height - r.h));   // fewer rows than it was scrolled for
@@ -1639,7 +1639,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
         if (sel != s.revealed) {   // a selection that moved (a load, the host, another list) scrolls into view, once
             Inst& m = n.w[i];
             m.revealed = sel;
-            int at = placeOf(model, sel), top = at / g.across * pitch;   // no place while the filter hides it: nothing to scroll to
+            int at = placeOf(model, sel), top = at % g.lines * pitch;   // no place while the filter hides it: nothing to scroll to
             if (at >= 0 && (top < m.scroll || top + g.cellH > m.scroll + content.h))
                 m.scroll = std::clamp(top - (content.h - g.cellH) / 2, 0, std::max(0, height - r.h));
         }
@@ -1647,9 +1647,10 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
     Rect saved = c.clip;
     c.clip = c.clip & content;
     if (w.hasGapFill) fillRect(c, content, w.gapFill);
-    for (int k = s.scroll / pitch * g.across;; ++k) {   // a place at a time, a line of g.across of them at a time
-        int y = content.y + k / g.across * pitch - s.scroll, x0 = content.x + k % g.across * g.pitchX;
-        if (y >= content.y + content.h) break;
+    for (int cell = s.scroll / pitch * g.across;; ++cell) {   // the cells in sight, a line at a time
+        const int line = cell / g.across, column = cell % g.across, k = column * g.lines + line;   // and the place each shows
+        int y = content.y + line * pitch - s.scroll, x0 = content.x + column * g.pitchX;
+        if (line >= g.lines || y >= content.y + content.h) break;
         Rect row{x0, y, cellW, g.cellH};
         const bool lit = k < rows && model[(size_t)k].src == sel;
         const bool picked = k < rows && picks && !model[(size_t)k].cells.empty() && picks->count(model[(size_t)k].cells[0]);
@@ -1671,13 +1672,14 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 const Image& img = skin_->images[cd->image];
                 Rect t = img.tile(0);
                 int tile = cd->tileCell ? std::atoi(cells[col].c_str()) : lit && img.tiles > 1 ? 1 : 0;
-                if (!cells[col].empty()) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
+                if (!cells[col].empty() && !(cd->hideZero && !std::atoi(cells[col].c_str()))) drawImage(c, img, tile, {cr.x + (cr.w - t.w) / 2, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 continue;
             }
             Text style = selectFont ? w.selectRow : w.row;
             if (cd) {
                 style.align = cd->align;
                 if (cd->font >= 0 && !selectFont) style.font = cd->font;
+                if (cd->selectFont >= 0 && selectFont) style.font = cd->selectFont;
             }
             if (rowFont >= 0) style.font = rowFont;
             if ((int)col == w.treeCell) {   // a tree's cell: in by its level, the fold's tile on a row that holds others, its text after
@@ -1686,7 +1688,7 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
                 if (m.parent && w.treeImage >= 0) {
                     const Image& img = skin_->images[w.treeImage];
                     const Rect t = img.tile(0);
-                    drawImage(c, img, m.open ? w.treeOpen : w.treeFolded, {cr.x + in, cr.y + (cr.h - t.h) / 2, t.w, t.h});
+                    drawImage(c, img, (m.open ? w.treeOpen : w.treeFolded)[lit], {cr.x + in, cr.y + (cr.h - t.h) / 2, t.w, t.h});
                 }
                 const std::string& text = cells[col];
                 drawCaption(c, style, text.substr(std::min(text.find_first_not_of(' '), text.size())), {cr.x + in + tw, cr.y, std::max(0, cr.w - in - tw), cr.h}, w.pad, 0, 0, false);
@@ -1694,6 +1696,11 @@ void Gui::paintList(Canvas& c, Node& n, int i, Rect r) {
             }
             drawCaption(c, style, cells[col], cr, w.pad, 0, 0, false);
         }
+    }
+    if (!rows && !w.empty.empty() && w.row.font >= 0) {   // on the third row, in the middle
+        Text style = w.row;
+        style.align = 1;
+        drawCaption(c, style, withData(n, w.empty), {content.x, content.y + 2 * (w.rowHeight + w.rowGap), content.w, w.rowHeight}, w.pad, 0, 0, false);
     }
     c.clip = saved;
     if (editing(n, i)) paintEdit(c);
@@ -1732,6 +1739,7 @@ void Gui::listDown(const Hit& h, int x, int y, bool dbl, bool shift, bool ctrl) 
         const Column& cdef = w.columns[(size_t)col];
         Rect cr;
         if (!columnRect(w, grid, cell, (size_t)col, cx, cr) || cdef.click.empty() || cdef.image < 0 || !cr.contains(x, y)) continue;
+        if (cdef.hideZero && (col >= (int)m.cells.size() || !std::atoi(m.cells[(size_t)col].c_str()))) continue;   // nothing shown to press
         const Rect t = skin_->images[cdef.image].tile(0);
         const int ix = cr.x + (cr.w - t.w) / 2;
         if (x < ix || x >= ix + t.w || m.cells.empty()) return;
@@ -1930,6 +1938,7 @@ std::string Gui::rowLabel(const std::string& tpl, const std::vector<std::vector<
             const bool first = tag[1] == 'p' ? picks > 0 : shift;
             if (tag[1] == 'p')
                 for (size_t q; (q = one.find('#')) != std::string::npos;) one.replace(q, 1, std::to_string(picks));
+            if (tag[1] == 'p' && (first ? one : other).empty() && emptied) *emptied = true;
             s.replace(p, e - p + 1, first ? one : other);
         }
     }
@@ -2653,7 +2662,7 @@ int Gui::listPlaceAt(const Hit& h, int x, int y, Rect* cell) const {
     if (at < 0 || at % g.pitchY >= g.cellH) return -1;
     if (g.across > 1 && (ax < 0 || a >= g.across || ax % g.pitchX >= g.cellW)) return -1;
     if (cell) *cell = {g.x + a * g.pitchX, g.y + at / g.pitchY * g.pitchY - inst(h).scroll, g.cellW, g.cellH};
-    return at / g.pitchY * g.across + a;
+    return at / g.pitchY < g.lines ? a * g.lines + at / g.pitchY : -1;
 }
 
 // The number of the row under x, y (see ListRow::src), -1 between rows and past the last.
@@ -2881,7 +2890,7 @@ bool Gui::focusMenu(const Hit& h, bool open) {
         if (at < 0 || w.context.empty()) return false;
         if (!open) return true;
         const ListGeom g = listGeom(*h.node, h.i);
-        const int x = g.x + at % g.across * g.pitchX, y = g.y + at / g.across * g.pitchY - inst(h).scroll + g.cellH;
+        const int x = g.x + at / g.lines * g.pitchX, y = g.y + at % g.lines * g.pitchY - inst(h).scroll + g.cellH;
         const std::vector<Item> items = listRowItems(h, row);
         if (!items.empty()) contextMenu(h, std::clamp(x, r.x, r.x + r.w), std::clamp(y, r.y, r.y + r.h), items);
         return true;
@@ -3067,7 +3076,8 @@ void Gui::listKey(const Hit& h, Key k, bool shift) {
     Inst& s = inst(h);
     const Rect r = rectOf(*h.node, h.i);
     const ListGeom g = listGeom(*h.node, h.i);
-    const int pitch = g.pitchY, line = g.across, page = std::max(1, r.h / pitch - 1) * line;
+    const int pitch = g.pitchY, page = std::max(1, r.h / pitch - 1);
+    int side = g.grid ? g.lines : 1;   // Left and Right: a grid's column
     const bool up = k == KeyUp || k == KeyLeft || k == KeyPageUp || k == KeyEnd;
     const bool picking = shift && !w.picked.empty();
     const int chosen = placeOf(model, listSelected(*h.node, h.i, total));
@@ -3085,11 +3095,12 @@ void Gui::listKey(const Hit& h, Key k, bool shift) {
         if (k == KeyLeft)
             for (to = chosen; to > 0 && model[(size_t)to].depth >= m.depth;) --to;
     }
-    if (at < 0) at = up ? rows : -1;
-    const int step = k == KeyUp ? -line : k == KeyDown ? line : k == KeyLeft ? -1 : k == KeyRight ? 1 : k == KeyPageUp ? -page : page;
+    if (at < 0) at = up ? rows : -1, side = 1;
+    int step = k == KeyUp ? -1 : k == KeyDown ? 1 : k == KeyLeft ? -side : k == KeyRight ? side : k == KeyPageUp ? -page : page;
+    if (g.grid && (k == KeyLeft ? at < side : k == KeyRight && at / side == (rows - 1) / side)) step = 0;   // no column there
     at = to >= 0 ? to : k == KeyHome ? 0 : k == KeyEnd ? rows - 1 : at + step;
     at = std::clamp(at, 0, rows - 1);
-    const int row = model[(size_t)at].src, top = at / line * pitch;
+    const int row = model[(size_t)at].src, top = at % g.lines * pitch;
     if (picking) {
         int from = placeOf(model, s.anchor);
         if (from < 0) from = chosen >= 0 ? chosen : at, s.anchor = model[(size_t)from].src;
@@ -3235,11 +3246,17 @@ std::string Gui::tipText(const Hit& h) const {
     if (!live(h)) return {};
     const Widget& w = wid(h);
     std::string tip = w.tip.empty() ? w.tip : withData(*h.node, subst(*h.node, w.tip));
-    if (!w.rowTip.empty()) {   // over a row, the row's own
+    const std::string& rowTip = !w.gridTip.empty() && listGeom(*h.node, h.i).grid ? w.gridTip : w.rowTip;
+    if (!rowTip.empty()) {   // over a row, the row's own, less the lines its cells leave empty
         const int place = listPlaceAt(h, mouseX_, mouseY_);
         const ListModel model = place >= 0 ? listModel(*h.node, h.i) : ListModel();
         if (model && place < (int)model->size()) {
-            const std::string row = withData(*h.node, rowLabel(subst(*h.node, w.rowTip), {(*model)[(size_t)place].cells}, 0, false));
+            std::istringstream lines(withData(*h.node, rowLabel(subst(*h.node, rowTip), {(*model)[(size_t)place].cells}, 0, false)));
+            std::string row;
+            for (std::string line; std::getline(lines, line);) {
+                const size_t from = line.find_first_not_of(' ');
+                if (from != std::string::npos) row += (row.empty() ? "" : "\n") + line.substr(from, line.find_last_not_of(' ') + 1 - from);
+            }
             if (!row.empty()) tip = row;
         }
     }
@@ -4219,6 +4236,7 @@ void Gui::checkValues(Node& n, bool frame) {
                 const std::string ref = subst(n, w.picked);
                 looked += ref + '#' + std::to_string(state_.dataRevision(ref)) + '\x1f';
             }
+            if (!w.empty.empty()) looked += withData(n, w.empty);   // and what it says when empty
             if (looked != s.looked) { s.looked = looked; changed = true; }
             if (least != s.least) { s.least = least; s.scroll = 0; s.revealed = -2; changed = true; }
         }

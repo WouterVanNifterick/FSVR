@@ -6,21 +6,20 @@ FetchContent_Declare(dr_libs URL https://github.com/mackron/dr_libs/archive/dfe8
 FetchContent_Declare(stb URL https://github.com/nothings/stb/archive/2c980bb59875b0d32144a71867fbdebb2f77cd20.tar.gz)
 FetchContent_MakeAvailable(dr_libs stb)
 
-# The factory banks: 1408 voices, 384 performances and 90 Fseqs, packed out of presets/ by
-# tools/make_presets_blob.py (generated/README.md); then the read-only Bonus and Templates banks, written into
-# presets/ by tools/extract_bonus.py and tools/make_templates.py. The Effects page's preset menus are
+# The built-in banks are sound packs, made by tools/make_packs.py (generated/README.md): the factory's 1408 voices, 384
+# performances and 90 Fseqs, then the read-only Bonus and Templates banks. The Effects page's preset menus are
 # tools/make_fx_presets.py's. The riffs are the browser's Play's (riffs/README.md).
+# Without FSVR_EMBED_PACKS the plug-in has Yamaha's two only from the user's Packs folder (readPacks).
+option(FSVR_EMBED_PACKS "Build the Yamaha FS1R and FS1R Bonus sound packs into the plug-in" ON)
+set(fsvr_packs "")
+if(FSVR_EMBED_PACKS)
+  set(fsvr_packs "${CMAKE_CURRENT_SOURCE_DIR}/generated/Yamaha FS1R.synpack" "${CMAKE_CURRENT_SOURCE_DIR}/generated/FS1R Bonus.synpack")
+endif()
 hollow_embed_files("${CMAKE_CURRENT_BINARY_DIR}/factory.cpp" kFactoryFiles kFactoryFileCount FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_presets.syx"
-    "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_performances.syx"
-    "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_fseqs.syx"
+    ${fsvr_packs}
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/Templates.synpack"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/fs1r_fx_presets.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/contributors.txt"
-    "${PROJECT_SOURCE_DIR}/presets/bonus/1_Best_of_DX.syx"
-    "${PROJECT_SOURCE_DIR}/presets/bonus/2_Popular.syx"
-    "${PROJECT_SOURCE_DIR}/presets/bonus/3_Cyber.syx"
-    "${PROJECT_SOURCE_DIR}/presets/bonus/4_WX5.syx"
-    "${PROJECT_SOURCE_DIR}/presets/templates.syx"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/keys.mid"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/bass.mid"
     "${CMAKE_CURRENT_SOURCE_DIR}/riffs/lead.mid"
@@ -112,6 +111,7 @@ endif()
 # The processor's own check: banks, the sysex round trip, morph, Import Audio (tests/check_plugin.cpp).
 add_executable(check_plugin "${PROJECT_SOURCE_DIR}/tests/check_plugin.cpp")
 target_link_libraries(check_plugin PRIVATE fsvr_lib synp)
+target_compile_definitions(check_plugin PRIVATE FSVR_PACKS_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/generated" FSVR_EMBED_PACKS=$<BOOL:${FSVR_EMBED_PACKS}>)
 target_include_directories(check_plugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_plugin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME plugin COMMAND check_plugin)
@@ -119,6 +119,7 @@ add_test(NAME plugin COMMAND check_plugin)
 # The editor's own check: the skin and the processor driven through a windowless Gui (tests/check_gui.cpp).
 add_executable(check_gui "${PROJECT_SOURCE_DIR}/tests/check_gui.cpp")
 target_link_libraries(check_gui PRIVATE fsvr_lib)
+target_compile_definitions(check_gui PRIVATE FSVR_PACKS_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/generated")
 target_include_directories(check_gui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 set_target_properties(check_gui PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 add_test(NAME gui COMMAND check_gui)

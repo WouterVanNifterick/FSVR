@@ -1,6 +1,5 @@
 #include "library_search.h"
 #include "library.h"
-#include "preset_features.h"
 #include "sounds.h"
 #include "synp/library.h"
 #include "synp/synp.h"
@@ -20,11 +19,12 @@ constexpr size_t kPage = 10000;   // the most synp answers at once
 // Tells synp what a .syx holds, item by item, as readPatches reads it.
 class Adapter final : public synp::Adapter {
     const std::shared_ptr<const Bank> factory;   // its voices are what a performance plays from PrA to PrK
+    const EffectTypes effects;
 
 public:
-    explicit Adapter(std::shared_ptr<const Bank> f) : factory(std::move(f)) {}
+    Adapter(std::shared_ptr<const Bank> f, const EffectTypes& e) : factory(std::move(f)), effects(e) {}
     std::string id() const override { return "fsvr"; }
-    std::string version() const override { return "3"; }
+    std::string version() const override { return factory->empty() ? "4 no factory" : "4"; }   // what it says of a performance takes the factory's voices
     std::vector<std::string> synths() const override { return {"fs1r", "dx7"}; }
     std::vector<std::string> extensions() const override { return {"syx", "fs1"}; }
 
@@ -51,6 +51,7 @@ public:
                     one.categoryNative = synp::kFs1rCodes[it.category];
                 }
                 one.generated = featuresOf(it, b.voices, factory->voices);
+                for (std::string& tag : effectsOf(it, effects)) one.generated.push_back(std::move(tag));
                 one.bytes = it.syx;
                 one.loads = loadsOf(it, b);
                 out.push_back(std::move(one));
@@ -84,18 +85,18 @@ LibrarySearch::~LibrarySearch() {
 }
 
 bool LibrarySearch::open(const std::string& userData, const std::string& folder, std::vector<std::string> builtin,
-                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, const Bank& factoryBank, std::string& err) {
+                         std::function<bool(const std::string&, std::vector<uint8_t>&)> read, const Bank& factoryBank, const EffectTypes& effects, std::string& err) {
     synp::LibraryConfig c;
     c.userData = userData;
     c.builder = "FSVR";
     c.raw = {"syx", "fs1"};
     c.watch = 0;   // FSVR looks for changes itself, and asks for a refresh
     const auto presets = std::make_shared<const Bank>(factoryBank);
-    c.adapters = {std::make_shared<Adapter>(presets)};
+    c.adapters = {std::make_shared<Adapter>(presets, effects)};
     const auto play = [presets](const synp::AnalyserItem& it, int key, int velocity, double seconds, synp::Sound& out) {
         return playNote(*presets, it, key, velocity, seconds, out);
     };
-    c.analysers = {synp::characterAnalyser(play, "1")};   // another when the engine sounds different
+    c.analysers = {synp::characterAnalyser(play, presets->empty() ? "1 no factory" : "1")};   // another when the engine sounds different
     synp::LibrarySource factory, user;
     factory.id = "factory";
     factory.root = "packs";
@@ -132,12 +133,12 @@ void LibrarySearch::call(Value request, std::function<void(const Value&)> done, 
     });
 }
 
-void LibrarySearch::pack(const std::string& path, std::function<void(const Value&)> done) {
-    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(path), done](const Value& answer) {
+void LibrarySearch::pack(const Bank& bank, std::function<void(const Value&)> done) {
+    call(valueOf({{"op", Value::string("packs")}}), [this, at = std::filesystem::u8path(bank.path), name = bank.name, done](const Value& answer) {
         if (const Value* ok = answer.get("ok"))
             for (auto& p : ok->get("packs")->items) {
                 const Value* where = p.get("dir") ? p.get("dir") : p.get("file");
-                if (!where || std::filesystem::u8path(where->str()) != at) continue;
+                if (where ? std::filesystem::u8path(where->str()) != at : !at.empty() || p.get("title")->str() != name) continue;   // one built in has no place on disk
                 return call(valueOf({{"op", Value::string("pack")}, {"pack", *p.get("slug")}, {"cover", Value::boolean(true)}}),
                             [done](const Value& answer) { done(answer.get("ok") ? *answer.get("ok") : Value()); });
             }
