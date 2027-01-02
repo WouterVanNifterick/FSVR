@@ -5,6 +5,7 @@
 // browser's right-click menus. Exits non-zero on any failure.
 //   build/<dir>/Release/check_plugin      (ctest runs it as "plugin")
 #include <hollow/hollow.h>
+#include "library_search.h"
 #include "patchfile.h"
 #include <algorithm>
 #include <array>
@@ -233,7 +234,25 @@ static void packsIn(const std::string& folder) {   // for the instances made fro
 #endif
 }
 
-int main() {
+// Another version of FSVR on the same library, in a process of its own as in a DAW: it has other built-in files and knows no effect types.
+static int older(const fs::path& folder) {
+    fsvr::LibrarySearch search;
+    std::string err;
+    const auto read = [](const std::string&, std::vector<uint8_t>& out) { out = {0xF0, 0x7D, 0, 0xF7}; return true; };
+    if (!search.open((folder / "").u8string(), (folder / "Library").u8string(), {"Older/a.syx"}, read, fsvr::Bank{}, {}, err)) return 1;
+    synp::json::Value look = synp::json::Value::object();
+    look.set("op", synp::json::Value::string("refresh"));
+    bool looked = false;
+    search.call(look, [&](const synp::json::Value&) { looked = true; });
+    for (int k = 0; k < 6000 && !looked; ++k) {
+        search.poll();
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return !looked;
+}
+
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string(argv[1]) == "--older") return older(argv[2]);
     const fs::path tmp = fs::temp_directory_path() / ("fsvr_check_plugin_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));   // runs side by side
     std::error_code ec;
     fs::remove_all(tmp, ec);
@@ -2305,6 +2324,17 @@ int main() {
         s.set("fx.from.starred", 0);
         s.st->setData("live.star.click.fxfrom", "A002\t1\t2");
         CHECK(s.until([&] { return s.data("live.star.fxfrom").empty() && s.lines(list) == all; }), "the star stayed: \"%s\"", s.data("live.star.fxfrom").c_str());
+        // another version of FSVR keeps the same catalog and writes it its own way: opening the list puts it right
+        std::string older = "\"" + std::string(argv[0]) + "\" --older \"" + tmp.string() + "\"";
+#ifdef _WIN32
+        older = "\"" + older + "\"";   // cmd takes the outer quotes off
+#endif
+        CHECK(std::system(older.c_str()) == 0, "the other version did not look through the library");
+        s.st->setData(list, "");
+        ask("from:open");
+        CHECK(s.until([&] { return s.lines(list) == all && at("Shaman") && field(at("Shaman"), 2) == "3-Band EQ"; }, 30000), "after another version the list holds %d performances, Shaman into \"%s\"",
+              s.lines(list), field(at("Shaman"), 2).c_str());
+        s.st->setData("hollow.modal", "");
         for (const char* pan : {"fx.ins.pan", "fx.var.pan", "fx.rev.pan"}) s.set(pan, s.get(pan) + (s.get(pan) > 20 ? -10 : 10));   // the section's pans, not Snow Decay's
         auto section = [&] {
             std::vector<double> v;

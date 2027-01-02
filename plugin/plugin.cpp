@@ -2793,6 +2793,7 @@ private:
         if (r == "open") {
             fxWas = {fxSection(), fxApplied, fxPick};
             fxFromAsk();
+            search.call(valueOf({{"op", Value::string("refresh")}}), [](const Value&) {});   // another version of FSVR may have written the catalog since, without these tags
             st.setData("hollow.modal", "fx_from");
         } else if (r == "revert" && !fxWas.values.empty()) {
             fxApplySection(fxWas.values);
